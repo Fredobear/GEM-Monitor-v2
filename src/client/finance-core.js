@@ -626,7 +626,9 @@ export function validatePlan(plan, fin = null) {
   if (!String(plan.name ?? '').trim()) errors.push('Podaj nazwę planu.');
   if (!items.length) errors.push('Dodaj co najmniej jeden instrument.');
   if (new Set(items.map((i) => i.asset)).size !== items.length) errors.push('Każdy instrument może być w planie tylko raz.');
-  if (items.some((i) => !(i.pct > 0))) errors.push('Każdy instrument musi mieć udział większy od zera.');
+  // Udział 0% jest dozwolony: instrument zostaje w planie (i na koncie), ale wpłaty na niego nie idą.
+  if (items.some((i) => !(Number(i.pct) >= 0))) errors.push('Udział instrumentu nie może być ujemny.');
+  if (items.length && !items.some((i) => i.pct > 0)) errors.push('Przynajmniej jeden instrument musi mieć udział większy od zera.');
   const sum = round2(items.reduce((s, i) => s + (Number(i.pct) || 0), 0));
   if (items.length && Math.abs(sum - 100) > 0.011) errors.push(`Udziały muszą dawać razem 100% (teraz ${String(sum).replace('.', ',')}%).`);
   const r = plan.recurring;
@@ -639,11 +641,12 @@ export function validatePlan(plan, fin = null) {
   return errors;
 }
 
-/** Podział kwoty według udziałów (grosze się zgadzają: ostatnia pozycja dostaje resztę). */
+/** Podział kwoty według udziałów (grosze się zgadzają: resztę dostaje ostatnia pozycja z udziałem; 0% – nic). */
 export function planSplit(plan, amount) {
   let left = round2(amount);
+  const last = plan.items.reduce((k, it, i) => (it.pct > 0 ? i : k), -1);
   return plan.items.map((it, i) => {
-    const part = i === plan.items.length - 1 ? left : round2((amount * it.pct) / 100);
+    const part = !(it.pct > 0) ? 0 : i === last ? left : round2((amount * it.pct) / 100);
     left = round2(left - part);
     return { ...it, amount: part };
   });
@@ -663,6 +666,7 @@ export function planDeposit(fin, accountId, planId, { date, amount, prices, from
   const accCur = account.currency || 'PLN';
   const buys = [];
   for (const part of planSplit(plan, amount)) {
+    if (!(part.amount > 0)) continue; // udział 0% – bez zakupu
     const price = Number(prices?.[part.asset]);
     const cur = part.currency || 'PLN';
     const amtAsset = convert(market, part.amount, accCur, cur, date);
@@ -807,7 +811,9 @@ export function planDuplicates(fin) {
       for (let i = 0; i < log.length; i++) {
         for (let j = i + 1; j < log.length; j++) {
           const [x, y] = [log[i], log[j]];
-          if (x.okDup === y.id || y.okDup === x.id || !x.buys?.length || key(x) !== key(y) || !same(x.amount, y.amount)) continue;
+          // Duplikat to wpis powtórzony w ciągu kilku dni (np. raz ze złą datą) – nie kolejne wpłaty co tydzień czy co
+          // miesiąc, które przy nieodświeżonej cenie też mogą mieć te same jednostki.
+          if (x.okDup === y.id || y.okDup === x.id || !x.buys?.length || key(x) !== key(y) || !same(x.amount, y.amount) || Math.abs(daysBetween(x.date, y.date)) > 6) continue;
           if (x.buys.every((b, k) => same(b.qty, y.buys[k].qty) && same(b.price, y.buys[k].price))) out.push({ accountId: acc.id, planId: p.id, a: x, b: y });
         }
       }

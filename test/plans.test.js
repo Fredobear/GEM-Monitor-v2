@@ -120,6 +120,37 @@ test('plan inwestycyjny: podział kwoty, kupno po cenach z dnia, przelew i gotó
   near(balances(own.fin).bank, 10000);
 });
 
+test('PPE: cała składka do jednego funduszu (pozostałe 0%), przychód na koncie i zakup z wolnej gotówki', () => {
+  let n = 0;
+  const newId = () => `id${++n}`;
+  const market = { fx: {}, assets: { 'INGTFI:1:E': { currency: 'PLN', quotes: [['2026-11-28', 1261.53]], series: [], source: 'tfi' } } };
+  const items = [
+    { asset: 'INGTFI:1:E', name: 'ING Akcji', currency: 'PLN', pct: 100 },
+    { asset: 'INGTFI:3:E', name: 'ING Obligacji', currency: 'PLN', pct: 0 },
+    { asset: 'INGTFI:7:E', name: 'ING Zrównoważony', currency: 'PLN', pct: 0 },
+  ];
+  const plan = { id: 'ppe', name: 'PPE', items, recurring: null, log: [] };
+  // Udział 0% jest dozwolony; nie wolno: same zera, wartości ujemne.
+  assert.deepEqual(validatePlan(plan), []);
+  assert.ok(validatePlan({ ...plan, items: items.map((i) => ({ ...i, pct: 0 })) }).some((e) => /większy od zera/.test(e)));
+  assert.ok(validatePlan({ ...plan, items: [{ ...items[0], pct: 110 }, { ...items[1], pct: -10 }] }).some((e) => /ujemny/.test(e)));
+  // Podział: instrumenty z 0% nic nie dostają, reszta groszy idzie do ostatniego z udziałem.
+  assert.deepEqual(planSplit(plan, 797.31).map((x) => x.amount), [797.31, 0, 0]);
+  assert.deepEqual(planSplit({ items: [{ pct: 33.33 }, { pct: 66.67 }, { pct: 0 }] }, 100).map((x) => x.amount), [33.33, 66.67, 0]);
+  // Składka zapisana jako przychód na koncie PPE (wolna gotówka), potem zakup z wolnej gotówki: jeden fundusz,
+  // bez ceny pozostałych funduszy, a gotówka wraca do zera.
+  const fin = emptyFinance();
+  fin.accounts = [{ id: 'ppe', name: 'PPE ING', type: 'inwestycje', openingBalance: 0, plans: [plan] }];
+  fin.txs.push({ id: 'inc', type: 'przychod', amount: 797.31, date: '2026-11-28', accountId: 'ppe', categoryId: 'ppe', createdAt: 1, updatedAt: 1 });
+  near(balances(fin).ppe, 797.31);
+  const r = planDeposit(fin, 'ppe', 'ppe', { date: '2026-11-28', amount: 797.31, prices: { 'INGTFI:1:E': 1261.53 }, fromId: 'ppe', market, newId });
+  assert.equal(r.error, undefined);
+  assert.equal(r.buys.length, 1);
+  near(r.buys[0].qty, 797.31 / 1261.53, 1e-6);
+  assert.equal(r.fin.accounts[0].lots.length, 1);
+  near(balances(r.fin).ppe, 0);
+});
+
 test('PPE: składka spoza aplikacji (pracodawca) i wpłaty cykliczne', () => {
   let n = 0;
   const newId = () => `id${++n}`;

@@ -189,7 +189,7 @@ Gdy GUS albo NBP nie opublikował jeszcze danych na kolejny okres, wartość jes
 
 Tak działają plany inwestycyjne w XTB i alokacja wpłat w PPE: wpłacasz jedną kwotę, a ona dzieli się procentowo na kilka instrumentów.
 
-1. Przy koncie inwestycyjnym: **+ Plan inwestycyjny**. Aplikacja od razu podpowiada instrumenty, które masz na koncie, z udziałami według ich obecnej wartości – popraw je tak, jak w planie w XTB (np. VWCE 70%, EUNL 15%, IS3N 10%, MEUD 5%). Suma musi dawać 100% („rozłóż po równo” dzieli równo).
+1. Przy koncie inwestycyjnym: **+ Plan inwestycyjny**. Aplikacja od razu podpowiada instrumenty, które masz na koncie, z udziałami według ich obecnej wartości – popraw je tak, jak w planie w XTB (np. VWCE 70%, EUNL 15%, IS3N 10%, MEUD 5%). Suma musi dawać 100% („rozłóż po równo” dzieli równo). Udział może wynosić **0%** – instrument zostaje w planie i na koncie, ale wpłaty na niego nie idą (np. w PPE masz trzy fundusze, a całą składkę wpłacasz do jednego). Instrument możesz też usunąć z planu („usuń”) – jego jednostki na koncie zostają.
 2. Instrumenty dodasz też spoza konta: **+ Instrument z XTB** (wyszukiwarka), **+ Fundusz ING TFI** (fundusz i kategoria jednostek – dla PPE) albo **+ Kryptowaluta**.
 3. **Wpłata cykliczna** (opcjonalnie): kwota, dzień miesiąca, najbliższy termin i **skąd pieniądze**:
    - **z wolnej gotówki na tym koncie** – zakup zmniejsza wolną gotówkę (pieniądze przelane wcześniej, np. przelewem z banku na konto w euro – trafiają tam w walucie konta);
@@ -198,6 +198,8 @@ Tak działają plany inwestycyjne w XTB i alokacja wpłat w PPE: wpłacasz jedn�
    
    Z zaznaczonym **Kupuj automatycznie** wpłata zapisze się sama w dniu terminu (po otwarciu aplikacji). Bez zaznaczenia w Przeglądzie pojawi się prośba „Wpłata do planu – Zapisz wpłatę / Pomiń” – przydaje się, gdy kwota co miesiąc jest inna (np. składka PPE zależna od pensji).
 4. **Wpłać do planu**: kwota i data, a pod spodem podział – ile pójdzie na każdy instrument, po jakiej cenie i ile jednostek kupisz. Ceny funduszy ING TFI i akcji z GPW są z notowań z dnia wpłaty, a ETF-ów z Xetry czy Londynu – szacunek od ostatniego kursu wpisanego z XTB według zmiany indeksu. Możesz je poprawić według potwierdzenia z XTB albo ING.
+
+   **Przychód albo przelew na konto z planem** (np. składka PPE zapisana jako przychód na koncie PPE): po zapisaniu aplikacja zapyta „Kupić jednostki za tę wpłatę?” – „Kup według planu” otwiera zakup na tę kwotę z wolnej gotówki. Gdy na koncie zostaje wolna gotówka (co najmniej 20 zł), przy planie widać „Kup za nią jednostki według planu”.
 
    Gdy na koncie jest wolna gotówka, wpłata domyślnie kupuje z niej. Okno wpłaty ostrzega, gdy wybierzesz przelew z banku, a na koncie są już pieniądze (przelew był pewnie zapisany osobno), albo gdy wolnej gotówki brakuje.
 

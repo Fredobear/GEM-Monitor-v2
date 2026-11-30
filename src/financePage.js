@@ -273,6 +273,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 .goal-split{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px;margin:10px 0 4px;background:var(--surface-2)}.goal-split span{display:block;height:100%}
 .goal-split .s-cash{background:var(--s-cash)}.goal-split .s-inv{background:var(--s-inv)}.goal-split .s-cushion{background:var(--muted)}.cx-key-line.s-cushion{border-color:var(--muted)}
 .goal-icons span{font-size:20px;padding:4px 10px}
+.plan-cash{margin:6px 0 8px}.plan-cash b{font-variant-numeric:tabular-nums}
 .plan-log{margin:6px 0 2px}.plan-log ul{list-style:none;margin:6px 0;padding:0}
 .plan-log li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
 .plan-log li b{font-variant-numeric:tabular-nums}.plan-log-act{white-space:nowrap}

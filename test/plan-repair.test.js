@@ -93,4 +93,8 @@ test('wpłata wpisana dwa razy: wykrycie identycznych zakupów i usunięcie jedn
   assert.equal(planDoubleCharges(fixed).length, 0);
   // „To nie duplikat” – para znika z ostrzeżeń.
   assert.equal(planDuplicates(markPlanEntryOk(fin, 'xtb', 'p', dups[0].a.id, 'dup', dups[0].b.id)).length, 0);
+  // Comiesięczne wpłaty tej samej kwoty po tej samej (nieodświeżonej) cenie to nie duplikaty.
+  let monthly = base();
+  for (const d of ['2026-09-10', '2026-10-10', '2026-11-10']) monthly = deposit(monthly, d, 'bank').fin;
+  assert.equal(planDuplicates(monthly).length, 0);
 });

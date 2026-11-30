@@ -1030,6 +1030,11 @@ function gemInfo(a, b) {
   return out.join('');
 }
 
+// Udziały planu: instrumenty z wpłatami, a te z 0% – jako liczba „bez wpłat”.
+const planItemsText = (p) => {
+  const zero = p.items.filter((i) => !(i.pct > 0)).length;
+  return `${p.items.filter((i) => i.pct > 0).map((i) => `${planItemLabel(i)} ${pctNum(i.pct)}%`).join(' · ')}${zero ? ` · ${zero} ${plural(zero, 'instrument', 'instrumenty', 'instrumentów')} bez wpłat (0%)` : ''}`;
+};
 // Skąd były pieniądze na wpłatę do planu.
 const planSourceText = (a, e) => (e.fromId === a.id ? 'z wolnej gotówki' : !e.fromId || e.fromId === PLAN_EXTERNAL ? 'spoza aplikacji' : `przelew z konta ${accName(e.fromId)}`);
 // Historia wpłat planu (od najnowszej): zmiana źródła na wolną gotówkę i usunięcie wpłaty wpisanej przez pomyłkę.
@@ -1046,12 +1051,16 @@ function planLogList(a, p) {
 const planItemLabel = (i) => (String(i.asset).startsWith(FUND_PREFIX) ? `${i.name || 'fundusz'} (${fundCategoryOf(i.asset)})` : String(i.asset).startsWith(CRYPTO_PREFIX) ? i.name || cryptoIdOf(i.asset) : i.asset);
 function plansInfo(a) {
   const cur = a.currency || 'PLN';
-  return (a.plans ?? [])
+  // Wolna gotówka na koncie z planem (np. składka do PPE zapisana jako przychód): zakup jednostek za nią według planu.
+  const plan = (a.plans ?? []).find((p) => p.items?.some((i) => i.pct > 0));
+  const cash = plan ? freeCash(a) : 0;
+  const cashLine = plan && cash >= 20 ? `<div class="plan-cash small">Wolna gotówka na koncie: <b>${esc(money(cash, cur))}</b> · <button class="link small" data-plan-cashbuy="${esc(`${a.id}|${plan.id}`)}">Kup za nią jednostki według planu</button></div>` : '';
+  return cashLine + (a.plans ?? [])
     .map((p) => {
       const r = p.recurring;
       const rec = r ? ` · co miesiąc ${money(r.amount, cur)} (${r.day}. dnia, najbliższa ${shortDate(r.nextDate)})${r.auto ? '' : ' – z potwierdzeniem'}` : '';
       const total = (p.log ?? []).reduce((s, e) => s + (e.amount || 0), 0);
-      return `<div class="plan-line"><div class="small"><b>📋 ${esc(p.name)}</b>: ${esc(p.items.map((i) => `${planItemLabel(i)} ${pctNum(i.pct)}%`).join(' · '))}${esc(rec)}${total ? `<br><span class="muted">Wpłacono w planie: ${esc(money(total, cur))} (${(p.log ?? []).length} ${plural((p.log ?? []).length, 'wpłata', 'wpłaty', 'wpłat')})</span>` : ''}</div>${planLogList(a, p)}<div class="acc-actions"><button class="btn small primary" data-plan-pay="${esc(`${a.id}|${p.id}`)}">Wpłać do planu</button><button class="btn small ghost" data-plan-edit="${esc(`${a.id}|${p.id}`)}">Edytuj plan</button></div></div>`;
+      return `<div class="plan-line"><div class="small"><b>📋 ${esc(p.name)}</b>: ${esc(planItemsText(p))}${esc(rec)}${total ? `<br><span class="muted">Wpłacono w planie: ${esc(money(total, cur))} (${(p.log ?? []).length} ${plural((p.log ?? []).length, 'wpłata', 'wpłaty', 'wpłat')})</span>` : ''}</div>${planLogList(a, p)}<div class="acc-actions"><button class="btn small primary" data-plan-pay="${esc(`${a.id}|${p.id}`)}">Wpłać do planu</button><button class="btn small ghost" data-plan-edit="${esc(`${a.id}|${p.id}`)}">Edytuj plan</button></div></div>`;
     })
     .join('');
 }
@@ -2322,6 +2331,10 @@ $('#fin-root').addEventListener('click', async (ev) => {
     });
   }
   if (d.planDel) return deletePlanEntryFlow(d.planDel);
+  if (d.planCashbuy) {
+    const [accId, planId] = d.planCashbuy.split('|');
+    return openPlanPay(accId, planId, null, { amount: round2(Math.max(0, freeCash(acc(accId)))), fromId: accId });
+  }
   if (d.planDupOk) {
     const [accId, planId, xId, yId] = d.planDupOk.split('|');
     return undoable('Oznaczono jako dwie różne wpłaty.', () => {
@@ -2931,8 +2944,23 @@ txForm.addEventListener('submit', async (ev) => {
   toast(prev ? `Zapisano zmiany.${docsNote}${gemNote}` : `Dodano ${FIN_TYPES[t.type].toLowerCase()}: ${zl(Math.abs(t.amount))}${freq ? ` (powtarza się: ${FREQS[freq].toLowerCase()})` : ''}.${docsNote}${gemNote}`, gemNote ? 6000 : 3500);
   if (freq && !prev) runRecurring();
   render();
+  if (!prev && !rec) offerPlanBuy(t);
 });
 $('#fd-delete').addEventListener('click', () => deleteTxFlow(txForm.dataset.id));
+
+// Pieniądze, które wpłynęły na konto z planem inwestycyjnym (np. składka do PPE zapisana jako przychód albo przelew
+// na konto maklerskie): propozycja zakupu jednostek według planu – z wolnej gotówki na tym koncie.
+async function offerPlanBuy(t) {
+  const id = t.type === 'przychod' ? t.accountId : t.type === 'przelew' ? t.toAccountId : null;
+  const a = acc(id);
+  const plan = a && !a.gemAccount ? (a.plans ?? []).find((p) => p.items?.some((i) => i.pct > 0)) : null;
+  if (!plan) return;
+  const amount = round2(t.type === 'przelew' ? t.toAmount ?? t.amount : t.accountAmount ?? t.amount);
+  if (!(amount > 0)) return;
+  const body = `<p>Na konto <b>${esc(a.name)}</b> wpłynęło ${esc(money(amount, a.currency))}. Kupić za to jednostki według planu „${esc(plan.name)}” (${esc(planItemsText(plan))})?</p><p class="small muted">Zakup zmniejszy wolną gotówkę na koncie. W następnym kroku zobaczysz podział i ceny jednostek z dnia wpłaty – możesz je poprawić.</p>`;
+  if (!(await confirmAction({ title: 'Kupić jednostki za tę wpłatę?', body, ok: 'Kup według planu', danger: false }))) return;
+  openPlanPay(a.id, plan.id, null, { amount, date: t.date, fromId: a.id });
+}
 
 // Konto: zwykłe (saldo obecne), karta kredytowa (zadłużenie, limit, termin), inwestycyjne (gotówka + aktywa); waluta.
 const ACC = $('#acc-dialog');
@@ -3953,6 +3981,7 @@ function renderPlanEdit() {
   <div class="ln-sec">Instrumenty i udziały (%)</div>
   <div id="pl-items">${d.items.map((i, k) => `<div class="plan-item"><span><b>${esc(planItemLabel(i))}</b> <span class="muted">${esc(String(i.asset).startsWith(FUND_PREFIX) ? '' : i.name ?? '')}</span></span><input data-pl-pct="${k}" inputmode="decimal" value="${esc(fmtInput(i.pct))}" aria-label="Udział ${esc(planItemLabel(i))} w procentach"><button type="button" class="link small danger-text" data-pl-del="${k}">usuń</button></div>`).join('') || '<p class="small muted">Dodaj instrumenty poniżej.</p>'}</div>
   <p class="small"><span id="pl-sum"></span>${d.items.length > 1 ? ' · <button type="button" class="link small" data-pl-even="1">rozłóż po równo</button>' : ''}</p>
+  ${d.items.length > 1 ? '<p class="small muted">Udział 0% – instrument zostaje w planie i na koncie, ale wpłaty na niego nie idą (np. gdy w PPE całą składkę wpłacasz do jednego funduszu).</p>' : ''}
   ${held.length ? `<label class="field">Dodaj z aktywów tego konta<select id="pl-add-held"><option value="">— wybierz —</option>${held.map((l) => `<option value="${esc(l.asset)}">${esc(lotLabel(l))}</option>`).join('')}</select></label>` : ''}
   <div class="row-btns"><button type="button" class="btn small" data-pl-xtb="1">+ Instrument z XTB</button><button type="button" class="btn small" data-pl-fund="1">+ Fundusz ING TFI</button><button type="button" class="btn small" data-pl-crypto="1">+ Kryptowaluta</button></div>
   <div id="pl-crypto" class="ld-fund" hidden><label class="field">Kryptowaluta<select id="plc-coin"></select></label><button type="button" class="btn small primary" data-plc-ok="1">Dodaj kryptowalutę</button></div>
@@ -3987,15 +4016,15 @@ function fillPlanCats() {
   $('#plf-cat').innerHTML = f.cats.map((c) => `<option value="${esc(c)}" ${c === def ? 'selected' : ''}>${esc(c)} – ${esc(fundsData.categories?.[c] ?? '')}</option>`).join('');
 }
 
-async function openPlanPay(accountId, planId, due = null) {
+async function openPlanPay(accountId, planId, due = null, prefill = null) {
   const a = acc(accountId);
   const p = a?.plans?.find((x) => x.id === planId);
   if (!p) return;
   await ensurePlanAssets(p.items);
-  const date = due || today();
+  const date = prefill?.date || due || today();
   // Wpłata cykliczna ma swoje źródło; ręczna – zakup z wolnej gotówki, jeśli jest (np. po przelewie na to konto).
   const recFrom = due ? p.recurring?.fromId : null;
-  planState = { mode: 'pay', accountId, planId, due, date, amount: p.recurring?.amount ?? 0, fromId: recFrom ?? defaultPlanFrom(a), prices: {}, edited: {} };
+  planState = { mode: 'pay', accountId, planId, due, date, amount: prefill?.amount ?? p.recurring?.amount ?? 0, fromId: prefill?.fromId ?? recFrom ?? defaultPlanFrom(a), prices: {}, edited: {} };
   for (const i of p.items) planState.prices[i.asset] = marketPriceAt(MARKET, a, i.asset, date);
   $('#pl-title').textContent = `Wpłata do planu „${p.name}”`;
   $('#pl-delete').hidden = true;
@@ -4015,7 +4044,7 @@ function renderPlanPay() {
   <div class="two"><label class="field">Kwota wpłaty (${esc(curLabel(cur))})<input id="pp-amount" inputmode="decimal" value="${esc(fmtInput(s.amount))}" placeholder="np. 1000"></label><label class="field">Data<input type="date" id="pp-date" value="${esc(s.date)}"></label></div>
   <label class="field">Skąd pieniądze<select id="pp-from">${planFromOptions(a, s.fromId)}</select></label>
   <p id="pp-hint" class="small" hidden></p>
-  <div class="sched-wrap"><table class="sched pp-tbl"><thead><tr><th>Instrument</th><th>Kwota</th><th>Cena</th><th>Jednostki</th></tr></thead><tbody>${p.items.map((i) => `<tr><td>${esc(planItemLabel(i))}<br><span class="muted">${esc(pctNum(i.pct))}%</span></td><td data-pp-amt="${esc(i.asset)}"></td><td><input data-pp-price="${esc(i.asset)}" inputmode="decimal" value="${esc(fmtInput(s.prices[i.asset]))}" placeholder="cena"><br><span class="muted">${esc(curLabel(i.currency))}</span></td><td data-pp-qty="${esc(i.asset)}"></td></tr>`).join('')}</tbody></table></div>
+  <div class="sched-wrap"><table class="sched pp-tbl"><thead><tr><th>Instrument</th><th>Kwota</th><th>Cena</th><th>Jednostki</th></tr></thead><tbody>${p.items.map((i) => !(i.pct > 0) ? `<tr class="muted"><td>${esc(planItemLabel(i))}<br><span>0%</span></td><td colspan="3">bez wpłaty – jednostki zostają bez zmian</td></tr>` : `<tr><td>${esc(planItemLabel(i))}<br><span class="muted">${esc(pctNum(i.pct))}%</span></td><td data-pp-amt="${esc(i.asset)}"></td><td><input data-pp-price="${esc(i.asset)}" inputmode="decimal" value="${esc(fmtInput(s.prices[i.asset]))}" placeholder="cena"><br><span class="muted">${esc(curLabel(i.currency))}</span></td><td data-pp-qty="${esc(i.asset)}"></td></tr>`).join('')}</tbody></table></div>
   <p class="small muted">Ceny z dnia wpłaty: dla funduszy ING TFI i akcji z GPW – z notowań, dla ETF-ów z Xetry czy Londynu – szacunek według indeksu od ostatniego kursu, który wpisałeś. Popraw je według potwierdzenia z XTB albo ING, jeśli się różnią.</p>`;
   updatePlanPay();
 }
