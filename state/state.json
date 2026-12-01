@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "lastRun": "2026-11-30T16:47:39.832Z",
-  "lastSuccess": "2026-11-30T16:47:39.832Z",
+  "lastRun": "2026-12-01T08:32:03.142Z",
+  "lastSuccess": "2026-12-01T08:32:03.142Z",
   "lastError": null,
   "official": {
-    "forMonth": "2026-11",
+    "forMonth": "2026-12",
     "asset": "EXUS",
     "ticker": "EXUS.DE"
   },
   "previewNotified": {
-    "forMonth": "2026-11",
+    "forMonth": "2026-12",
     "asset": "EXUS"
   },
   "lastDigest": "2026-11-30",
@@ -17,7 +17,9 @@
   "ai": null,
   "marketAi": null,
   "taxAi": null,
-  "remindersSent": [],
+  "remindersSent": [
+    "2026-12-01"
+  ],
   "taxSeen": [
     "https://news.google.com/rss/articles/CBMiogJBVV95cUxPN3k1OGRqM0tCQkg2Y2JEcWRnOGRVZ2tFNVI4SGJ3U2dPSUJqRHBVWk9NUHo3allXSHE1dVFOTXJ3dUY0dy05WWlIcEphREl4T1Bra3NqSjV2eFF1VmEwakZZemhpV3Q5dzU3WVlybW5OQXlkQ3pfS1pad2EwUVd4S3dCSlVnZDJ0YnlubkFzbVoweDJsYnhPTDdFazg4NVBDQ0lZOTlSZmROLTdqSUcxNW9sZ1k3X0hRX000RmZuT2ZUV1hYbVoxWTg4Y091bkM4ZFo3MGQxbGpTNVpuNnczLWxVMmFjTUdTN2h6UFM3TG5EVHBKRjV5d0ZaT2J1SVNQTkhmR3hYMkswZU9ZU0p5Um95bG4xWlZ2UF82MWE2Mk5pZw?oc=5",
     "https://news.google.com/rss/articles/CBMijAFBVV95cUxQSldqcWpJeXlnUy05MUFTaEZmQmhMTThnMzV4RHRrN0lxY3RYVE43ZG9UZ0JKRGQ2RFg5Vk5QNVBSY014a25JMTdkbE50TEJPOUJDaWFINmdrQTFoZ3NObDFHTWRzZU5WaXhsUGl4ekg1MWRqMi1va25FRDhTeXNYX1pmNUdlRno5aGFSbg?oc=5",
