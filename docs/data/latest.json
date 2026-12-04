@@ -1,6 +1,6 @@
 {
  "signals": {
-  "generatedAt": "2026-12-03T08:38:16.210Z",
+  "generatedAt": "2026-12-04T14:45:46.008Z",
   "rules": {
    "variant": "klasyczny",
    "equities": [
@@ -50,14 +50,14 @@
    "changed": false
   },
   "preview": {
-   "asOf": "2026-12-02",
+   "asOf": "2026-12-03",
    "returns": {
-    "US": 0.09579732460191215,
-    "EXUS": 0.1174429534348671,
-    "TBILLS": 0.03653388079360531,
-    "BONDS": -0.010172819648714304,
-    "DEVX": 0.10842667621618807,
-    "EM": 0.11765121157812053
+    "US": 0.09248884698991677,
+    "EXUS": 0.11647381844132254,
+    "TBILLS": 0.03664739871059197,
+    "BONDS": -0.011838840310020582,
+    "DEVX": 0.10413399436968507,
+    "EM": 0.12750200344764684
    },
    "decision": {
     "asset": "EXUS",
@@ -68,8 +68,8 @@
      "US"
     ],
     "absAsset": "US",
-    "excess": 0.05926344380830684,
-    "relativeMargin": 0.021645628832954955,
+    "excess": 0.0558414482793248,
+    "relativeMargin": 0.023984971451405768,
     "safeMargin": null,
     "nearTie": false,
     "bufferApplied": false
@@ -692,7 +692,7 @@
   ],
   "switchesInHistory": 5,
   "nextDecisionDate": "2026-12-31",
-  "lastDataDate": "2026-12-02",
+  "lastDataDate": "2026-12-03",
   "warnings": []
  },
  "explanation": {
@@ -716,7 +716,7 @@
    "level": "słaby"
   },
   "stabilityText": "Stabilność sygnału: słaby (do zmiany sygnału brakuje 1,7 pp).",
-  "previewNote": "Wstępny sygnał na dziś (dane do 2 grudnia 2026) potwierdza EXUS.DE.",
+  "previewNote": "Wstępny sygnał na dziś (dane do 3 grudnia 2026) potwierdza EXUS.DE.",
   "currency": [
    {
     "key": "IKE",
@@ -762,23 +762,23 @@
    {
     "id": "VIXCLS",
     "name": "VIX – „indeks strachu”",
-    "date": "2026-12-01",
-    "value": "19,3",
+    "date": "2026-12-03",
+    "value": "18,5",
     "tier": 1,
     "comment": "umiarkowana nerwowość"
    },
    {
     "id": "BAMLH0A0HYM2",
     "name": "Spread obligacji śmieciowych (USA)",
-    "date": "2026-12-01",
-    "value": "3,51 pp",
-    "tier": 1,
-    "comment": "umiarkowany stres"
+    "date": "2026-12-02",
+    "value": "3,48 pp",
+    "tier": 0,
+    "comment": "niski stres kredytowy"
    },
    {
     "id": "T10Y3M",
     "name": "Krzywa rentowności USA (10L − 3M)",
-    "date": "2026-12-02",
+    "date": "2026-12-03",
     "value": "0,74 pp",
     "tier": 0,
     "comment": "normalna"
@@ -786,10 +786,10 @@
    {
     "id": "USEPUINDXD",
     "name": "Niepewność polityki gospodarczej USA (EPU)",
-    "date": "2026-11-29",
-    "value": "285",
-    "tier": 1,
-    "comment": "podwyższona (percentyl 74 z 5 lat, średnia 30 dni)"
+    "date": "2026-12-03",
+    "value": "493",
+    "tier": 3,
+    "comment": "skrajnie wysoka (percentyl 97 z 5 lat, średnia 30 dni)"
    },
    {
     "id": "DTWEXBGS",
@@ -809,66 +809,150 @@
    }
   ],
   "usdpln": {
-   "date": "2026-12-02",
-   "rate": 4.0808,
-   "change12m": 0.11424202708606379
+   "date": "2026-12-04",
+   "rate": 4.1175,
+   "change12m": 0.12771143733567047
   },
-  "stress": 0,
-  "summary": "Wskaźniki ryzyka w normie.",
+  "stress": 1,
+  "summary": "Jeden wskaźnik ryzyka podwyższony – warto obserwować.",
   "errors": []
  },
  "news": {
-  "fetched": 433,
+  "fetched": 391,
   "items": [
    {
-    "title": "Zwrot na rynku ropy. USA biją na alarm. Wojna na Ukrainie rozleje się na państwa NATO? „Sytuacja staje się bardzo, bardzo niebezpieczna” - FXMAG",
-    "link": "https://news.google.com/rss/articles/CBMisgJBVV95cUxOY0MtS08xVkNIUkJ3bTRfRVFKd2k3WEwzQzA0SVBwVmpLUkdwZEhWN0FkX1R3OE1VeFdMQUVmVzhJck10VUF1WW51Z1JDWGN6SmZYT3BCT3JvUVpZNEJ5VnNfdUtTSURkcjZYZlJqaUx3cFVNZVpiREpwZHI2ekdQTjdBN1M2SHFXb1hWRmlPUDFDYk5KREtaYXI0My1CUXN0VFk2cERfcTRyTEJob3J0cno0c1N5U0FVXzlHek9WaFczSWZEY3k5XzY0NWU1eFEtTFN5Qzdia3J2U1lTRW1RTWxfQXdNSjRfbnVBcTRMSlVqZzU5eFRpTmlvaHlMcEpQbWg2VmJFN2tMUzFZMEhZVnZjc0RONVFuU1plV2FtRHlERlJva2VkVmVxRHJGelBXbGc?oc=5",
-    "date": "2026-12-02T11:23:00.000Z",
-    "summary": "Zwrot na rynku ropy. USA biją na alarm. Wojna na Ukrainie rozleje się na państwa NATO? „Sytuacja staje się bardzo, bardzo niebezpieczna” FXMAG",
-    "source": "Google News PL",
+    "title": "Inflacja w 2027 r. w ryzach celu NBP pod warunkiem działań osłonowych",
+    "link": "https://www.parkiet.com/gospodarka-krajowa/art45586881-inflacja-w-2027-r-w-ryzach-celu-nbp-pod-warunkiem-dzialan-oslonowych",
+    "date": "2026-12-03T21:13:00.000Z",
+    "summary": "Jastrząb krąży i obserwuje, ale trudno powiedzieć czy wyniknie z tego atak – mówił w czwartek prezes NBP. Perspektywy inflacji w przyszłym roku zależą m.in. od przedłużenia programu Ceny Paliwa Niżej, ważne będzie też zachowanie złotego, rzutujące na ceny towarów z importu, m.in. surowców energetycz",
+    "source": "Parkiet",
     "regions": [
-     "USA",
-     "Rosja/Ukraina"
+     "Polska"
     ],
     "themes": [
      "Konflikty i wojny",
-     "Energia i surowce"
+     "Banki centralne i stopy",
+     "Energia i surowce",
+     "Inflacja i recesja"
     ],
     "relevant": true,
-    "score": 9
+    "score": 12
    },
    {
-    "title": "Gigantyczny rachunek dla Orlenu. Koncern sam sfinansuje zamrożenie cen gazu w 2027 r.",
-    "link": "https://www.bankier.pl/wiadomosc/Nowa-danine-gazowa-bedzie-placic-jedynie-Orlen-Wojnarowski-9238734.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
-    "date": "2026-12-02T10:48:00.000Z",
-    "summary": "Nową daninę gazową, która ma pokryć koszty mechanizmu ceny maksymalnej gazu w przyszłym roku, będzie płacić jeden podmiot i będzie to Orlen - poinformował na posiedzeniu komisji sejmowej wiceminister energii Konrad Wojnarowski. Jak wynika z procedowanego w Sejmie projektu, danina ta ma wynieść ok. 6",
-    "source": "Bankier.pl",
-    "regions": [],
-    "themes": [
-     "Konflikty i wojny",
-     "Wybory i polityka",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 9
-   },
-   {
-    "title": "Warren Buffett nie żyje, afera wokół Nvidii, ropa drożeje i ostatnia decyzja RPP w roku. PB BRIEF",
-    "link": "https://www.pb.pl/warren-buffett-nie-zyje-afera-wokol-nvidii-ropa-drozeje-i-ostatnia-decyzja-rpp-w-roku-pb-brief-1271461",
-    "date": "2026-12-02T07:10:24.000Z",
-    "summary": "Warren Buffett, legendarny amerykański inwestor, zmarł w wieku 96 lat. Amerykańskie władze rozszerzają dochodzenie dotyczące Nvidii, Brazylia może wyłamać się ze wspólnej polityki handlowej Mercosuru, a napięcia w cieśninie Ormuz windują ceny ropy naftowej. W Polsce czekamy na ostatnią w 2026 r. dec",
+    "title": "Prezes NBP pokazał niższą prognozę inflacji na 2027 r. Decyzje o podwyżce stóp wiszą na włosku",
+    "link": "https://www.pb.pl/prezes-nbp-pokazal-nizsza-prognoze-inflacji-na-2027-r-decyzje-o-podwyzce-stop-wisza-na-wlosku-1271624",
+    "date": "2026-12-03T19:10:00.000Z",
+    "summary": "Jeżeli rząd będzie dopłacał do cen paliw, to inflacja nie przekroczy górnego pasma celu inflacyjnego – wynika z prognoz pokazanych przez Adama Glapińskiego. Wtedy stopy w Polsce mogą pozostać bez zmian.",
     "source": "Puls Biznesu",
     "regions": [
-     "USA",
-     "Rynki wschodzące",
      "Polska"
     ],
     "themes": [
      "Banki centralne i stopy",
-     "Energia i surowce"
+     "Wybory i polityka",
+     "Energia i surowce",
+     "Inflacja i recesja"
     ],
     "relevant": true,
-    "score": 9
+    "score": 11
+   },
+   {
+    "title": "Fort Trump za 35 mld zł. Giganci technologiczni alarmują, bitcoin traci, a Trump zmienia G20. PB BRIEF",
+    "link": "https://www.pb.pl/fort-trump-za-35-mld-zl-giganci-technologiczni-alarmuja-bitcoin-traci-a-trump-zmienia-g20-pb-brief-1271637",
+    "date": "2026-12-04T07:31:00.000Z",
+    "summary": "Stała obecność amerykańskich wojsk w Polsce może kosztować co najmniej 35 mld zł. Giganci technologiczni apelują o pilną modernizację zabezpieczeń cyfrowych, a inwestorzy wyprzedają kryptowaluty. W piątkowym PB Brief również o przyszłości G20, sytuacji na Ukrainie, miliardowych inwestycjach KGHM i p",
+    "source": "Puls Biznesu",
+    "regions": [
+     "USA",
+     "Polska",
+     "Rosja/Ukraina"
+    ],
+    "themes": [
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "Podatkowe weto, wygrywający Chińczycy i drożejący prąd. A banki liczą zyski. PB BILANS",
+    "link": "https://www.pb.pl/podatkowe-weto-wygrywajacy-chinczycy-i-drozejacy-prad-a-banki-licza-zyski-pb-bilans-1271710",
+    "date": "2026-12-04T15:14:00.000Z",
+    "summary": "Prezydent Karol Nawrocki zawetował rządowe zmiany w podatkach. Czy argumenty, jakich użył, mają sens? Polska i cała Europa notują ogromny deficyt w handlu z Chinami – jak bronić się przed naporem chińskich produktów? To najważniejsze tematy nowego odcinka.",
+    "source": "Puls Biznesu",
+    "regions": [
+     "Europa",
+     "Azja",
+     "Polska"
+    ],
+    "themes": [
+     "Wybory i polityka"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "Jobs market hits the brakes with 6,000 drop in November, clouding the picture for the Fed",
+    "link": "https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html",
+    "date": "2026-12-04T14:39:57.000Z",
+    "summary": "Nonfarm payrolls were expected to grow by 86,000 in November while the unemployment rate held at 4.1%, according to the Dow Jones consensus.",
+    "source": "CNBC",
+    "regions": [
+     "USA"
+    ],
+    "themes": [
+     "Banki centralne i stopy",
+     "Inflacja i recesja"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "Sen. Kevin Cramer says Nvidia CEO Jensen Huang is ‘too cozy’ with China",
+    "link": "https://www.cnbc.com/2026/12/04/kevin-cramer-jensen-huang-china-chip-risks.html",
+    "date": "2026-12-04T13:39:52.000Z",
+    "summary": "Sen. Kevin Cramer told CNBC that Nvidia CEO Jensen Huang downplayed the risks of doing business with China, as lawmakers scrutinize U.S. chip export controls.",
+    "source": "CNBC",
+    "regions": [
+     "USA",
+     "Azja"
+    ],
+    "themes": [
+     "Sankcje i cła"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "Ceny surowców energetycznych największym źródłem niepewności dla prognoz inflacji",
+    "link": "https://www.parkiet.com/gospodarka-krajowa/art45586901-ceny-surowcow-energetycznych-najwiekszym-zrodlem-niepewnosci-dla-prognoz-inflacji",
+    "date": "2026-12-03T21:10:00.000Z",
+    "summary": "W scenariuszu bazowym zakładam, że średnioroczna inflacja konsumencka wyniesie w 2027 r. 3 proc., czyli ukształtuje się w przedziale odchyleń od celu NBP.",
+    "source": "Parkiet",
+    "regions": [
+     "Polska"
+    ],
+    "themes": [
+     "Banki centralne i stopy",
+     "Inflacja i recesja"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "Przyszłość giełdowej spółki zależy od egipskiego partnera. „Afryka bardziej stabilna od Europy”",
+    "link": "https://www.pb.pl/przyszlosc-gieldowej-spolki-zalezy-od-egipskiego-partnera-afryka-bardziej-stabilna-od-europy-1271622",
+    "date": "2026-12-03T18:43:00.000Z",
+    "summary": "Na Ukrainie wojna, a finansowanie rolnictwa w UE to spora niewiadoma. Feerum, giełdowy producent elewatorów zbożowych, nie bardzo może ufać swoim tradycyjnym rynkom. Mocno stawia więc na Afrykę. Partner został wytypowany. „Od tego, jak ułoży się współpraca, bardzo dużo zależy” - mówi zarządzający Va",
+    "source": "Puls Biznesu",
+    "regions": [
+     "Europa",
+     "Rosja/Ukraina"
+    ],
+    "themes": [
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 7
    },
    {
     "title": "Petrol prices fall 16p in November in biggest monthly drop on record",
@@ -887,79 +971,91 @@
     "score": 7
    },
    {
-    "title": "Italy’s Salvini calls Islam the country’s ‘number one problem’",
-    "link": "https://www.aljazeera.com/news/2026/12/3/italys-salvini-calls-islamic-hatred-the-countrys-number-one-problem?traffic_source=rss",
-    "date": "2026-12-03T03:05:08.000Z",
-    "summary": "The deputy prime minister attacks Islam as he rallies young League supporters ahead of next year's elections.",
-    "source": "Al Jazeera",
+    "title": "Cena złota i srebra odporna na konflikt USA-Iran! Czy to już koniec wystrzałów XAU/USD i XAG/USD? - FXMAG",
+    "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPMHRHQzFEYXpna3Y4YXFaU2RPTzFxZFZvekJDWExfUXlvMXlZdTNoSGdTRnNkd3R0MmRhZFlFQ3dfYUYydEFSVjN5YnZLXzJLOFhLQVdDbVp6MHFOLV9leldUTHdUb0U4T20xUkgxVEg2N3BqRTdwazZGeTgyNVBySWN5XzdQVkdON1JmbjZIenZYOTJBYi1YYkd2YlJYdk1hZjJSaWVhbnlteWcyYzRaSGJIZVUxcUcybko0bDNPbw?oc=5",
+    "date": "2026-12-02T22:39:40.000Z",
+    "summary": "Cena złota i srebra odporna na konflikt USA-Iran! Czy to już koniec wystrzałów XAU/USD i XAG/USD? FXMAG",
+    "source": "Google News PL",
+    "regions": [
+     "USA",
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "Bond yields are flashing the warning that preceded the 2008 crash and Japan’s real-estate bust, says Bank of America strategist",
+    "link": "https://www.marketwatch.com/story/what-the-swarm-of-interest-rate-hikes-gathering-on-the-horizon-means-for-the-stock-market-right-now-27d9ca68?mod=mw_rss_topstories",
+    "date": "2026-12-04T13:31:00.000Z",
+    "summary": "Michael Hartnett wants to see the Fed’s tightening cycle completed and positioning flushed out completely before pivoting to a bullish, pro-cyclical portfolio toward the end of the first half of the 2027.",
+    "source": "MarketWatch",
+    "regions": [
+     "USA",
+     "Azja"
+    ],
+    "themes": [
+     "Banki centralne i stopy"
+    ],
+    "relevant": true,
+    "score": 6
+   },
+   {
+    "title": "OECD upgrades UK growth outlook but says inflation risks remain",
+    "link": "https://www.bbc.co.uk/news/articles/ckj05n9p4v3mo?at_medium=RSS&at_campaign=rss",
+    "date": "2026-12-04T12:17:21.000Z",
+    "summary": "The research organisation says higher energy costs and weather volatility could undermine growth next year.",
+    "source": "BBC Business",
     "regions": [
      "Europa"
     ],
     "themes": [
-     "Konflikty i wojny",
-     "Wybory i polityka",
+     "Energia i surowce",
+     "Inflacja i recesja",
      "Nastroje na giełdach"
     ],
     "relevant": true,
-    "score": 7
+    "score": 6
    },
    {
-    "title": "Spór handlowy UE z USA trwa. Jest ważna deklaracja ws. limitu ceł - wnp.pl",
-    "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOSlVFdURacjhEX1NBaGZyeWdjZEh4cjF0UWhHaVlfNDJxQ2p1WjdFYVVtak5MbzBBVFh3VUxQcndINldQMko0N0dyclotWGFkUG4zSGV0MWZhVVpWZFdXZDR4bFJ6QVE3cVVRQlJ4d0w2S2pObTgxTFBpZV9YeXJNbzktem5IMDVlX0dSMlYyMGFoaG1HOXkzMEZhRGIzLS12YWo0?oc=5",
-    "date": "2026-11-30T17:37:00.000Z",
-    "summary": "Spór handlowy UE z USA trwa. Jest ważna deklaracja ws. limitu ceł wnp.pl",
-    "source": "Google News PL",
-    "regions": [
-     "USA",
-     "Europa"
-    ],
+    "title": "Dla perspektyw inflacji w 2027 r. kluczowe będą decyzje dotyczące cen energii elektrycznej i CPN",
+    "link": "https://www.parkiet.com/gospodarka-krajowa/art45586911-dla-perspektyw-inflacji-w-2027-r-kluczowe-beda-decyzje-dotyczace-cen-energii-elektrycznej-i-cpn",
+    "date": "2026-12-03T21:16:04.000Z",
+    "summary": "Jeśli chodzi o perspektywy na kolejny rok, bardzo dużo zależy od decyzji administracyjnych dotyczących cen paliw i energii.",
+    "source": "Parkiet",
+    "regions": [],
     "themes": [
-     "Sankcje i cła"
+     "Energia i surowce",
+     "Inflacja i recesja"
     ],
     "relevant": true,
-    "score": 7
+    "score": 6
    },
    {
-    "title": "Christine Lagarde: Hearing of the Committee on Economic and Monetary Affairs of the European Parliament",
-    "link": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261130~d2ee564cfe.en.html",
-    "date": "2026-11-30T14:30:00.000Z",
-    "summary": "",
-    "source": "EBC",
-    "regions": [
-     "Europa"
-    ],
+    "title": "Ceny gazu w 2027 roku będą zamrożone. Oto szczegóły",
+    "link": "https://www.pb.pl/ceny-gazu-w-2027-roku-beda-zamrozone-oto-szczegoly-1271626",
+    "date": "2026-12-03T19:30:00.000Z",
+    "summary": "Sejm uchwalił w czwartek ustawę, która zamraża ceny gazu ziemnego dla odbiorców chronionych, w tym gospodarstw domowych, na poziomie 197,29 zł/MWh w 2027 r., czyli takim jak w 2026 r.",
+    "source": "Puls Biznesu",
+    "regions": [],
     "themes": [
-     "Banki centralne i stopy",
-     "Wybory i polityka"
+     "Wybory i polityka",
+     "Energia i surowce"
     ],
     "relevant": true,
-    "score": 7
+    "score": 6
    },
    {
-    "title": "UE: Wiceminister Baranowski: zapowiadane przez USA nowe cła nie naruszają umowy handlowej z Unią - WNP.PL",
-    "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPNEZlcUJhRkdoa0NqNzJfOV9OTTkxY0xZU1Z6X0l6aTItV2JBczJZek5yQTlYOVlOS25pTlRMNzRsSHNsd0JJanhUOWxXbjh6WGpzWXpJcE96eTdXekluX2hxUHRuS05mVG9fcEVGRWFuc3Y3bGdkUXp1WnJyMGxrTGJJY1F4VGZKU2VvZkp0UVNicjRaMVFwNHJRY3E1dkxyb1JacU1zaDJNS183ZWV4MlZtTl80Q01vUTZnUVVXcW9fSHRHeXVSbTNsdFk?oc=5",
-    "date": "2026-11-30T09:41:00.000Z",
-    "summary": "UE: Wiceminister Baranowski: zapowiadane przez USA nowe cła nie naruszają umowy handlowej z Unią WNP.PL",
-    "source": "Google News PL",
-    "regions": [
-     "USA",
-     "Europa"
-    ],
-    "themes": [
-     "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Ceny gazu w Europie spadają pomimo niskich jego zapasów",
-    "link": "https://www.bankier.pl/wiadomosc/Ceny-gazu-w-Europie-spadaja-pomimo-niskich-jego-zapasow-9239284.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
-    "date": "2026-12-03T08:08:00.000Z",
-    "summary": "Ceny gazu w Europie spadają w czwartek pomimo niskich zapasów tego paliwa. Duże dostawy gazu z Norwegii i rosnący import skroplonego gazu LNG z USA pomagają złagodzić presję na rynku - informują maklerzy.",
+    "title": "Ukraina/ Ekspert: Od 2022 r. dostawy paliw od polskiego Orlenu wzrosły 3,5-krotnie",
+    "link": "https://www.bankier.pl/wiadomosc/Ukraina-Ekspert-Od-2022-r-dostawy-paliw-od-polskiego-Orlenu-wzrosly-3-5-krotnie-9239673.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
+    "date": "2026-12-03T15:24:00.000Z",
+    "summary": "Polski Orlen zwiększył dostawy paliw do Ukrainy 3,5-krotnie od 2022 r. i jest obecnie największym dostawcą na ukraińskim rynku – powiedział PAP ekspert rynku paliw Serhij Kujun. Według niego w tym roku na Orlen przypadło 30 proc. ukraińskiego importu benzyny, oleju napędowego i gazu skroplonego.",
     "source": "Bankier.pl",
     "regions": [
-     "USA",
-     "Europa"
+     "Polska",
+     "Rosja/Ukraina"
     ],
     "themes": [
      "Energia i surowce"
@@ -968,33 +1064,33 @@
     "score": 6
    },
    {
-    "title": "U.S. lawmakers set to vote on shutting Chinese automakers out of American market",
-    "link": "https://www.cnbc.com/2026/12/03/china-automakers-byd-car-ban-congress-.html",
-    "date": "2026-12-03T05:47:02.000Z",
-    "summary": "The bill, if enacted, would bar Chinese automakers from entering the world's second-largest auto market, as tensions with Beijing rise.",
-    "source": "CNBC",
+    "title": "Premierzy Polski i Czech o współpracy w zakresie bezpieczeństwa, cenach energii i strategii na negocjacje ws. budżetu UE (opis)",
+    "link": "https://www.bankier.pl/wiadomosc/Premierzy-Polski-i-Czech-o-wspolpracy-w-zakresie-bezpieczenstwa-cenach-energii-i-strategii-na-negocjacje-ws-budzetu-UE-opis-9239659.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
+    "date": "2026-12-03T15:08:00.000Z",
+    "summary": "Premierzy Polski i Czech Donald Tusk i Andrej Babisz rozmawiali w czwartek w Warszawie o współpracy gospodarczej, bezpieczeństwie, cenach energii i wspólnej strategii na negocjacje ws. budżetu UE.",
+    "source": "Bankier.pl",
     "regions": [
-     "USA",
-     "Azja"
+     "Europa",
+     "Polska"
     ],
     "themes": [
-     "Wybory i polityka"
+     "Energia i surowce"
     ],
     "relevant": true,
     "score": 6
    },
    {
-    "title": "Salesforce’s stock sinks as earnings stoke Wall Street’s fears about AI growth",
-    "link": "https://www.marketwatch.com/story/salesforces-stock-sinks-as-earnings-stoke-wall-streets-fears-about-ai-growth-a0e1d438?mod=mw_rss_topstories",
-    "date": "2026-12-03T01:05:00.000Z",
-    "summary": "Salesforce beat earnings and revenue estimates but projected a fourth-quarter slowdown as acquisition tailwinds fade.",
-    "source": "MarketWatch",
+    "title": "DZIEŃ NA GPW: Nastroje na giełdzie pogorszyły się wraz z silną przeceną kryptowalut",
+    "link": "https://www.bankier.pl/wiadomosc/DZIEN-NA-GPW-Nastroje-na-gieldzie-pogorszyly-sie-wraz-z-silna-przecena-kryptowalut-9239651.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
+    "date": "2026-12-03T15:02:00.000Z",
+    "summary": "W czwartek po południu na warszawskim parkiecie dominują negatywne nastroje, podobnie jak na innych rynkach w Europie. Najsłabszym segmentem są banki, a WIG Energia zawrócił z rekordowych poziomów. Zdaniem analityków, spadki są efektem silnej przeceny kryptowalut, a inwestorzy obawiają się o bezpiec",
+    "source": "Bankier.pl",
     "regions": [
-     "USA"
+     "Europa",
+     "Polska"
     ],
     "themes": [
-     "Inflacja i recesja",
-     "Spółki i wyniki"
+     "Energia i surowce"
     ],
     "relevant": true,
     "score": 6
@@ -1015,118 +1111,11 @@
     "score": 6
    },
    {
-    "title": "Miliony forintów za zdjęcie sankcji z prawej ręki Orbana. Nowy rząd w Budapeszcie ujawnia faktury MSZ",
-    "link": "https://www.bankier.pl/wiadomosc/Miliony-forintow-za-zdjecie-sankcji-z-prawej-reki-Orbana-Nowy-rzad-w-Budapeszcie-ujawnia-faktury-MSZ-9239091.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
-    "date": "2026-12-02T17:20:00.000Z",
-    "summary": "Ministerstwo spraw zagranicznych Węgier w czasach rządów byłego premiera Viktora Orbana zapłaciło z publicznych środków 53 mln forintów (144 tys. euro) za usunięcie jego współpracownika Antala Rogana z listy sankcyjnej USA - przekazał w środę sekretarz stanu w MSZ Gyorgy Velkey.",
-    "source": "Bankier.pl",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Sankcje i cła",
-     "Wybory i polityka"
-    ],
-    "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "Portugalski koncern energetyczny ​​planuje rozwój w Europie. Polska wśród kluczowych rynków",
-    "link": "https://www.pb.pl/portugalski-koncern-energetyczny-planuje-rozwoj-w-europie-wsrod-kluczowych-rynkow-polska-i-wlochy-1271501",
-    "date": "2026-12-02T16:13:08.000Z",
-    "summary": "Pedro Vinagre, prezes EDP na Europę, z wyłączeniem Półwyspu Iberyjskiego, że największy portugalski koncern energetyczny zamierza rozszerzyć swoją działalność w sektorze energii odnawialnej na kontynencie. Wśród kluczowych rynków wzrostu wskazał m.in. Polskę i Włochy, donosi Bloomberg.",
-    "source": "Puls Biznesu",
-    "regions": [
-     "Europa",
-     "Polska"
-    ],
-    "themes": [
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "Argentina greenlights $24 billion gas export project as Iran war shakes markets - The Independent",
-    "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOMDh1eGVWU3JLNnZTMzFheWpCcllGdmxjZTBnTEdUeTBSM3pKX1RYQkdTOTIxYVFrVzZxYWFxYi1xTEhQS2lULThZMmRaSDdMQWEwRmQ2VnpqWXRPZ2dzWWhfSUVucnpDNkVnYU9oZGk4Ti1WbU9tdmdodUtFRlNEdEpTcUFWLTluYkZ6RXI0djhRNFls?oc=5",
-    "date": "2026-12-01T00:42:00.000Z",
-    "summary": "Argentina greenlights $24 billion gas export project as Iran war shakes markets The Independent",
-    "source": "Google News",
-    "regions": [
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "Asian markets shrug off Trump’s tariff threats, even as Vietnam and others rush to negotiate U.S. deals - Fortune",
-    "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9NZ0NadVhTQXNFbXdEU0pUdFRGRF9xUnJ0ZXA1ZENXSWs1X2hIaUFlSEpUcWlmVDh4NDFoOWhmMURXbkI1QTJPMUpWYk9pRXJNc3dWdHpSVTNlUk5YZDJxZkIyRmpsSjI5UUtxWVNLazNaX2I1T28zYk4wWkI?oc=5",
-    "date": "2026-11-30T10:20:00.000Z",
-    "summary": "Asian markets shrug off Trump’s tariff threats, even as Vietnam and others rush to negotiate U.S. deals Fortune",
-    "source": "Google News",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "Administracja Trumpa nie zaprosiła szefów MFW i Banku Światowego na szczyt G20",
-    "link": "https://www.pb.pl/administracja-trumpa-nie-zaprosila-szefow-mfw-i-banku-swiatowego-na-szczyt-g20-1271526",
-    "date": "2026-12-03T07:47:44.000Z",
-    "summary": "Prezydent Donald Trump zaprosił do udziału w szczycie G20, który odbędzie się 14-15 grudnia w Miami, prezydenta Azerbejdżanu, Ilhama Alijewa. Na liście zaproszonych nie ma natomiast szefów Międzynarodowego Funduszu Walutowego (MFW) oraz Banku Światowego, zwraca uwagę Bloomberg.",
-    "source": "Puls Biznesu",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Wybory i polityka"
-    ],
-    "relevant": true,
-    "score": 5
-   },
-   {
-    "title": "Energa rozpoczyna współpracę z siecią Dino",
-    "link": "https://www.bankier.pl/wiadomosc/Energa-rozpoczyna-wspolprace-z-siecia-Dino-9239289.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
-    "date": "2026-12-03T07:00:00.000Z",
-    "summary": "Energa Obrót i sieć sklepów DINO POLSKA S.A. zaczynają współpracę. Umowa na sprzedaż energii elektrycznej dla ponad 3,4 tys. sklepów w całym kraju, która została właśnie podpisana, obejmie także markety...",
-    "source": "Bankier.pl",
-    "regions": [
-     "Polska"
-    ],
-    "themes": [
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 5
-   },
-   {
-    "title": "Obligacje pozostają atrakcyjne",
-    "link": "https://www.parkiet.com/komentarze/art45580091-obligacje-pozostaja-atrakcyjne",
-    "date": "2026-12-03T04:02:00.000Z",
-    "summary": "Rentowność amerykańskich dziesięciolatek ponownie przekroczyła 5 proc., a ceny ropy Brent zbliżają się do 96 dolarów za baryłkę.",
-    "source": "Parkiet",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 5
-   },
-   {
-    "title": "USA/ Na Wall Street w środę przewaga spadków, ale DJI kontynuował wzrosty",
-    "link": "https://www.bankier.pl/wiadomosc/USA-Na-Wall-Street-w-srode-przewaga-spadkow-ale-DJI-kontynuowal-wzrosty-9239179.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
-    "date": "2026-12-02T21:42:00.000Z",
-    "summary": "Środowa sesja na Wall Street zakończyła się przewagą spadków wśród głównych indeksów, ale Dow Jones kontynuował wzrosty, notując najdłuższą serię zwyżkowych dni od maja 2025 roku. Inwestorzy czekają na przyszłotygodniowe posiedzenie Fed i analizują najnowsze dane makro z amerykańskiej gospodarki.",
-    "source": "Bankier.pl",
+    "title": "Surprise 6,000 fall in US jobs in November ahead of Fed rate decision",
+    "link": "https://www.bbc.co.uk/news/articles/c5y4jgzp8n3mo?at_medium=RSS&at_campaign=rss",
+    "date": "2026-12-04T14:22:07.000Z",
+    "summary": "Economists had expected the economy to add 90,000 in the month.",
+    "source": "BBC Business",
     "regions": [
      "USA"
     ],
@@ -1135,26 +1124,41 @@
     ],
     "relevant": true,
     "score": 5
+   },
+   {
+    "title": "Kiepski raport z amerykańskiego rynku pracy",
+    "link": "https://www.parkiet.com/gospodarka-swiatowa/art45590321-kiepski-raport-z-amerykanskiego-rynku-pracy",
+    "date": "2026-12-04T14:13:37.000Z",
+    "summary": "Liczba nowych etatów w USA niespodziewanie spadła w listopadzie, choć spodziewano się dużego wzrostu. Jednocześnie zmniejszyła się jednak stopa bezrobocia.",
+    "source": "Parkiet",
+    "regions": [
+     "USA"
+    ],
+    "themes": [
+     "Inflacja i recesja"
+    ],
+    "relevant": true,
+    "score": 5
    }
   ],
   "themeCounts": {
    "Konflikty i wojny": 7,
-   "Sankcje i cła": 6,
-   "Banki centralne i stopy": 11,
-   "Wybory i polityka": 13,
-   "Energia i surowce": 18,
-   "Inflacja i recesja": 4,
-   "Nastroje na giełdach": 4,
-   "Spółki i wyniki": 13
+   "Sankcje i cła": 5,
+   "Banki centralne i stopy": 15,
+   "Wybory i polityka": 9,
+   "Energia i surowce": 12,
+   "Inflacja i recesja": 12,
+   "Nastroje na giełdach": 8,
+   "Spółki i wyniki": 8
   },
   "regionCounts": {
-   "USA": 17,
-   "Europa": 13,
-   "Azja": 1,
-   "Rynki wschodzące": 1,
-   "Polska": 10,
+   "USA": 20,
+   "Europa": 14,
+   "Azja": 5,
+   "Rynki wschodzące": 0,
+   "Polska": 12,
    "Bliski Wschód": 3,
-   "Rosja/Ukraina": 1
+   "Rosja/Ukraina": 3
   },
   "errors": []
  },
@@ -1162,6 +1166,48 @@
  "taxMonitor": {
   "news": {
    "items": [
+    {
+     "title": "IKE, IKZE, OIPE i OKI w 2027 roku. Jakie limity wpłat i ulgi podatkowe? - MyCompanyPolska.pl",
+     "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPSWdKVmRHOHJ6SnFDaHVDVnlhNFJFMEtRZ05wYjBvbVRoYkhwS0txSVJxVmxHcC1JNDlGdTU1b0JCcTJNeENDaG1RSTBuR2pSV0RNcy1hdVgzdEhzOWN0X3RIV1czR0NPaHZ5TGZEM05ITzhJLWU2UlR6Z3g5OHAxM0RwbFZCYVJkS1I0MWpFTUd3eHBTY3dSTVdkTWxZcUE5d3FaY3RlUkluM0k2V0E?oc=5",
+     "date": "2026-12-04T11:55:57.000Z",
+     "summary": "IKE, IKZE, OIPE i OKI w 2027 roku. Jakie limity wpłat i ulgi podatkowe? MyCompanyPolska.pl",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI",
+      "PIT i rozliczenia",
+      "PPK i emerytury"
+     ],
+     "important": true,
+     "score": 12
+    },
+    {
+     "title": "Jak połączyć IKE, IKZE, OIPE i OKI? Uwaga na limity w 2027 roku - INFOR.PL",
+     "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQZGFFeVFBWWk1NkV0eUY1bWNYX21qWm1UNVh1c3FKd1Vvcm9XVGZuZFBCc0FoaktaZ0twczZVM0pvSEl2MjVKYzJ0X1hjVWktSVI2RVRENF96dkZwZUhCVlh6SUFYdHZRc19DNGRLWHo2TGdNTDhDQUZ4d3laSWw5ZjZDZlE3Nmw4NDM5akdCck1nYnEyMEE3ZEY1Z1FMWmk1ZnVDcXF1S2ZsSGQ2aU9vMmh6VlJfRmtxbkI1amR1Vm8?oc=5",
+     "date": "2026-12-04T08:50:40.000Z",
+     "summary": "Jak połączyć IKE, IKZE, OIPE i OKI? Uwaga na limity w 2027 roku INFOR.PL",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI",
+      "PPK i emerytury"
+     ],
+     "important": true,
+     "score": 10
+    },
+    {
+     "title": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe - Analizy.pl",
+     "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUllpdktGODBNTTBYb0Q1SGNpcTQtbkZ0dnl3Mmp3Q05LQ3JNTHdDWlRMYk9qTGJCckc0b3FDS2pTZEdLTmQxc3huOHJvaXZudlgwLUdCUlpfMlltOUI2cEFXZGl3SE84ZTBnQWRjenJqZGFUOHl3UG5vOTBJbm5VNTh4akk0NDZ2b3VtY2swYkxrRGFjWHBTZA?oc=5",
+     "date": "2026-12-04T04:53:20.000Z",
+     "summary": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe Analizy.pl",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "PIT i rozliczenia"
+     ],
+     "important": true,
+     "score": 8
+    },
     {
      "title": "OKI, IKE czy IKZE? Trzy ulgi podatkowe, trzy różne zasady - Bankier.pl",
      "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNMkEwMENRX1M4SXZsbjY3QjJta0M4OENTRjFCSG9DU1FjTHA0TVNtWklHZ3kwUnFXN19CbXFtNE9Qd3RVYVNWQUhITm82Z3R4TWJUcVhzdWc0X1NhaVRBYi14U0Iza3M4WURfMkx2Nl80MHpnVGFJeVoweVF1T25MTTQ3MG1hbW92elc3YlU3cm9nVHBOQ1o3V1RCMTJEUTFDWHc?oc=5",
@@ -1177,19 +1223,6 @@
      "score": 8
     },
     {
-     "title": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe - Analizy.pl",
-     "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUllpdktGODBNTTBYb0Q1SGNpcTQtbkZ0dnl3Mmp3Q05LQ3JNTHdDWlRMYk9qTGJCckc0b3FDS2pTZEdLTmQxc3huOHJvaXZudlgwLUdCUlpfMlltOUI2cEFXZGl3SE84ZTBnQWRjenJqZGFUOHl3UG5vOTBJbm5VNTh4akk0NDZ2b3VtY2swYkxrRGFjWHBTZA?oc=5",
-     "date": "2026-12-02T06:53:40.000Z",
-     "summary": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe Analizy.pl",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE",
-      "PIT i rozliczenia"
-     ],
-     "important": true,
-     "score": 8
-    },
-    {
      "title": "Długoterminowe oszczędzanie Polaków: czy OFE wciąż ma sens? PPK - najtańszy i najbardziej korzystny sposób. OKI już od 2027 r. [Wywiad] - Gazeta Prawna",
      "link": "https://news.google.com/rss/articles/CBMiswJBVV95cUxPSlM5MVptdUVCRUptc0E4OWJabUd3QmhaUHNkT2J6QWFiRE9DUlhncVlnemRncTQ3NmFzWkZURmI3Y2VSaGNDYXBkaktubjd1VWdRTzl6NFVYaW1DRXJ5aERoVzhOVFc2UUxtbXlTbHpIc1QzdUJPVnRxa05iZERTS2VkaWUzb2FpSnd3ZS1odjlDV2NJbUo2My16Rk9qc2lsTDBOS2ktTG1fMzdXbDhBc1VEMTVFc1Q2ckh0S1JaNU9Dc3RRVnNIYlppSGVKd1g1VWhYMXNRUlBHOERtUUlGbGpudHQ2b09JMkRmMUt6QjFOQWstX3RwUXRrc3pjS3lQT0Rtdzc1T3FaYTV0TV8xT04tYS0xejBuOVlLLUtNRUhMaExEdGF5RllRb05xV1lWcTRJ?oc=5",
      "date": "2026-11-23T08:00:00.000Z",
@@ -1201,6 +1234,56 @@
      ],
      "important": true,
      "score": 7
+    },
+    {
+     "title": "Podatek Belki nie będzie już problemem dla części inwestorów. Ale nowe przepisy mają też swoje haczyki - Bezprawnik",
+     "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE14aktIdzhiZVVXV25VRG56UGw4SVRBWXkwcVRBeGlpZzI1Q2ZfWjhiZVl1ZExGa1NDbThmV1EzN3FvY3JUTFBFdVpXWEcwdmdxdlE?oc=5",
+     "date": "2026-12-04T05:35:00.000Z",
+     "summary": "Podatek Belki nie będzie już problemem dla części inwestorów. Ale nowe przepisy mają też swoje haczyki Bezprawnik",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "Podatek Belki"
+     ],
+     "important": true,
+     "score": 6
+    },
+    {
+     "title": "IKE, IKZE, OKI. Jak oszczędzać na emeryturę i płacić niższe podatki? - Business Insider Polska",
+     "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPUUJlTHg4NlRVaGFjem0xc1luc2lmTlp3MzYwc21EdFNXMHBYeXJqdDVhbk1yaW0yNUlTb0pIRThNdVBWbmxfWGNLMGk2eVdhUXlURG9SdGYySjBwRGNFUklhNXpLQmh2c1ZYZlYzQXFCVlhHVVFvQzZNUXdCbFMtU3JaR00tMlprQ2dfVFo2Z3hqb3lkY0dNZVBKZDd4bk52ckNkdmhDUXFRY2ktN28yOA?oc=5",
+     "date": "2026-12-03T15:41:26.000Z",
+     "summary": "IKE, IKZE, OKI. Jak oszczędzać na emeryturę i płacić niższe podatki? Business Insider Polska",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI"
+     ],
+     "important": false,
+     "score": 6
+    },
+    {
+     "title": "Konto OKI daje zwolnienia podatkowe dla oszczędności do 100 tys. zł i do 25 tys. zł. Jaki podatek po przekroczeniu limitu. Ministerstwo Finansów wyjaśnia na przykładach jak będą działać nowe przepisy - INFOR.PL",
+     "link": "https://news.google.com/rss/articles/CBMi9AJBVV95cUxQYUhKQkQtS2RXN1lwRnczNFlaaVFEWjJ2V3BzLXE0NFNxVmNiWGZ5Qk1vX1VzWjQxMkJONDk4a0Z3ajhtc25POUhLTE5nRFp3djlwR3hlQ2pISzhpNlJfVUYybWNtVi1zTDVJRWRfQjR4MDNzNW1tU2xrU2lhRS1PejcwNUtadkU3bVZKMGtLNEYzYXYtYlp2OWluRFNlRlQ1bnRjMzFkODhPc0hFbll6ejFLMjNvZXJSYVpvSDBlZGpiUnJJVXppejFxLUd1aGh0Qk1UUm5KLTRxSDdFM0Via21pUTB0dzdnSG8ybTM3TjdYYWI5WEVSTVkwSE44MTgyVjJ5UjhWU1V3YXNCZG93NjNaa04xZHJjbnhEOFFoOUw0Y1EwYnJuSzd1eXBVM3k4aDRlSVVxb2dfakRENVJaSV9YSHdzN2RqQjZDc2J0eGdVRXA3b0tWQ2xqZ2QtWHpzaWlvdTkwZElrLVMzVmxIYUZKMmU?oc=5",
+     "date": "2026-12-03T08:17:14.000Z",
+     "summary": "Konto OKI daje zwolnienia podatkowe dla oszczędności do 100 tys. zł i do 25 tys. zł. Jaki podatek po przekroczeniu limitu. Ministerstwo Finansów wyjaśnia na przykładach jak będą działać nowe przepisy INFOR.PL",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "OKI"
+     ],
+     "important": true,
+     "score": 6
+    },
+    {
+     "title": "Konto OKI a Bitcoin: czy kryptowaluty można trzymać bez podatku Belki? - CoinMarketCap",
+     "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNRnpmT0J5V2VVcEVkLWc3cjFFd0tEci1MUWZ3QlJUWFM1blc3N29nMzBEQV9Tbm41S3p3T0VIWWh4aXZpaEg4UTMzMHlaTGNtS3ZrTHRUVU9mRGk0TFVTanFiQlprLXp6WE9HZWFONmtha0Z4NmpsRHE4NTVzR3JQd1ZzaFg4YVRkMUs2OEVBLUVSVUNsQnc?oc=5",
+     "date": "2026-12-03T01:45:49.000Z",
+     "summary": "Konto OKI a Bitcoin: czy kryptowaluty można trzymać bez podatku Belki? CoinMarketCap",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "OKI",
+      "Podatek Belki"
+     ],
+     "important": false,
+     "score": 6
     },
     {
      "title": "OKI zamiast podatku Belki. Kiedy podatek od aktywów się opłaca, a kiedy uwiera - StockWatch.pl",
@@ -1228,18 +1311,6 @@
      "score": 6
     },
     {
-     "title": "Konto OKI a zwolnienia podatkowe dla oszczędności do 100 tys. zł i do 25 tys. zł. Jaki podatek po przekroczeniu limitu. Ministerstwo Finansów wyjaśnia na przykładach jak będą działać nowe przepisy - INFOR.PL",
-     "link": "https://news.google.com/rss/articles/CBMi8AJBVV95cUxPdWt3T09paUZwRm93QzBodk1jcWZNcUluU2JlSzlSQ0VlTUR2b2dNQTlfQjc3bU5wWTgxeF9QYkhRM2swVkRmMzhaMjhTcmp2MEhUQUdhUXNXVS1KZ2FXTF9oT3BKMmJ0dDRtQ2x2WGdBNzVrLTB1bnE2RmhFRHFhRHFpYTRVc29mZ0p2ZHlMYW85NlY5Qkd2XzlfbVU0RE5IZnA2SWpkSjJ0aGh0Rzk0d21OSTFnTVYzS0c4d2pia3lVS1Z6aTUwczBmeXhpcExwUW8zdUcwNXlIS0RxSTdFcGo2RWhwVTdkb05VY2FnYm5MZXQ5MW9NZWNCOXJYSFlHTjB6RFlPbUx2Y2FmcWVHdy1OU3p1dHNNU1NGcmFhUTNnbzlPeGEzOUtzQkg5MDhTNFI4dmJIQkNGSFZSSFBKYllKVXQyMG03bkhuZHlQWjhQQnY2SlpaSVg3Wm95YUNYR1ZLUXp4M2lENlRBb1FPMw?oc=5",
-     "date": "2026-12-01T13:52:31.000Z",
-     "summary": "Konto OKI a zwolnienia podatkowe dla oszczędności do 100 tys. zł i do 25 tys. zł. Jaki podatek po przekroczeniu limitu. Ministerstwo Finansów wyjaśnia na przykładach jak będą działać nowe przepisy INFOR.PL",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "OKI"
-     ],
-     "important": true,
-     "score": 6
-    },
-    {
      "title": "Koniec podatku Belki, ale nie zawsze. Tak mają działać konta OKI - TVN24",
      "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPV2l3LVV5eDdJd3VUanllZW1vVnc5N05CUFhHOFJkdlR2Tk96aElGbHc4WFdYbnp4ZzFpWTA4TTgwRjg5czF0WHNfM3lHcVZCUExOY1VKZTZKOGQ1dXFCakI0YU1fWWp1cVFwTmhrMGg3S0VPVUwtNmFNeGc2cXlNQkxGRzFCNmtkZ3l0c2cyRzJDMjNaa2lnMTlhdlpwTXpIeHVjczJEZnl1eUdPbFNQME1IeTVqMm5IX0IyenpDQUYwREZMdVNYaWp2MVFKVUYt?oc=5",
      "date": "2026-12-01T13:32:17.000Z",
@@ -1251,75 +1322,42 @@
      ],
      "important": false,
      "score": 6
-    },
-    {
-     "title": "Konto OKI od 2027 r. – co po śmierci właściciela, problem przy wspólności majątkowej małżonków, egzekucja. Adwokat wyjaśnia nowe przepisy - INFOR.PL",
-     "link": "https://news.google.com/rss/articles/CBMikwJBVV95cUxNLS02ZjVYNGlPbjJoSkg0UEN0b1RVZlE5SE0yb2VibnFEZnlhRDRQeV9OWXloYUNESXR0YmkzeFlvT1RqVXRwSlUxcVEwc1NMdE9VQThFekpRVTEtaUJrQTZEc2RUZ1JvWHZwYW5TZXdBV3JGalcySUNJZHlyNnZBQmlkYWNCdWpBeUQ5U3FqVmpTa0F4MGM3NzUxcnpOOUJtUGp2MXRVSkc5RVFRS0RkakwxWXl3aFV3ei1aRjkxQS1odDhrWFBBRTRUXzhNVklNQnRmSjlrNUZmX3lQWXhFLTFxQmx0WVUybzN6VFZUbHNnNFFBOFR0XzNvTHdfVmRMdF9SUk51bzFJNXJ2eGpRWlM3aw?oc=5",
-     "date": "2026-11-30T08:00:00.000Z",
-     "summary": "Konto OKI od 2027 r. – co po śmierci właściciela, problem przy wspólności majątkowej małżonków, egzekucja. Adwokat wyjaśnia nowe przepisy INFOR.PL",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "OKI"
-     ],
-     "important": true,
-     "score": 6
-    },
-    {
-     "title": "Spadki i odbicie na Nasdaq-100. Jak wykorzystać ETF z GPW oraz limity IKE i IKZE? - Strefa Inwestorów",
-     "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNSm9RVWJ2N3YzSjlFXzBOTldXeGdIVkZ1M01qT2lfbDhqVzU2T1YwbnIyU29jX25JbTJaanoxVGxpUTk4ZjdCSWs1cy0zVU45UXg5dkQyRElvX2V2cXNrVUMwLURneVJZTEFUUHB0TlZBUzN1YU1MLXJSajJsZzFaSUNBV0VLT1JCZjZqbFBaVGI1R2N4MENSTlpn?oc=5",
-     "date": "2026-11-26T09:06:00.000Z",
-     "summary": "Spadki i odbicie na Nasdaq-100. Jak wykorzystać ETF z GPW oraz limity IKE i IKZE? Strefa Inwestorów",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE"
-     ],
-     "important": true,
-     "score": 6
-    },
-    {
-     "title": "Webinar \"Osobiste Konto Inwestycyjne (OKI) – przyszłość inwestowania w Polsce. Poznaj projekt od kulis!\" - Uniwersytet Ekonomiczny w Katowicach",
-     "link": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxQT1NwOXhYZTlSX2VYVnFUeHQ2d3Rwd2NDVW1vT2F0akRHTi1uOU00UUM1MmZtMFdsUFBFVDQxNnU4dWxOcVRIR1hybVVTYUF4QmRHQVlyVTRZZzdEcTI2ZUVzWG9PT0RWcE01TmRlN0hhdjFPRlF1UlY1bVpzaVBHUXNmcmgzbFBVZ1FUNldNY2ZXS0wyWl9IX2dzSjM5ZWI4ZDM1OC05WWN0OEhLZ2liU1dzM3NEazZabHNFVHpTZlV2Q3JrYzEtRU1UQzcwc2VTZHRCVjRZUE85UDM4RXpHZlhMRTBrRjBLa2IwNDJn?oc=5",
-     "date": "2026-11-24T07:11:00.000Z",
-     "summary": "Webinar \"Osobiste Konto Inwestycyjne (OKI) – przyszłość inwestowania w Polsce. Poznaj projekt od kulis!\" Uniwersytet Ekonomiczny w Katowicach",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "OKI"
-     ],
-     "important": true,
-     "score": 6
-    },
-    {
-     "title": "IKE i IKZE: limity 2026 i 2027 i odliczenie od podatku - Devstock Academy",
-     "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNckdtV3BoMjVyX2g5RWpOcTNEbHBoaWtEeEhHLWpVVEw0emUxaEE5bWpEbVVhU0tRWW1MaFZaVzJHcTk3Z3hacWJXdk1LSGdrb2gyZmxacVh6WlFfSkRRZVhaQ2YwWVVXT3g2U2trcGN5UUxLMU0yeklCUnZlWFBfY2E3dXJfRWx5VTV1WDRKems2NzFoUjlDSDBKMA?oc=5",
-     "date": "2026-11-21T08:00:00.000Z",
-     "summary": "IKE i IKZE: limity 2026 i 2027 i odliczenie od podatku Devstock Academy",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE"
-     ],
-     "important": true,
-     "score": 6
-    },
-    {
-     "title": "Pieniądze z IKE, IKZE i PPK po śmierci właściciela. Kto dostanie oszczędności i ile zabierze fiskus? - Pit.pl",
-     "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNWTE0d1R5WDlQNWZLUVRoRjd0UmFOTWFVdi0wYm5NVnVHd29ZY0RpSjZhVDktcHQ4OXFFbUthRm9fN3ZaX1IxbWJNblU5Ml9sYWZ2bldCT2RabXRxazNvVjdhTXM0NTM2VmFUTThicHhBTTQzQXp1Tmd2M1I0UHp5RVBLYVlfRW9HRGtfSlo0Q0NJOXIxcHZTSHJNU2k5ZC1aSWlvZ0RKSnZwaDJKcXhUQmtRTGlNQkYtQi1kYWwxVlg?oc=5",
-     "date": "2026-11-20T08:00:00.000Z",
-     "summary": "Pieniądze z IKE, IKZE i PPK po śmierci właściciela. Kto dostanie oszczędności i ile zabierze fiskus? Pit.pl",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE",
-      "PIT i rozliczenia",
-      "PPK i emerytury"
-     ],
-     "important": false,
-     "score": 6
     }
    ],
    "important": [
     {
+     "title": "IKE, IKZE, OIPE i OKI w 2027 roku. Jakie limity wpłat i ulgi podatkowe? - MyCompanyPolska.pl",
+     "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPSWdKVmRHOHJ6SnFDaHVDVnlhNFJFMEtRZ05wYjBvbVRoYkhwS0txSVJxVmxHcC1JNDlGdTU1b0JCcTJNeENDaG1RSTBuR2pSV0RNcy1hdVgzdEhzOWN0X3RIV1czR0NPaHZ5TGZEM05ITzhJLWU2UlR6Z3g5OHAxM0RwbFZCYVJkS1I0MWpFTUd3eHBTY3dSTVdkTWxZcUE5d3FaY3RlUkluM0k2V0E?oc=5",
+     "date": "2026-12-04T11:55:57.000Z",
+     "summary": "IKE, IKZE, OIPE i OKI w 2027 roku. Jakie limity wpłat i ulgi podatkowe? MyCompanyPolska.pl",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI",
+      "PIT i rozliczenia",
+      "PPK i emerytury"
+     ],
+     "important": true,
+     "score": 12
+    },
+    {
+     "title": "Jak połączyć IKE, IKZE, OIPE i OKI? Uwaga na limity w 2027 roku - INFOR.PL",
+     "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQZGFFeVFBWWk1NkV0eUY1bWNYX21qWm1UNVh1c3FKd1Vvcm9XVGZuZFBCc0FoaktaZ0twczZVM0pvSEl2MjVKYzJ0X1hjVWktSVI2RVRENF96dkZwZUhCVlh6SUFYdHZRc19DNGRLWHo2TGdNTDhDQUZ4d3laSWw5ZjZDZlE3Nmw4NDM5akdCck1nYnEyMEE3ZEY1Z1FMWmk1ZnVDcXF1S2ZsSGQ2aU9vMmh6VlJfRmtxbkI1amR1Vm8?oc=5",
+     "date": "2026-12-04T08:50:40.000Z",
+     "summary": "Jak połączyć IKE, IKZE, OIPE i OKI? Uwaga na limity w 2027 roku INFOR.PL",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI",
+      "PPK i emerytury"
+     ],
+     "important": true,
+     "score": 10
+    },
+    {
      "title": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe - Analizy.pl",
      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUllpdktGODBNTTBYb0Q1SGNpcTQtbkZ0dnl3Mmp3Q05LQ3JNTHdDWlRMYk9qTGJCckc0b3FDS2pTZEdLTmQxc3huOHJvaXZudlgwLUdCUlpfMlltOUI2cEFXZGl3SE84ZTBnQWRjenJqZGFUOHl3UG5vOTBJbm5VNTh4akk0NDZ2b3VtY2swYkxrRGFjWHBTZA?oc=5",
-     "date": "2026-12-02T06:53:40.000Z",
+     "date": "2026-12-04T04:53:20.000Z",
      "summary": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe Analizy.pl",
      "source": "Google News – podatki inwestora",
      "topics": [
@@ -1343,37 +1381,13 @@
      "score": 7
     },
     {
-     "title": "OKI od 2027 roku. Czy osobiste konta inwestycyjne uruchomią 2 bln zł uśpionych oszczędności Polaków? - Forex Club",
-     "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPYVF1MzkzYWFhanJFMDVwZjdYbWRLNlJDVWZIaEtqNXl3NzRyakNNakFjenV4V2lEVXdnc2ZQUlRIVFd2YnhWSzd5SHRocVl1dzgwdkFKOXQyUm40SEFpNnZuZllnUW9RbnVMVTZ4a0xxRUJ6LVFkVUp3RG9ZNXZZQlJrX3RpZ2dWak1XMUZoRWlFS2VxcDQ0ZklTNkJFNFU4SXNiWHdSQ1JkaWcyMUFVUFptSm96dEdZeXQ0Qw?oc=5",
-     "date": "2026-12-02T09:19:32.000Z",
-     "summary": "OKI od 2027 roku. Czy osobiste konta inwestycyjne uruchomią 2 bln zł uśpionych oszczędności Polaków? Forex Club",
-     "source": "Google News – brokerzy",
-     "topics": [
-      "OKI"
-     ],
-     "important": true,
-     "score": 6
-    },
-    {
-     "title": "Konto OKI a zwolnienia podatkowe dla oszczędności do 100 tys. zł i do 25 tys. zł. Jaki podatek po przekroczeniu limitu. Ministerstwo Finansów wyjaśnia na przykładach jak będą działać nowe przepisy - INFOR.PL",
-     "link": "https://news.google.com/rss/articles/CBMi8AJBVV95cUxPdWt3T09paUZwRm93QzBodk1jcWZNcUluU2JlSzlSQ0VlTUR2b2dNQTlfQjc3bU5wWTgxeF9QYkhRM2swVkRmMzhaMjhTcmp2MEhUQUdhUXNXVS1KZ2FXTF9oT3BKMmJ0dDRtQ2x2WGdBNzVrLTB1bnE2RmhFRHFhRHFpYTRVc29mZ0p2ZHlMYW85NlY5Qkd2XzlfbVU0RE5IZnA2SWpkSjJ0aGh0Rzk0d21OSTFnTVYzS0c4d2pia3lVS1Z6aTUwczBmeXhpcExwUW8zdUcwNXlIS0RxSTdFcGo2RWhwVTdkb05VY2FnYm5MZXQ5MW9NZWNCOXJYSFlHTjB6RFlPbUx2Y2FmcWVHdy1OU3p1dHNNU1NGcmFhUTNnbzlPeGEzOUtzQkg5MDhTNFI4dmJIQkNGSFZSSFBKYllKVXQyMG03bkhuZHlQWjhQQnY2SlpaSVg3Wm95YUNYR1ZLUXp4M2lENlRBb1FPMw?oc=5",
-     "date": "2026-12-01T13:52:31.000Z",
-     "summary": "Konto OKI a zwolnienia podatkowe dla oszczędności do 100 tys. zł i do 25 tys. zł. Jaki podatek po przekroczeniu limitu. Ministerstwo Finansów wyjaśnia na przykładach jak będą działać nowe przepisy INFOR.PL",
+     "title": "Podatek Belki nie będzie już problemem dla części inwestorów. Ale nowe przepisy mają też swoje haczyki - Bezprawnik",
+     "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE14aktIdzhiZVVXV25VRG56UGw4SVRBWXkwcVRBeGlpZzI1Q2ZfWjhiZVl1ZExGa1NDbThmV1EzN3FvY3JUTFBFdVpXWEcwdmdxdlE?oc=5",
+     "date": "2026-12-04T05:35:00.000Z",
+     "summary": "Podatek Belki nie będzie już problemem dla części inwestorów. Ale nowe przepisy mają też swoje haczyki Bezprawnik",
      "source": "Google News – podatki inwestora",
      "topics": [
-      "OKI"
-     ],
-     "important": true,
-     "score": 6
-    },
-    {
-     "title": "Konto OKI od 2027 r. – co po śmierci właściciela, problem przy wspólności majątkowej małżonków, egzekucja. Adwokat wyjaśnia nowe przepisy - INFOR.PL",
-     "link": "https://news.google.com/rss/articles/CBMikwJBVV95cUxNLS02ZjVYNGlPbjJoSkg0UEN0b1RVZlE5SE0yb2VibnFEZnlhRDRQeV9OWXloYUNESXR0YmkzeFlvT1RqVXRwSlUxcVEwc1NMdE9VQThFekpRVTEtaUJrQTZEc2RUZ1JvWHZwYW5TZXdBV3JGalcySUNJZHlyNnZBQmlkYWNCdWpBeUQ5U3FqVmpTa0F4MGM3NzUxcnpOOUJtUGp2MXRVSkc5RVFRS0RkakwxWXl3aFV3ei1aRjkxQS1odDhrWFBBRTRUXzhNVklNQnRmSjlrNUZmX3lQWXhFLTFxQmx0WVUybzN6VFZUbHNnNFFBOFR0XzNvTHdfVmRMdF9SUk51bzFJNXJ2eGpRWlM3aw?oc=5",
-     "date": "2026-11-30T08:00:00.000Z",
-     "summary": "Konto OKI od 2027 r. – co po śmierci właściciela, problem przy wspólności majątkowej małżonków, egzekucja. Adwokat wyjaśnia nowe przepisy INFOR.PL",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "OKI"
+      "Podatek Belki"
      ],
      "important": true,
      "score": 6
@@ -1415,13 +1429,13 @@
   "discrepancies": []
  },
  "meta": {
-  "generatedAt": "2026-12-03T08:38:16.210Z",
+  "generatedAt": "2026-12-04T14:45:46.008Z",
   "dataSource": "tiingo",
   "warnings": [],
   "crossCheck": null
  },
  "rynek": {
-  "asOf": "2026-12-02",
+  "asOf": "2026-12-04",
   "world": [
    {
     "key": "SPX",
@@ -1452,16 +1466,16 @@
     "kind": "index",
     "src": "fred",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 24689.01,
-    "d1": -0.004477,
-    "w1": 0.046774,
-    "m1": -0.01889,
-    "ytd": 0.062259,
-    "y1": 0.05447,
+    "date": "2026-12-03",
+    "last": 24773.02,
+    "d1": 0.003403,
+    "w1": 0.050336,
+    "m1": -0.023608,
+    "ytd": 0.065873,
+    "y1": 0.056235,
     "high52": 27599.89,
     "low52": 20794.64,
-    "fromHigh": -0.105467,
+    "fromHigh": -0.102423,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1473,16 +1487,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 276.97,
-    "d1": 0.005263,
-    "w1": 0.030126,
-    "m1": -0.007774,
-    "ytd": 0.132784,
-    "y1": 0.141193,
+    "date": "2026-12-03",
+    "last": 276.71,
+    "d1": -0.000939,
+    "w1": 0.029159,
+    "m1": -0.011008,
+    "ytd": 0.131721,
+    "y1": 0.119751,
     "high52": 304.2892,
     "low52": 238.4186,
-    "fromHigh": -0.08978,
+    "fromHigh": -0.090635,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1494,16 +1508,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 152.45,
-    "d1": 0.001314,
-    "w1": 0.033279,
-    "m1": -0.017149,
-    "ytd": 0.090007,
-    "y1": 0.103195,
+    "date": "2026-12-03",
+    "last": 152.7,
+    "d1": 0.00164,
+    "w1": 0.034974,
+    "m1": -0.015855,
+    "ytd": 0.091794,
+    "y1": 0.10046,
     "high52": 161.9728,
     "low52": 133.3692,
-    "fromHigh": -0.058792,
+    "fromHigh": -0.057249,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1515,16 +1529,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 73.39,
-    "d1": 0.008797,
-    "w1": 0.018033,
-    "m1": -0.018719,
-    "ytd": 0.055192,
-    "y1": 0.091238,
+    "date": "2026-12-03",
+    "last": 73.26,
+    "d1": -0.001771,
+    "w1": 0.01623,
+    "m1": -0.014528,
+    "ytd": 0.053323,
+    "y1": 0.082139,
     "high52": 78.77,
     "low52": 66.1511,
-    "fromHigh": -0.0683,
+    "fromHigh": -0.06995,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1536,17 +1550,17 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 91.22,
-    "d1": 0.003631,
-    "w1": 0.045501,
-    "m1": -0.017449,
-    "ytd": 0.135817,
-    "y1": 0.154096,
+    "date": "2026-12-03",
+    "last": 91.87,
+    "d1": 0.007126,
+    "w1": 0.052951,
+    "m1": -0.007776,
+    "ytd": 0.14391,
+    "y1": 0.16035,
     "high52": 99.32,
-    "low52": 79.1744,
-    "fromHigh": -0.081555,
-    "trend": "down",
+    "low52": 79.3175,
+    "fromHigh": -0.07501,
+    "trend": "up",
     "trendBasis": "średnia 200 sesji"
    },
    {
@@ -1557,16 +1571,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 59.96,
-    "d1": -0.007613,
-    "w1": 0.063121,
-    "m1": -0.018819,
-    "ytd": 0.101473,
-    "y1": 0.125778,
+    "date": "2026-12-03",
+    "last": 60.55,
+    "d1": 0.00984,
+    "w1": 0.073582,
+    "m1": -0.009002,
+    "ytd": 0.112311,
+    "y1": 0.136018,
     "high52": 71.21,
     "low52": 52.3368,
-    "fromHigh": -0.157983,
+    "fromHigh": -0.149698,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1578,13 +1592,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 4202.44,
-    "d1": 0.001697,
-    "w1": 0.055706,
-    "m1": 0.005157,
-    "ytd": 0.319854,
-    "y1": 0.399899,
+    "date": "2026-12-03",
+    "last": 4160.71,
+    "d1": -0.00993,
+    "w1": 0.028893,
+    "m1": -0.004824,
+    "ytd": 0.306747,
+    "y1": 0.385998,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1599,13 +1613,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 159042.05,
-    "d1": 0.003902,
-    "w1": 0.05772,
-    "m1": 0.008663,
-    "ytd": 0.356548,
-    "y1": 0.421711,
+    "date": "2026-12-03",
+    "last": 157488.11,
+    "d1": -0.009771,
+    "w1": 0.029529,
+    "m1": -0.001193,
+    "ytd": 0.343294,
+    "y1": 0.40782,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1620,13 +1634,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 10877.87,
-    "d1": 0.011962,
-    "w1": 0.069345,
-    "m1": 0.018789,
-    "ytd": 0.329478,
-    "y1": 0.348636,
+    "date": "2026-12-03",
+    "last": 10730.5,
+    "d1": -0.013548,
+    "w1": 0.030868,
+    "m1": 0.004987,
+    "ytd": 0.311467,
+    "y1": 0.330365,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1641,13 +1655,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 28922.79,
-    "d1": 0.004572,
-    "w1": 0.047848,
-    "m1": -0.023165,
-    "ytd": -0.022553,
-    "y1": -0.013607,
+    "date": "2026-12-03",
+    "last": 29170.62,
+    "d1": 0.008569,
+    "w1": 0.037311,
+    "m1": -0.014795,
+    "ytd": -0.014178,
+    "y1": -0.005155,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1662,13 +1676,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": true,
-    "date": "2026-12-02",
-    "last": 2260.53,
-    "d1": -0.000447,
-    "w1": 0.00171,
-    "m1": 0.013368,
-    "ytd": 0.015873,
-    "y1": 0.020541,
+    "date": "2026-12-03",
+    "last": 2264.32,
+    "d1": 0.001677,
+    "w1": 0.002861,
+    "m1": 0.015067,
+    "ytd": 0.017576,
+    "y1": 0.022253,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1683,13 +1697,13 @@
     "kind": "yield",
     "src": "fred",
     "bond": false,
-    "date": "2026-12-01",
-    "last": 5.06,
-    "d1": 0.13,
-    "w1": 0.15,
-    "m1": 0.12,
-    "ytd": 0.88,
-    "y1": 0.97,
+    "date": "2026-12-02",
+    "last": 5.07,
+    "d1": 0.01,
+    "w1": 0.22,
+    "m1": 0.16,
+    "ytd": 0.89,
+    "y1": 0.98,
     "high52": 5.31,
     "low52": 3.97,
     "fromHigh": null,
@@ -1704,13 +1718,13 @@
     "kind": "yield",
     "src": "fred",
     "bond": false,
-    "date": "2026-12-01",
-    "last": 4.84,
-    "d1": 0.1,
-    "w1": 0.21,
-    "m1": 0.28,
-    "ytd": 1.37,
-    "y1": 1.3,
+    "date": "2026-12-02",
+    "last": 4.86,
+    "d1": 0.02,
+    "w1": 0.25,
+    "m1": 0.27,
+    "ytd": 1.39,
+    "y1": 1.35,
     "high52": 4.92,
     "low52": 3.38,
     "fromHigh": null,
@@ -1725,16 +1739,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": true,
-    "date": "2026-12-02",
-    "last": 79.8,
-    "d1": -0.001002,
-    "w1": -0.025718,
-    "m1": -0.019638,
-    "ytd": -0.044617,
-    "y1": -0.058699,
+    "date": "2026-12-03",
+    "last": 79.87,
+    "d1": 0.000877,
+    "w1": -0.024863,
+    "m1": -0.011278,
+    "ytd": -0.043778,
+    "y1": -0.060518,
     "high52": 87.3678,
     "low52": 76.4762,
-    "fromHigh": -0.08662,
+    "fromHigh": -0.085819,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1746,16 +1760,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 335.41,
-    "d1": 0.014488,
-    "w1": 0.024309,
-    "m1": -0.072556,
-    "ytd": -0.153668,
-    "y1": -0.133845,
+    "date": "2026-12-03",
+    "last": 342.82,
+    "d1": 0.022092,
+    "w1": 0.046938,
+    "m1": -0.045761,
+    "ytd": -0.13497,
+    "y1": -0.113885,
     "high52": 495.9,
     "low52": 322.87,
-    "fromHigh": -0.323634,
+    "fromHigh": -0.308691,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1788,16 +1802,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 33.72,
-    "d1": -0.013747,
-    "w1": -0.010273,
-    "m1": -0.222145,
-    "ytd": -0.320846,
-    "y1": -0.347397,
+    "date": "2026-12-03",
+    "last": 29.67,
+    "d1": -0.120107,
+    "w1": -0.129146,
+    "m1": -0.326447,
+    "ytd": -0.402417,
+    "y1": -0.437429,
     "high52": 55.44,
-    "low52": 32.92,
-    "fromHigh": -0.391775,
+    "low52": 29.67,
+    "fromHigh": -0.464827,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1809,13 +1823,13 @@
     "kind": "fx",
     "src": "nbp",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 4.432,
-    "d1": -0.004537,
-    "w1": -0.010913,
-    "m1": 0.003055,
-    "ytd": 0.048572,
-    "y1": 0.04553,
+    "date": "2026-12-04",
+    "last": 4.449,
+    "d1": 0.001621,
+    "w1": -0.004096,
+    "m1": 0.010815,
+    "ytd": 0.052594,
+    "y1": 0.051798,
     "high52": 4.4809,
     "low52": 4.2009,
     "fromHigh": null,
@@ -1830,14 +1844,14 @@
     "kind": "fx",
     "src": "nbp",
     "bond": false,
-    "date": "2026-12-02",
-    "last": 4.0808,
-    "d1": 0.000711,
-    "w1": -0.003857,
-    "m1": 0.036025,
-    "ytd": 0.133052,
-    "y1": 0.11766,
-    "high52": 4.1031,
+    "date": "2026-12-04",
+    "last": 4.1175,
+    "d1": 0.004219,
+    "w1": 0.01033,
+    "m1": 0.05315,
+    "ytd": 0.143242,
+    "y1": 0.136771,
+    "high52": 4.1175,
     "low52": 3.5045,
     "fromHigh": null,
     "trend": null,
@@ -1870,7 +1884,7 @@
    "label": "neutralne",
    "tone": "mid",
    "text": "Sygnały są mieszane: część wskaźników zachęca, część ostrzega.",
-   "score": 2,
+   "score": 1,
    "factors": [
     {
      "label": "Trend S&P 500",
@@ -1880,7 +1894,7 @@
     {
      "label": "Szerokość rynku",
      "score": 0,
-     "detail": "4 z 11 rynków akcji w trendzie wzrostowym"
+     "detail": "5 z 11 rynków akcji w trendzie wzrostowym"
     },
     {
      "label": "Obsunięcie S&P 500",
@@ -1890,17 +1904,17 @@
     {
      "label": "Zmienność (VIX)",
      "score": 0,
-     "detail": "19,3 – umiarkowana nerwowość"
+     "detail": "18,5 – umiarkowana nerwowość"
     },
     {
      "label": "Stres kredytowy",
      "score": 0,
-     "detail": "3,51 pp – umiarkowany stres"
+     "detail": "3,48 pp – niski stres kredytowy"
     },
     {
      "label": "Niepewność polityczna USA",
-     "score": 0,
-     "detail": "podwyższona (percentyl 74 z 5 lat, średnia 30 dni)"
+     "score": -1,
+     "detail": "skrajnie wysoka (percentyl 97 z 5 lat, średnia 30 dni)"
     },
     {
      "label": "Momentum (sygnał GEM)",
@@ -1913,8 +1927,8 @@
    "key": "up|high",
    "trend": "up",
    "vol": "high",
-   "volValue": 0.3139,
-   "date": "2026-12-02"
+   "volValue": 0.3075,
+   "date": "2026-12-03"
   },
   "stats": {
    "since": "1993-01-29",
@@ -2011,31 +2025,31 @@
    }
   ],
   "note": {
-   "date": "2026-12-03",
+   "date": "2026-12-04",
    "stance": {
     "id": "neutralne",
     "label": "neutralne",
     "tone": "mid"
    },
    "summary": [
-    "Akcje w ostatnim tygodniu: S&P 500 +3,0%, Europa +1,8%, rynki wschodzące +6,3%, WIG20 +5,6% (S&P 500 od początku roku +8,1%).",
-    "Rentowność 10-letnich obligacji USA 5,06% (+0,15 pp w tydzień), złoto +2,4%, ropa Brent 98,3 USD (+7,1%).",
-    "Złoty: EUR/PLN 4,4320 (−1,1% w tydzień), USD/PLN 4,0808 (−0,4% w tydzień)."
+    "Akcje w ostatnim tygodniu: S&P 500 +3,0%, Europa +1,6%, rynki wschodzące +7,4%, WIG20 +2,9% (S&P 500 od początku roku +8,1%).",
+    "Rentowność 10-letnich obligacji USA 5,07% (+0,22 pp w tydzień), złoto +4,7%, ropa Brent 98,3 USD (+7,1%).",
+    "Złoty: EUR/PLN 4,4490 (−0,4% w tydzień), USD/PLN 4,1175 (+1,0% w tydzień)."
    ],
    "sections": [
     {
      "title": "Co się dzieje na świecie",
      "items": [
-      "Energia i surowce (18 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „Zwrot na rynku ropy. USA biją na alarm. Wojna na Ukrainie rozleje się na państwa NATO? „Sytuacja staje się bardzo, bardzo niebezpieczna” - FXMAG” (Google News PL).",
-      "Wybory i polityka (13 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Gigantyczny rachunek dla Orlenu. Koncern sam sfinansuje zamrożenie cen gazu w 2027 r.” (Bankier.pl).",
-      "Spółki i wyniki (13 wiadomości): wyniki i prognozy dużych spółek (zwłaszcza technologicznych w USA) mocno wpływają na indeksy, bo te spółki mają w nich duży udział. Przykład: „Salesforce’s stock sinks as earnings stoke Wall Street’s fears about AI growth” (MarketWatch)."
+      "Banki centralne i stopy (15 wiadomości): decyzje o stopach zmieniają koszt pieniądza: obniżki zwykle wspierają akcje i obligacje, a podwyżki lub zapowiedzi dłużej wysokich stóp szkodzą wycenom; dla złotego ważna jest różnica stóp NBP i Fed/EBC. Przykład: „Inflacja w 2027 r. w ryzach celu NBP pod warunkiem działań osłonowych” (Parkiet).",
+      "Energia i surowce (12 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „Inflacja w 2027 r. w ryzach celu NBP pod warunkiem działań osłonowych” (Parkiet).",
+      "Inflacja i recesja (12 wiadomości): wyższa inflacja oddala obniżki stóp, a słabsze dane o wzroście zwiększają ryzyko spadku zysków firm, choć mogą przyspieszyć obniżki stóp. Przykład: „Inflacja w 2027 r. w ryzach celu NBP pod warunkiem działań osłonowych” (Parkiet)."
      ]
     },
     {
      "title": "Największe zmiany w tygodniu",
      "items": [
-      "Najmocniej: ropa Brent +7,1%, mWIG40 +6,9%.",
-      "Najsłabiej: długie obligacje USA −2,6%, bitcoin −1,0%."
+      "Najmocniej: rynki wschodzące +7,4%, ropa Brent +7,1%.",
+      "Najsłabiej: bitcoin −12,9%, długie obligacje USA −2,5%."
      ]
     },
     {
