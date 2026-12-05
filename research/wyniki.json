@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-05T08:09:09.959Z",
+  "generatedAt": "2026-12-05T08:08:49.514Z",
   "dataRange": {
     "first": "1990-07",
     "last": "2026-09"
@@ -13,10 +13,10 @@
           "from": "1991-08",
           "to": "2026-09",
           "months": 422,
-          "cagr": 0.1170118130201474,
-          "cagrAfterLiquidation": 0.1170118130201474,
-          "volatility": 0.12993521344574732,
-          "sharpe": 0.7284350008698716,
+          "cagr": 0.11702330834169916,
+          "cagrAfterLiquidation": 0.11702330834169916,
+          "volatility": 0.12993233051488298,
+          "sharpe": 0.7285287579555662,
           "maxDrawdown": -0.24377083250241416,
           "maxDrawdownPeak": "2021-12",
           "maxDrawdownTrough": "2023-10",
@@ -59,7 +59,7 @@
             "2023": 0.05447759723300516,
             "2024": 0.250176105461307,
             "2025": 0.17286289198348714,
-            "2026": 0.12514290802989136
+            "2026": 0.12555017445074856
           },
           "timeIn": {
             "US": 0.5165876777251205,
@@ -68,17 +68,17 @@
           },
           "switches": 50,
           "switchesPerYear": 1.4218009478672986,
-          "finalValue": 48.98142765053311
+          "finalValue": 48.99915739009359
         },
         "gem_bony": {
           "label": "GEM + wybór obligacje/bony",
           "from": "1991-08",
           "to": "2026-09",
           "months": 422,
-          "cagr": 0.11720845362691068,
-          "cagrAfterLiquidation": 0.11720845362691068,
-          "volatility": 0.12885908262813806,
-          "sharpe": 0.7347760728564677,
+          "cagr": 0.1172199509721179,
+          "cagrAfterLiquidation": 0.1172199509721179,
+          "volatility": 0.1288561753763374,
+          "sharpe": 0.734870896387045,
           "maxDrawdown": -0.24621300168632132,
           "maxDrawdownPeak": "2018-09",
           "maxDrawdownTrough": "2020-03",
@@ -121,7 +121,7 @@
             "2023": 0.0586576735410147,
             "2024": 0.25017610546130675,
             "2025": 0.17286289198348648,
-            "2026": 0.1251429080298918
+            "2026": 0.12555017445074879
           },
           "timeIn": {
             "US": 0.5165876777251205,
@@ -131,17 +131,17 @@
           },
           "switches": 53,
           "switchesPerYear": 1.5071090047393365,
-          "finalValue": 49.28557549956268
+          "finalValue": 49.30341533109904
         },
         "gem_rozszerzony": {
           "label": "GEM rozszerzony (USA / rozwinięte / wschodzące)",
           "from": "1991-08",
           "to": "2026-09",
           "months": 422,
-          "cagr": 0.13630339935636626,
-          "cagrAfterLiquidation": 0.13630339935636626,
-          "volatility": 0.14852929732634043,
-          "sharpe": 0.7710986419300617,
+          "cagr": 0.136336077766944,
+          "cagrAfterLiquidation": 0.136336077766944,
+          "volatility": 0.14852491759541936,
+          "sharpe": 0.7713142201417258,
           "maxDrawdown": -0.2555429368569889,
           "maxDrawdownPeak": "2018-01",
           "maxDrawdownTrough": "2020-03",
@@ -184,7 +184,7 @@
             "2023": 0.07149962646396801,
             "2024": 0.2501761054613072,
             "2025": 0.09780670986182649,
-            "2026": 0.1559763143920221
+            "2026": 0.15714597574423506
           },
           "timeIn": {
             "US": 0.42180094786730005,
@@ -194,7 +194,7 @@
           },
           "switches": 70,
           "switchesPerYear": 1.9905213270142181,
-          "finalValue": 89.44370033126926
+          "finalValue": 89.53420291179265
         },
         "tylko_filtr": {
           "label": "Tylko filtr trendu (USA albo obligacje)",
@@ -262,10 +262,10 @@
           "from": "1991-08",
           "to": "2026-09",
           "months": 422,
-          "cagr": 0.11639417839056598,
-          "cagrAfterLiquidation": 0.11639417839056598,
-          "volatility": 0.12968602760754971,
-          "sharpe": 0.7251554896665018,
+          "cagr": 0.11640566735595526,
+          "cagrAfterLiquidation": 0.11640566735595526,
+          "volatility": 0.12968314290897826,
+          "sharpe": 0.7252493377738572,
           "maxDrawdown": -0.2428263709467684,
           "maxDrawdownPeak": "2018-09",
           "maxDrawdownTrough": "2020-03",
@@ -308,7 +308,7 @@
             "2023": 0.09522017981626818,
             "2024": 0.25017610546130675,
             "2025": 0.17462780146841306,
-            "2026": 0.1251429080298916
+            "2026": 0.12555017445074856
           },
           "timeIn": {
             "US": 0.5165876777251205,
@@ -317,17 +317,17 @@
           },
           "switches": 38,
           "switchesPerYear": 1.080568720379147,
-          "finalValue": 48.03793202722201
+          "finalValue": 48.05532025097783
         },
         "gem_12_1": {
           "label": "GEM 12-1 (bez ostatniego miesiąca)",
           "from": "1991-08",
           "to": "2026-09",
           "months": 422,
-          "cagr": 0.12037447457230455,
-          "cagrAfterLiquidation": 0.12037447457230455,
-          "volatility": 0.13311963045738115,
-          "sharpe": 0.7363579158811495,
+          "cagr": 0.1203860044994669,
+          "cagrAfterLiquidation": 0.1203860044994669,
+          "volatility": 0.1331167949434449,
+          "sharpe": 0.7364492674645985,
           "maxDrawdown": -0.23965753200983086,
           "maxDrawdownPeak": "2021-12",
           "maxDrawdownTrough": "2023-10",
@@ -370,7 +370,7 @@
             "2023": 0.05148295478308329,
             "2024": 0.250176105461307,
             "2025": 0.17692518911724897,
-            "2026": 0.1251429080298918
+            "2026": 0.12555017445074856
           },
           "timeIn": {
             "US": 0.5071090047393386,
@@ -379,7 +379,7 @@
           },
           "switches": 61,
           "switchesPerYear": 1.7345971563981044,
-          "finalValue": 54.44266831778765
+          "finalValue": 54.462374855072326
         },
         "us_bh": {
           "label": "Kup i trzymaj: akcje USA",
@@ -446,10 +446,10 @@
           "from": "1991-08",
           "to": "2026-09",
           "months": 422,
-          "cagr": 0.07133942968743345,
-          "cagrAfterLiquidation": 0.07133942968743345,
-          "volatility": 0.16017551306059613,
-          "sharpe": 0.3554411959786762,
+          "cagr": 0.07135045498823311,
+          "cagrAfterLiquidation": 0.07135045498823311,
+          "volatility": 0.16017337040371676,
+          "sharpe": 0.3555084972642587,
           "maxDrawdown": -0.5701038643708263,
           "maxDrawdownPeak": "2007-10",
           "maxDrawdownTrough": "2009-02",
@@ -492,14 +492,14 @@
             "2023": 0.15053769487551483,
             "2024": 0.04511269860152245,
             "2025": 0.3136694326279017,
-            "2026": 0.12514290802989203
+            "2026": 0.12555017445074879
           },
           "timeIn": {
             "EXUS": 0.9999999999999957
           },
           "switches": 0,
           "switchesPerYear": 0,
-          "finalValue": 11.283295551278528
+          "finalValue": 11.287379750149483
         },
         "p6040": {
           "label": "60/40: akcje USA / obligacje",
@@ -1012,10 +1012,10 @@
           "from": "2014-01",
           "to": "2026-09",
           "months": 153,
-          "cagr": 0.07066941888044376,
-          "cagrAfterLiquidation": 0.07066941888044376,
-          "volatility": 0.13364387682864542,
-          "sharpe": 0.44157879909119696,
+          "cagr": 0.07069980979050938,
+          "cagrAfterLiquidation": 0.07069980979050938,
+          "volatility": 0.13363684469397777,
+          "sharpe": 0.4418100982196483,
           "maxDrawdown": -0.24377083250241405,
           "maxDrawdownPeak": "2021-12",
           "maxDrawdownTrough": "2023-10",
@@ -1035,7 +1035,7 @@
             "2023": 0.05447759723300516,
             "2024": 0.250176105461307,
             "2025": 0.17286289198348648,
-            "2026": 0.12514290802989136
+            "2026": 0.12555017445074834
           },
           "timeIn": {
             "US": 0.6470588235294105,
@@ -1044,17 +1044,17 @@
           },
           "switches": 27,
           "switchesPerYear": 2.1176470588235294,
-          "finalValue": 2.3883959599691944
+          "finalValue": 2.38926048434851
         },
         "gem_bony": {
           "label": "GEM + wybór obligacje/bony",
           "from": "2014-01",
           "to": "2026-09",
           "months": 153,
-          "cagr": 0.07552858576964994,
-          "cagrAfterLiquidation": 0.07552858576964994,
-          "volatility": 0.13124202418873734,
-          "sharpe": 0.48214096307940424,
+          "cagr": 0.07555911460698006,
+          "cagrAfterLiquidation": 0.07555911460698006,
+          "volatility": 0.1312347885433567,
+          "sharpe": 0.4823796190936746,
           "maxDrawdown": -0.246213001686321,
           "maxDrawdownPeak": "2018-09",
           "maxDrawdownTrough": "2020-03",
@@ -1074,7 +1074,7 @@
             "2023": 0.05865767354101492,
             "2024": 0.250176105461307,
             "2025": 0.17286289198348648,
-            "2026": 0.12514290802989114
+            "2026": 0.12555017445074834
           },
           "timeIn": {
             "US": 0.6470588235294105,
@@ -1084,17 +1084,17 @@
           },
           "switches": 28,
           "switchesPerYear": 2.196078431372549,
-          "finalValue": 2.5303462912940318
+          "finalValue": 2.531262197238272
         },
         "gem_rozszerzony": {
           "label": "GEM rozszerzony (USA / rozwinięte / wschodzące)",
           "from": "2014-01",
           "to": "2026-09",
           "months": 153,
-          "cagr": 0.07117922768643536,
-          "cagrAfterLiquidation": 0.07117922768643536,
-          "volatility": 0.14078806949894485,
-          "sharpe": 0.42910636574411987,
+          "cagr": 0.07126419673610163,
+          "cagrAfterLiquidation": 0.07126419673610163,
+          "volatility": 0.14077810206565142,
+          "sharpe": 0.4296972506644298,
           "maxDrawdown": -0.25554293685698914,
           "maxDrawdownPeak": "2018-01",
           "maxDrawdownTrough": "2020-03",
@@ -1114,7 +1114,7 @@
             "2023": 0.07149962646396801,
             "2024": 0.250176105461307,
             "2025": 0.09780670986182716,
-            "2026": 0.15597631439202186
+            "2026": 0.15714597574423483
           },
           "timeIn": {
             "US": 0.5816993464052277,
@@ -1124,7 +1124,7 @@
           },
           "switches": 33,
           "switchesPerYear": 2.588235294117647,
-          "finalValue": 2.402936606946652
+          "finalValue": 2.405367990744028
         },
         "tylko_filtr": {
           "label": "Tylko filtr trendu (USA albo obligacje)",
@@ -1169,10 +1169,10 @@
           "from": "2014-01",
           "to": "2026-09",
           "months": 153,
-          "cagr": 0.07827028271306835,
-          "cagrAfterLiquidation": 0.07827028271306835,
-          "volatility": 0.13312856135091708,
-          "sharpe": 0.49637170451997736,
+          "cagr": 0.0783008893733601,
+          "cagrAfterLiquidation": 0.0783008893733601,
+          "volatility": 0.13312137938296909,
+          "sharpe": 0.49660753196181845,
           "maxDrawdown": -0.2428263709467685,
           "maxDrawdownPeak": "2018-09",
           "maxDrawdownTrough": "2020-03",
@@ -1192,7 +1192,7 @@
             "2023": 0.0952201798162684,
             "2024": 0.2501761054613072,
             "2025": 0.1746278014684135,
-            "2026": 0.1251429080298916
+            "2026": 0.12555017445074856
           },
           "timeIn": {
             "US": 0.6535947712418287,
@@ -1201,17 +1201,17 @@
           },
           "switches": 17,
           "switchesPerYear": 1.3333333333333333,
-          "finalValue": 2.6138301368795904
+          "finalValue": 2.614776261355848
         },
         "gem_12_1": {
           "label": "GEM 12-1 (bez ostatniego miesiąca)",
           "from": "2014-01",
           "to": "2026-09",
           "months": 153,
-          "cagr": 0.0967740623069171,
-          "cagrAfterLiquidation": 0.0967740623069171,
-          "volatility": 0.1414977236109699,
-          "sharpe": 0.5950257442449485,
+          "cagr": 0.09680519419627753,
+          "cagrAfterLiquidation": 0.09680519419627753,
+          "volatility": 0.141490668300611,
+          "sharpe": 0.5952518491345926,
           "maxDrawdown": -0.2396575320098312,
           "maxDrawdownPeak": "2021-12",
           "maxDrawdownTrough": "2023-10",
@@ -1231,7 +1231,7 @@
             "2023": 0.05148295478308329,
             "2024": 0.250176105461307,
             "2025": 0.17692518911724897,
-            "2026": 0.1251429080298916
+            "2026": 0.12555017445074856
           },
           "timeIn": {
             "US": 0.6535947712418287,
@@ -1240,7 +1240,7 @@
           },
           "switches": 30,
           "switchesPerYear": 2.3529411764705883,
-          "finalValue": 3.247087062548145
+          "finalValue": 3.248262406157154
         },
         "us_bh": {
           "label": "Kup i trzymaj: akcje USA",
@@ -1284,10 +1284,10 @@
           "from": "2014-01",
           "to": "2026-09",
           "months": 153,
-          "cagr": 0.07228246925869519,
-          "cagrAfterLiquidation": 0.07228246925869519,
-          "volatility": 0.14328365861129774,
-          "sharpe": 0.4317742754862779,
+          "cagr": 0.07231290595513351,
+          "cagrAfterLiquidation": 0.07231290595513351,
+          "volatility": 0.1432770541475344,
+          "sharpe": 0.4319882812670978,
           "maxDrawdown": -0.2776331114502808,
           "maxDrawdownPeak": "2021-08",
           "maxDrawdownTrough": "2022-09",
@@ -1307,14 +1307,14 @@
             "2023": 0.15053769487551483,
             "2024": 0.045112698601522006,
             "2025": 0.3136694326279015,
-            "2026": 0.12514290802989136
+            "2026": 0.12555017445074856
           },
           "timeIn": {
             "EXUS": 0.9999999999999974
           },
           "switches": 0,
           "switchesPerYear": 0,
-          "finalValue": 2.434682720903853
+          "finalValue": 2.4355639996379486
         },
         "p6040": {
           "label": "60/40: akcje USA / obligacje",
@@ -1434,29 +1434,29 @@
       "rows": {
         "gem": {
           "label": "GEM klasyczny (oryginał)",
-          "cagr": 0.1170118130201474,
-          "cagrAfterLiquidation": 0.1170118130201474,
+          "cagr": 0.11702330834169916,
+          "cagrAfterLiquidation": 0.11702330834169916,
           "maxDrawdown": -0.24377083250241416,
           "taxPaid": 0
         },
         "gem_bony": {
           "label": "GEM + wybór obligacje/bony",
-          "cagr": 0.11720845362691068,
-          "cagrAfterLiquidation": 0.11720845362691068,
+          "cagr": 0.1172199509721179,
+          "cagrAfterLiquidation": 0.1172199509721179,
           "maxDrawdown": -0.24621300168632132,
           "taxPaid": 0
         },
         "gem_bufor": {
           "label": "GEM z buforem 2 pp",
-          "cagr": 0.11639417839056598,
-          "cagrAfterLiquidation": 0.11639417839056598,
+          "cagr": 0.11640566735595526,
+          "cagrAfterLiquidation": 0.11640566735595526,
           "maxDrawdown": -0.2428263709467684,
           "taxPaid": 0
         },
         "gem_rozszerzony": {
           "label": "GEM rozszerzony (USA / rozwinięte / wschodzące)",
-          "cagr": 0.13630339935636626,
-          "cagrAfterLiquidation": 0.13630339935636626,
+          "cagr": 0.136336077766944,
+          "cagrAfterLiquidation": 0.136336077766944,
           "maxDrawdown": -0.2555429368569889,
           "taxPaid": 0
         },
@@ -1474,29 +1474,29 @@
       "rows": {
         "gem": {
           "label": "GEM klasyczny (oryginał)",
-          "cagr": 0.10116368783388796,
-          "cagrAfterLiquidation": 0.10116368783388796,
+          "cagr": 0.10117502006021284,
+          "cagrAfterLiquidation": 0.10117502006021284,
           "maxDrawdown": -0.28083358626563537,
           "taxPaid": 0
         },
         "gem_bony": {
           "label": "GEM + wybór obligacje/bony",
-          "cagr": 0.10041366719006417,
-          "cagrAfterLiquidation": 0.10041366719006417,
+          "cagr": 0.10042499169782415,
+          "cagrAfterLiquidation": 0.10042499169782415,
           "maxDrawdown": -0.28779317379376534,
           "taxPaid": 0
         },
         "gem_bufor": {
           "label": "GEM z buforem 2 pp",
-          "cagr": 0.10433564673443607,
-          "cagrAfterLiquidation": 0.10433564673443607,
+          "cagr": 0.10434701160382454,
+          "cagrAfterLiquidation": 0.10434701160382454,
           "maxDrawdown": -0.2773670256185563,
           "taxPaid": 0
         },
         "gem_rozszerzony": {
           "label": "GEM rozszerzony (USA / rozwinięte / wschodzące)",
-          "cagr": 0.11379706124814826,
-          "cagrAfterLiquidation": 0.11379706124814826,
+          "cagr": 0.11382909240962169,
+          "cagrAfterLiquidation": 0.11382909240962169,
           "maxDrawdown": -0.29660845388147794,
           "taxPaid": 0
         },
@@ -1514,29 +1514,29 @@
       "rows": {
         "gem": {
           "label": "GEM klasyczny (oryginał)",
-          "cagr": 0.11225032391092471,
-          "cagrAfterLiquidation": 0.11225032391092471,
+          "cagr": 0.11226177023133999,
+          "cagrAfterLiquidation": 0.11226177023133999,
           "maxDrawdown": -0.2550464132655895,
           "taxPaid": 0
         },
         "gem_bony": {
           "label": "GEM + wybór obligacje/bony",
-          "cagr": 0.1121610330737488,
-          "cagrAfterLiquidation": 0.1121610330737488,
+          "cagr": 0.1121724784752598,
+          "cagrAfterLiquidation": 0.1121724784752598,
           "maxDrawdown": -0.25745216904856716,
           "taxPaid": 0
         },
         "gem_bufor": {
           "label": "GEM z buforem 2 pp",
-          "cagr": 0.11277559427687445,
-          "cagrAfterLiquidation": 0.11277559427687445,
+          "cagr": 0.112787046002919,
+          "cagrAfterLiquidation": 0.112787046002919,
           "maxDrawdown": -0.25187164883285906,
           "taxPaid": 0
         },
         "gem_rozszerzony": {
           "label": "GEM rozszerzony (USA / rozwinięte / wschodzące)",
-          "cagr": 0.12952797278712103,
-          "cagrAfterLiquidation": 0.12952797278712103,
+          "cagr": 0.12956045634641922,
+          "cagrAfterLiquidation": 0.12956045634641922,
           "maxDrawdown": -0.26664299237053424,
           "taxPaid": 0
         },
@@ -1554,29 +1554,29 @@
       "rows": {
         "gem": {
           "label": "GEM klasyczny (oryginał)",
-          "cagr": 0.10682940616018333,
-          "cagrAfterLiquidation": 0.10682940616018333,
+          "cagr": 0.10684079669319146,
+          "cagrAfterLiquidation": 0.10684079669319146,
           "maxDrawdown": -0.26766283549070724,
           "taxPaid": 0
         },
         "gem_bony": {
           "label": "GEM + wybór obligacje/bony",
-          "cagr": 0.10647505498616061,
-          "cagrAfterLiquidation": 0.10647505498616061,
+          "cagr": 0.10648644187249245,
+          "cagrAfterLiquidation": 0.10648644187249245,
           "maxDrawdown": -0.26947090545043273,
           "taxPaid": 0
         },
         "gem_bufor": {
           "label": "GEM z buforem 2 pp",
-          "cagr": 0.10879601329477562,
-          "cagrAfterLiquidation": 0.10879601329477562,
+          "cagr": 0.1088074240664072,
+          "cagrAfterLiquidation": 0.1088074240664072,
           "maxDrawdown": -0.26190783376627624,
           "taxPaid": 0
         },
         "gem_rozszerzony": {
           "label": "GEM rozszerzony (USA / rozwinięte / wschodzące)",
-          "cagr": 0.12257976828287842,
-          "cagrAfterLiquidation": 0.12257976828287842,
+          "cagr": 0.12261205202205838,
+          "cagrAfterLiquidation": 0.12261205202205838,
           "maxDrawdown": -0.2785129678734808,
           "taxPaid": 0
         },
@@ -1594,29 +1594,29 @@
       "rows": {
         "gem": {
           "label": "GEM klasyczny (oryginał)",
-          "cagr": 0.10267102948845075,
-          "cagrAfterLiquidation": 0.10267102948845075,
+          "cagr": 0.1026823772270351,
+          "cagrAfterLiquidation": 0.1026823772270351,
           "maxDrawdown": -0.266580399103131,
           "taxPaid": 0
         },
         "gem_bony": {
           "label": "GEM + wybór obligacje/bony",
-          "cagr": 0.10286514551996584,
-          "cagrAfterLiquidation": 0.10286514551996584,
+          "cagr": 0.10287649525622511,
+          "cagrAfterLiquidation": 0.10287649525622511,
           "maxDrawdown": -0.2557661390061162,
           "taxPaid": 0
         },
         "gem_bufor": {
           "label": "GEM z buforem 2 pp",
-          "cagr": 0.10394794806165675,
-          "cagrAfterLiquidation": 0.10394794806165675,
+          "cagr": 0.10395930894118521,
+          "cagrAfterLiquidation": 0.10395930894118521,
           "maxDrawdown": -0.2524224288111987,
           "taxPaid": 0
         },
         "gem_rozszerzony": {
           "label": "GEM rozszerzony (USA / rozwinięte / wschodzące)",
-          "cagr": 0.12347506123932162,
-          "cagrAfterLiquidation": 0.12347506123932162,
+          "cagr": 0.1235073707258072,
+          "cagrAfterLiquidation": 0.1235073707258072,
           "maxDrawdown": -0.2691326452223265,
           "taxPaid": 0
         },
@@ -1634,31 +1634,31 @@
       "rows": {
         "gem": {
           "label": "GEM klasyczny (oryginał)",
-          "cagr": 0.0840280758662939,
-          "cagrAfterLiquidation": 0.08322195054256665,
+          "cagr": 0.08403923174768946,
+          "cagrAfterLiquidation": 0.08323121970055025,
           "maxDrawdown": -0.2887325808481388,
-          "taxPaid": 4.579245267275095
+          "taxPaid": 4.58041930802157
         },
         "gem_bony": {
           "label": "GEM + wybór obligacje/bony",
-          "cagr": 0.0832031312095669,
-          "cagrAfterLiquidation": 0.08239761934668377,
+          "cagr": 0.0832142786013439,
+          "cagrAfterLiquidation": 0.0824068814508443,
           "maxDrawdown": -0.2899450591688031,
-          "taxPaid": 4.465159717575495
+          "taxPaid": 4.466302743916254
         },
         "gem_bufor": {
           "label": "GEM z buforem 2 pp",
-          "cagr": 0.08747778463623779,
-          "cagrAfterLiquidation": 0.08628019269460974,
+          "cagr": 0.0874889760190587,
+          "cagrAfterLiquidation": 0.08628960575219313,
           "maxDrawdown": -0.2919914861984221,
-          "taxPaid": 4.647052781229158
+          "taxPaid": 4.648365610848729
         },
         "gem_rozszerzony": {
           "label": "GEM rozszerzony (USA / rozwinięte / wschodzące)",
-          "cagr": 0.09392853455952843,
-          "cagrAfterLiquidation": 0.09309866617306728,
+          "cagr": 0.09395999433146551,
+          "cagrAfterLiquidation": 0.09312482012460022,
           "maxDrawdown": -0.29898430000888276,
-          "taxPaid": 6.914745035083485
+          "taxPaid": 6.919263347357543
         },
         "us_bh": {
           "label": "Kup i trzymaj: akcje USA",
@@ -1674,31 +1674,31 @@
       "rows": {
         "gem": {
           "label": "GEM klasyczny (oryginał)",
-          "cagr": 0.09491544931403184,
-          "cagrAfterLiquidation": 0.09410122771711715,
+          "cagr": 0.09492671723887836,
+          "cagrAfterLiquidation": 0.09411058996935417,
           "maxDrawdown": -0.2701663116584969,
-          "taxPaid": 5.620967412701053
+          "taxPaid": 5.622635844194259
         },
         "gem_bony": {
           "label": "GEM + wybór obligacje/bony",
-          "cagr": 0.09502857397260556,
-          "cagrAfterLiquidation": 0.09421426825180701,
+          "cagr": 0.09503984306163371,
+          "cagrAfterLiquidation": 0.09422363147133495,
           "maxDrawdown": -0.27016631165849647,
-          "taxPaid": 5.635387209794816
+          "taxPaid": 5.637061714004684
         },
         "gem_bufor": {
           "label": "GEM z buforem 2 pp",
-          "cagr": 0.09653759790021077,
-          "cagrAfterLiquidation": 0.09533002878064778,
+          "cagr": 0.09654888251881077,
+          "cagrAfterLiquidation": 0.09533952025872416,
           "maxDrawdown": -0.2679654052728062,
-          "taxPaid": 5.628577824376636
+          "taxPaid": 5.630335418374119
         },
         "gem_rozszerzony": {
           "label": "GEM rozszerzony (USA / rozwinięte / wschodzące)",
-          "cagr": 0.11318237543159881,
-          "cagrAfterLiquidation": 0.11233923850094873,
+          "cagr": 0.11321438891561453,
+          "cagrAfterLiquidation": 0.11236585168568913,
           "maxDrawdown": -0.25803234447902423,
-          "taxPaid": 9.94530348468636
+          "taxPaid": 9.953648883945277
         },
         "us_bh": {
           "label": "Kup i trzymaj: akcje USA",
@@ -1713,9 +1713,9 @@
   "lookbacks": {
     "3": {
       "calosc": {
-        "cagr": 0.12866444978049696,
+        "cagr": 0.12867606502092954,
         "maxDrawdown": -0.21486032257385335,
-        "sharpe": 0.925453094463211,
+        "sharpe": 0.9255728320545283,
         "switchesPerYear": 4.037914691943128
       },
       "przed2014": {
@@ -1725,9 +1725,9 @@
         "switchesPerYear": 3.9256505576208176
       },
       "po2014": {
-        "cagr": 0.08011613766580061,
+        "cagr": 0.08014679672061398,
         "maxDrawdown": -0.21486032257385324,
-        "sharpe": 0.5902347911736191,
+        "sharpe": 0.5905351082414991,
         "switchesPerYear": 4.235294117647059
       }
     },
@@ -1753,9 +1753,9 @@
     },
     "9": {
       "calosc": {
-        "cagr": 0.11323011883566592,
+        "cagr": 0.11324157523928502,
         "maxDrawdown": -0.23886907579322503,
-        "sharpe": 0.7316910043276503,
+        "sharpe": 0.7317903489781161,
         "switchesPerYear": 1.8767772511848342
       },
       "przed2014": {
@@ -1765,17 +1765,17 @@
         "switchesPerYear": 1.4275092936802973
       },
       "po2014": {
-        "cagr": 0.0747804009391757,
+        "cagr": 0.07481090853930827,
         "maxDrawdown": -0.23780347400678936,
-        "sharpe": 0.48594219546633766,
+        "sharpe": 0.48618797692282856,
         "switchesPerYear": 2.6666666666666665
       }
     },
     "12": {
       "calosc": {
-        "cagr": 0.1170118130201474,
+        "cagr": 0.11702330834169916,
         "maxDrawdown": -0.24377083250241416,
-        "sharpe": 0.7284350008698716,
+        "sharpe": 0.7285287579555662,
         "switchesPerYear": 1.4218009478672986
       },
       "przed2014": {
@@ -1785,9 +1785,9 @@
         "switchesPerYear": 1.0260223048327137
       },
       "po2014": {
-        "cagr": 0.07066941888044376,
+        "cagr": 0.07069980979050938,
         "maxDrawdown": -0.24377083250241405,
-        "sharpe": 0.44157879909119696,
+        "sharpe": 0.4418100982196483,
         "switchesPerYear": 2.1176470588235294
       }
     }
@@ -1829,7 +1829,7 @@
       "2023": 0.05447759723300516,
       "2024": 0.250176105461307,
       "2025": 0.17286289198348714,
-      "2026": 0.12514290802989136
+      "2026": 0.12555017445074856
     },
     "gem_bony": {
       "1991": 0.10583075385017793,
@@ -1867,7 +1867,7 @@
       "2023": 0.0586576735410147,
       "2024": 0.25017610546130675,
       "2025": 0.17286289198348648,
-      "2026": 0.1251429080298918
+      "2026": 0.12555017445074879
     },
     "us_bh": {
       "1991": 0.10583075385017793,

@@ -81,7 +81,7 @@
 | OKI od 2027 (0,85% wartości rocznie, subkonto USD) | GEM klasyczny (oryginał) | 10.3% | 10.3% | -26.7% |
 | OKI od 2027 (0,85% wartości rocznie, subkonto USD) | GEM + wybór obligacje/bony | 10.3% | 10.3% | -25.6% |
 | OKI od 2027 (0,85% wartości rocznie, subkonto USD) | GEM z buforem 2 pp | 10.4% | 10.4% | -25.2% |
-| OKI od 2027 (0,85% wartości rocznie, subkonto USD) | GEM rozszerzony (USA / rozwinięte / wschodzące) | 12.3% | 12.3% | -26.9% |
+| OKI od 2027 (0,85% wartości rocznie, subkonto USD) | GEM rozszerzony (USA / rozwinięte / wschodzące) | 12.4% | 12.4% | -26.9% |
 | OKI od 2027 (0,85% wartości rocznie, subkonto USD) | Kup i trzymaj: akcje USA | 10.1% | 10.1% | -50.9% |
 | Konto zwykłe PLN (2 × 0,5% FX + 19% Belka) | GEM klasyczny (oryginał) | 8.4% | 8.3% | -28.9% |
 | Konto zwykłe PLN (2 × 0,5% FX + 19% Belka) | GEM + wybór obligacje/bony | 8.3% | 8.2% | -29.0% |
