@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastRun": "2026-12-09T20:48:44.169Z",
-  "lastSuccess": "2026-12-09T20:48:44.169Z",
+  "lastRun": "2026-12-10T22:32:57.102Z",
+  "lastSuccess": "2026-12-10T22:32:57.102Z",
   "lastError": null,
   "official": {
     "forMonth": "2026-12",
@@ -10,7 +10,7 @@
   },
   "previewNotified": {
     "forMonth": "2026-12",
-    "asset": "EXUS"
+    "asset": "BONDS"
   },
   "lastDigest": "2026-12-07",
   "lastErrorNotified": null,
