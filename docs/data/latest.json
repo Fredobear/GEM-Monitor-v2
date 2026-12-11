@@ -1,6 +1,6 @@
 {
  "signals": {
-  "generatedAt": "2026-12-10T22:32:57.102Z",
+  "generatedAt": "2026-12-11T23:22:02.552Z",
   "rules": {
    "variant": "klasyczny",
    "equities": [
@@ -50,14 +50,14 @@
    "changed": false
   },
   "preview": {
-   "asOf": "2026-12-10",
+   "asOf": "2026-12-11",
    "returns": {
-    "US": 0.03418977652610611,
-    "EXUS": 0.05826284821069572,
-    "TBILLS": 0.0367613253242407,
-    "BONDS": -0.00012593752207001874,
-    "DEVX": 0.05630358531229396,
-    "EM": 0.05213714907360267
+    "US": 0.03441407188660084,
+    "EXUS": 0.05566066319962748,
+    "TBILLS": 0.036988051255592014,
+    "BONDS": 0.0007146794423722458,
+    "DEVX": 0.04945742733472369,
+    "EM": 0.06164551162000054
    },
    "decision": {
     "asset": "BONDS",
@@ -68,7 +68,7 @@
      "US"
     ],
     "absAsset": "US",
-    "excess": -0.002571548798134593,
+    "excess": -0.002573979368991175,
     "relativeMargin": null,
     "safeMargin": null,
     "nearTie": true,
@@ -692,7 +692,7 @@
   ],
   "switchesInHistory": 5,
   "nextDecisionDate": "2026-12-31",
-  "lastDataDate": "2026-12-10",
+  "lastDataDate": "2026-12-11",
   "warnings": []
  },
  "explanation": {
@@ -716,7 +716,7 @@
    "level": "słaby"
   },
   "stabilityText": "Stabilność sygnału: słaby (do zmiany sygnału brakuje 1,7 pp).",
-  "previewNote": "Uwaga: wstępny sygnał (dane do 10 grudnia 2026) wskazuje rynek „Obligacje USA (zagregowane)” (IUAA.UK). To jeszcze nie jest sygnał, bo decyzja zapada na koniec miesiąca. Do tego czasu nie zmieniaj pozycji.",
+  "previewNote": "Uwaga: wstępny sygnał (dane do 11 grudnia 2026) wskazuje rynek „Obligacje USA (zagregowane)” (IUAA.UK). To jeszcze nie jest sygnał, bo decyzja zapada na koniec miesiąca. Do tego czasu nie zmieniaj pozycji.",
   "currency": [
    {
     "key": "IKE",
@@ -762,32 +762,32 @@
    {
     "id": "VIXCLS",
     "name": "VIX – „indeks strachu”",
-    "date": "2026-12-09",
-    "value": "20,7",
-    "tier": 1,
-    "comment": "umiarkowana nerwowość"
+    "date": "2026-12-10",
+    "value": "26,2",
+    "tier": 2,
+    "comment": "podwyższony strach"
    },
    {
     "id": "BAMLH0A0HYM2",
     "name": "Spread obligacji śmieciowych (USA)",
-    "date": "2026-12-09",
-    "value": "3,65 pp",
+    "date": "2026-12-10",
+    "value": "3,76 pp",
     "tier": 1,
     "comment": "umiarkowany stres"
    },
    {
     "id": "T10Y3M",
     "name": "Krzywa rentowności USA (10L − 3M)",
-    "date": "2026-12-10",
-    "value": "0,57 pp",
+    "date": "2026-12-11",
+    "value": "0,51 pp",
     "tier": 0,
     "comment": "normalna"
    },
    {
     "id": "USEPUINDXD",
     "name": "Niepewność polityki gospodarczej USA (EPU)",
-    "date": "2026-12-09",
-    "value": "466",
+    "date": "2026-12-10",
+    "value": "460",
     "tier": 3,
     "comment": "skrajnie wysoka (percentyl 95 z 5 lat, średnia 30 dni)"
    },
@@ -809,17 +809,154 @@
    }
   ],
   "usdpln": {
-   "date": "2023-06-23",
-   "rate": 4.0893,
-   "change12m": -0.06885716237447925
+   "date": "2026-12-11",
+   "rate": 4.1325,
+   "change12m": 0.13730184940554824
   },
-  "stress": 1,
-  "summary": "Jeden wskaźnik ryzyka podwyższony – warto obserwować.",
+  "stress": 2,
+  "summary": "2 wskaźniki ryzyka podwyższone – rynek w trybie podwyższonej nerwowości.",
   "errors": []
  },
  "news": {
-  "fetched": 422,
+  "fetched": 449,
   "items": [
+   {
+    "title": "Chiny 25 lat w WTO, wojskowe Schengen, shutdown w USA i gospodarka Putina. PB BRIEF",
+    "link": "https://www.pb.pl/chiny-25-lat-w-wto-wojskowe-schengen-shutdown-w-usa-i-gospodarka-putina-pb-brief-1272119",
+    "date": "2026-12-11T06:45:00.000Z",
+    "summary": "Ćwierć wieku członkostwa Chin w WTO zmieniło światową gospodarkę. Unia Europejska odkłada negocjacje budżetowe i finansowanie Ukrainy, ale przyspiesza tworzenie wojskowego Schengen. Stanom Zjednoczonym grozi kolejny shutdown, a Władimir Putin przekonuje Rosjan o dobrej kondycji gospodarki.",
+    "source": "Puls Biznesu",
+    "regions": [
+     "USA",
+     "Europa",
+     "Azja",
+     "Rosja/Ukraina"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Wybory i polityka"
+    ],
+    "relevant": true,
+    "score": 11
+   },
+   {
+    "title": "U.S. naval blockade against Iran could trigger escalation as Tehran runs out of oil revenue",
+    "link": "https://www.cnbc.com/2026/12/11/iran-oil-trump-blockade-strait-hormuz.html",
+    "date": "2026-12-11T20:23:20.000Z",
+    "summary": "A major military escalation in the Middle East would erase oil supply forecasts that have pushed crude prices lower.",
+    "source": "CNBC",
+    "regions": [
+     "USA",
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce",
+     "Spółki i wyniki"
+    ],
+    "relevant": true,
+    "score": 10
+   },
+   {
+    "title": "TEMPORARY DEAL – US Eases Russia Oil Sanctions to Tame Price Surge, Riling European Allies - EnergyNow.com",
+    "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQejE2ckRVdEhMTlM1dExrQlhHTjIwdk11M24waFF4VV9oSTNxRVBFMGNwYW9fTVhLcXVsd21VaUR0QVFackNpWVluc1I0MWZSdmZpTWpTM0JWTFNSZVh0d3pZYTNRMWRGeEQ4amlsM29kb01KZC01WHJnYW0waTlPbHZ3TDdnV21od0k5QVB0Q1hWSGZvbXc1YUtlNl8xZXJQandFS2otQ3dzMDdsUzRvTGZ3MzJVYUxwRFE?oc=5",
+    "date": "2026-12-09T00:20:46.000Z",
+    "summary": "TEMPORARY DEAL – US Eases Russia Oil Sanctions to Tame Price Surge, Riling European Allies EnergyNow.com",
+    "source": "Google News",
+    "regions": [
+     "USA",
+     "Europa",
+     "Rosja/Ukraina"
+    ],
+    "themes": [
+     "Sankcje i cła",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 10
+   },
+   {
+    "title": "Oil price falls to lowest since August on US-Iran war peace hopes",
+    "link": "https://www.bbc.co.uk/news/articles/c3vg2qy2v857o?at_medium=RSS&at_campaign=rss",
+    "date": "2026-12-11T13:53:36.000Z",
+    "summary": "Benchmark oil prices fall after events in US and Israel prompt hopes of an easing to hostilities in the Middle East.",
+    "source": "BBC Business",
+    "regions": [
+     "USA",
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 9
+   },
+   {
+    "title": "Ceny ropy mocno spadają. Inwestorzy dostali sygnały z USA i Izraela",
+    "link": "https://www.parkiet.com/gospodarka-swiatowa/art45622771-ceny-ropy-mocno-spadaja-inwestorzy-dostali-sygnaly-z-usa-i-izraela",
+    "date": "2026-12-11T09:33:11.000Z",
+    "summary": "Notowania ropy naftowej gwałtownie zniżkowały w piątek. Ceny surowca znalazły się pod presją politycznych sygnałów sugerujących możliwość złagodzenia konfliktu z Iranem. Ale koszty transportu ropy pozostają wysokie, a kolejne ataki na tankowce zwiększają niepewność.",
+    "source": "Parkiet",
+    "regions": [
+     "USA",
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 9
+   },
+   {
+    "title": "Oil prices drop to lowest level since August amid hopes of de-escalation in Iran war - The Guardian",
+    "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQaTNkMnhWNENIXzBvNEFiV0lrTzZWcTdHQTdhQVVaQWt6bC1BMjhBTG03V2hBMVN2eHFXdEVCNEkzVG82X2l5NzM2eVptWmRrbW9QMDhWeUVSTWM2REN4ZkM5dlh1MV9BS0VzdDJhX0tkbnJmaG10QktOSFZrbHBaUHBZZmtaQS1rczRzR0xLc3BxVncyMlQ5QW04MTkzSkxody1WWWJTMzk?oc=5",
+    "date": "2026-12-11T17:42:00.000Z",
+    "summary": "Oil prices drop to lowest level since August amid hopes of de-escalation in Iran war The Guardian",
+    "source": "Google News",
+    "regions": [
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "Oil prices plunge to four-month lows as investors bet on Iran war deescalation - Yahoo Finance",
+    "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxONUg3anlYN0ltM0Q0SzNuWFl5RnFKLUgwMmRzT1hIcFJlVkVLTVVWRVFyU0QtYzBJbGFkMG5NQ241T2gybVVHU2ZjdkhiUE1LYXJONzJHQi1qQmJCRnU4LVNIQnhZb2dWTzN3MmU0SzVIMWd1Vm55cjV5cGZmZTlTYUU3dHdaaDhmT041ZngwS3RxdUhTVHg0OEpta2xfWlB5X2sxdEhB?oc=5",
+    "date": "2026-12-11T15:36:06.000Z",
+    "summary": "Oil prices plunge to four-month lows as investors bet on Iran war deescalation Yahoo Finance",
+    "source": "Google News",
+    "regions": [
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "Oil prices slump 5% to lowest level since August as Iran war risks ease - Business Standard",
+    "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOOHM3RW0zckZYQTl0bFVIY2tONGNYSU45Sk1aUkl3RHNmN1hmYWVUQlYxQnF1blktUXdSWTZYYjA5TEYxc1Q0OV84eUgweVMzYmw3eGlEY1o4QjhkNW5jNmpaUGQ0dWp6V1dkLV9NXzdXM0NvVzJJbEhqR1J2clM4SXlnNGRTeFI1VkFtNnBtU3FNdE9OMFFTRElMd2NBQS1lenFxZHFWNmNBMnBVRVNRSGF0ZUFWZzlNR0QzOU1NZHpXTjhiWVlGOU5mZ3dfT2hucm1JcDRLSDlRNlXSAeABQVVfeXFMUDlDQ2pjLWJnNzlXM2M0TTlIQVlQUlRhQXRUajZkQXlrVURVZjRULUMtNzNRY1o3THBxdW40NmNITnpEeFhPVjNiMzNSLWdPSlN4QkdrUUhjN3ZfMXJFckpCa2NfWHEzTUVGRTEzUFhJTzQtWXliR3ZaZEVndzE0Qk9XVk9TMDVYYzVpb0xFZjc4c1Y4YnAxOUJzYXVkSjVJMFZWakdOUjFaZkVNV2wzdlhyNVVFX05HOFEwbTkwMTRZeEtKZXJrQlBkRHRSSVEzemJXNzdUWTdDSkdYdVA0Zng?oc=5",
+    "date": "2026-12-11T02:31:53.000Z",
+    "summary": "Oil prices slump 5% to lowest level since August as Iran war risks ease Business Standard",
+    "source": "Google News",
+    "regions": [
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 8
+   },
    {
     "title": "World Absorbs Historic Iran War Oil Supply Loss, But Depleted Stocks Bring Risks - EnergyNow.com",
     "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQbW5RLWt6Unk4SkNYOXIySEZqOF8tTUs3NWNZWTRWaUEzVW5MVmNqSTJqTnY5UTZZc09EY0RlLTc3UWcyTWlFcnlLdFdQSG9WSm1RcUFwNENpcGIxQkxmZU53VkFRM3o3aWtQZDRsQ0NHR0ZsejFVdHhyR09Jb1gweU1BLVFCSE1yVnBYQmV3VDRxcEJHVGMzNXh4QTlQbmQzaUJRaVBxM2FRQ3dCX0Rz?oc=5",
@@ -851,98 +988,17 @@
     "score": 8
    },
    {
-    "title": "COMMENTARY: Oil Markets Survived the Iran War Sprint. Now Comes the Marathon: Bousso - EnergyNow.com",
-    "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPaGRxVzJMUGFPeTZJb19RSzdxcEdiTjZPMGhleXFLZ3R6eTRzSkd4eTlvSVJ4NHhHTmhTX0tCR2ZDb1o5QUVnOHg2TG5vc0N0dUZTZ3ZzZ0Jvc2V6MFJUZFlpYUZyU051NUEtLW1LcG9mcXZvYUhBejBmbzJPMTZTWjRXUkkwZ2F2RDM2bG81SEdqMWljQjRDM3Q1Uy1jLVJraVo2QzZZR3pLT3BlOUk4YUFn?oc=5",
-    "date": "2026-12-08T23:58:03.000Z",
-    "summary": "COMMENTARY: Oil Markets Survived the Iran War Sprint. Now Comes the Marathon: Bousso EnergyNow.com",
-    "source": "Google News",
+    "title": "Sytuacja na rynkach 11 grudnia - dolar zawraca od szczytów",
+    "link": "https://www.parkiet.com/waluty/art45624661-sytuacja-na-rynkach-11-grudnia-dolar-zawraca-od-szczytow",
+    "date": "2026-12-11T13:05:34.000Z",
+    "summary": "Czwartek przyniósł silny ruch na dolarze i ryzykownych aktywach - na walutę wpływ miały odczyty listopadowej inflacji CPI w USA, która wypadła zgodnie z oczekiwaniami potwierdzając tym samym narrację członków FED o tym, że inflacja pozostaje uporczywie wysoka.",
+    "source": "Parkiet",
     "regions": [
-     "Bliski Wschód"
+     "USA"
     ],
     "themes": [
-     "Konflikty i wojny",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 8
-   },
-   {
-    "title": "US Reportedly Rebuffs Japan’s Bid to Build More Patriot Missiles as Iran War Strains Stocks - Defence Security Asia",
-    "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9nQnJlNnlWNF9JRkU5SXFacEdReEFWYUNKQndWamI4U2ozVEpNQmIzY0xBUkhFenVmYmxFRHVXaEhxXzVwYTkyZWVVd1l4UnJqeEJ1bUVKOG1LODFsejhmZDZPYTdMai1RTUVqX0RIc3lKbHJTWTltWXVMOA?oc=5",
-    "date": "2026-12-08T06:30:33.000Z",
-    "summary": "US Reportedly Rebuffs Japan’s Bid to Build More Patriot Missiles as Iran War Strains Stocks Defence Security Asia",
-    "source": "Google News",
-    "regions": [
-     "USA",
-     "Azja",
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 8
-   },
-   {
-    "title": "China Rebuilds Oil Stocks as Imports Top Pre-War Levels - Bloomberg.com",
-    "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNaG1IWFJCRGktUWExa3FMVVBFN0JheXBWSng1ajBwcEpTZ2ZnNHhFTi1nTmllTTZDWXNHbjR0ck96TzMwamprNUZtaDc0ZXdodlpsZ29sTU8tdlFFU01SQ0xMWktGMkhCamdBcGhiQU5PSU10ZWNiSms3Y2I1Q2lwR0NPNk1qRy0yaFFmRmdvWVU3dW1lWU41bTF6aGU5NGo5SThEYk9URkRSVzh6bTVXZm5KTQ?oc=5",
-    "date": "2026-12-08T03:24:00.000Z",
-    "summary": "China Rebuilds Oil Stocks as Imports Top Pre-War Levels Bloomberg.com",
-    "source": "Google News",
-    "regions": [
-     "Azja"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 8
-   },
-   {
-    "title": "LNG markets and the Iran war - Institute for Energy Economics and Financial Analysis (IEEFA)",
-    "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5yU3puaDQ3Zmw0dEFjcDd4V0t5d2ZOMDNQbXpEdlB4akdMak5HbDQxYUlMRXktR2psYUJNVUJDSUNqSzltYkNid3RqQkgzUDZRZ21SVmZDX3VoUXJoQkRCRGxR?oc=5",
-    "date": "2026-12-08T00:02:50.000Z",
-    "summary": "LNG markets and the Iran war Institute for Energy Economics and Financial Analysis (IEEFA)",
-    "source": "Google News",
-    "regions": [
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 8
-   },
-   {
-    "title": "Top Asian LNG Markets Boost Coal Use as Iran War Limits Supply - EnergyNow.com",
-    "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPYUlWWTNuVElBVE9hN0g0WU9CQ3NseEhYWmxOY2dIVDVaTERocERNTDU1TlFXUDN0el91RUtzREd2RnFqN1NiQTdXUzV4eTZtUjVPTzlwdmdsRU1pN0Q2MTMyaDhDUjZGanVidXg2YW9nM09iUENhdTBVNHNCTWE5SkExYjFVYlg2Tmt3djdONDBwYzduMTRJYg?oc=5",
-    "date": "2026-12-07T22:37:47.000Z",
-    "summary": "Top Asian LNG Markets Boost Coal Use as Iran War Limits Supply EnergyNow.com",
-    "source": "Google News",
-    "regions": [
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 8
-   },
-   {
-    "title": "Chip export control bills in peril as House fails to advance defense authorization measure",
-    "link": "https://www.cnbc.com/2026/12/10/congress-tries-to-squeeze-chip-export-controls-through-year-end-logjam.html",
-    "date": "2026-12-10T21:36:33.000Z",
-    "summary": "Bills to block AI chips from Nvidia and AMD being sold to China are stuck as Congress struggles to pass defense bill.",
-    "source": "CNBC",
-    "regions": [
-     "USA",
-     "Azja"
-    ],
-    "themes": [
-     "Sankcje i cła"
+     "Banki centralne i stopy",
+     "Inflacja i recesja"
     ],
     "relevant": true,
     "score": 7
@@ -959,22 +1015,6 @@
     "themes": [
      "Banki centralne i stopy",
      "Inflacja i recesja"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Gulf economies signal ‘business as usual’ despite regional storm clouds",
-    "link": "https://www.aljazeera.com/news/2026/12/10/gulf-economies-signal-business-as-usual-despite-regional-storm-clouds?traffic_source=rss",
-    "date": "2026-12-10T18:26:24.000Z",
-    "summary": "Amid US-Israel-Iran war and regional tensions, GCC countries are not retreating, but recalibrating in 2027 budgets.",
-    "source": "Al Jazeera",
-    "regions": [
-     "USA",
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny"
     ],
     "relevant": true,
     "score": 7
@@ -997,22 +1037,6 @@
     "score": 7
    },
    {
-    "title": "Trump oskarżył Fed o próbę „zabicia” amerykańskiej gospodarki",
-    "link": "https://www.pb.pl/trump-oskarzyl-fed-o-probe-zabicia-amerykanskiej-gospodarki-1272041",
-    "date": "2026-12-10T08:07:00.000Z",
-    "summary": "Według prezydenta Donalda Trumpa, Fed „robi wszystko, co w jego mocy, by zabić” gospodarkę USA. To reakcja na ogłoszenie w środę przez bank centralny drugiej w tym roku podwyżki stóp procentowych.",
-    "source": "Puls Biznesu",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Banki centralne i stopy",
-     "Wybory i polityka"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
     "title": "Sinopec Sees Record Drop in Chinese Oil Demand After Iran War - Bloomberg",
     "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPMzgwUFhsakVyRVBZenVfWGZZYXNlbjdadUFDMGlJakZwVTBJOHZFX2M1dXBCMkhhYlozNm42U21HSXlSb2o0a2VldVlod1lNUHd3UmptT056Z3dRSzlobE92RG1zZk9uVVFvT3FfT0hSbzEwRk9jbGhBbnZWVDlYMmJFNEt0aGpYS1JNV01JMjFCYjR5NHpleDNzMlpZWjdBMzkydkdLQWhkbk9oeElNcVdn?oc=5",
     "date": "2026-12-10T04:18:00.000Z",
@@ -1030,40 +1054,10 @@
     "score": 7
    },
    {
-    "title": "Oil and gas markets show signs of normalizing despite war - Semafor",
-    "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPSzBCdWRSWmhmLXRqb00yNWxsenlDSjQzWmptSEtnbFRXV2FXcDVXLURTbkRUcnp1bUdSMUlSclhKaEVOSTUyQmJRSmJWdm84QS1QSjNUVWxpTjBMNWJxc3VMQ2VKZXRmdFZDRW55N2x5Xy1BOV9WbGhzYVp2TWhlZG9SUVVWejVNTFg3eGowRGFLS1QwcFpWY01QMW5IWTFKUnc?oc=5",
-    "date": "2026-12-08T14:40:00.000Z",
-    "summary": "Oil and gas markets show signs of normalizing despite war Semafor",
-    "source": "Google News",
-    "regions": [],
-    "themes": [
-     "Konflikty i wojny",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Trump administration moves to cut military ties with Canada as 50% auto tariffs loom - Yahoo Finance",
-    "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQa2tOSWdHS3pWa0hBMzVuNEtIUFZreGNqUE40NFpMTHF6VG8yUW4yaUtyaC04RGYwVG5RUDRGbGppdDUtY3VsUzNjZEkxbF9pekJtbkdHeHNNTTdMUm9tbTNvTjFGOFp6c2laMU5SaEtLVnJ0dWN6YzAzQkhHNXM4RXhmaW1BcnpFWFhqWFdHd3N6TGVlbDNFdlVVMnNZRmREU1pOWG1jQ3o2NDZRZi1oN2JhcTBZSURZV3pfc0RGLWhqRFVUT3BEc1lrRzlDMDV1Tmtjb1hMbw?oc=5",
-    "date": "2026-12-08T14:06:58.000Z",
-    "summary": "Trump administration moves to cut military ties with Canada as 50% auto tariffs loom Yahoo Finance",
-    "source": "Google News",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Investor Reactions to Trump’s Speech on Iran War - EnergyNow",
-    "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPQnQzMk01emZyVExWYllUYldndnB1ajM3RzRVbEdWZWRZS2x2dW5GTjhuR3JySmNRZXFzYjBWcmhQeEx6TVBSUHpuMWpxUGtkd1EzdkNFN1VSYVdUUUcxcjRfTGhublI3UUJTYnRfSGt2a3h4RF90SnF5M2dyaElNdTJ6OA?oc=5",
-    "date": "2026-12-08T01:13:46.000Z",
-    "summary": "Investor Reactions to Trump’s Speech on Iran War EnergyNow",
+    "title": "Investor Reactions to Trump’s Speech on Iran War - EnergyNow.com",
+    "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNU3NoOVR5VTFobWFORjl5QWRVcWJiOUxDZGd2bVRuWTRUS1VkRHFCdW9vTUdXN3VLVVRVYm9sNzJUSTRGM01tb3FpSElnUTR5UUxHUE9KTklITlVzaEJIb0lGTDlPV3FqRkV4SURJaWlnSUdoc0ozdGQxbjc4bmFTQ2tFaHFlZw?oc=5",
+    "date": "2026-12-08T23:52:09.000Z",
+    "summary": "Investor Reactions to Trump’s Speech on Iran War EnergyNow.com",
     "source": "Google News",
     "regions": [
      "USA",
@@ -1076,44 +1070,28 @@
     "score": 7
    },
    {
-    "title": "Why the bull market is likely to survive the Fed’s latest interest-rate hike",
-    "link": "https://www.marketwatch.com/story/why-the-bull-market-is-likely-to-survive-the-feds-latest-interest-rate-hike-38b44967?mod=mw_rss_topstories",
-    "date": "2026-12-10T21:18:00.000Z",
-    "summary": "You may be surprised by the stock market’s average return in the wake of past rate hikes",
-    "source": "MarketWatch",
-    "regions": [
-     "USA"
-    ],
+    "title": "More inflation data, AI earnings next week as hopes of a year-end rally dim",
+    "link": "https://www.cnbc.com/2026/12/11/stock-market-next-week-outlook-for-dec-14-18-2026-.html",
+    "date": "2026-12-11T20:26:08.000Z",
+    "summary": "Anything next week that revives some optimism could do much to lift the stock market, after this week's brutal sell-off.",
+    "source": "CNBC",
+    "regions": [],
     "themes": [
-     "Banki centralne i stopy",
-     "Nastroje na giełdach"
+     "Inflacja i recesja",
+     "Nastroje na giełdach",
+     "Spółki i wyniki"
     ],
     "relevant": true,
     "score": 6
    },
    {
-    "title": "Wojna hamuje gospodarkę Europy. Eurogrupa o priorytetach na 2027 r. - Magazyn MANAGER+",
-    "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOX0NDTDNsLUN0RkVWNUlkNnZtVzR0cnZPVklVQXdsOURrSmNTUkpoY05HSmlocFBqVVdiZmpEMjd2czJGWWpDTGVsWTlQdlJZWDJHODQyRWxWWFVHSWY3YU9tZWJNa1RBR2k5XzZCdURmQVZYN3JCS3RCdWQ1VE1BRA?oc=5",
-    "date": "2026-12-10T19:54:06.000Z",
-    "summary": "Wojna hamuje gospodarkę Europy. Eurogrupa o priorytetach na 2027 r. Magazyn MANAGER+",
-    "source": "Google News PL",
+    "title": "These stocks could gain if Iran war ends - Investing.com",
+    "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPYWlEX1pDUU1rbi1JNi1JbnFMbWpMa3VfelA2UW05OGVxRy1LQ3Y3RV9EVDZEZTN1elhZRTR2Y2VQMmNPZFdWWkFDbmRlaFZFZjB5cnVJaGFQR29Yd1NJZkRxVm9KdXpTaWR2SXVzaThpRzQxYkJtbVQ0UUZDVXVtLVBYc0dFY3ZfQlRoN3kzRHVZaXYtekctR0dUVVR0akNLM21HZQ?oc=5",
+    "date": "2026-12-11T20:22:29.000Z",
+    "summary": "These stocks could gain if Iran war ends Investing.com",
+    "source": "Google News",
     "regions": [
-     "Europa"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "Wojna cenowa ciąży Douglasowi. Gigant przytnie sieć na Zachodzie, ale u nas chce rosnąć",
-    "link": "https://www.pb.pl/wojna-cenowa-ciazy-douglasowi-gigant-przytnie-siec-na-zachodzie-ale-u-nas-chce-rosnac-1272106",
-    "date": "2026-12-10T19:23:00.000Z",
-    "summary": "Ostra walka na rabaty nadwyrężyła marże europejskiego lidera rynku perfumerii. Po uwzględnieniu odpisów grupa zakończyła rok stratą netto. Douglas spodziewa się, że w najbliższych latach jego sieć nieco skurczy się na Zachodzie. Nowy prezes szykuje zmianę strategii i ekspansję na wschód.",
-    "source": "Puls Biznesu",
-    "regions": [
-     "Europa"
+     "Bliski Wschód"
     ],
     "themes": [
      "Konflikty i wojny"
@@ -1122,11 +1100,11 @@
     "score": 6
    },
    {
-    "title": "Na europejskim rynku akcji przewaga podaży. „Jastrzębi” Fed popsuł nastroje",
-    "link": "https://www.pb.pl/na-europejskim-rynku-akcji-przewaga-podazy-jastrzebi-fed-popsul-nastroje-1272054",
-    "date": "2026-12-10T11:42:00.000Z",
-    "summary": "Stoxx Europe 600 spadał o 0,6 proc. po prawie trzech godzinach handlu, co zapowiada najgorszą sesję od około dwóch tygodni. Nastroje psuje spadek kontraktów na główne indeksy giełd w USA, który wiązany jest z „jastrzębim” sygnałem wysłanym przez Fed w środę.",
-    "source": "Puls Biznesu",
+    "title": "Inwestorzy omijają Wall Street. Europa przyciąga miliardy dolarów",
+    "link": "https://www.parkiet.com/rynki/art45606431-inwestorzy-omijaja-wall-street-europa-przyciaga-miliardy-dolarow",
+    "date": "2026-12-11T17:39:21.000Z",
+    "summary": "Globalne fundusze akcji ponownie zanotowały napływ kapitału, ale większość pieniędzy trafiła do Europy. Amerykańskie fundusze przyciągnęły niewielką część środków. Inwestorzy przygotowują się jednocześnie na kolejną decyzję Rezerwy Federalnej w sprawie stóp procentowych.",
+    "source": "Parkiet",
     "regions": [
      "USA",
      "Europa"
@@ -1136,40 +1114,82 @@
     ],
     "relevant": true,
     "score": 6
+   },
+   {
+    "title": "Przecena na giełdzie wsparła rynek długu. Trwa szukanie bezpieczniejszych aktywów",
+    "link": "https://www.pb.pl/przecena-na-gieldzie-wsparla-rynek-dlugu-trwa-szukanie-bezpieczniejszych-aktywow-1272170",
+    "date": "2026-12-11T16:39:00.000Z",
+    "summary": "W końcówce tygodnia rentowność polskich dziesięciolatek spadła do 6,03 proc., czyli do najniższego poziomu od 31 sierpnia. Mimo podwyżki stóp procentowych w USA, spadła także rentowność obligacji amerykańskich. Ale do prawdziwego przełomu droga jeszcze daleka.",
+    "source": "Puls Biznesu",
+    "regions": [
+     "USA",
+     "Polska"
+    ],
+    "themes": [
+     "Banki centralne i stopy"
+    ],
+    "relevant": true,
+    "score": 6
+   },
+   {
+    "title": "3 Steel Stocks for 2027 as Tariffs and U.S. Demand Shape the Outlook - Yahoo Finance",
+    "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPbU9jTnNXVW9KZ3hKYmtwVmVmNVNGZnQ0eUttb0FKY0hIbHRSZElaem9LMG9tQ1NlNFpVQUxseXZVclN5WFBPZUJNM0pOT1VUQzhfUG1ib01aQ0lueU00WWxfTGlVeW5nSU9sMnNVQkxkSkhHWFZIeTFwcVM0VVJTT3JtUUM1bHRBRU9Qci1jTXRKM3V3d3NR?oc=5",
+    "date": "2026-12-11T13:14:00.000Z",
+    "summary": "3 Steel Stocks for 2027 as Tariffs and U.S. Demand Shape the Outlook Yahoo Finance",
+    "source": "Google News",
+    "regions": [
+     "USA"
+    ],
+    "themes": [
+     "Sankcje i cła"
+    ],
+    "relevant": true,
+    "score": 6
    }
   ],
   "themeCounts": {
    "Konflikty i wojny": 20,
-   "Sankcje i cła": 6,
-   "Banki centralne i stopy": 29,
-   "Wybory i polityka": 14,
-   "Energia i surowce": 12,
+   "Sankcje i cła": 10,
+   "Banki centralne i stopy": 24,
+   "Wybory i polityka": 11,
+   "Energia i surowce": 18,
    "Inflacja i recesja": 10,
-   "Nastroje na giełdach": 4,
-   "Spółki i wyniki": 4
+   "Nastroje na giełdach": 9,
+   "Spółki i wyniki": 9
   },
   "regionCounts": {
-   "USA": 38,
-   "Europa": 3,
+   "USA": 44,
+   "Europa": 8,
    "Azja": 6,
    "Rynki wschodzące": 0,
-   "Polska": 5,
+   "Polska": 4,
    "Bliski Wschód": 14,
-   "Rosja/Ukraina": 0
+   "Rosja/Ukraina": 4
   },
-  "errors": [
-   "RSS Parkiet: HTTP 403"
-  ]
+  "errors": []
  },
  "ai": null,
  "taxMonitor": {
   "news": {
    "items": [
     {
-     "title": "IKE, IKZE, OIPE i OKI w 2027 roku. Jakie limity wpłat i ulgi podatkowe? - MyCompanyPolska.pl",
-     "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPSWdKVmRHOHJ6SnFDaHVDVnlhNFJFMEtRZ05wYjBvbVRoYkhwS0txSVJxVmxHcC1JNDlGdTU1b0JCcTJNeENDaG1RSTBuR2pSV0RNcy1hdVgzdEhzOWN0X3RIV1czR0NPaHZ5TGZEM05ITzhJLWU2UlR6Z3g5OHAxM0RwbFZCYVJkS1I0MWpFTUd3eHBTY3dSTVdkTWxZcUE5d3FaY3RlUkluM0k2V0E?oc=5",
-     "date": "2026-12-04T11:55:57.000Z",
-     "summary": "IKE, IKZE, OIPE i OKI w 2027 roku. Jakie limity wpłat i ulgi podatkowe? MyCompanyPolska.pl",
+     "title": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostaje ale będą zwolnienia podatkowe dla właścicieli kont OKI - Gazeta Prawna",
+     "link": "https://news.google.com/rss/articles/CBMisAJBVV95cUxPNEtuVVgwam55REhERUx5Nkp2QlgyNFhRcXRZajA1bVpOUlF3ajFlWmdpVk1sSW5OekdQdENSMkNpc2lFdFhHWDdkRUtZWW8tWExsbnQ5N19WTjJsT2E3bUczRjNxb1hWUjZuc1RMdk9zdFdWWkhkcm9Pc0VfXzJnUndGb21UOTNKRUVFSnNXOG1mbHB0NmotQjN6Q0NtY19uLXR6Wm9GcFVsTGZCdUp4WDZyMmV2Tzc0bWhzU3liZWlMSHpvVnhGQzRlMThIV0t4NHU1RVlCRGhuQXZhVU4tTENpcDVmMExGRTJNcTdUd0xsSXFrbnZOV25NM3RhUE9NNGxNbUxOMklDTUxQNTFmSl9GY1YteEJXZnBJMVBPV1hZVkw2MW1QS1hIN0ZsdXZG?oc=5",
+     "date": "2026-12-11T12:47:38.000Z",
+     "summary": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostaje ale będą zwolnienia podatkowe dla właścicieli kont OKI Gazeta Prawna",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "OKI",
+      "Podatek Belki"
+     ],
+     "important": true,
+     "score": 9
+    },
+    {
+     "title": "Ponad 72 tys. zł rocznie na preferencyjnych warunkach podatkowych. Jak łączyć IKE, IKZE, OIPE i OKI? - Pit.pl",
+     "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNWnhZODlGYWQwRHdCSHU2MGJRNjduRXhEQkhsbXVYRy1tc3FoQUMtZXR6MXZEX2g1MXV6R1l3RmRhdjhIelFQRGJYQlNVdHJfcThfclpVQndVNHIzVTE4M1Vkb3VydXVEcjNTOWFLQ1hTLUFHbWNxRFBpVkh5cVR1RzcyVE85LWRCMDhKTHhPdHhiN2RIUmZqV1JkUXBFbTZ4TFNQU0pPa3Z4dkxzaVZncXBIVFZYWV9mWlJ2UHF1NHJxU0Ni?oc=5",
+     "date": "2026-12-10T06:33:00.000Z",
+     "summary": "Ponad 72 tys. zł rocznie na preferencyjnych warunkach podatkowych. Jak łączyć IKE, IKZE, OIPE i OKI? Pit.pl",
      "source": "Google News – podatki inwestora",
      "topics": [
       "IKE/IKZE",
@@ -1177,22 +1197,8 @@
       "PIT i rozliczenia",
       "PPK i emerytury"
      ],
-     "important": true,
-     "score": 12
-    },
-    {
-     "title": "Ponad 72 000 zł oszczędności z preferencjami podatkowymi w 2027 r. Tak warto łączyć IKE, IKZE, OIPE i OKI [limity 2027] - Gazeta Prawna",
-     "link": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxPd290VlVEakR0QU85S2NfU20tSzVJelpNbUJ5MWZRQWFIRE5DRWFnYjUwUTdSRVItR01qTnU0Ri16aF96NG84akFMZkNXaFV2RUMwOWhTSDBtUTduSFFUU1BJYkFVUXk4RU9Ickx3R055aTVqajRheW5zQW9VUzN4Z3lwXzlTZDZydVItUkJVRmFJamJWMzM1Z0dqS25PSldYQUl1bjI0WE4tZFlQUDZkMENnZGJtOHRSdV9rSlJQVEN3ajhwa0tUaU1DSExWSmM1Qk01b1NaVUxRRXE2Nm9TMldIblNUeHV1ZW85cWtIYU05YU13bkluMzY0TS15NWp4UWIyQ2UtY1Y?oc=5",
-     "date": "2026-12-07T13:36:03.000Z",
-     "summary": "Ponad 72 000 zł oszczędności z preferencjami podatkowymi w 2027 r. Tak warto łączyć IKE, IKZE, OIPE i OKI [limity 2027] Gazeta Prawna",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE",
-      "OKI",
-      "PPK i emerytury"
-     ],
-     "important": true,
-     "score": 10
+     "important": false,
+     "score": 9
     },
     {
      "title": "IKE, IKZE i nowe konto OKI w 2027 roku. Jak ominąć podatek Belki i zyskać 21 tys. zł? - Gazeta Prawna",
@@ -1224,7 +1230,7 @@
     {
      "title": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe - Analizy.pl",
      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUllpdktGODBNTTBYb0Q1SGNpcTQtbkZ0dnl3Mmp3Q05LQ3JNTHdDWlRMYk9qTGJCckc0b3FDS2pTZEdLTmQxc3huOHJvaXZudlgwLUdCUlpfMlltOUI2cEFXZGl3SE84ZTBnQWRjenJqZGFUOHl3UG5vOTBJbm5VNTh4akk0NDZ2b3VtY2swYkxrRGFjWHBTZA?oc=5",
-     "date": "2026-12-10T06:55:15.000Z",
+     "date": "2026-12-10T14:57:15.000Z",
      "summary": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe Analizy.pl",
      "source": "Google News – podatki inwestora",
      "topics": [
@@ -1289,9 +1295,23 @@
      "score": 8
     },
     {
+     "title": "Obligacje skarbowe idą na roczny rekord sprzedaży. Sezon IKE i IKZE i oczekiwanie na OKI - Stowarzyszenie Inwestorów Indywidualnych",
+     "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQLThDakdQUDFWTG0zV1VnOEc3N2RmWlQ0ODhYaUsxS2h5MXVFdndYcFZzbkJRLWVXT3lSMllZU0ZMLWoyTW5XalAyMVVKTkNIMElBVnQtUUFTSXY5YlNNTkhaUVBaNWtlNERpUkdwTmt1Z0sxODd6a1hGZGRSSjJMd1NLaDNWUFpBR0tvRWJUdkhlN2FtRTZnVkdvUi10YjV0SzNQN3hPZ3ZweTFHOXFsQm95V2NZUHVKdUxhVmozQ0RRQlM4TmJibUgwZG80Q3l3Y3B6VQ?oc=5",
+     "date": "2026-12-11T10:30:00.000Z",
+     "summary": "Obligacje skarbowe idą na roczny rekord sprzedaży. Sezon IKE i IKZE i oczekiwanie na OKI Stowarzyszenie Inwestorów Indywidualnych",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI",
+      "Obligacje skarbowe"
+     ],
+     "important": false,
+     "score": 7
+    },
+    {
      "title": "Karuzela z programami do oszczędzania. PPK, PPE, IKE, IKZE, OIPE i OKI. Co wybrać - Parkiet.com",
      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNTXMxVDBKNnpLSnJLOFo5Qk04U0N4NjRPbnRQV1BieHA1VGV5MjhGbmtqZmpGdVd1NlNIbWcxWlJlRC1rQWhUeWYxQVVoSDRwWXlzSFMyMkpsc01MdFVjbEM1cWVKaVRKc01ESXJoSHRDZnVfNjBJWDNLa1d1ME80M0dNMmVMRmJ2aU4wS0JHLXFQb3FGemp0S0JoNmg4U3NpeWZZ?oc=5",
-     "date": "2026-12-10T22:18:21.000Z",
+     "date": "2026-12-10T20:10:00.000Z",
      "summary": "Karuzela z programami do oszczędzania. PPK, PPE, IKE, IKZE, OIPE i OKI. Co wybrać Parkiet.com",
      "source": "Google News – podatki inwestora",
      "topics": [
@@ -1305,7 +1325,7 @@
     {
      "title": "Konto OKI pozwoli oszczędzać bez podatku Belki. Ale diabeł tkwi w szczegółach - Parkiet.com",
      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQejFWREpNNG9MS1ZmX0ZNakNXWjZWZHBXc1puZHc5NW84ejRuLUNiNndYLXp2M2Myc3Z3M2NRY3lWZ1djMVcxcmhXUHZVMUM4MGNPTGIwVWxaVmgyMlpzVWx3cmU5VlpvMmI0czRlYzN0a3UzSXV1ZDAwVTNma0tIMmhyNTB2RW1QZVBPM0lyLUEtaFU1aWRfOFp0TlUwN21JOWwzZjcxNHdFb3g1QkpSTUtnOFJZbTUtT3BQNjViMA?oc=5",
-     "date": "2026-12-10T21:00:00.000Z",
+     "date": "2026-12-11T15:35:53.000Z",
      "summary": "Konto OKI pozwoli oszczędzać bez podatku Belki. Ale diabeł tkwi w szczegółach Parkiet.com",
      "source": "Google News – podatki inwestora",
      "topics": [
@@ -1314,49 +1334,21 @@
      ],
      "important": false,
      "score": 6
-    },
-    {
-     "title": "ING Bank Śląski wprowadzi Osobiste Konto Inwestycyjne z trzema wariantami od stycznia - Traders Union",
-     "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNUzgtQzZyMGxCS2RVNXhWcnFFaDdOaXZheVpyaFpTUUxFS0c5NzZVejRLdmJzVmxiMFhEM2d1d3NGeGR2SU4zdWVndS1CcWFEWmVhWTkxdy1LYjNPNkxtc1ZoX0xBUV84OUVOLXo5czdhUDdjb080b1ZkdTNaSXlZaVRlaEFXYVdzNjE4MW1fWVB3bVBBcHZNQjhpcGtsNl9vdGptQ2JuSlpvZw?oc=5",
-     "date": "2026-12-10T10:43:31.000Z",
-     "summary": "ING Bank Śląski wprowadzi Osobiste Konto Inwestycyjne z trzema wariantami od stycznia Traders Union",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "OKI"
-     ],
-     "important": true,
-     "score": 6
     }
    ],
    "important": [
     {
-     "title": "IKE, IKZE, OIPE i OKI w 2027 roku. Jakie limity wpłat i ulgi podatkowe? - MyCompanyPolska.pl",
-     "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPSWdKVmRHOHJ6SnFDaHVDVnlhNFJFMEtRZ05wYjBvbVRoYkhwS0txSVJxVmxHcC1JNDlGdTU1b0JCcTJNeENDaG1RSTBuR2pSV0RNcy1hdVgzdEhzOWN0X3RIV1czR0NPaHZ5TGZEM05ITzhJLWU2UlR6Z3g5OHAxM0RwbFZCYVJkS1I0MWpFTUd3eHBTY3dSTVdkTWxZcUE5d3FaY3RlUkluM0k2V0E?oc=5",
-     "date": "2026-12-04T11:55:57.000Z",
-     "summary": "IKE, IKZE, OIPE i OKI w 2027 roku. Jakie limity wpłat i ulgi podatkowe? MyCompanyPolska.pl",
+     "title": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostaje ale będą zwolnienia podatkowe dla właścicieli kont OKI - Gazeta Prawna",
+     "link": "https://news.google.com/rss/articles/CBMisAJBVV95cUxPNEtuVVgwam55REhERUx5Nkp2QlgyNFhRcXRZajA1bVpOUlF3ajFlWmdpVk1sSW5OekdQdENSMkNpc2lFdFhHWDdkRUtZWW8tWExsbnQ5N19WTjJsT2E3bUczRjNxb1hWUjZuc1RMdk9zdFdWWkhkcm9Pc0VfXzJnUndGb21UOTNKRUVFSnNXOG1mbHB0NmotQjN6Q0NtY19uLXR6Wm9GcFVsTGZCdUp4WDZyMmV2Tzc0bWhzU3liZWlMSHpvVnhGQzRlMThIV0t4NHU1RVlCRGhuQXZhVU4tTENpcDVmMExGRTJNcTdUd0xsSXFrbnZOV25NM3RhUE9NNGxNbUxOMklDTUxQNTFmSl9GY1YteEJXZnBJMVBPV1hZVkw2MW1QS1hIN0ZsdXZG?oc=5",
+     "date": "2026-12-11T12:47:38.000Z",
+     "summary": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostaje ale będą zwolnienia podatkowe dla właścicieli kont OKI Gazeta Prawna",
      "source": "Google News – podatki inwestora",
      "topics": [
-      "IKE/IKZE",
       "OKI",
-      "PIT i rozliczenia",
-      "PPK i emerytury"
+      "Podatek Belki"
      ],
      "important": true,
-     "score": 12
-    },
-    {
-     "title": "Ponad 72 000 zł oszczędności z preferencjami podatkowymi w 2027 r. Tak warto łączyć IKE, IKZE, OIPE i OKI [limity 2027] - Gazeta Prawna",
-     "link": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxPd290VlVEakR0QU85S2NfU20tSzVJelpNbUJ5MWZRQWFIRE5DRWFnYjUwUTdSRVItR01qTnU0Ri16aF96NG84akFMZkNXaFV2RUMwOWhTSDBtUTduSFFUU1BJYkFVUXk4RU9Ickx3R055aTVqajRheW5zQW9VUzN4Z3lwXzlTZDZydVItUkJVRmFJamJWMzM1Z0dqS25PSldYQUl1bjI0WE4tZFlQUDZkMENnZGJtOHRSdV9rSlJQVEN3ajhwa0tUaU1DSExWSmM1Qk01b1NaVUxRRXE2Nm9TMldIblNUeHV1ZW85cWtIYU05YU13bkluMzY0TS15NWp4UWIyQ2UtY1Y?oc=5",
-     "date": "2026-12-07T13:36:03.000Z",
-     "summary": "Ponad 72 000 zł oszczędności z preferencjami podatkowymi w 2027 r. Tak warto łączyć IKE, IKZE, OIPE i OKI [limity 2027] Gazeta Prawna",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE",
-      "OKI",
-      "PPK i emerytury"
-     ],
-     "important": true,
-     "score": 10
+     "score": 9
     },
     {
      "title": "Nowy podatek od oszczędności od 2027 r. Zobacz ile zabierze skarbówka i jakie zwolnienia podatkowe dają konta OKI (także od podatku Belki) - INFOR.PL",
@@ -1374,7 +1366,7 @@
     {
      "title": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe - Analizy.pl",
      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUllpdktGODBNTTBYb0Q1SGNpcTQtbkZ0dnl3Mmp3Q05LQ3JNTHdDWlRMYk9qTGJCckc0b3FDS2pTZEdLTmQxc3huOHJvaXZudlgwLUdCUlpfMlltOUI2cEFXZGl3SE84ZTBnQWRjenJqZGFUOHl3UG5vOTBJbm5VNTh4akk0NDZ2b3VtY2swYkxrRGFjWHBTZA?oc=5",
-     "date": "2026-12-10T06:55:15.000Z",
+     "date": "2026-12-10T14:57:15.000Z",
      "summary": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe Analizy.pl",
      "source": "Google News – podatki inwestora",
      "topics": [
@@ -1389,6 +1381,19 @@
      "link": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxOV2dyVmlNMzJ0SkxlVWtmY0tUOURIZGRtNC1yYnVGdnpfZHpicU5CcVc5SnYzVS1OeTZwWmpjUm9WbkdDeHlDMHgySjkxT05sS25wVmdDYjFsVExBdy0ySUY4ZW1JZmFHbW1QQ3F6RFFxTzhyZXV3US1XQzNKdWJGTlVYNEFhZzhaX2Y2MVNUaF9mU1lyTjR2TkI5QjhhVjk3STRRY29tcDlUeTItYkxmUnFUdTJvQzhDSzVzSEk0UGxFNkxMQUF5NU5uUlN3enNDekozd1E2U0lkQ3U3ejNmZFpwa05nYk01b2gxaHFKaVBIalR3TkxsRWxpUi0?oc=5",
      "date": "2026-12-09T17:24:45.000Z",
      "summary": "Ostatni czas na wpłaty IKE/IKZE w 2026 r. Na jakie ulgi PIT może liczyć posiadacz rachunku? Limity w 2027 r. INFOR-kadry",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "PIT i rozliczenia"
+     ],
+     "important": true,
+     "score": 8
+    },
+    {
+     "title": "Wpłata na IKZE do 31 grudnia. Ile oddasz mniej w PIT i jaki limit na 2027 - SilesiON.PL",
+     "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBjeEVITmFOMGRUMmdYUVBhWTF1dXJLY25UcXpsUVhidWVjTU14cERFdE43YUlGdFRhNzRvaGdCQWZSdHp2S2tNTnZoTTdlMGN5b1FTMzJqYkhSWXZpUXdKQlkyWHlSQi03WUE?oc=5",
+     "date": "2026-12-08T20:46:30.000Z",
+     "summary": "Wpłata na IKZE do 31 grudnia. Ile oddasz mniej w PIT i jaki limit na 2027 SilesiON.PL",
      "source": "Google News – podatki inwestora",
      "topics": [
       "IKE/IKZE",
@@ -1434,13 +1439,13 @@
   "discrepancies": []
  },
  "meta": {
-  "generatedAt": "2026-12-10T22:32:57.102Z",
+  "generatedAt": "2026-12-11T23:22:02.552Z",
   "dataSource": "tiingo",
   "warnings": [],
   "crossCheck": null
  },
  "rynek": {
-  "asOf": "2026-12-10",
+  "asOf": "2026-12-11",
   "world": [
    {
     "key": "SPX",
@@ -1450,16 +1455,16 @@
     "kind": "index",
     "src": "fred",
     "bond": false,
-    "date": "2026-12-09",
-    "last": 7258.07,
-    "d1": 0.000136,
-    "w1": -0.019347,
-    "m1": -0.038659,
-    "ytd": 0.060269,
-    "y1": 0.061042,
+    "date": "2026-12-10",
+    "last": 7046.57,
+    "d1": -0.02914,
+    "w1": -0.04853,
+    "m1": -0.063072,
+    "ytd": 0.029373,
+    "y1": 0.023217,
     "high52": 7818.93,
     "low52": 6343.72,
-    "fromHigh": -0.071731,
+    "fromHigh": -0.098781,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1471,16 +1476,16 @@
     "kind": "index",
     "src": "fred",
     "bond": false,
-    "date": "2026-12-09",
-    "last": 24063.38,
-    "d1": 0.001552,
-    "w1": -0.02534,
-    "m1": -0.047113,
-    "ytd": 0.035341,
-    "y1": 0.020652,
+    "date": "2026-12-10",
+    "last": 23334.34,
+    "d1": -0.030297,
+    "w1": -0.058074,
+    "m1": -0.069079,
+    "ytd": 0.003973,
+    "y1": -0.013521,
     "high52": 27599.89,
     "low52": 20794.64,
-    "fromHigh": -0.128135,
+    "fromHigh": -0.15455,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1492,16 +1497,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-10",
-    "last": 264.13,
-    "d1": -0.030502,
-    "w1": -0.045463,
-    "m1": -0.058629,
-    "ytd": 0.08027,
-    "y1": 0.047116,
+    "date": "2026-12-11",
+    "last": 263.25,
+    "d1": -0.003332,
+    "w1": -0.045504,
+    "m1": -0.070084,
+    "ytd": 0.076671,
+    "y1": 0.031523,
     "high52": 304.2892,
     "low52": 238.4186,
-    "fromHigh": -0.131977,
+    "fromHigh": -0.134869,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1513,16 +1518,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-10",
-    "last": 146,
-    "d1": -0.0299,
-    "w1": -0.043877,
-    "m1": -0.0577,
-    "ytd": 0.04389,
-    "y1": 0.043961,
+    "date": "2026-12-11",
+    "last": 146.11,
+    "d1": 0.000753,
+    "w1": -0.031486,
+    "m1": -0.067641,
+    "ytd": 0.044676,
+    "y1": 0.041889,
     "high52": 161.9728,
     "low52": 133.3692,
-    "fromHigh": -0.098614,
+    "fromHigh": -0.097935,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1534,16 +1539,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-10",
-    "last": 71.39,
-    "d1": -0.032918,
-    "w1": -0.025526,
-    "m1": -0.062262,
-    "ytd": 0.026437,
-    "y1": 0.048072,
+    "date": "2026-12-11",
+    "last": 71.49,
+    "d1": 0.001401,
+    "w1": -0.022693,
+    "m1": -0.059342,
+    "ytd": 0.027875,
+    "y1": 0.041841,
     "high52": 78.77,
     "low52": 66.1511,
-    "fromHigh": -0.09369,
+    "fromHigh": -0.092421,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1555,16 +1560,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-10",
-    "last": 87.11,
-    "d1": -0.0334,
-    "w1": -0.051812,
-    "m1": -0.036287,
-    "ytd": 0.084642,
-    "y1": 0.083184,
+    "date": "2026-12-11",
+    "last": 87.23,
+    "d1": 0.001378,
+    "w1": -0.038894,
+    "m1": -0.053083,
+    "ytd": 0.086136,
+    "y1": 0.080683,
     "high52": 99.32,
     "low52": 79.3175,
-    "fromHigh": -0.122936,
+    "fromHigh": -0.121728,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1576,16 +1581,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-10",
-    "last": 57,
-    "d1": -0.033898,
-    "w1": -0.058629,
-    "m1": -0.05894,
-    "ytd": 0.047097,
-    "y1": 0.053899,
+    "date": "2026-12-11",
+    "last": 57.3,
+    "d1": 0.005263,
+    "w1": -0.030949,
+    "m1": -0.076402,
+    "ytd": 0.052608,
+    "y1": 0.064465,
     "high52": 71.21,
     "low52": 52.3368,
-    "fromHigh": -0.199551,
+    "fromHigh": -0.195338,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1597,13 +1602,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": false,
-    "date": "2026-12-10",
-    "last": 4070,
-    "d1": -0.02033,
-    "w1": -0.021802,
-    "m1": -0.0329,
-    "ytd": 0.278258,
-    "y1": 0.355781,
+    "date": "2026-12-11",
+    "last": 4007.53,
+    "d1": -0.015349,
+    "w1": -0.036816,
+    "m1": -0.047744,
+    "ytd": 0.258638,
+    "y1": 0.334971,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1618,13 +1623,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": false,
-    "date": "2026-12-10",
-    "last": 154343.8,
-    "d1": -0.016778,
-    "w1": -0.019965,
-    "m1": -0.027907,
-    "ytd": 0.316475,
-    "y1": 0.379712,
+    "date": "2026-12-11",
+    "last": 152305.1,
+    "d1": -0.013209,
+    "w1": -0.03291,
+    "m1": -0.040747,
+    "ytd": 0.299086,
+    "y1": 0.361488,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1639,13 +1644,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": false,
-    "date": "2026-12-10",
-    "last": 10524.4,
-    "d1": -0.007528,
-    "w1": -0.019207,
-    "m1": -0.020372,
-    "ytd": 0.286278,
-    "y1": 0.304813,
+    "date": "2026-12-11",
+    "last": 10425.56,
+    "d1": -0.009392,
+    "w1": -0.028418,
+    "m1": -0.029572,
+    "ytd": 0.274197,
+    "y1": 0.292559,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1660,13 +1665,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": false,
-    "date": "2026-12-10",
-    "last": 28915.33,
-    "d1": -0.001156,
-    "w1": -0.008752,
-    "m1": -0.012638,
-    "ytd": -0.022806,
-    "y1": -0.013861,
+    "date": "2026-12-11",
+    "last": 28787.29,
+    "d1": -0.004428,
+    "w1": -0.013141,
+    "m1": -0.01701,
+    "ytd": -0.027133,
+    "y1": -0.018228,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1681,13 +1686,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": true,
-    "date": "2026-12-10",
-    "last": 2275.8,
-    "d1": 0.002767,
-    "w1": 0.00507,
-    "m1": 0.011754,
-    "ytd": 0.022735,
-    "y1": 0.027435,
+    "date": "2026-12-11",
+    "last": 2275.74,
+    "d1": -0.000026,
+    "w1": 0.005043,
+    "m1": 0.011728,
+    "ytd": 0.022708,
+    "y1": 0.027408,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1702,13 +1707,13 @@
     "kind": "yield",
     "src": "fred",
     "bond": false,
-    "date": "2026-12-09",
-    "last": 4.92,
-    "d1": -0.09,
+    "date": "2026-12-10",
+    "last": 4.93,
+    "d1": 0.01,
     "w1": -0.15,
-    "m1": 0.04,
-    "ytd": 0.74,
-    "y1": 0.74,
+    "m1": -0.05,
+    "ytd": 0.75,
+    "y1": 0.8,
     "high52": 5.31,
     "low52": 3.97,
     "fromHigh": null,
@@ -1723,13 +1728,13 @@
     "kind": "yield",
     "src": "fred",
     "bond": false,
-    "date": "2026-12-09",
+    "date": "2026-12-10",
     "last": 4.78,
-    "d1": -0.05,
+    "d1": 0,
     "w1": -0.08,
-    "m1": 0.22,
+    "m1": 0.05,
     "ytd": 1.31,
-    "y1": 1.17,
+    "y1": 1.24,
     "high52": 4.92,
     "low52": 3.38,
     "fromHigh": null,
@@ -1744,16 +1749,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": true,
-    "date": "2026-12-10",
-    "last": 81.55,
-    "d1": 0.005921,
-    "w1": 0.021034,
-    "m1": 0.01239,
-    "ytd": -0.023665,
-    "y1": -0.03261,
+    "date": "2026-12-11",
+    "last": 81.78,
+    "d1": 0.00282,
+    "w1": 0.015774,
+    "m1": 0.014743,
+    "ytd": -0.020912,
+    "y1": -0.028562,
     "high52": 87.3678,
     "low52": 76.4762,
-    "fromHigh": -0.06659,
+    "fromHigh": -0.063958,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1765,16 +1770,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-10",
-    "last": 338.14,
-    "d1": -0.041309,
-    "w1": -0.013651,
-    "m1": -0.084525,
-    "ytd": -0.146779,
-    "y1": -0.130857,
+    "date": "2026-12-11",
+    "last": 340.79,
+    "d1": 0.007837,
+    "w1": -0.017641,
+    "m1": -0.066763,
+    "ytd": -0.140092,
+    "y1": -0.133379,
     "high52": 495.9,
     "low52": 322.87,
-    "fromHigh": -0.318129,
+    "fromHigh": -0.312785,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1807,16 +1812,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-10",
-    "last": 26.755,
-    "d1": -0.056926,
-    "w1": -0.098247,
-    "m1": -0.358085,
-    "ytd": -0.461128,
-    "y1": -0.490284,
+    "date": "2026-12-11",
+    "last": 26.28,
+    "d1": -0.017754,
+    "w1": -0.046098,
+    "m1": -0.377841,
+    "ytd": -0.470695,
+    "y1": -0.495585,
     "high52": 55.44,
-    "low52": 26.755,
-    "fromHigh": -0.517406,
+    "low52": 26.28,
+    "fromHigh": -0.525974,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1828,13 +1833,13 @@
     "kind": "fx",
     "src": "nbp",
     "bond": false,
-    "date": "2026-12-09",
-    "last": 4.4513,
-    "d1": 0.002952,
-    "w1": 0.004355,
-    "m1": 0.014588,
-    "ytd": 0.053138,
-    "y1": 0.051323,
+    "date": "2026-12-11",
+    "last": 4.4788,
+    "d1": 0.006133,
+    "w1": 0.006698,
+    "m1": 0.020344,
+    "ytd": 0.059645,
+    "y1": 0.059219,
     "high52": 4.4809,
     "low52": 4.2009,
     "fromHigh": null,
@@ -1849,14 +1854,14 @@
     "kind": "fx",
     "src": "nbp",
     "bond": false,
-    "date": "2026-12-09",
-    "last": 4.0958,
-    "d1": 0.0011,
-    "w1": 0.003676,
-    "m1": 0.044874,
-    "ytd": 0.137217,
-    "y1": 0.127202,
-    "high52": 4.1175,
+    "date": "2026-12-11",
+    "last": 4.1325,
+    "d1": 0.008788,
+    "w1": 0.003643,
+    "m1": 0.056932,
+    "ytd": 0.147407,
+    "y1": 0.143723,
+    "high52": 4.1325,
     "low52": 3.5045,
     "fromHigh": null,
     "trend": null,
@@ -1889,7 +1894,7 @@
    "label": "ostrożne",
    "tone": "warn",
    "text": "Ryzyko krótkoterminowe jest podwyższone: rośnie zmienność albo słabną trendy.",
-   "score": -2,
+   "score": -3,
    "factors": [
     {
      "label": "Trend S&P 500",
@@ -1904,17 +1909,17 @@
     {
      "label": "Obsunięcie S&P 500",
      "score": 0,
-     "detail": "−7,2% od szczytu z 52 tygodni"
+     "detail": "−9,9% od szczytu z 52 tygodni"
     },
     {
      "label": "Zmienność (VIX)",
-     "score": 0,
-     "detail": "20,7 – umiarkowana nerwowość"
+     "score": -1,
+     "detail": "26,2 – podwyższony strach"
     },
     {
      "label": "Stres kredytowy",
      "score": 0,
-     "detail": "3,65 pp – umiarkowany stres"
+     "detail": "3,76 pp – umiarkowany stres"
     },
     {
      "label": "Niepewność polityczna USA",
@@ -1932,8 +1937,8 @@
    "key": "down|high",
    "trend": "down",
    "vol": "high",
-   "volValue": 0.2686,
-   "date": "2026-12-10"
+   "volValue": 0.2695,
+   "date": "2026-12-11"
   },
   "stats": {
    "since": "1993-01-29",
@@ -2016,31 +2021,31 @@
    }
   ],
   "note": {
-   "date": "2026-12-10",
+   "date": "2026-12-11",
    "stance": {
     "id": "ostrozne",
     "label": "ostrożne",
     "tone": "warn"
    },
    "summary": [
-    "Akcje w ostatnim tygodniu: S&P 500 −1,9%, Europa −2,6%, rynki wschodzące −5,9%, WIG20 −2,2% (S&P 500 od początku roku +6,0%).",
-    "Rentowność 10-letnich obligacji USA 4,92% (−0,15 pp w tydzień), złoto −1,4%, ropa Brent 101,4 USD (+3,1%).",
-    "Złoty: EUR/PLN 4,4513 (+0,4% w tydzień), USD/PLN 4,0958 (+0,4% w tydzień)."
+    "Akcje w ostatnim tygodniu: S&P 500 −4,9%, Europa −2,3%, rynki wschodzące −3,1%, WIG20 −3,7% (S&P 500 od początku roku +2,9%).",
+    "Rentowność 10-letnich obligacji USA 4,93% (−0,15 pp w tydzień), złoto −1,8%, ropa Brent 101,4 USD (+3,1%).",
+    "Złoty: EUR/PLN 4,4788 (+0,7% w tydzień), USD/PLN 4,1325 (+0,4% w tydzień)."
    ],
    "sections": [
     {
      "title": "Co się dzieje na świecie",
      "items": [
-      "Banki centralne i stopy (29 wiadomości): decyzje o stopach zmieniają koszt pieniądza: obniżki zwykle wspierają akcje i obligacje, a podwyżki lub zapowiedzi dłużej wysokich stóp szkodzą wycenom; dla złotego ważna jest różnica stóp NBP i Fed/EBC. Przykład: „Dolar wciąż na fali wznoszącej. Kurs amerykańskiej waluty najwyższy od 20 miesięcy” (Puls Biznesu).",
-      "Konflikty i wojny (20 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „World Absorbs Historic Iran War Oil Supply Loss, But Depleted Stocks Bring Risks - EnergyNow.com” (Google News).",
-      "Wybory i polityka (14 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Trump oskarżył Fed o próbę „zabicia” amerykańskiej gospodarki” (Puls Biznesu)."
+      "Banki centralne i stopy (24 wiadomości): decyzje o stopach zmieniają koszt pieniądza: obniżki zwykle wspierają akcje i obligacje, a podwyżki lub zapowiedzi dłużej wysokich stóp szkodzą wycenom; dla złotego ważna jest różnica stóp NBP i Fed/EBC. Przykład: „Sytuacja na rynkach 11 grudnia - dolar zawraca od szczytów” (Parkiet).",
+      "Konflikty i wojny (20 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „Chiny 25 lat w WTO, wojskowe Schengen, shutdown w USA i gospodarka Putina. PB BRIEF” (Puls Biznesu).",
+      "Energia i surowce (18 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „U.S. naval blockade against Iran could trigger escalation as Tehran runs out of oil revenue” (CNBC)."
      ]
     },
     {
      "title": "Największe zmiany w tygodniu",
      "items": [
-      "Najmocniej: ropa Brent +3,1%, długie obligacje USA +2,1%.",
-      "Najsłabiej: bitcoin −9,8%, rynki wschodzące −5,9%."
+      "Najmocniej: ropa Brent +3,1%, długie obligacje USA +1,6%.",
+      "Najsłabiej: Nasdaq −5,8%, S&P 500 −4,9%."
      ]
     },
     {
