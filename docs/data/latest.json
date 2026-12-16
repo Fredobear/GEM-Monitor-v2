@@ -1,6 +1,6 @@
 {
  "signals": {
-  "generatedAt": "2026-12-15T01:30:11.141Z",
+  "generatedAt": "2026-12-16T02:15:38.223Z",
   "rules": {
    "variant": "klasyczny",
    "equities": [
@@ -25,11 +25,11 @@
    "asOf": "2026-11-30",
    "returns": {
     "US": 0.08402927605027188,
-    "EXUS": 0.10118622170293601,
+    "EXUS": 0.10118622170305858,
     "TBILLS": 0.03680751827603301,
     "BONDS": -0.006446449829938028,
-    "DEVX": 0.09114347755408092,
-    "EM": 0.1117615986827909
+    "DEVX": 0.09114347755344343,
+    "EM": 0.11176159868291125
    },
    "decision": {
     "asset": "EXUS",
@@ -41,7 +41,7 @@
     ],
     "absAsset": "US",
     "excess": 0.04722175777423887,
-    "relativeMargin": 0.017156945652664124,
+    "relativeMargin": 0.017156945652786693,
     "safeMargin": null,
     "nearTie": false,
     "bufferApplied": false
@@ -50,14 +50,14 @@
    "changed": false
   },
   "preview": {
-   "asOf": "2026-12-14",
+   "asOf": "2026-12-15",
    "returns": {
-    "US": 0.03400387328975363,
-    "EXUS": 0.05089341752918153,
-    "TBILLS": 0.03664848820323385,
-    "BONDS": 0.006223042026403558,
-    "DEVX": 0.04525110648010666,
-    "EM": 0.05807133932548014
+    "US": 0.022412768238961878,
+    "EXUS": 0.035350464861106934,
+    "TBILLS": 0.036761758361472996,
+    "BONDS": 0.005737181968319183,
+    "DEVX": 0.027080910175800277,
+    "EM": 0.04662973586063712
    },
    "decision": {
     "asset": "BONDS",
@@ -68,10 +68,10 @@
      "US"
     ],
     "absAsset": "US",
-    "excess": -0.0026446149134802255,
+    "excess": -0.014348990122511118,
     "relativeMargin": null,
     "safeMargin": null,
-    "nearTie": true,
+    "nearTie": false,
     "bufferApplied": false
    },
    "differsFromOfficial": true
@@ -85,11 +85,11 @@
     "changed": false,
     "returns": {
      "US": 0.2618955063469277,
-     "EXUS": 0.15666667385722022,
+     "EXUS": 0.1566666738575735,
      "TBILLS": 0.049436685817973114,
      "BONDS": 0.056524066402035444,
-     "DEVX": 0.183973921498634,
-     "EM": 0.11569871936427978
+     "DEVX": 0.18397392149957414,
+     "EM": 0.11569871936520681
     },
     "excess": 0.2124588205289546,
     "nearTie": false
@@ -102,11 +102,11 @@
     "changed": false,
     "returns": {
      "US": 0.20614197611807983,
-     "EXUS": 0.04360267549314356,
+     "EXUS": 0.04360267549362673,
      "TBILLS": 0.05092785599738425,
      "BONDS": 0.020927951227492025,
-     "DEVX": 0.08127703626124494,
-     "EM": -0.01889150998226019
+     "DEVX": 0.08127703626211069,
+     "EM": -0.018891509982531307
     },
     "excess": 0.15521412012069558,
     "nearTie": false
@@ -119,11 +119,11 @@
     "changed": false,
     "returns": {
      "US": 0.3018179646545178,
-     "EXUS": 0.12612531847370767,
+     "EXUS": 0.1261253184719615,
      "TBILLS": 0.051962311267752304,
      "BONDS": 0.03342097361154517,
-     "DEVX": 0.14889271340879384,
-     "EM": 0.09516162628918878
+     "DEVX": 0.1488927134083562,
+     "EM": 0.09516162628947833
     },
     "excess": 0.24985565338676552,
     "nearTie": false
@@ -136,11 +136,11 @@
     "changed": false,
     "returns": {
      "US": 0.29629368981599424,
-     "EXUS": 0.12879770815714542,
+     "EXUS": 0.12879770815787306,
      "TBILLS": 0.05207547669562329,
      "BONDS": 0.015891126157637103,
-     "DEVX": 0.15167317800728597,
-     "EM": 0.08944139680015417
+     "DEVX": 0.151673178007941,
+     "EM": 0.08944139680030827
     },
     "excess": 0.24421821312037095,
     "nearTie": false
@@ -153,11 +153,11 @@
     "changed": false,
     "returns": {
      "US": 0.22446673980784015,
-     "EXUS": 0.08113947302681823,
+     "EXUS": 0.08113947302608726,
      "TBILLS": 0.05279630195334173,
      "BONDS": -0.014917269176191517,
-     "DEVX": 0.08253650761224551,
-     "EM": 0.09521102129176207
+     "DEVX": 0.08253650761149789,
+     "EM": 0.09521102129211512
     },
     "excess": 0.17167043785449843,
     "nearTie": false
@@ -170,11 +170,11 @@
     "changed": false,
     "returns": {
      "US": 0.2804889618346982,
-     "EXUS": 0.16761009960455686,
+     "EXUS": 0.16761009960611717,
      "TBILLS": 0.05365021980244089,
      "BONDS": 0.013079945633862167,
-     "DEVX": 0.1847900765633912,
-     "EM": 0.1385804520124274
+     "DEVX": 0.18479007656323465,
+     "EM": 0.13858045201109515
     },
     "excess": 0.2268387420322573,
     "nearTie": false
@@ -187,11 +187,11 @@
     "changed": false,
     "returns": {
      "US": 0.24497835701489445,
-     "EXUS": 0.11116004998239859,
+     "EXUS": 0.11116004998188078,
      "TBILLS": 0.053012376812627604,
      "BONDS": 0.02581733854603141,
-     "DEVX": 0.11341220282531106,
-     "EM": 0.11852074746999919
+     "DEVX": 0.11341220282518183,
+     "EM": 0.11852074747164565
     },
     "excess": 0.19196598020226685,
     "nearTie": false
@@ -204,11 +204,11 @@
     "changed": false,
     "returns": {
      "US": 0.22011553118294325,
-     "EXUS": 0.09237716484357117,
+     "EXUS": 0.09237716484616598,
      "TBILLS": 0.05369631437574185,
      "BONDS": 0.050810747480229956,
-     "DEVX": 0.1121996473054343,
-     "EM": 0.0636445895317368
+     "DEVX": 0.11219964730341614,
+     "EM": 0.06364458953208363
     },
     "excess": 0.1664192168072014,
     "nearTie": false
@@ -221,11 +221,11 @@
     "changed": false,
     "returns": {
      "US": 0.2692521260594485,
-     "EXUS": 0.1779205652870237,
+     "EXUS": 0.1779205652876632,
      "TBILLS": 0.053336727697094855,
      "BONDS": 0.0729100035446788,
-     "DEVX": 0.1955040790793905,
-     "EM": 0.14328817640590663
+     "DEVX": 0.19550407907814482,
+     "EM": 0.1432881764050682
     },
     "excess": 0.21591539836235363,
     "nearTie": false
@@ -238,11 +238,11 @@
     "changed": false,
     "returns": {
      "US": 0.3603915129324622,
-     "EXUS": 0.25295656030024727,
+     "EXUS": 0.25295656030257074,
      "TBILLS": 0.053582593304859705,
      "BONDS": 0.11607680093306394,
-     "DEVX": 0.25049708827992867,
-     "EM": 0.2424458250971988
+     "DEVX": 0.2504970882790316,
+     "EM": 0.24244582509454893
     },
     "excess": 0.3068089196276025,
     "nearTie": false
@@ -255,11 +255,11 @@
     "changed": false,
     "returns": {
      "US": 0.37817010268205054,
-     "EXUS": 0.2332744875808106,
+     "EXUS": 0.2332744875812378,
      "TBILLS": 0.05320284497955097,
      "BONDS": 0.10529641097009135,
-     "DEVX": 0.21995767220539064,
-     "EM": 0.24694016078294534
+     "DEVX": 0.21995767220364337,
+     "EM": 0.24694016078101377
     },
     "excess": 0.32496725770249957,
     "nearTie": false
@@ -272,11 +272,11 @@
     "changed": false,
     "returns": {
      "US": 0.3381256688474743,
-     "EXUS": 0.1358530158074014,
+     "EXUS": 0.13585301580703657,
      "TBILLS": 0.05217884466991585,
      "BONDS": 0.06855694907028642,
-     "DEVX": 0.12374940387529376,
-     "EM": 0.12659071858435555
+     "DEVX": 0.12374940387643174,
+     "EM": 0.12659071858430226
     },
     "excess": 0.28594682417755846,
     "nearTie": false
@@ -289,11 +289,11 @@
     "changed": false,
     "returns": {
      "US": 0.24885149723068678,
-     "EXUS": 0.05194715726039245,
+     "EXUS": 0.05194715726032695,
      "TBILLS": 0.05191018220143451,
      "BONDS": 0.013076096146906302,
-     "DEVX": 0.035100803692886595,
-     "EM": 0.06507545871485743
+     "DEVX": 0.035100803692183824,
+     "EM": 0.06507545871396991
     },
     "excess": 0.19694131502925227,
     "nearTie": false
@@ -306,11 +306,11 @@
     "changed": false,
     "returns": {
      "US": 0.26228740025508634,
-     "EXUS": 0.10775153301305185,
+     "EXUS": 0.10775153301437412,
      "TBILLS": 0.051106292706252665,
      "BONDS": 0.019844854219670305,
-     "DEVX": 0.0897125830536114,
-     "EM": 0.12829450618736238
+     "DEVX": 0.08971258305312046,
+     "EM": 0.12829450618866978
     },
     "excess": 0.21118110754883368,
     "nearTie": false
@@ -323,11 +323,11 @@
     "changed": false,
     "returns": {
      "US": 0.18445012661469717,
-     "EXUS": 0.10186065024589164,
+     "EXUS": 0.10186065024595026,
      "TBILLS": 0.04983980439575553,
      "BONDS": 0.05828234233866847,
-     "DEVX": 0.08936113579636062,
-     "EM": 0.09515495798622875
+     "DEVX": 0.08936113579535654,
+     "EM": 0.09515495798345786
     },
     "excess": 0.13461032221894165,
     "nearTie": false
@@ -340,11 +340,11 @@
     "changed": false,
     "returns": {
      "US": 0.08301110428505543,
-     "EXUS": 0.06907614006788632,
+     "EXUS": 0.06907614006806373,
      "TBILLS": 0.04897319908598563,
      "BONDS": 0.0485488056382557,
-     "DEVX": 0.05569595480716116,
-     "EM": 0.0790089619336094
+     "DEVX": 0.05569595480695999,
+     "EM": 0.07900896193464035
     },
     "excess": 0.034037905199069796,
     "nearTie": false
@@ -357,11 +357,11 @@
     "changed": true,
     "returns": {
      "US": 0.11872794699318079,
-     "EXUS": 0.12539862008994596,
+     "EXUS": 0.12539862009086522,
      "TBILLS": 0.0480205837572083,
      "BONDS": 0.07979243072513564,
-     "DEVX": 0.13139813628806762,
-     "EM": 0.08195910285580821
+     "DEVX": 0.13139813628834252,
+     "EM": 0.08195910285653674
     },
     "excess": 0.07070736323597249,
     "nearTie": true
@@ -374,11 +374,11 @@
     "changed": true,
     "returns": {
      "US": 0.13178873161355642,
-     "EXUS": 0.13067946884091008,
+     "EXUS": 0.1306794688391948,
      "TBILLS": 0.04703898199787826,
      "BONDS": 0.05564074029891786,
-     "DEVX": 0.12849460570814575,
-     "EM": 0.11205334701370795
+     "DEVX": 0.12849460570822702,
+     "EM": 0.1120533470143521
     },
     "excess": 0.08474974961567816,
     "nearTie": true
@@ -391,11 +391,11 @@
     "changed": true,
     "returns": {
      "US": 0.14939940269218455,
-     "EXUS": 0.17989611170830577,
+     "EXUS": 0.17989611170837794,
      "TBILLS": 0.046369904455208166,
      "BONDS": 0.06163464900902915,
-     "DEVX": 0.17673849030299804,
-     "EM": 0.15965285797053852
+     "DEVX": 0.17673849030324607,
+     "EM": 0.15965285796991768
     },
     "excess": 0.10302949823697638,
     "nearTie": false
@@ -408,11 +408,11 @@
     "changed": true,
     "returns": {
      "US": 0.16180340928189807,
-     "EXUS": 0.14201136076963516,
+     "EXUS": 0.1420113607675788,
      "TBILLS": 0.04539159736988796,
      "BONDS": 0.03381438810743975,
-     "DEVX": 0.12301751397515037,
-     "EM": 0.15658960811233968
+     "DEVX": 0.12301751397535976,
+     "EM": 0.15658960811103673
     },
     "excess": 0.11641181191201011,
     "nearTie": false
@@ -425,11 +425,11 @@
     "changed": false,
     "returns": {
      "US": 0.15857237193450668,
-     "EXUS": 0.157659336241035,
+     "EXUS": 0.15765933624192296,
      "TBILLS": 0.04444460200458522,
      "BONDS": 0.031040544510812618,
-     "DEVX": 0.13676808940445206,
-     "EM": 0.17896503571381994
+     "DEVX": 0.1367680894041856,
+     "EM": 0.17896503571290623
     },
     "excess": 0.11412776992992146,
     "nearTie": true
@@ -442,11 +442,11 @@
     "changed": false,
     "returns": {
      "US": 0.17513639335577613,
-     "EXUS": 0.1687279991388142,
+     "EXUS": 0.16872799913746017,
      "TBILLS": 0.04348791503079941,
      "BONDS": 0.02896594223803506,
-     "DEVX": 0.15123612881705295,
-     "EM": 0.1873713194929838
+     "DEVX": 0.15123612881772663,
+     "EM": 0.18737131949300068
     },
     "excess": 0.13164847832497673,
     "nearTie": true
@@ -459,11 +459,11 @@
     "changed": true,
     "returns": {
      "US": 0.21398166794140905,
-     "EXUS": 0.2509723236080468,
+     "EXUS": 0.25097232360790667,
      "TBILLS": 0.043024631397189594,
      "BONDS": 0.06204783239358136,
-     "DEVX": 0.22990101337078128,
-     "EM": 0.269275277212917
+     "DEVX": 0.22990101337148094,
+     "EM": 0.26927527721259104
     },
     "excess": 0.17095703654421945,
     "nearTie": false
@@ -476,11 +476,11 @@
     "changed": false,
     "returns": {
      "US": 0.14789584199971206,
-     "EXUS": 0.2570679186660578,
+     "EXUS": 0.2570679186650733,
      "TBILLS": 0.04217043680098187,
      "BONDS": 0.0567280394160794,
-     "DEVX": 0.24293477011171394,
-     "EM": 0.27761387623649614
+     "DEVX": 0.24293477011225573,
+     "EM": 0.2776138762338507
     },
     "excess": 0.1057254051987302,
     "nearTie": false
@@ -493,11 +493,11 @@
     "changed": false,
     "returns": {
      "US": 0.17715053440669926,
-     "EXUS": 0.32593236978064066,
+     "EXUS": 0.3259323697784957,
      "TBILLS": 0.04148048012307726,
      "BONDS": 0.07193240688744851,
-     "DEVX": 0.3155084176812213,
-     "EM": 0.32559487357648353
+     "DEVX": 0.31550841768165205,
+     "EM": 0.32559487357580363
     },
     "excess": 0.135670054283622,
     "nearTie": false
@@ -510,11 +510,11 @@
     "changed": false,
     "returns": {
      "US": 0.16325821253960404,
-     "EXUS": 0.3508899997060635,
+     "EXUS": 0.3508899997064181,
      "TBILLS": 0.04091459280661924,
      "BONDS": 0.06909895110998399,
-     "DEVX": 0.3168109226264748,
-     "EM": 0.4101084976954237
+     "DEVX": 0.3168109226255673,
+     "EM": 0.4101084976947107
     },
     "excess": 0.1223436197329848,
     "nearTie": false
@@ -527,11 +527,11 @@
     "changed": false,
     "returns": {
      "US": 0.1680333224702888,
-     "EXUS": 0.3865158522324399,
+     "EXUS": 0.38651585223292373,
      "TBILLS": 0.040327694739981546,
      "BONDS": 0.062414552858397254,
-     "DEVX": 0.33795169429545346,
-     "EM": 0.4791686437583358
+     "DEVX": 0.33795169429575456,
+     "EM": 0.4791686437617677
     },
     "excess": 0.12770562773030725,
     "nearTie": false
@@ -544,11 +544,11 @@
     "changed": false,
     "returns": {
      "US": 0.17592384751394818,
-     "EXUS": 0.2721580957221208,
+     "EXUS": 0.2721580957225611,
      "TBILLS": 0.039918959097344775,
      "BONDS": 0.043645128172552505,
-     "DEVX": 0.23094268096123427,
-     "EM": 0.33088634478151224
+     "DEVX": 0.23094268096228676,
+     "EM": 0.33088634478009693
     },
     "excess": 0.1360048884166034,
     "nearTie": false
@@ -561,11 +561,11 @@
     "changed": false,
     "returns": {
      "US": 0.3108229141757237,
-     "EXUS": 0.33199741101627,
+     "EXUS": 0.3319974110174906,
      "TBILLS": 0.039379021757196986,
      "BONDS": 0.040925021831763164,
-     "DEVX": 0.2505088372124069,
-     "EM": 0.4921231510859563
+     "DEVX": 0.25050883721277306,
+     "EM": 0.4921231510840782
     },
     "excess": 0.27144389241852673,
     "nearTie": false
@@ -578,11 +578,11 @@
     "changed": false,
     "returns": {
      "US": 0.29821946676884337,
-     "EXUS": 0.32505157894890724,
+     "EXUS": 0.3250515789495809,
      "TBILLS": 0.03890835266989634,
      "BONDS": 0.05033885589898568,
-     "DEVX": 0.22226493645580847,
-     "EM": 0.5162580923958848
+     "DEVX": 0.22226493645464696,
+     "EM": 0.5162580923967648
     },
     "excess": 0.259311114098947,
     "nearTie": false
@@ -595,11 +595,11 @@
     "changed": false,
     "returns": {
      "US": 0.2220185208839145,
-     "EXUS": 0.2828878225579943,
+     "EXUS": 0.28288782255807,
      "TBILLS": 0.0382618018210954,
      "BONDS": 0.03789702939913764,
-     "DEVX": 0.2018568103938423,
-     "EM": 0.41505375583051696
+     "DEVX": 0.20185681039397463,
+     "EM": 0.41505375583212545
     },
     "excess": 0.1837567190628191,
     "nearTie": false
@@ -612,11 +612,11 @@
     "changed": false,
     "returns": {
      "US": 0.19492313780052206,
-     "EXUS": 0.28270499995858334,
+     "EXUS": 0.28270499995921305,
      "TBILLS": 0.03805078228615688,
      "BONDS": 0.027145887231542876,
-     "DEVX": 0.24762501483562804,
-     "EM": 0.3191237804699911
+     "DEVX": 0.24762501483612098,
+     "EM": 0.31912378047050294
     },
     "excess": 0.15687235551436518,
     "nearTie": false
@@ -629,11 +629,11 @@
     "changed": false,
     "returns": {
      "US": 0.20227625847527864,
-     "EXUS": 0.2672020213629587,
+     "EXUS": 0.26720202136364035,
      "TBILLS": 0.03707596089646881,
      "BONDS": 0.01903159558858447,
-     "DEVX": 0.21475861846804545,
-     "EM": 0.3497739139109408
+     "DEVX": 0.21475861846836564,
+     "EM": 0.3497739139112994
     },
     "excess": 0.16520029757880983,
     "nearTie": false
@@ -646,11 +646,11 @@
     "changed": false,
     "returns": {
      "US": 0.1571118812575878,
-     "EXUS": 0.19482944772810495,
+     "EXUS": 0.19482944772895694,
      "TBILLS": 0.03660142789517473,
      "BONDS": -0.01861294558722426,
-     "DEVX": 0.1507370933361456,
-     "EM": 0.26248443130717547
+     "DEVX": 0.15073709333554408,
+     "EM": 0.26248443130720167
     },
     "excess": 0.12051045336241306,
     "nearTie": false
@@ -663,11 +663,11 @@
     "changed": false,
     "returns": {
      "US": 0.1199313269617508,
-     "EXUS": 0.13648499877602638,
+     "EXUS": 0.13648499877490727,
      "TBILLS": 0.0366337779807675,
      "BONDS": -0.0023146283940687074,
-     "DEVX": 0.13140577813463872,
-     "EM": 0.11523848211777143
+     "DEVX": 0.13140577813524534,
+     "EM": 0.11523848211793952
     },
     "excess": 0.0832975489809833,
     "nearTie": false
@@ -680,11 +680,11 @@
     "changed": false,
     "returns": {
      "US": 0.08402927605027188,
-     "EXUS": 0.10118622170293601,
+     "EXUS": 0.10118622170305858,
      "TBILLS": 0.03680751827603301,
      "BONDS": -0.006446449829938028,
-     "DEVX": 0.09114347755408092,
-     "EM": 0.1117615986827909
+     "DEVX": 0.09114347755344343,
+     "EM": 0.11176159868291125
     },
     "excess": 0.04722175777423887,
     "nearTie": false
@@ -692,7 +692,7 @@
   ],
   "switchesInHistory": 5,
   "nextDecisionDate": "2026-12-31",
-  "lastDataDate": "2026-12-14",
+  "lastDataDate": "2026-12-15",
   "warnings": []
  },
  "explanation": {
@@ -712,11 +712,11 @@
    "W XTB nie ma ETF-u UCITS na pełny MSCI ACWI ex USA. EXUS.DE obejmuje rynki rozwinięte bez USA (ok. 72% indeksu ACWI ex USA). Opcjonalnie: ok. 72% EXUS.DE + 28% EIMI.UK odtwarza indeks wiernie."
   ],
   "stability": {
-   "minMarginPct": 1.7156945652664124,
+   "minMarginPct": 1.7156945652786693,
    "level": "słaby"
   },
   "stabilityText": "Stabilność sygnału: słaby (do zmiany sygnału brakuje 1,7 pp).",
-  "previewNote": "Uwaga: wstępny sygnał (dane do 14 grudnia 2026) wskazuje rynek „Obligacje USA (zagregowane)” (IUAA.UK). To jeszcze nie jest sygnał, bo decyzja zapada na koniec miesiąca. Do tego czasu nie zmieniaj pozycji.",
+  "previewNote": "Uwaga: wstępny sygnał (dane do 15 grudnia 2026) wskazuje rynek „Obligacje USA (zagregowane)” (IUAA.UK). To jeszcze nie jest sygnał, bo decyzja zapada na koniec miesiąca. Do tego czasu nie zmieniaj pozycji.",
   "currency": [
    {
     "key": "IKE",
@@ -762,26 +762,34 @@
    {
     "id": "VIXCLS",
     "name": "VIX – „indeks strachu”",
-    "date": "2026-12-11",
-    "value": "23,3",
+    "date": "2026-12-14",
+    "value": "24,6",
     "tier": 1,
     "comment": "umiarkowana nerwowość"
    },
    {
     "id": "BAMLH0A0HYM2",
     "name": "Spread obligacji śmieciowych (USA)",
-    "date": "2026-12-11",
-    "value": "3,80 pp",
+    "date": "2026-12-14",
+    "value": "3,85 pp",
     "tier": 1,
     "comment": "umiarkowany stres"
    },
    {
     "id": "T10Y3M",
     "name": "Krzywa rentowności USA (10L − 3M)",
-    "date": "2026-12-14",
-    "value": "0,47 pp",
+    "date": "2026-12-15",
+    "value": "0,45 pp",
     "tier": 1,
     "comment": "płaska"
+   },
+   {
+    "id": "USEPUINDXD",
+    "name": "Niepewność polityki gospodarczej USA (EPU)",
+    "date": "2026-12-14",
+    "value": "462",
+    "tier": 3,
+    "comment": "skrajnie wysoka (percentyl 95 z 5 lat, średnia 30 dni)"
    },
    {
     "id": "DTWEXBGS",
@@ -801,28 +809,43 @@
    }
   ],
   "usdpln": {
-   "date": "2026-12-14",
-   "rate": 4.1458,
-   "change12m": 0.1411819758319801
+   "date": "2026-12-15",
+   "rate": 4.1515,
+   "change12m": 0.14898151223292389
   },
-  "stress": 0,
-  "summary": "Wskaźniki ryzyka w normie.",
-  "errors": [
-   "USEPUINDXD: FRED USEPUINDXD: HTTP 404"
-  ]
+  "stress": 1,
+  "summary": "Jeden wskaźnik ryzyka podwyższony – warto obserwować.",
+  "errors": []
  },
  "news": {
-  "fetched": 421,
+  "fetched": 404,
   "items": [
    {
-    "title": "ASML, a company crucial to Nvidia's AI chips, is caught in an export controls dispute heading to Trump’s G20",
-    "link": "https://www.cnbc.com/2026/12/14/asml-match-act-g20-nvidia.html",
-    "date": "2026-12-14T14:32:45.000Z",
-    "summary": "Dutch Prime Minister Rob Jetten plans to press Donald Trump at the G20 in Miami over proposed U.S. curbs that would impact ASML’s China sales.",
-    "source": "CNBC",
+    "title": "Cena złota znów rośnie. Inwestorzy czekają na ważny sygnał z USA",
+    "link": "https://www.parkiet.com/inwestycje/art45638231-zloto-cena-znow-rosnie-inwestorzy-czekaja-na-sygnal-z-usa",
+    "date": "2026-12-15T08:28:00.000Z",
+    "summary": "Notowania złota wzrosły we wtorek, gdy inwestorzy analizowali spadek cen ropy naftowej i jego potencjalny wpływ na inflację. Tańsza energia mogłaby ograniczyć presję cenową, a w konsekwencji zmniejszyć prawdopodobieństwo kolejnych podwyżek stóp procentowych przez amerykańską Rezerwę Federalną.",
+    "source": "Parkiet",
     "regions": [
-     "USA",
-     "Azja"
+     "USA"
+    ],
+    "themes": [
+     "Banki centralne i stopy",
+     "Energia i surowce",
+     "Inflacja i recesja"
+    ],
+    "relevant": true,
+    "score": 9
+   },
+   {
+    "title": "Nawrocki na G20: wzrost gospodarczy wymaga bezpieczeństwa. Polska za utrzymaniem sankcji na Rosję",
+    "link": "https://www.pb.pl/nawrocki-na-g20-wzrost-gospodarczy-wymaga-bezpieczenstwa-polska-za-utrzymaniem-sankcji-na-rosje-1272284",
+    "date": "2026-12-15T06:30:00.000Z",
+    "summary": "Prezydent Karol Nawrocki podczas szczytu G20 w Miami opowiedział się za utrzymaniem, a w razie potrzeby także zaostrzeniem sankcji wobec Rosji. Podkreślił, że rozwój gospodarczy musi iść w parze z bezpieczeństwem międzynarodowym, przestrzeganiem prawa i usuwaniem barier ograniczających inwestycje.",
+    "source": "Puls Biznesu",
+    "regions": [
+     "Polska",
+     "Rosja/Ukraina"
     ],
     "themes": [
      "Sankcje i cła",
@@ -832,13 +855,12 @@
     "score": 9
    },
    {
-    "title": "US Treasury Secretary Bessent Says Oil Market Well Supplied Amid Iran War - EnergyNow.com",
-    "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNOTd3Zmx6RnYwcFpaWnBvejF1V1VYRW1WUzl0VkhJZlQyZDJYUmJnVHNnWmM5YlFDZ3N4MTRTeWhHS3VIaXN0eElTQVliTndxeHpmM1lEREVxSERfNDFGaTFISHBfY3puVEZTWFJxYTJWaVJZVTAtaWNEVVZVdXR4TmJGbVhjMHNxdXlaUmxSY2hxLWtvVFVpSm55ZGh0UHFKaHJjRHhOUQ?oc=5",
-    "date": "2026-12-14T09:10:30.000Z",
-    "summary": "US Treasury Secretary Bessent Says Oil Market Well Supplied Amid Iran War EnergyNow.com",
+    "title": "Iran war and energy price surge could weigh on stocks, The Globe and Mail says - Digg",
+    "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9OUDVFSjVpZmNNazdCcjdDTUgzMnFpekZWLVdOZFlZcl9LdU5YN3ZEcUhBeGhfSVhMWHJpVzJiNXdaQ1ZsODJmRkt5Zi1EMlNvOVE?oc=5",
+    "date": "2026-12-15T20:11:09.000Z",
+    "summary": "Iran war and energy price surge could weigh on stocks, The Globe and Mail says Digg",
     "source": "Google News",
     "regions": [
-     "USA",
      "Bliski Wschód"
     ],
     "themes": [
@@ -846,42 +868,7 @@
      "Energia i surowce"
     ],
     "relevant": true,
-    "score": 9
-   },
-   {
-    "title": "Putin mówi „niet” Polsce w G20, nowe sankcje i wielki test Oracle. PB BRIEF",
-    "link": "https://www.pb.pl/putin-mowi-niet-polsce-w-g20-nowe-sankcje-i-wielki-test-oracle-pb-brief-1272220",
-    "date": "2026-12-14T06:45:00.000Z",
-    "summary": "Polska wśród światowych mocarstw – rozpoczynający się w Miami szczyt G20 będzie sprawdzianem naszych ambicji gospodarczych i dyplomatycznych. Rosja sprzeciwia się przyjęciu Polski do grupy, Donald Trump negocjuje kolejne porozumienia handlowe, a Unia Europejska przygotowuje 22. pakiet sankcji wobec ",
-    "source": "Puls Biznesu",
-    "regions": [
-     "USA",
-     "Europa",
-     "Polska",
-     "Rosja/Ukraina"
-    ],
-    "themes": [
-     "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 9
-   },
-   {
-    "title": "Oil prices fall sharply on Iran war peace hopes and political shifts - India News Network",
-    "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOSzFnaVNPOFpMaUhlVDJnUDl0elBCQTZqMHNxUzQ5S2ZtUnNpNlRONkJKcnMtWHVpVFJ3T2FobXJyajU0ajBwdGhZYWc4alhHemhlQWRCT0V1XzFUWUh2MlQ4Vjg2OE1kdHFGR3pWT3BhRU5xZml0WEZ1eHM5WHc3d0p2eUlGNWE3N1VpRW1fNE1OV3lzNjFqZnFUbm1jZXEwR3AxejQ2SE95Zw?oc=5",
-    "date": "2026-12-13T10:06:28.000Z",
-    "summary": "Oil prices fall sharply on Iran war peace hopes and political shifts India News Network",
-    "source": "Google News",
-    "regions": [
-     "Azja",
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 9
+    "score": 8
    },
    {
     "title": "G20: Trump podpisał umowę handlową z prezydentem Wietnamu znoszącą cła na towary z USA - wnp.pl",
@@ -930,39 +917,6 @@
     "score": 8
    },
    {
-    "title": "EU Imposes Sanctions on Iran Over French Supermarket Cyber Attack - Global Banking & Finance Review",
-    "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOcTBRUGFoMzdwd2lzX2JPQVEyaURncXk0TmZFS2lhcmNPOFhHNHBvNjlWWDFoM3ZyRnFudmdlV0hwZm1zd1Q0QVBCaDd3T1hBLS0zb2JFWXdvUG9WSkNQNG9BYnhtQ0QzRGNzSnpGVDRpbFkzVDQ2NE12SFczRmJHcGtUa3ZOS19NTlZKZzU3dDRxWW94V0VnS1lJUnZSZw?oc=5",
-    "date": "2026-12-14T12:53:32.000Z",
-    "summary": "EU Imposes Sanctions on Iran Over French Supermarket Cyber Attack Global Banking & Finance Review",
-    "source": "Google News",
-    "regions": [
-     "Europa",
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 8
-   },
-   {
-    "title": "Iran war and energy price surge could weigh on stocks, The Globe and Mail says - Digg",
-    "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9OUDVFSjVpZmNNazdCcjdDTUgzMnFpekZWLVdOZFlZcl9LdU5YN3ZEcUhBeGhfSVhMWHJpVzJiNXdaQ1ZsODJmRkt5Zi1EMlNvOVE?oc=5",
-    "date": "2026-12-13T16:35:05.000Z",
-    "summary": "Iran war and energy price surge could weigh on stocks, The Globe and Mail says Digg",
-    "source": "Google News",
-    "regions": [
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 8
-   },
-   {
     "title": "Oil prices slump 6% to lowest since August on easing Iran war concerns - Business Standard",
     "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOcVVJU09hYmgxSUdtckVZc3RmRUtkZHZ0b0tydzFtaDB1Uzd2aVZCRElpNGg2bVI3MmljWlZ1X09lNTRaMjhybEtRLXZrSHpFVUtKckgxc3NxWTRubFBDN2ppcUd0ZDdJV3hJTnlIVHJ2OUV3YTJIZ0tUOUszY3dyRl9PU0k3bzdTZ2ZaRFE1YlkxUnU0b1RRS3FXLUdIaG5LVG1KTk1DYkJVdG1ELVpYOXdONzhDU29WbHJWY2xCbGI5NGJxXzhPYjdtZlE2X0laT1NCSnBobzJfb1XSAeABQVVfeXFMTVpWUkdzUGVpQjJOWkN3NVNwVEUzUTFVdk5YNHQxMnlCdThMbTl0NW9UVlh5ZWpYT0FsSnNIU3RJNncxLUhMX0lRZF9HYVB6VVZtekZwYVNDQ0FUSEwyMHI0V0tGakxFb21JcmwxWlJ5WnA4cTVpandwYnhNY3RZdm95T0JBWnlYTzI4eFkyLWxxMHZTMktwbE9GWEhIOS1mSmlENW9waGFVT2RPTXNKUWxlRzZPUjhUd3U4ck5Jb3NTbmQ2c3dSUEJ4SjhhTzVaVlVJdXhqMHotVUhZVzE5a0w?oc=5",
     "date": "2026-12-13T03:48:06.000Z",
@@ -979,58 +933,75 @@
     "score": 8
    },
    {
-    "title": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
-    "link": "https://www.bbc.co.uk/news/articles/cwe9kepe14mdo?at_medium=RSS&at_campaign=rss",
-    "date": "2026-12-15T00:57:29.000Z",
-    "summary": "Speaking to the gathering of world leaders by video link, Putin also blasts Western sanctions against Russia.",
-    "source": "BBC World",
-    "regions": [
-     "Rosja/Ukraina"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Inwestorzy obawiają się, że polityka Fedu może zaszkodzić wzrostowi",
-    "link": "https://www.parkiet.com/gospodarka-swiatowa/art45633941-inwestorzy-obawiaja-sie-ze-polityka-fedu-moze-zaszkodzic-wzrostowi",
-    "date": "2026-12-14T14:55:27.000Z",
-    "summary": "Z rynków amerykańskich napływają sygnaly ostrzegawcze przed spowolnieniem gospodarczym. Krzywa rentowności obligacji stała się bardziej płaska, a akcje banków znalazły się pod presją. Perspektywy podwyżek stóp procentowych niepokoją inwestorów.",
-    "source": "Parkiet",
+    "title": "How falling oil prices can take pressure off the Fed and help stocks",
+    "link": "https://www.cnbc.com/investingclub/2026/12/15/how-falling-oil-prices-can-take-pressure-off-the-fed-and-help-stocks.html",
+    "date": "2026-12-15T19:55:58.000Z",
+    "summary": "Every weekday, the Investing Club releases the Homestretch; an actionable afternoon update just in time for the last hour of trading.",
+    "source": "CNBC",
     "regions": [
      "USA"
     ],
     "themes": [
      "Banki centralne i stopy",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "Nitro-Chem w centrum uwagi świata, negocjacje G20 i zmiany w EBC oraz RPP. PB BRIEF",
+    "link": "https://www.pb.pl/nitro-chem-w-centrum-uwagi-swiata-negocjacje-g20-i-zmiany-w-ebc-oraz-rpp-pb-brief-1272283",
+    "date": "2026-12-15T06:45:00.000Z",
+    "summary": "Katastrofa w Serbii uwidoczniła strategiczne znaczenie bydgoskiego Nitro-Chemu dla zachodniego przemysłu obronnego. Wyjaśniamy ekonomię produkcji trotylu, analizujemy negocjacje handlowe podczas G20, zmiany personalne w EBC i RPP oraz europejskie próby ograniczenia zależności surowcowej od Chin.",
+    "source": "Puls Biznesu",
+    "regions": [
+     "Europa",
+     "Azja",
+     "Polska"
+    ],
+    "themes": [
+     "Banki centralne i stopy"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "Ropa w dół, rentowności obligacji również",
+    "link": "https://www.parkiet.com/obligacje/art45634461-ropa-w-dol-rentownosci-obligacji-rowniez",
+    "date": "2026-12-15T05:00:00.000Z",
+    "summary": "Spadki cen ropy oznaczają mniejszą presję inflacji i poprawiają nastroje na rynkach długu. Wygląda na to, że niebawem oprocentowanie polskich papierów dziesięcioletnich spadnie poniżej 6 proc.",
+    "source": "Parkiet",
+    "regions": [
+     "Polska"
+    ],
+    "themes": [
+     "Energia i surowce",
      "Inflacja i recesja"
     ],
     "relevant": true,
     "score": 7
    },
    {
-    "title": "India-Canada trade deal: Textile, footwear stocks rally up to 16% on tariff cuts; Gokaldas Exports, Mirza... - Moneycontrol.com",
-    "link": "https://news.google.com/rss/articles/CBMijgJBVV95cUxQZUNjWXB3MENFMHozX1BqdFFkZUxVZUNOaVVheWhYWV9tekVlU0RFOFVoem5IX1R1NHB3VWZpZ1RjTTd1MnZkWlpLY195RWxTZnhDTUJsMkRCMThEc3RXdW0xR2RpUmlSVTc1QjVfM0tjb3R4VHZmZ2E0SW5HOFp5alg1aUV5aUFsRGx6cjF6RloyQ2p0UGZLUlBqbW5ZT280ejdoZFk1U0dmc2tPZi1DZ0s4cUpnbzVlemF0NVMwUlFyLXlZR1oxYzFaOVFXQ0lsOGExa0lTX2dkdk5fZ3FjVWE2ckNBV0ZUTTV0ODdFdWFuTFB6RngzeVRpYnZma0RWSlVlZFZiQjZRcUVySGfSAZMCQVVfeXFMUDJQelpoUV9EZmNQclVLdEVMQUFUNzN5M2E5blpjb284Z0VpelM4RlZoem1pb1VZcHJwR29VWjNJUEljYVBxc2ZYdzJDeXFERXZDRlNaQzkwQnlzaFJOeEx0NlFfLWx5RUo2RVZIMUtYX1BPZk5odG5fVEpxUGpJYUVlTHFNaXoxRjRhQTFRdjg0WVlNQzNWZEFFblpiZkg0OGVteXNWT3FZY3Jrc2ozaUV4TURkQ3hPT1NiOXp3ZGR4eHBuSXpySURQcVExLUFsQVpZZzluRTB6d3ZjeEdnSURtNWlMVGdiTFJLYjdBR29HT0pPMTllTGFFWUdqajlHYmI4VHlwR08tSENFTnJOZ1ZkNW8?oc=5",
-    "date": "2026-12-14T09:23:16.000Z",
-    "summary": "India-Canada trade deal: Textile, footwear stocks rally up to 16% on tariff cuts; Gokaldas Exports, Mirza... Moneycontrol.com",
-    "source": "Google News",
+    "title": "US signs trade deals with Vietnam and India at G20",
+    "link": "https://www.bbc.co.uk/news/articles/cm62pex2d7q0o?at_medium=RSS&at_campaign=rss",
+    "date": "2026-12-15T04:05:57.000Z",
+    "summary": "Trump says the agreements would lower tariffs on US exports and boost American agriculture, defence and aerospace.",
+    "source": "BBC Business",
     "regions": [
+     "USA",
      "Azja"
     ],
     "themes": [
-     "Sankcje i cła",
-     "Nastroje na giełdach"
+     "Sankcje i cła"
     ],
     "relevant": true,
     "score": 7
    },
    {
-    "title": "Investor Reactions to Trump’s Speech on Iran War - EnergyNow",
-    "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPQnQzMk01emZyVExWYllUYldndnB1ajM3RzRVbEdWZWRZS2x2dW5GTjhuR3JySmNRZXFzYjBWcmhQeEx6TVBSUHpuMWpxUGtkd1EzdkNFN1VSYVdUUUcxcjRfTGhublI3UUJTYnRfSGt2a3h4RF90SnF5M2dyaElNdTJ6OA?oc=5",
-    "date": "2026-12-12T18:58:07.000Z",
-    "summary": "Investor Reactions to Trump’s Speech on Iran War EnergyNow",
+    "title": "Investor Reactions to Trump’s Speech on Iran War - EnergyNow.com",
+    "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNU3NoOVR5VTFobWFORjl5QWRVcWJiOUxDZGd2bVRuWTRUS1VkRHFCdW9vTUdXN3VLVVRVYm9sNzJUSTRGM01tb3FpSElnUTR5UUxHUE9KTklITlVzaEJIb0lGTDlPV3FqRkV4SURJaWlnSUdoc0ozdGQxbjc4bmFTQ2tFaHFlZw?oc=5",
+    "date": "2026-12-14T23:11:45.000Z",
+    "summary": "Investor Reactions to Trump’s Speech on Iran War EnergyNow.com",
     "source": "Google News",
     "regions": [
      "USA",
@@ -1043,32 +1014,77 @@
     "score": 7
    },
    {
-    "title": "S&P 500, Nasdaq, Dow End Lower As US-Iran War Fear Remerges — META, SKHVY, CRCL, BA, DAL In Focus - Stocktwits",
-    "link": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxOX19MY2NTaC15cGRMUDRiQ3RDN0dQNEYyN3hJVl9vbTF4RDhzdzdTcEpLQmxsc01XWkpDSmdUUEc4SG11YlNWRE13bkVhUk5TMUpZSkJVdW5yTTRQcERkNTJ1VzhCZGU5MTBoazZhTDluZGFSYVJybGtUbWRUTDNIdlViY0ttWWVzTUVWRmYtc2liTnZHTXk1OER0NGRiZE5pcng3VXM3MlFpODJTMW90cEt4N2hIeEJGUDJ3RlNBRUFubGRTSzNXMVVTcVJlbGJQUV9XcVgxZUhFSTJjUFhPTVlQVEhmclgwOW5pNGlR?oc=5",
-    "date": "2026-12-12T17:19:44.000Z",
-    "summary": "S&P 500, Nasdaq, Dow End Lower As US-Iran War Fear Remerges — META, SKHVY, CRCL, BA, DAL In Focus Stocktwits",
-    "source": "Google News",
+    "title": "Gas prices fall to the lowest since early March but are stubbornly high for mid-December",
+    "link": "https://www.cnbc.com/2026/12/15/gas-diesel-oil-price-iran-strait-hormuz-ukraine-war.html",
+    "date": "2026-12-15T18:04:42.000Z",
+    "summary": "Fuel prices have eased lately, but the supply situation in the Middle East remains fragile as Iran continues to attack tankers.",
+    "source": "CNBC",
     "regions": [
-     "USA",
      "Bliski Wschód"
     ],
     "themes": [
      "Konflikty i wojny"
     ],
     "relevant": true,
-    "score": 7
+    "score": 6
    },
    {
-    "title": "Asian Shares Rebound As Nvidia Concerns And US Tariffs Keep Investors Cautious - Moomoo",
-    "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNd0QyM1lBZnZVaHI2azBnTWRqX3A1bU8td01LNUxvX2V3LVhpOHNxWk83SnczY0FjRVU4MXNpOVkwak1OM0JkN3p2OGozb2ZVc0RtRmYzSFJpS3d0Vk52RkVUc2JEWnhUakJQNmpodDdXajJSemZYTTB0N2otcFoxc0FWQnItME9tNnRIUHNoMXpsbmstUWNYczJDb3N2T0F3bENJV2Vn?oc=5",
-    "date": "2026-12-14T23:01:52.000Z",
-    "summary": "Asian Shares Rebound As Nvidia Concerns And US Tariffs Keep Investors Cautious Moomoo",
+    "title": "Euro w Polsce? Nieprędko. Kandydat do RPP: trzeba podtrzymać konkurencyjność gospodarki",
+    "link": "https://www.pb.pl/euro-w-polsce-niepredko-kandydat-do-rpp-trzeba-podtrzymac-konkurencyjnosc-gospodarki-1272319",
+    "date": "2026-12-15T18:00:00.000Z",
+    "summary": "Polska nie musi się spieszyć z wejściem do strefy euro, choć docelowo powinna się tam znaleźć. O jej pozycji międzynarodowej decyduje przede wszystkim wzrost gospodarczy, a najlepszym sposobem na jego podtrzymanie jest stabilność cen. Tak uważa prof. Marcin Piątkowski, kandydat do Rady Polityki Pien",
+    "source": "Puls Biznesu",
+    "regions": [
+     "Europa",
+     "Polska"
+    ],
+    "themes": [
+     "Banki centralne i stopy"
+    ],
+    "relevant": true,
+    "score": 6
+   },
+   {
+    "title": "Wholesale prices fell 0.1% in November, but core excluding food and energy rose 0.4%",
+    "link": "https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html",
+    "date": "2026-12-15T15:45:12.000Z",
+    "summary": "Wholesale inflation eased slightly in November, providing some potential relief for consumers, though underlying pressures remained.",
+    "source": "CNBC",
+    "regions": [],
+    "themes": [
+     "Energia i surowce",
+     "Inflacja i recesja"
+    ],
+    "relevant": true,
+    "score": 6
+   },
+   {
+    "title": "Insana: Trump admin’s messaging on free markets, war and more has ‘not been truthful’ - MS NOW",
+    "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQY0hfb2JjRHdqSFd1SHBOMzBOQlNsaVJpZjZlQnRrYUpjT0lWTi15SXVUaWxkT2VtdHBWMU9wWmo2eExFSGRrR29DeEdYZks1ODN5YmpRakJVUkIxQzlkYTJ4NUE3cFV2U3djYVlCOEdndkFzeEl1OXZtdXVfdWtFTG55dUNISkRBaC1XMWNWZFdNUUNDQ0tWb2xDRUhDNURrRUs0WDhjR3hBTFhXaDdHRWROaHFhUFdvQjFMUEhvYTlsc3RkTEM3N3pmOHMxSVkyVGFsM09zVEo?oc=5",
+    "date": "2026-12-15T15:02:16.000Z",
+    "summary": "Insana: Trump admin’s messaging on free markets, war and more has ‘not been truthful’ MS NOW",
     "source": "Google News",
     "regions": [
      "USA"
     ],
     "themes": [
-     "Sankcje i cła"
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 6
+   },
+   {
+    "title": "Amerykański bank wskazuje na „strategiczną słabość” Europy. Kontynent potrzebuje reformy tej części rynku",
+    "link": "https://www.pb.pl/amerykanski-bank-wskazuje-na-strategiczna-slabosc-europy-kontynent-potrzebuje-reformy-tej-czesci-rynku-1272301",
+    "date": "2026-12-15T12:55:00.000Z",
+    "summary": "Uzależnienie Unii Europejskiej od importu energii i wysokie ceny prądu ograniczają konkurencyjność regionu oraz zniechęcają inwestorów. JPMorgan Chase wskazuje, że bez reform rynku energetycznego Europa może mieć trudności z rozwojem infrastruktury, w tym centrów danych i technologii związanych ze s",
+    "source": "Puls Biznesu",
+    "regions": [
+     "USA",
+     "Europa"
+    ],
+    "themes": [
+     "Energia i surowce"
     ],
     "relevant": true,
     "score": 6
@@ -1105,31 +1121,13 @@
     "score": 6
    },
    {
-    "title": "Iran War Triggers Global Race to Build Oil Reserves: Bousso - EnergyNow.com",
-    "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOc0ZsRmltTEtKSGpqb1d6Q0luUTFhdUlUVS1lMWJoY0JHTC01Zl95LUtMRGY3NUZSN09CcE5TOGhyRndLU0ZBVnBJZTFqX1BCcnVsOFVzTEdVcENnRGdGLUd4YVJOSlFtaDlZVXo3MkhPNE94NnpjTVNzazZyYmM0dXk5R19rVFVFMTA1cnBUNTFuYk0?oc=5",
-    "date": "2026-12-14T20:31:03.000Z",
-    "summary": "Iran War Triggers Global Race to Build Oil Reserves: Bousso EnergyNow.com",
+    "title": "Canadian paper tariffs to fall under trade deal with India - Papnews",
+    "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5HZnFPQ0otZmdhY3ZqZFB1X2IySEpIMWZJd3UycWhVcWdFMnNyUnNQOEo2WDdULWZzZVp0QzJuZUpMRnpDeDBPUThjd2ZqeENRWk8wMVFvRjFHU2ZnVTVnNA?oc=5",
+    "date": "2026-12-14T16:18:20.000Z",
+    "summary": "Canadian paper tariffs to fall under trade deal with India Papnews",
     "source": "Google News",
     "regions": [
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "Russian Diesel Tanker Redirected from US to Brazil Amid Sanctions - Global Banking & Finance Review",
-    "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOYlFLSU95TlNPLTZfS0xaZ1NTdmVfaHZZZW03VDNpX0RuREJYZ3B0aWRpZWsyblA1d0JGelBpMEZmX1ZpQjRzR3VhcldDNmpWSkwzV0FKbnVuTlNtT0M4RmU2X3RBZXlnbU5URDBtU1NTcVRSX09EdjFnNE1tYnQ3M3JSc2pNcVZ3MGdjWVhDdm1lMi1RTWdVYlVFNA?oc=5",
-    "date": "2026-12-14T20:26:18.000Z",
-    "summary": "Russian Diesel Tanker Redirected from US to Brazil Amid Sanctions Global Banking & Finance Review",
-    "source": "Google News",
-    "regions": [
-     "USA",
-     "Rynki wschodzące",
-     "Rosja/Ukraina"
+     "Azja"
     ],
     "themes": [
      "Sankcje i cła"
@@ -1139,23 +1137,23 @@
    }
   ],
   "themeCounts": {
-   "Konflikty i wojny": 23,
-   "Sankcje i cła": 21,
-   "Banki centralne i stopy": 7,
-   "Wybory i polityka": 8,
-   "Energia i surowce": 19,
-   "Inflacja i recesja": 6,
-   "Nastroje na giełdach": 7,
-   "Spółki i wyniki": 9
+   "Konflikty i wojny": 10,
+   "Sankcje i cła": 9,
+   "Banki centralne i stopy": 11,
+   "Wybory i polityka": 16,
+   "Energia i surowce": 17,
+   "Inflacja i recesja": 9,
+   "Nastroje na giełdach": 3,
+   "Spółki i wyniki": 4
   },
   "regionCounts": {
-   "USA": 20,
-   "Europa": 12,
+   "USA": 16,
+   "Europa": 7,
    "Azja": 6,
-   "Rynki wschodzące": 1,
-   "Polska": 12,
-   "Bliski Wschód": 14,
-   "Rosja/Ukraina": 9
+   "Rynki wschodzące": 0,
+   "Polska": 9,
+   "Bliski Wschód": 6,
+   "Rosja/Ukraina": 3
   },
   "errors": []
  },
@@ -1233,10 +1231,10 @@
      "score": 9
     },
     {
-     "title": "Zobacz webinar „IKE i IKZE w praktyce: podatki, limity, PIT, wypłata i dziedziczenie” - mBank",
-     "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQbUVaZlJZU0hDOHY4OVlKaDBkcU5od0hxMnZTT0NVdHpWeG9RbXJCSzU5YkJJOFZCZ0JDUkJZMlNJeW1IUVZjY2VkMWF3a3JzN0dJTWI4S2pORnJMclg4V21VTGxsYVhHZ011MFJ3dG51S2dra1JQSmIwMWs1ZUNKeEhGVFhxSWJHcjhCcmEybTY1cGRDZnlfMWJRQUM3dVVT?oc=5",
-     "date": "2026-12-14T15:56:08.000Z",
-     "summary": "Zobacz webinar „IKE i IKZE w praktyce: podatki, limity, PIT, wypłata i dziedziczenie” mBank",
+     "title": "Limity IKE i IKZE 2027 – nowe kwoty i ulga podatkowa - Magazyn MANAGER+",
+     "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE10NXBsUDhoM19tdHVsaWR5MW9PSWc1WXZDN2pnRXhEeW82a0NEUDY1T09IREstdjBKanBEcnF1aU9rY0pmZHdCa3lkT0xER0ZuR0doTnpR?oc=5",
+     "date": "2026-12-15T23:01:00.000Z",
+     "summary": "Limity IKE i IKZE 2027 – nowe kwoty i ulga podatkowa Magazyn MANAGER+",
      "source": "Google News – podatki inwestora",
      "topics": [
       "IKE/IKZE",
@@ -1248,8 +1246,21 @@
     {
      "title": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe - Analizy.pl",
      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUllpdktGODBNTTBYb0Q1SGNpcTQtbkZ0dnl3Mmp3Q05LQ3JNTHdDWlRMYk9qTGJCckc0b3FDS2pTZEdLTmQxc3huOHJvaXZudlgwLUdCUlpfMlltOUI2cEFXZGl3SE84ZTBnQWRjenJqZGFUOHl3UG5vOTBJbm5VNTh4akk0NDZ2b3VtY2swYkxrRGFjWHBTZA?oc=5",
-     "date": "2026-12-14T14:25:56.000Z",
+     "date": "2026-12-15T04:13:45.000Z",
      "summary": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe Analizy.pl",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "PIT i rozliczenia"
+     ],
+     "important": true,
+     "score": 8
+    },
+    {
+     "title": "Zobacz webinar „IKE i IKZE w praktyce: podatki, limity, PIT, wypłata i dziedziczenie” - mBank",
+     "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQbUVaZlJZU0hDOHY4OVlKaDBkcU5od0hxMnZTT0NVdHpWeG9RbXJCSzU5YkJJOFZCZ0JDUkJZMlNJeW1IUVZjY2VkMWF3a3JzN0dJTWI4S2pORnJMclg4V21VTGxsYVhHZ011MFJ3dG51S2dra1JQSmIwMWs1ZUNKeEhGVFhxSWJHcjhCcmEybTY1cGRDZnlfMWJRQUM3dVVT?oc=5",
+     "date": "2026-12-14T15:56:08.000Z",
+     "summary": "Zobacz webinar „IKE i IKZE w praktyce: podatki, limity, PIT, wypłata i dziedziczenie” mBank",
      "source": "Google News – podatki inwestora",
      "topics": [
       "IKE/IKZE",
@@ -1312,19 +1323,6 @@
      ],
      "important": false,
      "score": 7
-    },
-    {
-     "title": "OKI czy IKE i IKZE? Co wybrać w 2027 i ile zyskasz na podatku - Rankia Polska",
-     "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9PMUZTNmJPUzNZWVVBSnlTSnF3RTNLeE54NFlDa1NTbkh2ejgyelg1bFdKWjJ6VjZHeU5jWl9vS3FLZWpkYUZQWUJRTDVQOUNzY3F2bXlmZlRaQnMtMF93?oc=5",
-     "date": "2026-12-13T03:02:15.000Z",
-     "summary": "OKI czy IKE i IKZE? Co wybrać w 2027 i ile zyskasz na podatku Rankia Polska",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE",
-      "OKI"
-     ],
-     "important": false,
-     "score": 6
     }
    ],
    "important": [
@@ -1369,10 +1367,10 @@
      "score": 9
     },
     {
-     "title": "Zobacz webinar „IKE i IKZE w praktyce: podatki, limity, PIT, wypłata i dziedziczenie” - mBank",
-     "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQbUVaZlJZU0hDOHY4OVlKaDBkcU5od0hxMnZTT0NVdHpWeG9RbXJCSzU5YkJJOFZCZ0JDUkJZMlNJeW1IUVZjY2VkMWF3a3JzN0dJTWI4S2pORnJMclg4V21VTGxsYVhHZ011MFJ3dG51S2dra1JQSmIwMWs1ZUNKeEhGVFhxSWJHcjhCcmEybTY1cGRDZnlfMWJRQUM3dVVT?oc=5",
-     "date": "2026-12-14T15:56:08.000Z",
-     "summary": "Zobacz webinar „IKE i IKZE w praktyce: podatki, limity, PIT, wypłata i dziedziczenie” mBank",
+     "title": "Limity IKE i IKZE 2027 – nowe kwoty i ulga podatkowa - Magazyn MANAGER+",
+     "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE10NXBsUDhoM19tdHVsaWR5MW9PSWc1WXZDN2pnRXhEeW82a0NEUDY1T09IREstdjBKanBEcnF1aU9rY0pmZHdCa3lkT0xER0ZuR0doTnpR?oc=5",
+     "date": "2026-12-15T23:01:00.000Z",
+     "summary": "Limity IKE i IKZE 2027 – nowe kwoty i ulga podatkowa Magazyn MANAGER+",
      "source": "Google News – podatki inwestora",
      "topics": [
       "IKE/IKZE",
@@ -1384,7 +1382,7 @@
     {
      "title": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe - Analizy.pl",
      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUllpdktGODBNTTBYb0Q1SGNpcTQtbkZ0dnl3Mmp3Q05LQ3JNTHdDWlRMYk9qTGJCckc0b3FDS2pTZEdLTmQxc3huOHJvaXZudlgwLUdCUlpfMlltOUI2cEFXZGl3SE84ZTBnQWRjenJqZGFUOHl3UG5vOTBJbm5VNTh4akk0NDZ2b3VtY2swYkxrRGFjWHBTZA?oc=5",
-     "date": "2026-12-14T14:25:56.000Z",
+     "date": "2026-12-15T04:13:45.000Z",
      "summary": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe Analizy.pl",
      "source": "Google News – podatki inwestora",
      "topics": [
@@ -1398,13 +1396,6 @@
    "errors": []
   },
   "upcoming": [
-   {
-    "date": "12-15",
-    "title": "Realizacja strat na koncie zwykłym",
-    "text": "Jeśli na koncie zwykłym masz w tym roku zysk, a któraś pozycja jest na minusie, sprzedaż (i ewentualny ponowny zakup) przed końcem roku obniży podatek. Rozliczenie trwa 2 sesje, więc nie zostawiaj tego na ostatni dzień.",
-    "notify": true,
-    "iso": "2026-12-15"
-   },
    {
     "date": "01-02",
     "title": "Nowe limity IKE/IKZE",
@@ -1425,19 +1416,27 @@
     "text": "Do 30 kwietnia złóż PIT-38 (zyski z konta zwykłego) i odlicz wpłaty na IKZE w rocznym PIT.",
     "notify": true,
     "iso": "2027-04-20"
+   },
+   {
+    "date": "11-30",
+    "title": "Stawka podatku OKI",
+    "text": "Do 30 listopada Minister Finansów ogłasza stawkę podatku od wartości aktywów OKI na kolejny rok.",
+    "notify": false,
+    "fromYear": 2027,
+    "iso": "2027-11-30"
    }
   ],
   "ai": null,
   "discrepancies": []
  },
  "meta": {
-  "generatedAt": "2026-12-15T01:30:11.141Z",
+  "generatedAt": "2026-12-16T02:15:38.223Z",
   "dataSource": "tiingo",
   "warnings": [],
   "crossCheck": null
  },
  "rynek": {
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "world": [
    {
     "key": "SPX",
@@ -1447,16 +1446,16 @@
     "kind": "index",
     "src": "fred",
     "bond": false,
-    "date": "2026-12-11",
-    "last": 7066.17,
-    "d1": 0.002781,
-    "w1": -0.031643,
-    "m1": -0.072606,
-    "ytd": 0.032236,
-    "y1": 0.023934,
+    "date": "2026-12-15",
+    "last": 6893.46,
+    "d1": -0.013046,
+    "w1": -0.050106,
+    "m1": -0.088368,
+    "ytd": 0.007006,
+    "y1": 0.011289,
     "high52": 7818.93,
     "low52": 6343.72,
-    "fromHigh": -0.096274,
+    "fromHigh": -0.118363,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1468,16 +1467,16 @@
     "kind": "index",
     "src": "fred",
     "bond": false,
-    "date": "2026-12-11",
-    "last": 23587.96,
-    "d1": 0.010869,
-    "w1": -0.024758,
-    "m1": -0.073754,
-    "ytd": 0.014886,
-    "y1": -0.00025,
+    "date": "2026-12-14",
+    "last": 23308.75,
+    "d1": -0.011837,
+    "w1": -0.021711,
+    "m1": -0.072705,
+    "ytd": 0.002872,
+    "y1": 0.004897,
     "high52": 27599.89,
     "low52": 20794.64,
-    "fromHigh": -0.14536,
+    "fromHigh": -0.155477,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1489,16 +1488,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 260.92,
-    "d1": -0.008851,
-    "w1": -0.038756,
-    "m1": -0.059883,
-    "ytd": 0.067141,
-    "y1": 0.038302,
-    "high52": 304.2892,
-    "low52": 238.4186,
-    "fromHigh": -0.142526,
+    "date": "2026-12-15",
+    "last": 256.57,
+    "d1": -0.012632,
+    "w1": -0.047565,
+    "m1": -0.071758,
+    "ytd": 0.053661,
+    "y1": 0.033,
+    "high52": 303.044,
+    "low52": 237.443,
+    "fromHigh": -0.153357,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1510,16 +1509,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 144.65,
-    "d1": -0.009992,
-    "w1": -0.032959,
-    "m1": -0.068577,
-    "ytd": 0.034237,
-    "y1": 0.041265,
+    "date": "2026-12-15",
+    "last": 142.91,
+    "d1": -0.012029,
+    "w1": -0.048155,
+    "m1": -0.079781,
+    "ytd": 0.021796,
+    "y1": 0.02874,
     "high52": 161.9728,
     "low52": 133.3692,
-    "fromHigh": -0.106949,
+    "fromHigh": -0.117691,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1531,16 +1530,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 70.87,
-    "d1": -0.008673,
-    "w1": -0.037092,
-    "m1": -0.062938,
-    "ytd": 0.01896,
-    "y1": 0.039109,
-    "high52": 78.77,
-    "low52": 66.1511,
-    "fromHigh": -0.100292,
+    "date": "2026-12-15",
+    "last": 69.67,
+    "d1": -0.010487,
+    "w1": -0.046413,
+    "m1": -0.072765,
+    "ytd": 0.008274,
+    "y1": 0.022118,
+    "high52": 78.257,
+    "low52": 65.7203,
+    "fromHigh": -0.109728,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1552,16 +1551,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 86.36,
-    "d1": -0.009974,
-    "w1": -0.035192,
-    "m1": -0.058849,
-    "ytd": 0.075303,
-    "y1": 0.072707,
-    "high52": 99.32,
-    "low52": 79.3175,
-    "fromHigh": -0.130487,
+    "date": "2026-12-15",
+    "last": 85,
+    "d1": -0.01171,
+    "w1": -0.047978,
+    "m1": -0.06987,
+    "ytd": 0.062712,
+    "y1": 0.049279,
+    "high52": 98.9141,
+    "low52": 78.9934,
+    "fromHigh": -0.140669,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1573,16 +1572,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 56.46,
-    "d1": -0.01466,
-    "w1": -0.027055,
-    "m1": -0.073211,
-    "ytd": 0.037177,
-    "y1": 0.061236,
-    "high52": 71.21,
-    "low52": 52.3368,
-    "fromHigh": -0.207134,
+    "date": "2026-12-15",
+    "last": 54.79,
+    "d1": -0.015733,
+    "w1": -0.048755,
+    "m1": -0.087792,
+    "ytd": 0.020859,
+    "y1": 0.04763,
+    "high52": 70.2083,
+    "low52": 51.6006,
+    "fromHigh": -0.219608,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1594,13 +1593,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 4045.23,
-    "d1": 0.009407,
-    "w1": -0.038686,
-    "m1": -0.058912,
-    "ytd": 0.270479,
-    "y1": 0.34753,
+    "date": "2026-12-15",
+    "last": 3970.86,
+    "d1": -0.018385,
+    "w1": -0.040589,
+    "m1": -0.076213,
+    "ytd": 0.247122,
+    "y1": 0.322756,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1615,13 +1614,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 154224.61,
-    "d1": 0.012603,
-    "w1": -0.02925,
-    "m1": -0.046965,
-    "ytd": 0.315458,
-    "y1": 0.378647,
+    "date": "2026-12-15",
+    "last": 152755.19,
+    "d1": -0.009528,
+    "w1": -0.023117,
+    "m1": -0.056045,
+    "ytd": 0.302925,
+    "y1": 0.365511,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1636,13 +1635,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 10701.27,
-    "d1": 0.026446,
-    "w1": -0.004085,
-    "m1": -0.018598,
-    "ytd": 0.307894,
-    "y1": 0.326741,
+    "date": "2026-12-15",
+    "last": 10818.19,
+    "d1": 0.010926,
+    "w1": 0.023833,
+    "m1": -0.007875,
+    "ytd": 0.322184,
+    "y1": 0.341237,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1657,13 +1656,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 28941.38,
-    "d1": 0.005353,
-    "w1": -0.006423,
-    "m1": -0.018447,
-    "ytd": -0.021925,
-    "y1": -0.012973,
+    "date": "2026-12-15",
+    "last": 29732.6,
+    "d1": 0.027339,
+    "w1": 0.025401,
+    "m1": 0.008387,
+    "ytd": 0.004814,
+    "y1": 0.014011,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1678,13 +1677,13 @@
     "kind": "index",
     "src": "gpw",
     "bond": true,
-    "date": "2026-12-14",
-    "last": 2279.47,
-    "d1": 0.001639,
-    "w1": 0.00738,
-    "m1": 0.019104,
-    "ytd": 0.024384,
-    "y1": 0.029092,
+    "date": "2026-12-15",
+    "last": 2277.97,
+    "d1": -0.000658,
+    "w1": 0.004657,
+    "m1": 0.018433,
+    "ytd": 0.02371,
+    "y1": 0.028415,
     "high52": null,
     "low52": null,
     "fromHigh": null,
@@ -1699,13 +1698,13 @@
     "kind": "yield",
     "src": "fred",
     "bond": false,
-    "date": "2026-12-11",
-    "last": 4.88,
-    "d1": -0.05,
-    "w1": -0.13,
-    "m1": -0.1,
-    "ytd": 0.7,
-    "y1": 0.74,
+    "date": "2026-12-14",
+    "last": 4.86,
+    "d1": -0.02,
+    "w1": -0.15,
+    "m1": -0.29,
+    "ytd": 0.68,
+    "y1": 0.67,
     "high52": 5.31,
     "low52": 3.97,
     "fromHigh": null,
@@ -1720,13 +1719,13 @@
     "kind": "yield",
     "src": "fred",
     "bond": false,
-    "date": "2026-12-11",
-    "last": 4.74,
-    "d1": -0.04,
-    "w1": -0.05,
-    "m1": 0.01,
-    "ytd": 1.27,
-    "y1": 1.22,
+    "date": "2026-12-14",
+    "last": 4.72,
+    "d1": -0.02,
+    "w1": -0.07,
+    "m1": -0.16,
+    "ytd": 1.25,
+    "y1": 1.2,
     "high52": 4.92,
     "low52": 3.38,
     "fromHigh": null,
@@ -1741,16 +1740,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": true,
-    "date": "2026-12-14",
-    "last": 82.34,
-    "d1": 0.006848,
-    "w1": 0.021208,
-    "m1": 0.041513,
-    "ytd": -0.014207,
-    "y1": -0.012391,
+    "date": "2026-12-15",
+    "last": 82.33,
+    "d1": -0.000121,
+    "w1": 0.02426,
+    "m1": 0.041386,
+    "ytd": -0.014327,
+    "y1": -0.013189,
     "high52": 87.3678,
     "low52": 76.4762,
-    "fromHigh": -0.057548,
+    "fromHigh": -0.057662,
     "trend": "up",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1762,16 +1761,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 335.36,
-    "d1": -0.015934,
-    "w1": -0.031815,
-    "m1": -0.05652,
-    "ytd": -0.153794,
-    "y1": -0.151932,
+    "date": "2026-12-15",
+    "last": 339.13,
+    "d1": 0.011242,
+    "w1": -0.015902,
+    "m1": -0.045914,
+    "ytd": -0.144281,
+    "y1": -0.143178,
     "high52": 495.9,
     "low52": 322.87,
-    "fromHigh": -0.323735,
+    "fromHigh": -0.316132,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1804,16 +1803,16 @@
     "kind": "etf",
     "src": "proxy",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 26.3,
-    "d1": 0.000761,
-    "w1": -0.024481,
-    "m1": -0.324602,
-    "ytd": -0.470292,
-    "y1": -0.486328,
+    "date": "2026-12-15",
+    "last": 25.67,
+    "d1": -0.023954,
+    "w1": -0.043948,
+    "m1": -0.340781,
+    "ytd": -0.482981,
+    "y1": -0.472462,
     "high52": 55.44,
-    "low52": 26.28,
-    "fromHigh": -0.525613,
+    "low52": 25.67,
+    "fromHigh": -0.536977,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1825,13 +1824,13 @@
     "kind": "fx",
     "src": "nbp",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 4.4621,
-    "d1": -0.003729,
-    "w1": 0.005091,
-    "m1": 0.012503,
-    "ytd": 0.055694,
-    "y1": 0.055594,
+    "date": "2026-12-15",
+    "last": 4.4595,
+    "d1": -0.000583,
+    "w1": 0.004799,
+    "m1": 0.011913,
+    "ytd": 0.055078,
+    "y1": 0.056954,
     "high52": 4.4809,
     "low52": 4.2009,
     "fromHigh": null,
@@ -1846,14 +1845,14 @@
     "kind": "fx",
     "src": "nbp",
     "bond": false,
-    "date": "2026-12-14",
-    "last": 4.1458,
-    "d1": 0.003218,
-    "w1": 0.013172,
-    "m1": 0.040299,
-    "ytd": 0.1511,
-    "y1": 0.150748,
-    "high52": 4.1458,
+    "date": "2026-12-15",
+    "last": 4.1515,
+    "d1": 0.001375,
+    "w1": 0.014714,
+    "m1": 0.041729,
+    "ytd": 0.152682,
+    "y1": 0.155505,
+    "high52": 4.1515,
     "low52": 3.5045,
     "fromHigh": null,
     "trend": null,
@@ -1886,7 +1885,7 @@
    "label": "ostrożne",
    "tone": "warn",
    "text": "Ryzyko krótkoterminowe jest podwyższone: rośnie zmienność albo słabną trendy.",
-   "score": -1,
+   "score": -3,
    "factors": [
     {
      "label": "Trend S&P 500",
@@ -1900,18 +1899,23 @@
     },
     {
      "label": "Obsunięcie S&P 500",
-     "score": 0,
-     "detail": "−9,6% od szczytu z 52 tygodni"
+     "score": -1,
+     "detail": "−11,8% od szczytu z 52 tygodni"
     },
     {
      "label": "Zmienność (VIX)",
      "score": 0,
-     "detail": "23,3 – umiarkowana nerwowość"
+     "detail": "24,6 – umiarkowana nerwowość"
     },
     {
      "label": "Stres kredytowy",
      "score": 0,
-     "detail": "3,80 pp – umiarkowany stres"
+     "detail": "3,85 pp – umiarkowany stres"
+    },
+    {
+     "label": "Niepewność polityczna USA",
+     "score": -1,
+     "detail": "skrajnie wysoka (percentyl 95 z 5 lat, średnia 30 dni)"
     },
     {
      "label": "Momentum (sygnał GEM)",
@@ -1924,8 +1928,8 @@
    "key": "down|high",
    "trend": "down",
    "vol": "high",
-   "volValue": 0.2708,
-   "date": "2026-12-14"
+   "volValue": 0.2671,
+   "date": "2026-12-15"
   },
   "stats": {
    "since": "1993-01-29",
@@ -2008,31 +2012,31 @@
    }
   ],
   "note": {
-   "date": "2026-12-15",
+   "date": "2026-12-16",
    "stance": {
     "id": "ostrozne",
     "label": "ostrożne",
     "tone": "warn"
    },
    "summary": [
-    "Akcje w ostatnim tygodniu: S&P 500 −3,2%, Europa −3,7%, rynki wschodzące −2,7%, WIG20 −3,9% (S&P 500 od początku roku +3,2%).",
-    "Rentowność 10-letnich obligacji USA 4,88% (−0,13 pp w tydzień), złoto −3,2%, ropa Brent 101,4 USD (+3,1%).",
-    "Złoty: EUR/PLN 4,4621 (+0,5% w tydzień), USD/PLN 4,1458 (+1,3% w tydzień)."
+    "Akcje w ostatnim tygodniu: S&P 500 −5,0%, Europa −4,6%, rynki wschodzące −4,9%, WIG20 −4,1% (S&P 500 od początku roku +0,7%).",
+    "Rentowność 10-letnich obligacji USA 4,86% (−0,15 pp w tydzień), złoto −1,6%, ropa Brent 101,4 USD (+3,1%).",
+    "Złoty: EUR/PLN 4,4595 (+0,5% w tydzień), USD/PLN 4,1515 (+1,5% w tydzień)."
    ],
    "sections": [
     {
      "title": "Co się dzieje na świecie",
      "items": [
-      "Konflikty i wojny (23 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „US Treasury Secretary Bessent Says Oil Market Well Supplied Amid Iran War - EnergyNow.com” (Google News).",
-      "Sankcje i cła (21 wiadomości): cła i sankcje uderzają w handel i marże firm; najbardziej wrażliwe są spółki eksportowe, rynki wschodzące i branże z długimi łańcuchami dostaw (technologie, motoryzacja). Przykład: „ASML, a company crucial to Nvidia's AI chips, is caught in an export controls dispute heading to Trump’s G20” (CNBC).",
-      "Energia i surowce (19 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „US Treasury Secretary Bessent Says Oil Market Well Supplied Amid Iran War - EnergyNow.com” (Google News)."
+      "Energia i surowce (17 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „Cena złota znów rośnie. Inwestorzy czekają na ważny sygnał z USA” (Parkiet).",
+      "Wybory i polityka (16 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Nawrocki na G20: wzrost gospodarczy wymaga bezpieczeństwa. Polska za utrzymaniem sankcji na Rosję” (Puls Biznesu).",
+      "Banki centralne i stopy (11 wiadomości): decyzje o stopach zmieniają koszt pieniądza: obniżki zwykle wspierają akcje i obligacje, a podwyżki lub zapowiedzi dłużej wysokich stóp szkodzą wycenom; dla złotego ważna jest różnica stóp NBP i Fed/EBC. Przykład: „Cena złota znów rośnie. Inwestorzy czekają na ważny sygnał z USA” (Parkiet)."
      ]
     },
     {
      "title": "Największe zmiany w tygodniu",
      "items": [
-      "Najmocniej: ropa Brent +3,1%, długie obligacje USA +2,1%.",
-      "Najsłabiej: małe spółki USA −3,9%, WIG20 −3,9%."
+      "Najmocniej: ropa Brent +3,1%, sWIG80 +2,5%.",
+      "Najsłabiej: S&P 500 −5,0%, rynki wschodzące −4,9%."
      ]
     },
     {
