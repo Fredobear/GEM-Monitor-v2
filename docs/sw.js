@@ -1,5 +1,5 @@
-// Wygenerowano automatycznie (2026-12-16T17:08:38.478Z).
-const CACHE = 'gem-20261216T170838478Z';
+// Wygenerowano automatycznie (2026-12-17T12:56:28.193Z).
+const CACHE = 'gem-20261217T125628193Z';
 const CORE = ['./', './index.html', './finanse.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) =>
