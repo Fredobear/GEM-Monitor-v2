@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "lastRun": "2026-12-17T12:56:28.193Z",
-  "lastSuccess": "2026-12-17T12:56:28.193Z",
+  "lastRun": "2026-12-18T12:37:47.203Z",
+  "lastSuccess": "2026-12-18T12:37:47.203Z",
   "lastError": null,
   "official": {
     "forMonth": "2026-12",
@@ -10,7 +10,7 @@
   },
   "previewNotified": {
     "forMonth": "2026-12",
-    "asset": "BONDS"
+    "asset": "US"
   },
   "lastDigest": "2026-12-07",
   "lastErrorNotified": null,
