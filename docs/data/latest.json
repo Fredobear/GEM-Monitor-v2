@@ -1,6 +1,6 @@
 {
  "signals": {
-  "generatedAt": "2026-12-22T09:44:36.899Z",
+  "generatedAt": "2026-12-22T13:54:47.853Z",
   "rules": {
    "variant": "klasyczny",
    "equities": [
@@ -809,17 +809,34 @@
    }
   ],
   "usdpln": {
-   "date": "2026-12-21",
-   "rate": 4.142,
-   "change12m": 0.15132310429175022
+   "date": "2026-12-22",
+   "rate": 4.1351,
+   "change12m": 0.15206307636586525
   },
   "stress": 1,
   "summary": "Jeden wskaźnik ryzyka podwyższony – warto obserwować.",
   "errors": []
  },
  "news": {
-  "fetched": 416,
+  "fetched": 427,
   "items": [
+   {
+    "title": "Iran undergoes another shutdown amid energy woes, flu outbreak",
+    "link": "https://www.aljazeera.com/news/2026/12/22/iran-undergoes-another-shutdown-amid-energy-woes-flu-outbreak?traffic_source=rss",
+    "date": "2026-12-22T13:45:41.000Z",
+    "summary": "As sanctions add to economic turmoil, people also challenged by energy shortages, which contribute to air pollution.",
+    "source": "Al Jazeera",
+    "regions": [
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Sankcje i cła",
+     "Wybory i polityka",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 10
+   },
    {
     "title": "Iran war rattled oil markets as elections shifted political power in 2026 - Traders Union",
     "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPd0tTNHc4N2NGRDQ1N1JKbDdTZlZCUWV0bEVaM2h2bHlxNTh1R3NhcWNEX0c1QmszMWxzRFR2QnVqbjVESHp0QzJEblNUcVZxaGp3aTRxTGNRb1NGLXJYNHF0WGsySW9LVVlTYm16eWFMeWJWdWVDZmpTc3QwZXFsc3lFUEVGVDhZUXRDVjFJQXZicVduQ0JCZEtDS0pQQQ?oc=5",
@@ -922,7 +939,7 @@
    {
     "title": "Chip stocks fall after House passes bill tightening AI export controls",
     "link": "https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html",
-    "date": "2026-12-22T09:26:33.000Z",
+    "date": "2026-12-22T12:26:53.000Z",
     "summary": "ASML warned U.S. legislation could limit its ability to service chipmaking tools in China, worsen chip shortages and spur Chinese alternatives.",
     "source": "CNBC",
     "regions": [
@@ -931,38 +948,6 @@
     ],
     "themes": [
      "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "House passes AI export control bills, sending them to Trump amid Nvidia scandal fallout",
-    "link": "https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html",
-    "date": "2026-12-21T22:08:11.000Z",
-    "summary": "Amid Nvidia CEO Jensen Huang's scandal, lawmakers renewed a push to crack down on China's access to advanced AI chips.",
-    "source": "CNBC",
-    "regions": [
-     "USA",
-     "Azja"
-    ],
-    "themes": [
-     "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Wojna o chipy Nvidii",
-    "link": "https://www.parkiet.com/gielda/art45668161-wojna-o-chipy-nvidii",
-    "date": "2026-12-21T13:58:02.000Z",
-    "summary": "Jednym z głównych tematów na rynkach finansowych w ostatnich tygodniach jest eksport chipów Nvidii do Chin. Temat jeszcze długo będzie źródłem zmienności na rynkach.",
-    "source": "Parkiet",
-    "regions": [
-     "Azja"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Nastroje na giełdach"
     ],
     "relevant": true,
     "score": 7
@@ -984,6 +969,21 @@
     "score": 7
    },
    {
+    "title": "Congress passes DEATH BETS Act to ban prediction market wagers on war and deaths - www.razonysaber.com",
+    "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNVzdweGEwU1BwdXg4OG0taU5BNjhLajJBN0ZjX0VldUZBS01pSHFmNFpKaGNKSWpORTRSaklvWm1LSFJxTDlKbTlEWUNranRnNzlsNlFPQ0ZfV1FrWm84OXdtVGpVaVZFR2QxOEgxZHRvWDZrNnNvb0NtQlJpWmlUZVJzWjJMcUJrc2lKVDlELW1NdEsxeWw1NXlCaGQ1Q3Mwb2NqamE1OGdGZzg?oc=5",
+    "date": "2026-12-22T13:08:34.000Z",
+    "summary": "Congress passes DEATH BETS Act to ban prediction market wagers on war and deaths www.razonysaber.com",
+    "source": "Google News",
+    "regions": [
+     "USA"
+    ],
+    "themes": [
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 6
+   },
+   {
     "title": "Azjatyckie giełdy krwawią po decyzji Kongresu USA. Wojna o chipy AI wkracza w nową fazę - CrypS.pl",
     "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPX3B3YjhMMWxnOTY1UDBzaE1WclR1dnNhMzhtdS04amtWUE1aQldGcUIxTk9fdno1bVowWUpDUUR2WXFnNy1MOXpCVUJlUzYzb19kR0xBeUdkbEdZemNydldYcFVLS2t2ZVZXcmp3ODFYNFpjRXM1aE1DWHd6TzRRcVZuY29wS0RfY0tUTTJOTjNJU1BOY2RpM2hrQUFvX3hTX1RISXFQVQ?oc=5",
     "date": "2026-12-22T07:37:15.000Z",
@@ -999,41 +999,11 @@
     "score": 6
    },
    {
-    "title": "War And Death Betting Ban Clears Congress, Targeting Prediction Markets - Mena FN",
-    "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxObmJDRFZUUkFTM3dNYmtCSFh4RFhjZ2lPblpQQ19pbG9jdDlTY1lSVDFNRnVPcG82QlZsMXFKQlVyaEdzUFU3Y2VBbE5kdEFzdXFfSmxTYzd2TlQ1b2NsSDJvb0hiRVRRTlV1cUY3NndaVVlnYl9XN3Vsb0xzVEJNREZxQ3h6aExHMHZmY3hHajNrNWFLYmk4SmIwZzlEZmlrQmc?oc=5",
-    "date": "2026-12-22T05:26:38.000Z",
-    "summary": "War And Death Betting Ban Clears Congress, Targeting Prediction Markets Mena FN",
-    "source": "Google News",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 6
-   },
-   {
     "title": "US passes bill to ban prediction market bets on death and war",
     "link": "https://www.bbc.co.uk/news/articles/c6y88941pj2vo?at_medium=RSS&at_campaign=rss",
     "date": "2026-12-22T02:55:57.000Z",
     "summary": "Prediction platforms are facing growing scrutiny after users appeared to cash in on controversial bets.",
     "source": "BBC World",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "No more betting on war and death? US Congress passes bill banning prediction markets on military attacks, terrorism - Bilyonaryo Business",
-    "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQdDRPaUIyTWZHUFAxM29razhNSExqMV92STA4cU1icHItT0hQM3RSckpGRmNkX1VNZTNwd21CYnRWdm1aNHJEVjB2Q21FRFg2SENESHUycHcyUTcxTFZjNWFWaW45Y2dCdWdEYVFCWDFHMmttamV4Tm92VnE4dHpRSzlRSjZsb2E3bXB0aVFaOGtUbV82TU9lVUtYR0l3MExPOHJiaHBHS2l5ZVVZT3FpWF83a3dFUFNnUGYyQzhLOUtGM25PYWZlR1FQODhqSXRSMTFFUmRuX3BHOTlITUVlSA?oc=5",
-    "date": "2026-12-22T02:09:00.000Z",
-    "summary": "No more betting on war and death? US Congress passes bill banning prediction markets on military attacks, terrorism Bilyonaryo Business",
-    "source": "Google News",
     "regions": [
      "USA"
     ],
@@ -1132,26 +1102,57 @@
     ],
     "relevant": true,
     "score": 6
+   },
+   {
+    "title": "Francuzi znów na zakupach w Polsce. SPIE przejmuje spółkę z branży elektromobilności",
+    "link": "https://www.pb.pl/francuzi-znow-na-zakupach-w-polsce-spie-przejmuje-spolke-z-branzy-elektromobilnosci-1272538",
+    "date": "2026-12-21T12:01:00.000Z",
+    "summary": "Inżynieryjno-technologiczny koncern kupił polską spółkę Sigma Technology & Energy Solutions. To kolejna transakcja francuskiej firmy na polskim rynku w ostatnim czasie.",
+    "source": "Puls Biznesu",
+    "regions": [
+     "Europa",
+     "Polska"
+    ],
+    "themes": [
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 6
+   },
+   {
+    "title": "Iran War Pulls 19,000 Pacific Troops as Missile Stocks Run Low, Top Admiral Says - Military.com",
+    "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNTG9HTVpXN0xlSlZYQ1lNRllPZGdjZjhRTVF5ekpleVhPd3VuSkh5QUxDaXh0OF9SenFVdlNMMHdJQU9qUnZSMHFqczRvajEyMjN4NGJ3NTJBSkExZzRiNGtidzZtOHdVZmlMWlNGbC1LbWxHN1ViUTh0UVhSaWVXSkM5SFVwX1NKTkg0RVU3cjFtZjdDVXJEVFlFZWU3anlxTFNvRU9n?oc=5",
+    "date": "2026-12-21T10:00:15.000Z",
+    "summary": "Iran War Pulls 19,000 Pacific Troops as Missile Stocks Run Low, Top Admiral Says Military.com",
+    "source": "Google News",
+    "regions": [
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 6
    }
   ],
   "themeCounts": {
-   "Konflikty i wojny": 18,
+   "Konflikty i wojny": 17,
    "Sankcje i cła": 5,
    "Banki centralne i stopy": 7,
-   "Wybory i polityka": 12,
-   "Energia i surowce": 13,
-   "Inflacja i recesja": 5,
-   "Nastroje na giełdach": 5,
-   "Spółki i wyniki": 3
+   "Wybory i polityka": 15,
+   "Energia i surowce": 15,
+   "Inflacja i recesja": 4,
+   "Nastroje na giełdach": 3,
+   "Spółki i wyniki": 4
   },
   "regionCounts": {
-   "USA": 24,
+   "USA": 23,
    "Europa": 5,
-   "Azja": 5,
+   "Azja": 3,
    "Rynki wschodzące": 0,
    "Polska": 9,
-   "Bliski Wschód": 5,
-   "Rosja/Ukraina": 1
+   "Bliski Wschód": 6,
+   "Rosja/Ukraina": 0
   },
   "errors": []
  },
@@ -1159,20 +1160,6 @@
  "taxMonitor": {
   "news": {
    "items": [
-    {
-     "title": "Konto OKI od 1 stycznia. Do 100 tys. zł bez podatku Belki. Limity IKE i IKZE też rosną - Comparic.pl",
-     "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPQ0RPSmVXYXJiXzdfbW51OWlxczZZYkFQaHJRRUQwZEV6VHNyYUdKbmdoalRsX2hZUzJoMmdjUllyZFplQTVlaXI3QzRVSFBKdkw0MzV6Sk1FUGhaLUs5S0FlaXdBNFpqRXphUGZncWNQb0h0MUFYc3hZc3BBdFNxc3pDV3ZBNHZSS05MNk50VXhRbTF5RlJXOG0wQUJ6b2x1WFVDYzdpUQ?oc=5",
-     "date": "2026-12-13T20:27:39.000Z",
-     "summary": "Konto OKI od 1 stycznia. Do 100 tys. zł bez podatku Belki. Limity IKE i IKZE też rosną Comparic.pl",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE",
-      "OKI",
-      "Podatek Belki"
-     ],
-     "important": true,
-     "score": 12
-    },
     {
      "title": "Zwolnienie z podatku Belki i do 21 tys. zł oszczędności. Tak w 2027 roku zadziałają limity na IKE, IKZE i nowym koncie OKI - Gazeta Prawna",
      "link": "https://news.google.com/rss/articles/CBMijwJBVV95cUxOcjJSUDlKdWJkNkczNkhEaFlSeVN5cXV0RUZqZTZhSThXWFQ3V2I0dldkZFpIR1dtS0xjcWtoajFIS21Nc1p3T0hJOEdKWkJKZW92MDFZZ1Z5MnFIbWNjdnFmSXY2ZU9KVkN1dDl3QkM4bWEtMUFjeEVpVzRXUks1WVRXWEV5Yks2S3BVbHBJajYyUEFVYU96R3FPVzRvRTlVa0lxNV9NdGNfMUYtT1JxUFRRUC1jbnVkSkxLRGxsdS1oalljcGI0a0k1TUE3TFo4REI1Y0hjQko3RUNwNmR4RjRKaDE5RlVVUG4yTENZRllMTXR3LXJyVll3ajdNSHAxaGZveFhwRVdObnFVLUM0?oc=5",
@@ -1210,19 +1197,6 @@
      "topics": [
       "IKE/IKZE",
       "OKI"
-     ],
-     "important": true,
-     "score": 9
-    },
-    {
-     "title": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI - Gazeta Prawna",
-     "link": "https://news.google.com/rss/articles/CBMisgJBVV95cUxPREpxellwVHFnSDlkU0FTeDRRdzBlZ3hvVjFZaW8wLWFVUG9QM3JOazhhQmVFbnBhZ2JYb3hfZTB6aG1zTDBkTXN4dVo0Y2lMMFJ4dkNnX1RQS1U3cGkxbFFEQlcyZ1BwMWFkZ0FIQ0Z5M2NpMzZyRF9qc01NeC03VkQta2JpczZJV3VBQWJYY2NXZXFQNnprY1dxUndtZXV5Y21ac0VPdkhyN1I4MjNXYndYeVpKaWZZenM1Ty1UWlZMMU9fQUFmMnBaZDNNaXdZYkRwRm1YTEVYVEJQUG5rMjdDV2k2dWcyRE8zdjV1NHpnRmFVU1hWZk1TbTVMOG1QOWM4UWxoWDJ6OEpKUjlDbWdnOEMxbU51MmhuakJBdEJlT2N3UTB0MjZqamI1YmwxdUE?oc=5",
-     "date": "2026-12-21T10:35:35.000Z",
-     "summary": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI Gazeta Prawna",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "OKI",
-      "Podatek Belki"
      ],
      "important": true,
      "score": 9
@@ -1268,9 +1242,35 @@
      "score": 9
     },
     {
+     "title": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostaje ale będą zwolnienia podatkowe dla właścicieli kont OKI - Gazeta Prawna",
+     "link": "https://news.google.com/rss/articles/CBMisAJBVV95cUxPNEtuVVgwam55REhERUx5Nkp2QlgyNFhRcXRZajA1bVpOUlF3ajFlWmdpVk1sSW5OekdQdENSMkNpc2lFdFhHWDdkRUtZWW8tWExsbnQ5N19WTjJsT2E3bUczRjNxb1hWUjZuc1RMdk9zdFdWWkhkcm9Pc0VfXzJnUndGb21UOTNKRUVFSnNXOG1mbHB0NmotQjN6Q0NtY19uLXR6Wm9GcFVsTGZCdUp4WDZyMmV2Tzc0bWhzU3liZWlMSHpvVnhGQzRlMThIV0t4NHU1RVlCRGhuQXZhVU4tTENpcDVmMExGRTJNcTdUd0xsSXFrbnZOV25NM3RhUE9NNGxNbUxOMklDTUxQNTFmSl9GY1YteEJXZnBJMVBPV1hZVkw2MW1QS1hIN0ZsdXZG?oc=5",
+     "date": "2026-12-11T08:00:00.000Z",
+     "summary": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostaje ale będą zwolnienia podatkowe dla właścicieli kont OKI Gazeta Prawna",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "OKI",
+      "Podatek Belki"
+     ],
+     "important": true,
+     "score": 9
+    },
+    {
+     "title": "Nawet o 5426 zł mniejszy PIT do zapłaty za 2026 r. - do końca grudnia można wpłacać na IKZE. IKE daje korzyść przy wypłacie [limity 2026 - 2027] - INFOR.PL",
+     "link": "https://news.google.com/rss/articles/CBMipgJBVV95cUxOdkYyYURWNkpyYW9jdW4zZHdJUVk2MTBZQ1JqMUFRWml6OGlaV1NpR3pBY190bVFxNkE2UVlpLTJoVmxEb1ZoSWpMTmZ6UnU0cU9SZmNOVUw2VkFPS2VoTnAyMmpLRDgxX2JKSTlQYnJJdXVvcDQ2VXlhbi1GRUxBdkpzVnpRQldSZUtoRy1wOV9zUzEtbHQ2UkRxZ19pM0U5Sy1YWW1xWlZXOEFxQThVU19CQ0dUbXZnbm9BVDNRTzN4UUJ5RnlJeUc0TThIZXhENm82Umo4bjl6ZEFjSVNLRHhsa01sWFRlblNPWGdMWlhfdlpDSHFhSF83My0yLTBKdnlvYzE2cEpHdDR1T08xdlVvblFodWpZVUpaSGphTko0SHp1ZEE?oc=5",
+     "date": "2026-12-22T11:17:00.000Z",
+     "summary": "Nawet o 5426 zł mniejszy PIT do zapłaty za 2026 r. - do końca grudnia można wpłacać na IKZE. IKE daje korzyść przy wypłacie [limity 2026 - 2027] INFOR.PL",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "PIT i rozliczenia"
+     ],
+     "important": true,
+     "score": 8
+    },
+    {
      "title": "OKI w XTB od 2027: opłaty, podatek i instrumenty - Rankia Polska",
      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxObjBMVFZiSTYzQmZqaDhHX2wzc3ZrV0V2b20td2ZWZmhfQnFSczlzaEFGR3p1NDlOMTJhcTFneHFXX3pjcXd6WTB4WUlhZTgwTkJ6TXFCZWNwVXVQLUczNV9tNWhmaUhZa3lxdGROQlBIWVZ3bW5iS1h4ZWFDcWdlWEJXaWY?oc=5",
-     "date": "2026-12-22T04:06:19.000Z",
+     "date": "2026-12-22T04:31:04.000Z",
      "summary": "OKI w XTB od 2027: opłaty, podatek i instrumenty Rankia Polska",
      "source": "Google News – brokerzy",
      "topics": [
@@ -1324,20 +1324,6 @@
    ],
    "important": [
     {
-     "title": "Konto OKI od 1 stycznia. Do 100 tys. zł bez podatku Belki. Limity IKE i IKZE też rosną - Comparic.pl",
-     "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPQ0RPSmVXYXJiXzdfbW51OWlxczZZYkFQaHJRRUQwZEV6VHNyYUdKbmdoalRsX2hZUzJoMmdjUllyZFplQTVlaXI3QzRVSFBKdkw0MzV6Sk1FUGhaLUs5S0FlaXdBNFpqRXphUGZncWNQb0h0MUFYc3hZc3BBdFNxc3pDV3ZBNHZSS05MNk50VXhRbTF5RlJXOG0wQUJ6b2x1WFVDYzdpUQ?oc=5",
-     "date": "2026-12-13T20:27:39.000Z",
-     "summary": "Konto OKI od 1 stycznia. Do 100 tys. zł bez podatku Belki. Limity IKE i IKZE też rosną Comparic.pl",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE",
-      "OKI",
-      "Podatek Belki"
-     ],
-     "important": true,
-     "score": 12
-    },
-    {
      "title": "Zwolnienie z podatku Belki i do 21 tys. zł oszczędności. Tak w 2027 roku zadziałają limity na IKE, IKZE i nowym koncie OKI - Gazeta Prawna",
      "link": "https://news.google.com/rss/articles/CBMijwJBVV95cUxOcjJSUDlKdWJkNkczNkhEaFlSeVN5cXV0RUZqZTZhSThXWFQ3V2I0dldkZFpIR1dtS0xjcWtoajFIS21Nc1p3T0hJOEdKWkJKZW92MDFZZ1Z5MnFIbWNjdnFmSXY2ZU9KVkN1dDl3QkM4bWEtMUFjeEVpVzRXUks1WVRXWEV5Yks2S3BVbHBJajYyUEFVYU96R3FPVzRvRTlVa0lxNV9NdGNfMUYtT1JxUFRRUC1jbnVkSkxLRGxsdS1oalljcGI0a0k1TUE3TFo4REI1Y0hjQko3RUNwNmR4RjRKaDE5RlVVUG4yTENZRllMTXR3LXJyVll3ajdNSHAxaGZveFhwRVdObnFVLUM0?oc=5",
      "date": "2026-12-10T08:00:00.000Z",
@@ -1379,14 +1365,27 @@
      "score": 9
     },
     {
-     "title": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI - Gazeta Prawna",
-     "link": "https://news.google.com/rss/articles/CBMisgJBVV95cUxPREpxellwVHFnSDlkU0FTeDRRdzBlZ3hvVjFZaW8wLWFVUG9QM3JOazhhQmVFbnBhZ2JYb3hfZTB6aG1zTDBkTXN4dVo0Y2lMMFJ4dkNnX1RQS1U3cGkxbFFEQlcyZ1BwMWFkZ0FIQ0Z5M2NpMzZyRF9qc01NeC03VkQta2JpczZJV3VBQWJYY2NXZXFQNnprY1dxUndtZXV5Y21ac0VPdkhyN1I4MjNXYndYeVpKaWZZenM1Ty1UWlZMMU9fQUFmMnBaZDNNaXdZYkRwRm1YTEVYVEJQUG5rMjdDV2k2dWcyRE8zdjV1NHpnRmFVU1hWZk1TbTVMOG1QOWM4UWxoWDJ6OEpKUjlDbWdnOEMxbU51MmhuakJBdEJlT2N3UTB0MjZqamI1YmwxdUE?oc=5",
-     "date": "2026-12-21T10:35:35.000Z",
-     "summary": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI Gazeta Prawna",
+     "title": "OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze - Money.pl",
+     "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPWDhURmJZRWJOVWV4dlJuM21TcmJWVGxRMm1lalIyQUM2QjJGRnlMUEFyeGIyZFNGOUFrbHlDSDBzbjcyMlJaVGlfWHk3a095ckJvdnA2TTVnTUp6YTdYRXFNWGxYWGYtZ1RKUS1kVHBzYThWT1ZvNUhKeUVVcXpXSDJKQXFfMzZNOExWTDN5VlNpZF9tNUxmR3VKVHQwSEVfWlNOS3E2VUlBZ28?oc=5",
+     "date": "2026-12-20T16:59:16.000Z",
+     "summary": "OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze Money.pl",
      "source": "Google News – podatki inwestora",
      "topics": [
-      "OKI",
-      "Podatek Belki"
+      "IKE/IKZE",
+      "OKI"
+     ],
+     "important": true,
+     "score": 9
+    },
+    {
+     "title": "Limit IKE i IKZE 2026 przepada 31 grudnia Co zmieni OKI? - StockWatch.pl",
+     "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOUW0xekQzVGk2eGlHZTdsVFBwYi1POWcxZWRZSTJmSk5acUJtdFhPYWZXVFNfMFJvcVJ0NEQ1ei1QM2FxQ2dydGluZU92akk2N09KVlRjb1hUTEpGNEVSdmNGQjB1WE1XM0xnaW9RYm9KeVFkOVJZYlV2WXdQTUpCV0RrOE1ROUNYRG5TNU85bjlrNGpuU2ZZZm5OYXRBZmJNVGFYVHl5WExLOFh1SHI0aWRjbw?oc=5",
+     "date": "2026-12-17T11:11:37.000Z",
+     "summary": "Limit IKE i IKZE 2026 przepada 31 grudnia Co zmieni OKI? StockWatch.pl",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI"
      ],
      "important": true,
      "score": 9
@@ -1429,13 +1428,13 @@
   "discrepancies": []
  },
  "meta": {
-  "generatedAt": "2026-12-22T09:44:36.899Z",
+  "generatedAt": "2026-12-22T13:54:47.853Z",
   "dataSource": "tiingo",
   "warnings": [],
   "crossCheck": null
  },
  "rynek": {
-  "asOf": "2026-12-21",
+  "asOf": "2026-12-22",
   "world": [
    {
     "key": "SPX",
@@ -1823,13 +1822,13 @@
     "kind": "fx",
     "src": "nbp",
     "bond": false,
-    "date": "2026-12-21",
-    "last": 4.429,
-    "d1": -0.004048,
-    "w1": -0.007418,
-    "m1": -0.006037,
-    "ytd": 0.047862,
-    "y1": 0.052169,
+    "date": "2026-12-22",
+    "last": 4.4316,
+    "d1": 0.000587,
+    "w1": -0.006256,
+    "m1": -0.005453,
+    "ytd": 0.048478,
+    "y1": 0.052262,
     "high52": 4.4809,
     "low52": 4.2009,
     "fromHigh": null,
@@ -1844,13 +1843,13 @@
     "kind": "fx",
     "src": "nbp",
     "bond": false,
-    "date": "2026-12-21",
-    "last": 4.142,
-    "d1": -0.000917,
-    "w1": -0.000917,
-    "m1": 0.01987,
-    "ytd": 0.150044,
-    "y1": 0.152444,
+    "date": "2026-12-22",
+    "last": 4.1351,
+    "d1": -0.001666,
+    "w1": -0.00395,
+    "m1": 0.018172,
+    "ytd": 0.148129,
+    "y1": 0.15171,
     "high52": 4.167,
     "low52": 3.5045,
     "fromHigh": null,
@@ -2013,15 +2012,15 @@
    "summary": [
     "Akcje w ostatnim tygodniu: S&P 500 +3,3%, Europa +1,2%, rynki wschodzące +3,4%, WIG20 +0,7% (S&P 500 od początku roku +6,7%).",
     "Rentowność 10-letnich obligacji USA 4,98% (+0,10 pp w tydzień), złoto −1,2%, ropa Brent 83,3 USD (−17,8%).",
-    "Złoty: EUR/PLN 4,4290 (−0,7% w tydzień), USD/PLN 4,1420 (−0,1% w tydzień)."
+    "Złoty: EUR/PLN 4,4316 (−0,6% w tydzień), USD/PLN 4,1351 (−0,4% w tydzień)."
    ],
    "sections": [
     {
      "title": "Co się dzieje na świecie",
      "items": [
-      "Konflikty i wojny (18 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „Iran war rattled oil markets as elections shifted political power in 2026 - Traders Union” (Google News).",
-      "Energia i surowce (13 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „Iran war rattled oil markets as elections shifted political power in 2026 - Traders Union” (Google News).",
-      "Wybory i polityka (12 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Iran war rattled oil markets as elections shifted political power in 2026 - Traders Union” (Google News)."
+      "Konflikty i wojny (17 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „Iran war rattled oil markets as elections shifted political power in 2026 - Traders Union” (Google News).",
+      "Wybory i polityka (15 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Iran undergoes another shutdown amid energy woes, flu outbreak” (Al Jazeera).",
+      "Energia i surowce (15 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „Iran undergoes another shutdown amid energy woes, flu outbreak” (Al Jazeera)."
      ]
     },
     {
