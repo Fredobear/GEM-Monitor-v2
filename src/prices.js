@@ -57,18 +57,28 @@ async function loadFx(previous, startDate, today) {
   return fx;
 }
 
-// Cena w walucie instrumentu z ETF-u-proxy notowanego w USD: proxy × USD/PLN ÷ WALUTA/PLN.
-function convertFromUsd(proxySeries, currency, fx) {
+// Cena w walucie instrumentu z ETF-u-proxy notowanego w USD: proxy × USD/PLN ÷ WALUTA/PLN (dla PLN dzielnik = 1).
+export function convertFromUsd(proxySeries, currency, fx) {
   if (currency === 'USD') return proxySeries.map((p) => [p.date, round(p.value)]);
   const usd = toSeries(fx.USD);
-  const other = toSeries(fx[currency] ?? []);
+  const other = currency === 'PLN' ? null : toSeries(fx[currency] ?? []);
   const out = [];
   for (const p of proxySeries) {
     const u = valueOnOrBefore(usd, p.date);
-    const o = valueOnOrBefore(other, p.date);
+    const o = other ? valueOnOrBefore(other, p.date) : { value: 1 };
     if (u && o) out.push([p.date, round((p.value * u.value) / o.value)]);
   }
   return out;
+}
+
+// Prawdziwe kursy zamknięcia z biblioteki instrumentów (GPW, NewConnect, Tiingo) dla funduszy strategii, np. LYPS.PL.
+// Mają pierwszeństwo przed wyceną według indeksu.
+export function addExchangeQuotes(prices, notowania) {
+  for (const [ticker, entry] of Object.entries(prices?.instruments ?? {})) {
+    const quotes = notowania?.quotes?.[ticker];
+    if (quotes?.length && ['gpw', 'nc', 'tiingo'].includes(notowania.src?.[ticker])) entry.quotes = mergePairs(entry.quotes, quotes);
+  }
+  return prices;
 }
 
 // Indeks wartości w PLN: kolejne dni z ceną proxy w USD i kursem USD/PLN.
@@ -129,6 +139,7 @@ export async function buildPrices({ config, market, signals, previous, env = pro
     const entry = {
       name: inst.name,
       currency: inst.currency,
+      proxy: config.assets[inst.proxy]?.proxy ?? null, // kod ETF-u z USA: zmiana w ciągu dnia (data/teraz.js)
       basis: `indeks ${config.assets[inst.proxy]?.proxy ?? inst.proxy} przeliczony na ${inst.currency}`,
       series: chainLink(prev?.series, fresh),
       quotes: prev?.quotes ?? [],

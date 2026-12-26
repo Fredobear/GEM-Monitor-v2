@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { appIcon } from './lib/png.js';
-import { monthNamePL, monthGenitivePL, datePL } from './lib/dates.js';
+import { localTime, monthNamePL, monthGenitivePL, datePL } from './lib/dates.js';
+import { writeDataScript } from './lib/datafile.js';
 import { fmtPct } from './explain.js';
 import { writeLibrary } from './instruments.js';
 import { writeFunds } from './funds.js';
@@ -16,16 +17,27 @@ import { writeBonds } from './bonds.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const pctPlain = (x, d = 1) => (Number.isFinite(x) ? `${(x * 100).toFixed(d).replace('.', ',')}%` : '–');
-const zl = (x) => (Number.isFinite(x) ? `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 }).format(x)} zł` : '–');
+const pctPlain = (x, d = 1) => (Number.isFinite(x) ? `${(x * 100).toFixed(d).replace('.', ',').replace('-', '−')}%` : '–');
+const zl = (x) => (Number.isFinite(x) ? `${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 }).format(x)} zł` : '–');
 
-function clientScript() {
-  const core = readFileSync(path.join(HERE, 'client', 'core.js'), 'utf8').replace(/^export /gm, '');
-  const instruments = readFileSync(path.join(HERE, 'client', 'instruments.js'), 'utf8').replace(/^export /gm, '');
-  // Złoto, kryptowaluty i obligacje skarbowe (wspólne z dziennikiem finansowym).
-  const assets = readFileSync(path.join(HERE, 'client', 'assets.js'), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '');
-  const ui = readFileSync(path.join(HERE, 'client', 'ui.js'), 'utf8');
-  return `${core}\n${instruments}\n${assets}\n${ui}`;
+/** Skrypt strony: pliki przeglądarkowe złączone w jeden moduł, bez importów i eksportów (nazwy muszą być różne). */
+export const clientBundle = (files) => files.map((f) => readFileSync(path.join(HERE, f), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
+// client/assets.js (złoto, kryptowaluty, obligacje), client/instruments.js i client/live.js są wspólne z dziennikiem finansowym.
+const GEM_SCRIPTS = ['client/core.js', 'client/instruments.js', 'client/live.js', 'client/assets.js', 'strategy.js', 'client/ui.js'];
+
+/**
+ * Dane do wyceny dla obu stron (data/ceny.js, self.GEM_CENY): kursy NBP, fundusze strategii i wzorce do porównań.
+ * Jeden plik, żeby zakładki GEM i Finanse liczyły z tych samych notowań. Bez cen – null (poprzedni plik zostaje).
+ */
+export function pagePrices(prices, config) {
+  if (!prices?.fx) return null;
+  const instruments = {};
+  for (const [ticker, i] of Object.entries(prices.instruments ?? {})) {
+    if (!i.series?.length && !i.quotes?.length) continue;
+    const known = config.portfolio.instruments[ticker];
+    instruments[ticker] = { name: i.name ?? known?.name ?? ticker, currency: i.currency, proxy: i.proxy ?? config.assets[known?.proxy]?.proxy ?? null, series: i.series ?? [], quotes: i.quotes ?? [] };
+  }
+  return { updatedAt: prices.updatedAt, fx: prices.fx, instruments, benchmarks: prices.benchmarks ?? {} };
 }
 
 const ICONS = {
@@ -77,6 +89,9 @@ export const CSS = `
 :root{--bg:#f4f6fb;--surface:#fff;--surface-2:#f8fafc;--ink:#0f172a;--muted:#64748b;--line:#e5e9f2;--accent:#2563eb;--accent-ink:#fff;--accent-soft:#e8efff;--pos:#047857;--pos-soft:#e3f5ec;--neg:#c62828;--neg-soft:#fdecec;--warn:#a15c07;--warn-soft:#fff3dc;--gem:#7c3aed;--sp500:#94a3b8;--invested:#64748b;--shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.05);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0f1c;--surface:#111827;--surface-2:#0d1424;--ink:#e5e7eb;--muted:#94a3b8;--line:#1f2a3c;--accent:#60a5fa;--accent-ink:#0b1220;--accent-soft:#142441;--pos:#34d399;--pos-soft:#0d2a20;--neg:#f87171;--neg-soft:#2c1515;--warn:#fbbf24;--warn-soft:#2a2111;--gem:#a78bfa;--sp500:#64748b;--invested:#94a3b8;--shadow:none;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0a0f1c;--surface:#111827;--surface-2:#0d1424;--ink:#e5e7eb;--muted:#94a3b8;--line:#1f2a3c;--accent:#60a5fa;--accent-ink:#0b1220;--accent-soft:#142441;--pos:#34d399;--pos-soft:#0d2a20;--neg:#f87171;--neg-soft:#2c1515;--warn:#fbbf24;--warn-soft:#2a2111;--gem:#a78bfa;--sp500:#64748b;--invested:#94a3b8;--shadow:none;color-scheme:dark}
+:root{--s-cash:#2a78d6;--s-inv:#1baf7a;--s-debt:#e34948}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--s-cash:#3987e5;--s-inv:#199e70;--s-debt:#e66767}}
+:root[data-theme=dark]{--s-cash:#3987e5;--s-inv:#199e70;--s-debt:#e66767}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -147,6 +162,20 @@ footer{color:var(--muted);font-size:12px;margin:24px 0}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
 .kpi span{display:block;color:var(--muted);font-size:12.5px}.kpi b{display:block;font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-top:2px}.kpi small{color:var(--muted);font-size:12px}
 .kpi.pos b{color:var(--pos)}.kpi.neg b{color:var(--neg)}
+.money-val{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.12;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+@media (max-width:374px){.money-val{font-size:31px}}
+.split{display:flex;gap:2px;height:12px;margin:16px 0 10px}
+.split span{border-radius:4px;min-width:4px}
+.split .s-inv,.key.s-inv{background:var(--s-inv)}.split .s-cash,.key.s-cash{background:var(--s-cash)}
+.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.split-key{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.split-key span{display:block;font-size:13px;color:var(--muted)}.split-key b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.split-key small{color:var(--muted);font-size:12px}
+.money-rows{margin:12px 0 4px;border-top:1px solid var(--line)}
+.money-rows>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:14px}.money-rows>div>span{color:var(--muted)}.money-rows b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.acc-row{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid var(--line);padding:10px 0;cursor:pointer}
+.acc-row small{display:block;color:var(--muted);font-size:12.5px}.acc-row .num small.pos{color:var(--pos)}.acc-row .num small.neg{color:var(--neg)}
+.fresh{margin:10px 0 0}.fresh .link{font-size:13px}
+.live-ch{font-size:12px;font-variant-numeric:tabular-nums}
 .seg-scroll{overflow-x:auto;margin:6px 0 2px}
 .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
 .subnav{display:flex;margin:14px 0 2px}
@@ -166,6 +195,7 @@ footer{color:var(--muted);font-size:12px;margin:24px 0}
 ul.plain.dots,ul.plain.events,ul.plain.factors{list-style:none;padding-left:0}
 table.mkt td,table.mkt th{padding:7px 5px}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.num,td.brk,.brk{white-space:normal}
 tr.grp td{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:14px;background:transparent}
 .trend{font-size:13px}
 @media (max-width:560px){.opt{display:none}table.mkt{font-size:13px}}
@@ -173,6 +203,7 @@ tr.grp td{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:u
 .ev-date{flex:none;width:76px;font-weight:700;font-size:13px;color:var(--accent)}.events small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 .ev-gem .ev-date{color:var(--gem)}.ev-dane .ev-date{color:var(--muted)}
 .fund-tbl td:first-child{min-width:150px}
+@media (max-width:560px){.fund-tbl{font-size:13px}.fund-tbl td,.fund-tbl th{padding-left:4px;padding-right:4px}.fund-tbl td:first-child{min-width:104px}.wrappers .barcell,.wrappers th:last-child{display:none}}
 .fund-tbl + .tbl-wrap,.tbl-wrap + .tbl-wrap{margin-top:10px}
 .crypto-q{font:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-width:0;width:min(210px,100%)}
 .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:7px 12px;border-radius:9px;cursor:pointer;white-space:nowrap}
@@ -182,6 +213,7 @@ tr.grp td{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:u
 .chip-btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chips.scroll::-webkit-scrollbar{display:none}.chips.scroll .chip-btn{flex:none}
 .chip-btn:disabled{opacity:.45;cursor:default}
+.leg-you{align-self:center;white-space:nowrap}
 .legend .chip-btn.on{background:var(--surface-2);color:var(--ink);border-color:var(--ink)}
 .dates{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:4px 0 10px}
 .dates label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
@@ -208,12 +240,13 @@ input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,t
 .tx{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:10px 2px;color:var(--ink);font:inherit;cursor:pointer}
 .tx:hover{background:var(--surface-2)}
 .tx-type{font-size:11.5px;font-weight:700;border-radius:8px;padding:4px 8px;background:var(--surface-2);border:1px solid var(--line)}
-.t-kupno{color:var(--pos);background:var(--pos-soft);border-color:transparent}.t-sprzedaz{color:var(--neg);background:var(--neg-soft);border-color:transparent}.t-wplata{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.t-kupno{color:var(--pos);background:var(--pos-soft);border-color:transparent}.t-sprzedaz{color:var(--neg);background:var(--neg-soft);border-color:transparent}.t-wplata,.t-dywidenda{color:var(--accent);background:var(--accent-soft);border-color:transparent}
 .tx-main small,.tx-amt small{display:block;color:var(--muted);font-size:12.5px}
 .tx-amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;border-radius:12px;padding:10px 14px;cursor:pointer;min-height:42px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.small{padding:6px 12px;min-height:34px;font-size:14px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.ghost{background:transparent}.btn.danger{color:var(--neg);border-color:var(--neg)}
 .link{background:none;border:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
 .row-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -313,26 +346,7 @@ function momentumTable(signals, config, view) {
   const inVariant = keys.filter((k) => decisionKeys.has(k));
   const others = keys.filter((k) => !decisionKeys.has(k));
   const rows = `${inVariant.map(row).join('')}${others.length ? `<tr class="grp"><td colspan="3">Dla porównania – nie biorą udziału w wariancie „${esc(rules.variant)}”</td></tr>${others.map(row).join('')}` : ''}`;
-  return `<div class="tbl-wrap"><table><thead><tr><th>Rynek</th><th class="num">${rules.lookbackMonths} mies.</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${sameFundNote(config, keys)}`;
-}
-
-// Ten sam fundusz w XTB dla kilku rynków (np. EXUS.DE): różne indeksy, więc różne wyniki – wyjaśnienie pod tabelą.
-function sameFundNote(config, keys) {
-  const byTicker = new Map();
-  for (const k of keys) {
-    const t = config.assets[k].xtb.ticker;
-    byTicker.set(t, [...(byTicker.get(t) ?? []), k]);
-  }
-  return [...byTicker]
-    .filter(([, list]) => list.length > 1)
-    .map(([ticker, list]) => {
-      const assets = list.map((k) => config.assets[k]);
-      const names = assets.map((a) => `„${a.name}” (${a.opis ?? a.index})`);
-      const fund = assets[0].xtb;
-      const split = list.includes('EXUS') && config.assets.EM ? ` Jeśli chcesz wierniej odwzorować „${config.assets.EXUS.name}”, podziel kwotę: ok. 72% ${ticker} i 28% ${config.assets.EM.xtb.ticker}.` : '';
-      return `<p class="meta">Dlaczego ${esc(ticker)} jest ${list.length === 2 ? 'dwa razy' : `${list.length} razy`}: ${esc(names.join(' i '))} to różne indeksy, dlatego mają różne wyniki. W XTB nie ma funduszu dokładnie na żaden z nich, więc ${list.length === 2 ? 'oba' : 'wszystkie'} kupujesz przez najbliższy odpowiednik: ${esc(ticker)}${fund.opis ? ` (${esc(fund.opis)})` : ''}.${esc(split)}</p>`;
-    })
-    .join('');
+  return `<div class="tbl-wrap"><table><thead><tr><th>Rynek</th><th class="num">${rules.lookbackMonths} mies.</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function researchCard(research) {
@@ -360,6 +374,7 @@ function signalTab({ signals, explanation, config, research }) {
 <div class="name">${esc(t.name)}</div>
 <div class="meta">${esc(t.marketName)} · indeks ${esc(t.index)}</div>
 <div class="meta">ISIN ${esc(t.isin)} · ${esc(t.exchange)} · ${esc(t.currency)}${Number.isFinite(t.ter) ? ` · TER ${String(t.ter).replace('.', ',')}%` : ''}</div>
+${t.ordinary ? `<div class="meta">Konto zwykłe: ${esc(t.ordinary)}</div>` : ''}
 <div class="action a-${esc(explanation.action.type)}">${esc(explanation.action.text)}</div>
 <div class="meter" title="margines do zmiany sygnału"><span style="width:${Math.min(100, stab.minMarginPct * 10)}%;background:var(${stab.minMarginPct >= 5 ? '--pos' : stab.minMarginPct >= 2 ? '--accent' : stab.minMarginPct >= 1 ? '--warn' : '--neg'})"></span></div>
 <div class="meta">${esc(explanation.stabilityText)} Następna decyzja: ${esc(datePL(signals.nextDecisionDate))} (ostatnia sesja miesiąca).</div>
@@ -368,19 +383,19 @@ function signalTab({ signals, explanation, config, research }) {
   parts.push(`<section class="card"><h2>Dlaczego ten rynek</h2><ul class="plain">${explanation.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></section>`);
   if (preview) {
     const pa = config.assets[preview.decision.asset];
-    parts.push(`<section class="card"><h2>Podgląd na dziś</h2><div class="banner ${preview.differsFromOfficial ? 'warn' : 'info'}">${esc(explanation.previewNote)}</div>${momentumTable(signals, config, preview)}<p class="meta">Gdyby miesiąc skończył się dziś, sygnał wskazałby: ${esc(pa.name)} (${esc(pa.xtb.ticker)}). Wyniki z ostatnich ${rules.lookbackMonths} miesięcy do ${esc(datePL(preview.asOf))}.</p></section>`);
+    parts.push(`<section class="card"><h2>Podgląd na dziś</h2><div class="banner ${preview.differsFromOfficial ? 'warn' : 'info'}">${esc(explanation.previewNote)}</div><div id="live-preview" class="banner info" hidden></div>${momentumTable(signals, config, preview)}<p class="meta">Gdyby miesiąc skończył się dziś, sygnał wskazałby: ${esc(pa.name)} (${esc(pa.xtb.ticker)}). Wyniki z ostatnich ${rules.lookbackMonths} miesięcy do ${esc(datePL(preview.asOf))}.</p></section>`);
   }
   parts.push(`<section class="card"><h2>Momentum na koniec ${esc(monthGenitivePL(official.month))}</h2>${momentumTable(signals, config, official)}<p class="meta">Filtr trendu: jeśli ${esc(config.assets[official.decision.absAsset].index)} zarobi w ciągu ${rules.lookbackMonths} miesięcy mniej niż bony skarbowe (${fmtPct(official.returns[rules.hurdle])}), strategia wychodzi z akcji do bezpiecznej przystani. Wyniki liczymy na funduszach notowanych w USA (najdłuższa historia, razem z dywidendami), a w XTB kupujesz ich europejskie odpowiedniki (UCITS).</p></section>`);
   parts.push(`<section class="card"><h2>Jak wykonać w XTB</h2><ul class="plain">${explanation.execution.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></section>`);
   if (explanation.currency?.length) {
     parts.push(`<section class="card"><h2>W jakiej walucie kupić</h2>
     <div class="tbl-wrap"><table><tbody>${explanation.currency.map((r) => `<tr><td><b>${esc(r.label)}</b><div class="small muted">${esc(r.text)}</div></td><td class="num"><span class="chip">${esc(r.ticker)}</span></td></tr>`).join('')}</tbody></table></div>
-    <p class="muted small">Waluta notowania nie zmienia ryzyka walutowego: ETF na S&amp;P 500 trzyma akcje amerykańskie, więc zarabia i traci na kursie dolara tak samo w USD, jak i w EUR. Wybór waluty decyduje tylko o liczbie przewalutowań (0,5% każde w XTB). Na koncie zwykłym otwórz subkonta USD i EUR i kupuj w walucie, którą już masz. Przy nowych złotówkach wybierz walutę, której GEM najczęściej będzie potrzebował przy następnej zmianie (według historii sygnałów).</p>
+    <p class="muted small">Waluta notowania nie zmienia ryzyka walutowego: ETF na S&amp;P 500 trzyma akcje amerykańskie, więc zarabia i traci na kursie dolara tak samo w USD, EUR i PLN. Wybór waluty decyduje tylko o liczbie przewalutowań (0,5% każde w XTB). Na koncie zwykłym otwórz subkonta USD i EUR i kupuj w walucie, którą już masz. Przy nowych złotówkach wybierz walutę, której GEM najczęściej będzie potrzebował przy następnej zmianie (według historii sygnałów).</p>
     <div id="currency-personal"></div></section>`);
   }
   const hist = signals.history.slice(-24);
   parts.push(`<section class="card"><h2>Historia sygnałów</h2><div class="hist">${hist
-    .map((h) => `<div class="${h.changed ? 'chg' : ''}"><span class="meta">${esc(h.forMonth)}</span><b>${esc(config.assets[h.asset].xtb.ticker)}</b>${h.changed ? '<span class="meta">zmiana</span>' : ''}</div>`)
+    .map((h) => `<div class="${h.changed ? 'chg' : ''}"><span class="meta">${esc(h.forMonth)}</span><b>${esc(config.assets[h.asset].short ?? config.assets[h.asset].xtb.ticker)}</b>${h.changed ? '<span class="meta">zmiana</span>' : ''}</div>`)
     .join('')}</div><p class="meta">Zmian pozycji w ostatnich ${signals.history.length} mies.: ${signals.switchesInHistory}. Miesiąc = miesiąc trzymania pozycji.</p></section>`);
   parts.push(researchCard(research));
   return parts.join('\n');
@@ -392,13 +407,16 @@ function wrappersTable(research) {
   const rows = [
     ['ike_tani_fx', 'IKE/IKZE u brokera z tanim przewalutowaniem'],
     ['ike_usd', 'IKE/IKZE z subkontem USD'],
-    ['oki_usd', 'OKI (od 2027 r.)'],
-    ['ike', 'IKE/IKZE w XTB (tylko PLN)'],
+    ['ike_pln', 'IKE/IKZE w XTB, akcje USA w złotówkach (LYPS.PL)'],
+    ['oki_usd', 'OKI z subkontem USD (od 2027 r.)'],
+    ['ike', 'IKE/IKZE w XTB, wszystko z przewalutowaniem'],
+    ['oki_pln', 'OKI w XTB, akcje USA w złotówkach (od 2027 r.)'],
     ['zwykle_usd', 'Konto zwykłe z subkontem USD'],
     ['zwykle_pln', 'Konto zwykłe w PLN'],
   ]
     .filter(([k]) => sc[k])
-    .map(([k, label]) => ({ label, v: sc[k].rows.gem?.cagrAfterLiquidation, b: sc[k].rows.gem_bufor?.cagrAfterLiquidation }));
+    .map(([k, label]) => ({ label, v: sc[k].rows.gem?.cagrAfterLiquidation, b: sc[k].rows.gem_bufor?.cagrAfterLiquidation }))
+    .sort((a, b) => (b.v ?? 0) - (a.v ?? 0));
   const max = Math.max(...rows.map((r) => r.v ?? 0));
   return `<div class="tbl-wrap"><table class="wrappers"><thead><tr><th>Gdzie prowadzisz GEM</th><th class="num">Rocznie po kosztach i podatku</th><th class="num">z buforem 2 pp</th><th></th></tr></thead><tbody>${rows
     .map((r) => `<tr><td>${esc(r.label)}</td><td class="num"><b>${pctPlain(r.v)}</b></td><td class="num">${pctPlain(r.b)}</td><td class="barcell"><div class="rank-bar" style="width:${Math.max(4, ((r.v ?? 0) / max) * 100)}%"></div></td></tr>`)
@@ -415,19 +433,19 @@ function podatkiTab({ podatki, research, taxMonitor, now }) {
   <ol class="plan">
    <li><div class="plan-head"><b>IKZE</b><span>${zl(l[y]?.ikze ?? l[2026].ikze)}</span></div><p class="small muted">Wpłatę odliczasz od dochodu, więc dostajesz zwrot 12–32% wpłaty (ryczałt: Twoja stawka). Wewnątrz konta płacisz 0 zł podatku, a przy wypłacie po 65. roku życia 10% ryczałtu. Prowadzący firmę mają limit ${zl(l[y]?.ikzeFirma ?? l[2026].ikzeFirma)}.</p></li>
    <li><div class="plan-head"><b>IKE</b><span>${zl(l[y]?.ike ?? l[2026].ike)}</span></div><p class="small muted">Wewnątrz konta płacisz 0 zł podatku, a wypłata po 60. roku życia jest zwolniona. Przy wcześniejszej wypłacie płacisz 19% tylko od zysku, więc IKE nigdy nie jest gorsze od konta zwykłego. Wpłać na nie zwrot z IKZE.</p></li>
-   <li><div class="plan-head"><b>OKI</b><span>od 1.01.2027</span></div><p class="small muted">Bez limitu wpłat i bez podatku od zysków. Zagraniczne ETF-y (np. S&amp;P 500) nie są zwolnione, więc płacisz ${pctPlain(podatki.oki.rates[2027], 2)} ich średniej wartości rocznie (od 2028 r. 19% stopy referencyjnej NBP, min. 0,1%). Dla GEM w backteście wypada lepiej niż konto zwykłe. Podatek należy się też w roku straty.</p></li>
+   <li><div class="plan-head"><b>OKI</b><span>od 1.01.2027</span></div><p class="small muted">Bez limitu wpłat i bez podatku od zysków. Zagraniczne ETF-y (np. S&amp;P 500) nie są zwolnione, więc płacisz ${pctPlain(podatki.oki.rates[2027], 2)} ich średniej wartości rocznie (od 2028 r. 19% stopy referencyjnej NBP, min. 0,1%). W XTB, gdzie OKI będzie tylko w złotówkach, GEM wypada w backteście tak samo jak na koncie zwykłym z subkontem USD. Podatek należy się też w roku straty.</p></li>
    <li><div class="plan-head"><b>Konto zwykłe</b><span>reszta</span></div><p class="small muted">19% od zysku przy każdej zmianie. Ograniczasz go subkontem USD (bez przewalutowania między ETF-ami w USD) i realizacją strat przed końcem roku. Ponowny zakup jest w Polsce dozwolony od razu. Stratę rozliczasz do 5 lat.</p></li>
   </ol>
   ${wrappersTable(research)}</section>`);
   parts.push('<section class="card" id="plan-root"></section>');
-  parts.push(`<section class="card"><h2>Ulgi i limity</h2><div class="tbl-wrap"><table><thead><tr><th>Konto</th><th class="num">${y}</th><th class="num">${y + 1}</th><th>Podatek</th></tr></thead><tbody>
-    <tr><td><b>IKE</b></td><td class="num">${zl(l[y]?.ike)}<div>${l[y] ? st(l[y].status) : ''}</div></td><td class="num">${zl(l[y + 1]?.ike)}<div>${l[y + 1] ? st(l[y + 1].status) : ''}</div></td><td class="small">0 zł po 60. r.ż.; wcześniej 19% od zysku</td></tr>
-    <tr><td><b>IKZE</b></td><td class="num">${zl(l[y]?.ikze)}<div class="small muted">firma: ${zl(l[y]?.ikzeFirma)}</div></td><td class="num">${zl(l[y + 1]?.ikze)}<div class="small muted">firma: ${zl(l[y + 1]?.ikzeFirma)}</div></td><td class="small">ulga przy wpłacie; 10% przy wypłacie po 65. r.ż.</td></tr>
-    <tr><td><b>OKI</b></td><td class="num">–</td><td class="num">bez limitu<div class="small muted">zwolnienie do ${zl(podatki.oki.exemption)} (aktywa polskie)</div></td><td class="small">${pctPlain(podatki.oki.rates[2027], 2)} wartości rocznie (2027) dla zagranicznych ETF-ów</td></tr>
-    <tr><td><b>Konto zwykłe</b></td><td class="num">bez limitu</td><td class="num">bez limitu</td><td class="small">19% od zysku (PIT-38)</td></tr>
+  parts.push(`<section class="card"><h2>Ulgi i limity</h2><div class="tbl-wrap"><table><thead><tr><th>Konto</th><th class="num">${y}</th><th class="num">${y + 1}</th></tr></thead><tbody>
+    <tr><td><b>IKE</b><div class="small muted">0 zł podatku po 60. roku życia, wcześniej 19% od zysku</div></td><td class="num">${zl(l[y]?.ike)}<div>${l[y] ? st(l[y].status) : ''}</div></td><td class="num">${zl(l[y + 1]?.ike)}<div>${l[y + 1] ? st(l[y + 1].status) : ''}</div></td></tr>
+    <tr><td><b>IKZE</b><div class="small muted">ulga przy wpłacie, 10% przy wypłacie po 65. roku życia</div></td><td class="num">${zl(l[y]?.ikze)}<div class="small muted brk">firma: ${zl(l[y]?.ikzeFirma)}</div></td><td class="num">${zl(l[y + 1]?.ikze)}<div class="small muted brk">firma: ${zl(l[y + 1]?.ikzeFirma)}</div></td></tr>
+    <tr><td><b>OKI</b><div class="small muted">polskie aktywa do ${zl(podatki.oki.exemption)} bez podatku, zagraniczne ETF-y ${pctPlain(podatki.oki.rates[2027], 2)} wartości rocznie (2027)</div></td>${[y, y + 1].map((r) => `<td class="num">${r < Number(podatki.oki.start.slice(0, 4)) ? '–' : 'bez limitu'}</td>`).join('')}</tr>
+    <tr><td><b>Konto zwykłe</b><div class="small muted">19% od zysku (PIT-38)</div></td><td class="num">bez limitu</td><td class="num">bez limitu</td></tr>
   </tbody></table></div>
   ${l[y + 1]?.note ? `<p class="small warn">${esc(l[y + 1].note)}</p>` : ''}
-  <p class="muted small">Parametry sprawdzone: ${esc(datePL(podatki.verifiedAt))}. Źródła: <a href="${esc(l[2026].source)}" rel="noopener" target="_blank">XTB (limity 2026)</a>, <a href="${esc(podatki.oki.sources[0])}" rel="noopener" target="_blank">OKI – ${esc(podatki.oki.law)}</a>.</p></section>`);
+  <p class="muted small">Limity i stawki sprawdzone: ${esc(datePL(podatki.verifiedAt))}, opłaty brokerów: ${esc(datePL(podatki.brokersVerifiedAt ?? podatki.verifiedAt))}. Źródła: ${[y, y + 1].filter((r) => l[r]?.source).map((r) => `<a href="${esc(l[r].source)}" rel="noopener" target="_blank">${l[r].sourceIkze ? 'IKE' : 'limity'} ${r}</a>, ${l[r].sourceIkze ? `<a href="${esc(l[r].sourceIkze)}" rel="noopener" target="_blank">IKZE ${r}</a>, ` : ''}`).join('')}<a href="${esc(podatki.oki.sources[0])}" rel="noopener" target="_blank">OKI – ${esc(podatki.oki.law)}</a>.</p></section>`);
   parts.push('<section class="card" id="broker-root"></section>');
   parts.push(`<section class="card"><h2>Brokerzy – szczegóły</h2>${podatki.brokers
     .map((b) => `<div class="broker"><h3>${esc(b.name)}</h3><div class="small muted">IKE: ${esc(b.accounts.ike)} · IKZE: ${esc(b.accounts.ikze)} · OKI: ${esc(b.accounts.oki)} · waluty na IKE: ${esc(b.ikeCurrencies)}</div><div class="small">${esc(b.commissionNote)}</div><ul class="plain small">${b.pros.map((p) => `<li class="pos">+ ${esc(p)}</li>`).join('')}${b.cons.map((c) => `<li class="neg">− ${esc(c)}</li>`).join('')}</ul><div class="small">${b.sources.map((s, i) => `<a href="${esc(s)}" rel="noopener" target="_blank">źródło ${i + 1}</a>`).join(' · ')}</div></div>`)
@@ -484,6 +502,8 @@ const worldChange = (r, k) => (r.kind === 'yield' ? sPp(r[k]) : sPct(r[k]));
 // Dla rentowności wzrost to spadek cen obligacji, a dla kursu złotego – osłabienie złotego: bez kolorów.
 const worldTone = (r, k) => (r.kind === 'yield' || r.kind === 'fx' ? '' : toneOf(r[k]));
 
+const signedInt = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`;
+
 function stanceGauge(stance) {
   if (!stance) return '';
   return `<div class="gauge" role="img" aria-label="Nastawienie rynku: ${esc(stance.label)}">${STANCE_ORDER.map(([id, label]) => `<span class="${id === stance.id ? `on ${esc(stance.tone)}` : ''}">${label}</span>`).join('')}</div>`;
@@ -493,7 +513,7 @@ function noteCard(rynek) {
   const note = rynek?.note;
   if (!note) return '';
   const stance = rynek.stance;
-  const factors = stance?.factors?.length ? `<details><summary>Skąd ta ocena? (${stance.factors.length} wskaźników, wynik ${stance.score > 0 ? '+' : ''}${stance.score})</summary><ul class="plain factors">${stance.factors.map((f) => `<li><span class="fs ${f.score > 0 ? 'pos' : f.score < 0 ? 'neg' : ''}">${f.score > 0 ? '+' : ''}${f.score}</span> <b>${esc(f.label)}</b> – ${esc(f.detail)}</li>`).join('')}</ul><p class="meta">Każdy wskaźnik daje od −2 do +1 punktu. Suma ≥ 3: sprzyjające, 0…2: neutralne, −3…−1: ostrożne, poniżej −3: defensywne.</p></details>` : '';
+  const factors = stance?.factors?.length ? `<details><summary>Skąd ta ocena? (${stance.factors.length} wskaźników, wynik ${signedInt(stance.score)})</summary><ul class="plain factors">${stance.factors.map((f) => `<li><span class="fs ${f.score > 0 ? 'pos' : f.score < 0 ? 'neg' : ''}">${signedInt(f.score)}</span> <b>${esc(f.label)}</b> – ${esc(f.detail)}</li>`).join('')}</ul><p class="meta">Każdy wskaźnik daje od −2 do +1 punktu. Suma ≥ 3: sprzyjające, 0…2: neutralne, −3…−1: ostrożne, poniżej −3: defensywne.</p></details>` : '';
   const ruleNote = `${note.summary.map((s) => `<p>${esc(s)}</p>`).join('')}${note.sections.map((s) => `<h4>${esc(s.title)}</h4><ul class="plain dots">${s.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`).join('')}`;
   const ai = rynek.ai;
   const aiFresh = ai?.text && ai.date && Math.abs(Date.parse(note.date) - Date.parse(ai.date)) <= 3 * 86400000;
@@ -516,7 +536,7 @@ function worldCard(rynek) {
       .map((r) => {
         const trend = r.trend ? `<span class="trend ${r.trend === 'up' ? 'pos' : 'neg'}" title="${esc(`Trend ${r.trend === 'up' ? 'wzrostowy' : 'spadkowy'} (${r.trendBasis})`)}" aria-label="${r.trend === 'up' ? 'trend wzrostowy' : 'trend spadkowy'}">${r.trend === 'up' ? '▲' : '▼'}</span> ` : '';
         const sub = r.fromHigh !== null && r.fromHigh !== undefined && r.fromHigh < -0.0005 ? `<div class="small muted">${sPct(r.fromHigh)} od szczytu 52 tyg.</div>` : r.fromHigh !== null && r.fromHigh !== undefined ? '<div class="small muted">przy szczycie 52 tyg.</div>' : '';
-        return `<tr><td>${trend}${esc(r.name)}${sub}</td><td class="num">${esc(worldValue(r))}</td><td class="num opt ${worldTone(r, 'd1')}">${esc(worldChange(r, 'd1'))}</td><td class="num ${worldTone(r, 'w1')}">${esc(worldChange(r, 'w1'))}</td><td class="num opt ${worldTone(r, 'm1')}">${esc(worldChange(r, 'm1'))}</td><td class="num ${worldTone(r, 'ytd')}">${esc(worldChange(r, 'ytd'))}</td></tr>`;
+        return `<tr><td>${trend}${esc(r.name)}${sub}</td><td class="num">${esc(worldValue(r))}${r.src === 'proxy' ? `<div class="live-ch" data-live="${esc(r.id)}" data-base="${esc(r.date)}" hidden></div>` : ''}</td><td class="num opt ${worldTone(r, 'd1')}">${esc(worldChange(r, 'd1'))}</td><td class="num ${worldTone(r, 'w1')}">${esc(worldChange(r, 'w1'))}</td><td class="num opt ${worldTone(r, 'm1')}">${esc(worldChange(r, 'm1'))}</td><td class="num ${worldTone(r, 'ytd')}">${esc(worldChange(r, 'ytd'))}</td></tr>`;
       })
       .join('')}`)
     .join('');
@@ -539,7 +559,7 @@ function statsCard(rynek) {
     .map(([h, l]) => {
       const c = st.current[h];
       const a = st.all?.[h];
-      return `<tr><td>${l}</td><td class="num">${Math.round(c.up * 100)}%${a ? `<div class="small muted">zwykle ${Math.round(a.up * 100)}%</div>` : ''}</td><td class="num ${toneOf(c.median)}">${sPct(c.median)}</td><td class="num">${sPct(c.p10)} … ${sPct(c.p90)}</td></tr>`;
+      return `<tr><td>${l}</td><td class="num">${Math.round(c.up * 100)}%${a ? `<div class="small muted">zwykle ${Math.round(a.up * 100)}%</div>` : ''}</td><td class="num ${toneOf(c.median)}">${sPct(c.median)}</td><td class="num brk">${sPct(c.p10)} … ${sPct(c.p90)}</td></tr>`;
     })
     .join('');
   return `<section class="card"><h2>Co zwykle działo się dalej</h2>
@@ -581,12 +601,15 @@ function rynkiTab({ macro, news, rynek }) {
 const TX_DIALOG = `<dialog id="tx-dialog"><form method="dialog" novalidate>
 <h3 id="tx-title">Nowy wpis</h3>
 <input type="hidden" name="id">
-<div class="typesel" role="radiogroup" aria-label="Typ">${[['kupno', 'Kupno'], ['sprzedaz', 'Sprzedaż'], ['wplata', 'Wpłata'], ['wyplata', 'Wypłata'], ['wycena', 'Wycena']].map(([v, l]) => `<label><input type="radio" name="type" value="${v}"><span>${l}</span></label>`).join('')}</div>
+<div class="typesel" role="radiogroup" aria-label="Typ">${[['wplata', 'Wpłata'], ['kupno', 'Kupno'], ['sprzedaz', 'Sprzedaż'], ['wyplata', 'Wypłata'], ['dywidenda', 'Dywidenda, odsetki'], ['gotowka', 'Wolne środki'], ['wycena', 'Wycena']].map(([v, l]) => `<label><input type="radio" name="type" value="${v}"><span>${l}</span></label>`).join('')}</div>
 <div class="two"><label class="field">Data<input type="date" name="date" required></label><label class="field">Rachunek<select name="account"><option value="IKE">IKE</option><option value="IKZE">IKZE</option><option value="OKI">OKI</option><option value="ZWYKLE">Konto zwykłe</option></select></label></div>
 <label class="field" data-show="trade wycena">Instrument<select name="ticker" id="tx-ticker"></select></label>
 <div id="custom-ticker-row" hidden><div id="tx-inst-picker"></div><input type="hidden" name="instName"><div class="inst-picked" id="tx-inst-info" hidden></div><div class="two"><label class="field">Symbol<input name="customTicker" placeholder="np. CDR.PL" autocapitalize="characters"></label><label class="field">Waluta<select name="currency">${['USD', 'EUR', 'GBP', 'PLN', 'CHF', 'SEK', 'NOK', 'DKK'].map((c) => `<option>${c}</option>`).join('')}</select></label></div></div>
 <div class="two" data-show="trade wycena"><label class="field" data-show="trade">Liczba jednostek<input name="quantity" inputmode="decimal" placeholder="np. 3,25"></label><label class="field" data-show="trade wycena"><span>Cena jednostki (<span id="price-ccy">USD</span>)</span><input name="price" inputmode="decimal" placeholder="z potwierdzenia"></label></div>
-<label class="field" data-show="trade cash"><span>Kwota w PLN <span class="small" data-show="trade">– opcjonalnie: kwota faktycznie pobrana lub otrzymana</span></span><input name="amountPLN" inputmode="decimal"></label>
+<label class="field" data-show="trade cash dywidenda gotowka"><span><span id="amount-label">Kwota w PLN</span> <span class="small" data-show="trade">– opcjonalnie: kwota faktycznie pobrana lub otrzymana</span></span><input name="amountPLN" inputmode="decimal" autocomplete="off"></label>
+<p class="small muted" data-show="gotowka">Przepisz kwotę „Wolne środki” z aplikacji XTB (z tego samego rachunku). Od tej daty gotówka na koncie liczy się od niej.</p>
+<p class="small muted" data-show="dywidenda">Pieniądze, które dopisał broker: dywidenda z funduszu albo odsetki od wolnych środków. Powiększają wynik, a nie limit wpłat.</p>
+<p class="small" id="cash-hint" data-show="gotowka"></p>
 <p class="small muted" data-show="cash">Wygodniej: zapisz przelew w Finansach (konto powiązane z IKE → „Wpłać na IKE”) – trafi i tu, i do dziennika. Wpłaty dodane tutaj Finanse pokażą do zapisania jednym dotknięciem.</p>
 <p class="small muted" id="amount-hint" data-show="trade"></p>
 <label class="field" data-show="trade">Prowizja / opłaty w PLN (opcjonalnie)<input name="feePLN" inputmode="decimal" placeholder="0"></label>
@@ -612,27 +635,32 @@ const SETTINGS_DIALOG = (podatki) => `<dialog id="settings-dialog"><form method=
 <div class="dlg-actions"><span></span><span><button type="button" class="btn ghost" id="settings-cancel">Anuluj</button> <button type="submit" class="btn primary">Zapisz</button></span></div>
 </form></dialog>`;
 
-function clientData({ signals, explanation, config, prices, podatki, research, library }) {
+function clientData({ signals, explanation, config, podatki, research, library, meta }) {
   const tickerOf = (asset) => config.assets[asset]?.xtb?.ticker;
   const history = signals?.history?.map((h) => ({ forMonth: h.forMonth, ticker: tickerOf(h.asset) })) ?? [];
   if (signals) history.push({ forMonth: signals.official.forMonth, ticker: tickerOf(signals.official.decision.asset) });
-  // Notowania w różnych walutach → rynek GEM (np. SXR8.DE i CSPX.UK to ten sam rynek „US”).
-  const listingIndex = {};
+  // Rynki GEM z notowaniami w różnych walutach (np. LYPS.PL, CSPX.UK i SXR8.DE to ten sam rynek „US”).
   const assetsLite = {};
   for (const [key, a] of Object.entries(config.assets)) {
     const listings = a.listings?.length ? a.listings : [{ ticker: a.xtb.ticker, currency: a.xtb.currency, exchange: a.xtb.exchange }];
-    assetsLite[key] = { name: a.name, listings, plnAlternative: a.plnAlternative ?? null, xtb: { ticker: a.xtb.ticker, currency: a.xtb.currency, exchange: a.xtb.exchange } };
-    for (const l of listings) if (!listingIndex[l.ticker] || key === signals?.official.decision.asset) listingIndex[l.ticker] = { asset: key, currency: l.currency };
+    assetsLite[key] = { name: a.name, proxy: a.proxy, listings, xtb: { ticker: a.xtb.ticker, currency: a.xtb.currency, exchange: a.xtb.exchange } };
   }
+  // Fundusze zgodne z sygnałem: wszystkie notowania wybranego rynku i odpowiedniki, których nie trzeba zamieniać (np. EXUS.DE).
+  const chosen = explanation ? config.assets[explanation.target.key] : null;
+  const accepted = chosen ? [...new Set([chosen.xtb.ticker, ...(chosen.listings ?? []).map((l) => l.ticker), ...(chosen.equivalents ?? [])])] : [];
   return {
-    signal: explanation ? { ticker: explanation.target.ticker, asset: explanation.target.key, name: explanation.target.name, forMonth: signals.official.forMonth } : null,
-    listingIndex,
+    signal: explanation ? { ticker: explanation.target.ticker, asset: explanation.target.key, name: explanation.target.name, market: chosen.name, accepted, forMonth: signals.official.forMonth } : null,
     assetsLite,
     accountCurrencies: config.accountCurrencies,
     transitions: research?.transitions ?? {},
     signalHistory: history,
+    // Do podglądu sygnału w ciągu dnia (na danych z data/teraz.js).
+    preview: signals?.preview ? { asOf: signals.preview.asOf, returns: signals.preview.returns } : null,
+    rules: signals?.rules ?? null,
+    previous: signals?.official.decision.asset ?? null,
+    nextDecision: signals?.nextDecisionDate ?? null,
+    generatedAt: meta.generatedAt,
     instruments: Object.fromEntries(Object.entries(config.portfolio.instruments).map(([t, i]) => [t, { name: i.name, currency: i.currency }])),
-    prices: prices ? { fx: prices.fx, instruments: Object.fromEntries(Object.entries(prices.instruments).map(([t, i]) => [t, { currency: i.currency, series: i.series, quotes: i.quotes }])), benchmarks: prices.benchmarks ?? {} } : { fx: {}, instruments: {}, benchmarks: {} },
     podatki: { limits: podatki.limits, oki: podatki.oki, ike: podatki.ike, ikze: podatki.ikze, belka: podatki.belka, taxForms: podatki.taxForms, brokers: podatki.brokers },
     switchStats: research?.switchStats ?? null,
     library: { editUrl: library?.editUrl ?? null },
@@ -646,7 +674,8 @@ export function renderDashboard(payload) {
   if (meta.demo) banners.push(`<div class="banner warn"><b>Tryb demonstracyjny.</b> ${esc(meta.demo)}</div>`);
   if (meta.error) banners.push(`<div class="banner err"><b>Ostatnie uruchomienie nie powiodło się:</b> ${esc(meta.error)}<br>Poniżej ostatni poprawny sygnał. Nie podejmuj decyzji, dopóki dane nie zostaną odświeżone.</div>`);
   for (const w of [...(signals?.warnings ?? []), ...(meta.warnings ?? [])]) banners.push(`<div class="banner warn">${esc(w)}</div>`);
-  const updated = `${datePL(meta.generatedAt.slice(0, 10))}, ${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')} UTC`;
+  const local = localTime(now, 'Europe/Warsaw');
+  const updated = `${datePL(local.date)}, ${local.time}`;
   const data = JSON.stringify(clientData(payload)).replace(/</g, '\\u003c');
   // Strona może łączyć się tylko z GitHub API (opcjonalna synchronizacja portfela) – żadnych zewnętrznych skryptów.
   const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; object-src 'none'";
@@ -655,7 +684,7 @@ export function renderDashboard(payload) {
 <title>GEM Monitor</title>
 <script>try{if(!location.hash&&localStorage.getItem('gem.start')==='finanse')location.replace('finanse.html')}catch(e){}</script>
 <style>${CSS}</style></head><body>
-<header class="topbar"><div class="brand"><img src="icon-192.png" alt="">GEM Monitor <span>· XTB</span></div><div class="updated"><span class="long">aktualizacja ${esc(updated)}${signals ? `<br>notowania do ${esc(datePL(signals.lastDataDate))}` : ''}</span><span class="short">${signals ? `dane z ${esc(signals.lastDataDate.split('-').reverse().join('.'))}` : ''}</span></div><button class="icon-btn" id="btn-settings" aria-label="Ustawienia">${icon('settings')}</button></header>
+<header class="topbar"><div class="brand"><img src="icon-192.png" alt="">GEM Monitor <span>· XTB</span></div><div class="updated"><span class="long">aktualizacja ${esc(updated)}<br><span class="upd-live">${signals ? `notowania do ${esc(datePL(signals.lastDataDate))}` : ''}</span></span><span class="short upd-live">${signals ? `dane z ${esc(signals.lastDataDate.split('-').reverse().join('.'))}` : ''}</span></div><button class="icon-btn" id="btn-settings" aria-label="Ustawienia">${icon('settings')}</button></header>
 ${navHtml('index')}
 <main>
 ${banners.join('\n')}
@@ -666,13 +695,14 @@ ${subnavHtml('rynki', 'Rynki')}
 <section id="tab-rynki" class="tabpanel">${rynkiTab({ macro, news, rynek })}</section>
 <section id="tab-instrumenty" class="tabpanel"><div id="instrumenty-root"><p class="muted">Ładowanie…</p></div><noscript><p>Wyszukiwarka wymaga włączonej obsługi JavaScript.</p></noscript></section>
 <section id="tab-podatki" class="tabpanel">${podatkiTab({ podatki, research, taxMonitor, now })}</section>
-<footer><p><b>To nie jest porada inwestycyjna ani podatkowa.</b> Narzędzie mechanicznie realizuje opublikowaną strategię GEM (G. Antonacci, „Dual Momentum Investing”, 2014), opisuje rynki i obowiązujące przepisy. Notatki i statystyki rynkowe mają charakter edukacyjny i nie są rekomendacją inwestycyjną. Decyzje i ich skutki należą do Ciebie.</p><p>Źródła danych: ${esc(meta.dataSource ?? '–')}; FRED; NBP; GPW; ING TFI; kanały RSS. Instrumenty sprawdzone w ofercie XTB (xtb.com/pl) w listopadzie 2026 r.</p></footer>
+<footer><p><b>To nie jest porada inwestycyjna ani podatkowa.</b> Narzędzie mechanicznie realizuje opublikowaną strategię GEM (G. Antonacci, „Dual Momentum Investing”, 2014), opisuje rynki i obowiązujące przepisy. Notatki i statystyki rynkowe mają charakter edukacyjny i nie są rekomendacją inwestycyjną. Decyzje i ich skutki należą do Ciebie.</p><p>Źródła danych: ${esc(meta.dataSource ?? '–')}; FRED; NBP; GPW; ING TFI; kanały RSS. Instrumenty sprawdzone w ofercie XTB (xtb.com/pl) w grudniu 2026 r.</p></footer>
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 ${TX_DIALOG}
 ${SETTINGS_DIALOG(podatki)}
 <script id="gem-data" type="application/json">${data}</script>
-<script type="module">${clientScript()}</script>
+<script defer src="data/ceny.js"></script>
+<script type="module">${clientBundle(GEM_SCRIPTS)}</script>
 </body></html>`;
 }
 
@@ -686,7 +716,8 @@ export async function writeDashboard(dir, payload) {
   await writeCrypto(dir, library?.crypto);
   await writeBonds(dir, library?.bonds);
   await writeFile(path.join(dir, 'data', 'latest.json'), JSON.stringify(rest, null, 1));
-  if (prices) await writeFile(path.join(dir, 'data', 'prices.json'), JSON.stringify(prices));
+  if (prices) await writeFile(path.join(dir, 'data', 'prices.json'), JSON.stringify(prices)); // stan do kolejnej aktualizacji
+  await writeDataScript(dir, 'ceny.js', 'GEM_CENY', pagePrices(prices, config)); // to samo dla stron aplikacji
   await writeFile(
     path.join(dir, 'manifest.webmanifest'),
     JSON.stringify(
@@ -711,6 +742,6 @@ export async function writeDashboard(dir, payload) {
   await writeFile(path.join(dir, '.nojekyll'), '');
   // Import dynamiczny: financePage.js korzysta ze stylów i nawigacji z tego modułu.
   const { renderFinancePage, serviceWorker } = await import('./financePage.js');
-  await writeFile(path.join(dir, 'finanse.html'), renderFinancePage({ prices: payload.prices, config: payload.config, library: payload.library, podatki: payload.podatki }));
+  await writeFile(path.join(dir, 'finanse.html'), renderFinancePage({ podatki, generatedAt: payload.meta?.generatedAt }));
   await writeFile(path.join(dir, 'sw.js'), serviceWorker(payload.meta?.generatedAt ?? new Date().toISOString()));
 }

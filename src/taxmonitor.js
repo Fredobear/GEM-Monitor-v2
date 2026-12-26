@@ -80,7 +80,7 @@ Odpowiedz po polsku w dwóch częściach:
 1) Raport (maks. 250 słów) z nagłówkami „**Co się zmieniło**”, „**Co to oznacza dla strategii GEM**”, „**Terminy i działania na najbliższe tygodnie**”.
 2) Na końcu blok \`\`\`json z obiektem: {"ike_2027": liczba|null, "ikze_2027": liczba|null, "ikze_firma_2027": liczba|null, "oki_stawka_2028": liczba|null (ułamek, np. 0.0071), "zmiany": ["krótki opis zmiany", ...], "rozbieznosci": ["parametr z konfiguracji, który jest nieaktualny i jaka jest poprawna wartość", ...]}.`;
 
-export async function aiTaxReport({ podatki, env = process.env, model = 'claude-opus-5-5', effort = 'medium', maxWebSearches = 6 }) {
+export async function aiTaxReport({ podatki, env = process.env, model = 'claude-opus-5-6', effort = 'medium', maxWebSearches = 6 }) {
   if (!env.ANTHROPIC_API_KEY) return null;
   let Anthropic;
   try {

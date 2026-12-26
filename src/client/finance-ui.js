@@ -1,6 +1,7 @@
 // Interfejs dziennika finansowego. Dane są zapisywane wyłącznie w tej przeglądarce (localStorage, dokumenty w IndexedDB).
 // Strona ma zablokowane połączenia sieciowe (Content-Security-Policy: connect-src 'none'), więc nie może ich nigdzie wysłać.
-// Kursy NBP i ceny ETF-ów są wklejane do strony przy publikacji (element #fin-market) – strona niczego nie pobiera.
+// Kursy walut i notowania to pliki tej samej aplikacji (data/*.js), odświeżane przez GitHub Actions. Strona wczytuje je
+// tak jak własny skrypt: niczego przy tym nie wysyła.
 // Korzysta z funkcji z finance-core.js i mmbackup.js (wklejonych wyżej w tym samym skrypcie).
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -18,6 +19,8 @@ const money = (x, cur) => (!cur || cur === 'PLN' ? zl(x) : `${minus(NF2.format(t
 const signed = (x) => `${x < -0.004 ? '−' : '+'}${zl(Math.abs(x))}`;
 const pct = (x) => (x === null || !Number.isFinite(x) ? '–' : `${Math.round(x * 100)}%`);
 const pct1 = (x) => `${NF1.format(Math.abs(x * 100))}%`;
+// Udział w sumie: bardzo mały, ale niezerowy, to „<1%”, a nie 0%.
+const pctPart = (x) => (x > 0 && x < 0.005 ? '<1%' : pct(x));
 // Zysk lub strata z procentem, np. „+2 085,79 zł (+28,0%)”.
 const gainText = (gain, gainPct) => `${signed(gain)}${gainPct === null || !Number.isFinite(gainPct) ? '' : ` (${gainPct < -0.00005 ? '−' : '+'}${pct1(gainPct)})`}`;
 const gainClass = (x) => (x > 0.004 ? 'pos' : x < -0.004 ? 'neg' : '');
@@ -49,14 +52,22 @@ const byNewest = (a, b) => (a.date === b.date ? (b.time ?? '').localeCompare(a.t
 const sumOf = (list, type) => list.reduce((s, t) => s + (t.type === type ? t.amount : 0), 0);
 const fmtSize = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
-// ---------- Kursy NBP i ceny (dołączone do strony) ----------
+// ---------- Kursy NBP i ceny ----------
+// data/ceny.js: kursy NBP i ceny funduszy strategii GEM (ten sam plik czyta strona GEM). Limity wpłat IKE/IKZE i data
+// publikacji są w elemencie #fin-market.
 const MARKET = (() => {
+  let page = {};
   try {
-    return JSON.parse(document.getElementById('fin-market')?.textContent || '{}');
+    page = JSON.parse(document.getElementById('fin-market')?.textContent || '{}') ?? {};
   } catch {
-    return {};
+    // bez tych danych brakuje tylko limitów IKE/IKZE
   }
+  const prices = self.GEM_CENY ?? {};
+  return { generatedAt: page.generatedAt ?? null, limits: page.limits ?? {}, fx: prices.fx ?? {}, assets: prices.instruments ?? {}, gemValues: {} };
 })();
+// Data ostatniego punktu w podanych szeregach [[data, wartość], …].
+const lastDay = (lists) => lists.reduce((m, pairs) => (pairs?.length && (!m || pairs.at(-1)[0] > m) ? pairs.at(-1)[0] : m), null);
+const pricesDay = () => lastDay(Object.values(MARKET.assets).filter((a) => !a.library).flatMap((a) => [a.series, a.quotes]));
 // Kurs waluty z datą notowania (do podpowiedzi przy kwotach).
 function fxInfo(cur, date) {
   const pairs = MARKET.fx?.[cur];
@@ -80,6 +91,58 @@ let fundsData = null;
 let goldData = null;
 let cryptoData = null;
 let bondData = null;
+
+// Kursy z sesji (data/teraz.js) są nakładane na wczytane dane – patrz live.js. priceStamp rośnie przy każdej zmianie cen:
+// na nim opiera się pamięć podręczna wyceny portfela GEM i majątku dzień po dniu.
+const PAGE = { fx: MARKET.fx, assets: MARKET.assets, library: null, gold: null, crypto: null };
+let liveData = null;
+let refreshLive = null; // odświeżenie na żądanie – ustawiane przy starcie
+let priceStamp = 1;
+function applyLive() {
+  if (!liveData) return false;
+  Object.assign(PAGE, { library: libraryQuotes, gold: goldData, crypto: cryptoData });
+  if (!liveApply(PAGE, liveData)) return false;
+  // Instrumenty z biblioteki są złożone z notowań i kursów walut, więc trzeba je złożyć jeszcze raz.
+  for (const [symbol, a] of Object.entries(MARKET.assets)) if (a.library) addLibraryAsset(symbol, a.name, a.currency);
+  priceStamp++;
+  return true;
+}
+async function needQuotes() {
+  if (!libraryQuotes) {
+    libraryQuotes = await instLoadQuotes();
+    if (libraryQuotes) applyLive();
+  }
+  return libraryQuotes;
+}
+async function needGold() {
+  if (!goldData) {
+    goldData = await assetLoadGold();
+    if (goldData) applyLive();
+  }
+  return goldData;
+}
+async function needCrypto() {
+  if (!cryptoData) {
+    cryptoData = await assetLoadCrypto();
+    if (cryptoData) applyLive();
+  }
+  return cryptoData;
+}
+async function needFunds() {
+  if (!fundsData) fundsData = await instLoadFunds();
+  return fundsData;
+}
+// Wyceny ING TFI z danego dnia pojawiają się w ciągu dnia: nowszy plik zastępuje wczytany.
+async function refreshFunds() {
+  const stamp = liveData?.funds;
+  if (!fundsData || !stamp || stamp <= fundsData.updatedAt) return false;
+  const next = await instReloadScript('data/fundusze.js', 'GEM_FUNDUSZE', stamp);
+  if (!next?.funds || next.updatedAt <= fundsData.updatedAt) return false;
+  fundsData = next;
+  for (const [symbol, a] of Object.entries(MARKET.assets)) if (a.library && symbol.startsWith(FUND_PREFIX)) addLibraryAsset(symbol, a.name, a.currency);
+  return true;
+}
+
 const isMarketLot = (l) => l.asset && l.asset !== 'manual' && !isBondLot(l);
 function addLibraryAsset(symbol, name, currency) {
   if (!symbol || (MARKET.assets?.[symbol] && !MARKET.assets[symbol].library)) return false;
@@ -89,14 +152,15 @@ function addLibraryAsset(symbol, name, currency) {
   else if (symbol.startsWith(FUND_PREFIX)) entry = fundsData ? fundEntry(fundsData, symbol) : null;
   else entry = libraryQuotes ? instEntry(libraryQuotes, symbol, currency || 'PLN', MARKET.fx) : null;
   if (!entry) return false;
-  MARKET.assets ??= {};
   MARKET.assets[symbol] = { name: name || symbol, ...entry, library: true };
+  priceStamp++;
   return true;
 }
 async function ensureBondData() {
   if (!bondData) bondData = await assetLoadBonds();
   if (bondData && MARKET.bonds !== bondData) {
     MARKET.bonds = bondData;
+    priceStamp++;
     return true;
   }
   return false;
@@ -104,21 +168,25 @@ async function ensureBondData() {
 async function ensureLibraryAssets() {
   const all = fin.accounts.flatMap((a) => a.lots ?? []);
   const bondsAdded = all.some(isBondLot) ? await ensureBondData() : false;
-  const lots = all.filter((l) => isMarketLot(l) && !MARKET.assets?.[l.asset]);
+  const wanted = new Map(all.filter(isMarketLot).map((l) => [l.asset, l]));
+  // Instrumenty z portfela GEM spoza funduszy strategii (np. ETF kupiony przed zmianą listy).
+  const gemAccounts = new Set(fin.accounts.filter((a) => a.gemAccount && a.gemValuation).map((a) => a.gemAccount));
+  if (gemAccounts.size) for (const t of gemTxsLoad()) if (!t.deleted && t.ticker && gemAccounts.has(t.account) && !wanted.has(t.ticker)) wanted.set(t.ticker, { asset: t.ticker, name: t.name, currency: t.currency });
+  const lots = [...wanted.values()].filter((l) => !MARKET.assets[l.asset]);
   if (!lots.length) return bondsAdded;
   const kind = (l) => (isGoldLot(l) ? 'gold' : isCryptoLot(l) ? 'crypto' : l.asset.startsWith(FUND_PREFIX) ? 'fund' : 'xtb');
   const kinds = new Set(lots.map(kind));
-  if (kinds.has('xtb')) libraryQuotes = libraryQuotes ?? (await instLoadQuotes());
-  if (kinds.has('fund')) fundsData = fundsData ?? (await instLoadFunds());
-  if (kinds.has('gold')) goldData = goldData ?? (await assetLoadGold());
-  if (kinds.has('crypto')) cryptoData = cryptoData ?? (await assetLoadCrypto());
+  if (kinds.has('xtb')) await needQuotes();
+  if (kinds.has('fund')) await needFunds();
+  if (kinds.has('gold')) await needGold();
+  if (kinds.has('crypto')) await needCrypto();
   let added = bondsAdded;
   for (const l of lots) added = addLibraryAsset(l.asset, l.name, l.currency) || added;
   return added;
 }
 // ---------- Portfel GEM (zakładka GEM → Mój portfel GEM w tej samej przeglądarce) ----------
-// Dziennik czyta i dopisuje wpłaty w portfelu GEM (klucz gem.v1.transactions) oraz czyta wycenę rachunków, którą
-// zapisuje zakładka GEM (gem.v1.summary). To dane z tej samej przeglądarki – nic nie jest wysyłane.
+// Dziennik czyta i dopisuje wpłaty w portfelu GEM (klucz gem.v1.transactions). Stan rachunku, np. IKE, liczy tak samo jak
+// zakładka GEM (accountState z core.js): ETF-y po bieżących cenach i wolne środki. Wszystko w tej przeglądarce.
 const GEM_TX_KEY = 'gem.v1.transactions';
 function gemTxsLoad() {
   try {
@@ -136,14 +204,38 @@ function gemTxsSave(list) {
     return false;
   }
 }
-{
-  let s = null;
-  try {
-    s = JSON.parse(localStorage.getItem('gem.v1.summary'));
-  } catch {
-    // brak wyceny portfela GEM – konto pokaże saldo przelewów
+let gemStates = {}; // rachunek (np. IKE) → accountState
+let gemKey = '';
+let gemStamp = 0;
+function refreshGemValues() {
+  const accounts = [...new Set(fin.accounts.filter((a) => a.gemAccount && a.gemValuation).map((a) => a.gemAccount))];
+  const gemTxs = accounts.length ? gemTxsLoad() : [];
+  const key = [today(), priceStamp, fin.updatedAt, accounts.join(), JSON.stringify(gemTxs)].join('|');
+  if (key === gemKey) return;
+  gemKey = key;
+  gemStamp++;
+  gemStates = {};
+  MARKET.gemValues = {};
+  const txs = accounts.length ? gemCalcTxs(fin, gemTxs) : [];
+  for (const account of accounts) {
+    // Rachunek bez wpisów w portfelu GEM pokazuje saldo przelewów, jak zwykłe konto.
+    if (!txs.some((t) => t.account === account && t.type !== 'wycena')) continue;
+    gemStates[account] = accountState(txs, { fx: MARKET.fx, instruments: MARKET.assets }, { account, today: today() });
+    MARKET.gemValues[account] = accountSummary(gemStates[account], { daily: true });
   }
-  if (s?.accounts) MARKET.gemValues = Object.fromEntries(Object.entries(s.accounts).filter(([, v]) => Number.isFinite(v?.value)).map(([k, v]) => [k, { value: v.value, invested: v.invested, date: v.date ?? s.date ?? today(), history: Array.isArray(v.history) ? v.history : undefined }]));
+}
+// Operacje zapisane tylko w Finansach (np. stały przelew na IKE) → wpisy w portfelu GEM, powiązane w obu miejscach.
+const gemLoose = (account) => gemCalcTxs(fin, gemTxsLoad()).filter((g) => g.loose && g.amountPLN > 0 && (!account || g.account === account));
+function pushGemTxs(list) {
+  const gemTxs = gemTxsLoad();
+  const now = Date.now();
+  for (const { loose, ...g } of list) {
+    const id = newId();
+    gemTxs.push({ ...g, id, createdAt: now, updatedAt: now });
+    const t = fin.txs.find((x) => x.id === g.finTxId);
+    if (t) Object.assign(t, { gemTxId: id, updatedAt: now });
+  }
+  return gemTxsSave(gemTxs);
 }
 // Limit wpłat w roku (IKE, IKZE) z danych podatkowych aplikacji.
 function gemLimit(gemAccount, year) {
@@ -163,8 +255,69 @@ const refreshLibraryAssets = () =>
     .catch(() => {});
 
 function marketNote() {
-  if (!MARKET.asOf) return 'Brak kursów walut i cen ETF-ów (pojawią się po najbliższej aktualizacji aplikacji). Konta w obcych walutach i aktywa nie są na razie wliczane do majątku.';
-  return `Kursy walut: średnie NBP z ${shortDate(MARKET.asOf, true)}.${MARKET.pricesAsOf ? ` Ceny ETF-ów: z ${shortDate(MARKET.pricesAsOf, true)}.` : ''} Aktualizacja w każdy dzień roboczy razem z aplikacją.`;
+  const fxDay = lastDay(Object.values(MARKET.fx));
+  if (!fxDay) return 'Brak kursów walut i cen ETF-ów (pojawią się po najbliższej aktualizacji aplikacji). Konta w obcych walutach i aktywa nie są na razie wliczane do majątku.';
+  const live = liveFreshness(liveData)?.parts ?? [];
+  if (live.length) return `Kursy: ${live.join(' · ')}. W czasie sesji odświeżają się mniej więcej co pół godziny.`;
+  return `Kursy walut: średnie NBP z ${shortDate(fxDay, true)}.${pricesDay() ? ` Ceny ETF-ów: z ${shortDate(pricesDay(), true)}.` : ''}`;
+}
+
+// ---------- Świeżość kursów i odświeżanie ----------
+// Wiersz pod majątkiem: z której godziny są kursy, z przyciskiem. Bez inwestycji i walut obcych jest zbędny.
+const freshText = () => liveFreshness(liveData)?.short || (pricesDay() ? `z ${shortDate(pricesDay(), true)}` : '');
+function freshLine() {
+  if (!activeAccounts().some((a) => a.lots?.length || a.gemAccount || (a.currency && a.currency !== 'PLN'))) return '';
+  const text = freshText();
+  return `<p class="small muted fresh">${text ? `Kursy: <b>${esc(text)}</b>` : 'Brak kursów'} · <button type="button" class="link" data-act="refresh">Odśwież</button></p>`;
+}
+
+// Nowe kursy na ekranie. Przy otwartym oknie albo w trakcie pisania przerysowanie czeka, żeby nic nie zniknęło.
+let renderDue = false;
+function redrawPrices() {
+  const el = document.activeElement;
+  const typing = $('#fin-root').contains(el) && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+  if ($('dialog[open]') || typing) renderDue = true;
+  else render();
+}
+document.addEventListener('close', () => renderDue && !$('dialog[open]') && render(), true);
+
+// Po nowej pełnej aktualizacji strona wczytuje się od nowa i wraca na tę samą zakładkę.
+const VIEW_KEY = 'gem.fin.view';
+function keepView() {
+  try {
+    sessionStorage.setItem(VIEW_KEY, ui.view);
+  } catch {
+    // bez pamięci sesji strona otworzy się na Przeglądzie
+  }
+}
+function restoreView() {
+  try {
+    const v = sessionStorage.getItem(VIEW_KEY);
+    sessionStorage.removeItem(VIEW_KEY);
+    if (v && VIEWS[v]) ui.view = v;
+    localStorage.removeItem('gem.v1.summary'); // dawny skrót wyceny z zakładki GEM – teraz liczy się na miejscu
+  } catch {
+    // jak wyżej
+  }
+}
+
+// Nowy odczyt: przy otwarciu aplikacji, po powrocie do niej, co 10 minut i po dotknięciu „Odśwież”.
+async function onLive(live, { manual = false, opened = false } = {}) {
+  if (!live) {
+    if (manual) toast('Nie udało się pobrać kursów. Sprawdź połączenie z internetem.');
+    return;
+  }
+  if (opened && liveOutdated(MARKET.generatedAt, live) && !$('dialog[open]')) {
+    keepView();
+    if (liveReload(live.daily)) return;
+  }
+  const before = freshText();
+  liveData = live;
+  const changed = applyLive();
+  const funds = await refreshFunds();
+  if (changed || funds) redrawPrices();
+  else for (const el of $$('.fresh')) el.outerHTML = freshLine();
+  if (manual) toast(liveMessage({ changed: changed || funds, before, after: freshText(), online: navigator.onLine !== false }), 5000);
 }
 
 // ---------- Zapis danych ----------
@@ -265,6 +418,7 @@ function undoable(text, mutate, { gem = false } = {}) {
   mutate();
   save();
   render();
+  refreshLibraryAssets(); // np. kopia wczytana na nowym telefonie: notowania i fundusze jej pozycji nie są jeszcze wczytane
   showUndo(text, snapshot, gemSnapshot);
   scheduleDocCleanup();
 }
@@ -493,7 +647,7 @@ function bars(data, { height = 180, series }) {
 }
 
 // ---------- Wiersze list ----------
-function txRow(t) {
+function txRow(t, { dated = false } = {}) {
   const { icon, color } = look(t);
   const c = cat(t.categoryId);
   if (t.type === 'korekta') {
@@ -503,11 +657,13 @@ function txRow(t) {
   }
   const title = t.merchant || (t.type === 'przelew' ? 'Przelew' : c?.name ?? 'Bez opisu');
   const where = t.type === 'przelew' ? `${accName(t.accountId)} → ${accName(t.toAccountId)}` : [t.merchant || !c ? c?.name ?? NONE_CAT.name : '', t.accountId ? accName(t.accountId) : ''].filter(Boolean).join(' · ');
-  const src = { applepay: 'Apple Pay', csv: 'import', stale: 'stała' }[t.source];
+  const src = { applepay: 'Apple Pay', widzet: 'widżet', csv: 'import', stale: 'stała' }[t.source];
   const docs = (fin.docs ?? []).some((d) => d.txId === t.id) ? ' · 📎' : '';
   const extra = t.accountAmount !== undefined ? `<small>${esc(money(t.accountAmount, accountCurrency(fin, t.accountId)))}</small>` : t.time ? `<small>${esc(t.time)}</small>` : '';
-  return `<button class="ftx" data-edit="${esc(t.id)}"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="ftx-main"><b>${esc(title)}</b><small>${esc([where, src].filter(Boolean).join(' · '))}${docs}</small></span><span class="ftx-amt ${TYPE_CLASS[t.type]}">${TYPE_SIGN[t.type]}${esc(zl(t.amount))}${extra}</span></button>`;
+  return `<button class="ftx" data-edit="${esc(t.id)}"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="ftx-main"><b>${esc(title)}</b><small>${esc([dated ? shortDate(t.date) : '', where, src].filter(Boolean).join(' · '))}${docs}</small></span><span class="ftx-amt ${TYPE_CLASS[t.type]}">${TYPE_SIGN[t.type]}${esc(zl(t.amount))}${extra}</span></button>`;
 }
+
+const txRowDated = (t) => txRow(t, { dated: true });
 
 function planRow({ rec, date }) {
   const { icon, color } = look(rec, { recurring: true });
@@ -529,7 +685,7 @@ function unmappedCards() {
 function cardPrompt() {
   const list = unmappedCards();
   if (!list.length || !activeAccounts().length) return '';
-  return `<section class="card pend"><h2>Karty bez przypisanego konta</h2><p class="small muted">Te płatności z Apple Pay nie trafiły na żadne konto, bo nazwa karty z Portfela nie jest przypisana do konta. Wybierz konto raz – kolejne płatności tą kartą trafią na nie same.</p>${list
+  return `<section class="card pend"><h2>Karty bez przypisanego konta</h2><p class="small muted">Te wydatki (z Apple Pay albo z widżetu) nie trafiły na żadne konto, bo nazwa z pliku nie pasuje do żadnego konta ani karty. Wybierz konto raz – kolejne wydatki z tą nazwą trafią na nie same.</p>${list
     .map(({ card, count }) => `<div class="map-row"><div><b>💳 ${esc(card)}</b><small>${count} ${plural(count, 'płatność', 'płatności', 'płatności')}</small></div><div class="row-inline"><select data-card-select="${esc(card)}" aria-label="Konto dla karty ${esc(card)}">${accountOptions(fin.accounts.find((a) => !a.archived && !isCard(a))?.id ?? '', { none: false })}</select><button class="btn small primary" data-assign-card="${esc(card)}">Przypisz</button></div></div>`)
     .join('')}</section>`;
 }
@@ -568,14 +724,14 @@ function investTotals() {
   const out = { cost: 0, value: 0, income: 0, gain: 0, gainPct: null, positions: 0 };
   for (const a of activeAccounts()) {
     if (a.excludeFromTotal) continue;
-    // Konto powiązane z portfelem GEM: wartość z zakładki GEM, koszt to wpłaty netto.
-    const g = a.gemValuation && a.gemAccount ? MARKET.gemValues?.[a.gemAccount] : null;
-    if (g && Number.isFinite(g.value)) {
-      if (Number.isFinite(g.invested)) {
-        out.cost += g.invested;
-        out.value += g.value;
-        out.positions++;
-      }
+    // Konto powiązane z portfelem GEM: same ETF-y, bez wolnych środków. Koszt to wpłaty pomniejszone o gotówkę, a gdy
+    // po sprzedaży jest jej więcej niż wpłat – różnica to zrealizowany zysk.
+    const g = a.gemValuation && a.gemAccount ? MARKET.gemValues[a.gemAccount] : null;
+    if (g) {
+      out.cost += Math.max(0, g.invested - g.cash);
+      out.income += Math.max(0, g.cash - g.invested);
+      out.value += g.value - g.cash;
+      if (Math.abs(g.units) > 0.004 || Math.abs(g.value - g.invested) > 0.004) out.positions++;
       continue;
     }
     if (!a.lots?.length) continue;
@@ -596,13 +752,16 @@ function heroBalance() {
   const t = today();
   const now = wealthAt(fin, MARKET, t);
   const inv = investTotals();
+  // Wolne środki na kontach inwestycyjnych (np. na IKE): to gotówka, ale czeka na zakupy.
+  const bal = balances(fin);
+  const idle = activeAccounts().reduce((s, a) => (a.excludeFromTotal || !(isInvAccount(a) || a.gemAccount) ? s : s + Math.max(0, accountWorth(fin, a, MARKET, t, bal[a.id])?.cashPLN ?? 0)), 0);
   // Zmiana od końca poprzedniego miesiąca (gdy dziennik sięga tak daleko).
   const prevEnd = monthBounds(shiftMonth(t.slice(0, 7), -1)).to;
   const older = liveTx(fin).some((x) => x.date <= prevEnd) || fin.accounts.some((a) => (a.lots ?? []).some((l) => l.date <= prevEnd));
   const delta = older ? now.worth - wealthAt(fin, MARKET, prevEnd).worth : null;
   const stat = (label, value, cls = '', note = '') => `<span><i>${esc(label)}</i><b class="${cls}">${esc(value)}</b>${note}</span>`;
   return `<button class="card hero-bal" data-view="majatek" aria-label="Majątek netto – otwórz zakładkę Majątek"><span class="hb-main"><span class="hb-top"><span class="muted small">Majątek netto</span><span class="hb-chev" aria-hidden="true">›</span></span><span class="hb-val ${now.worth < -0.004 ? 'neg' : ''}">${esc(zl(now.worth))}</span>${delta === null ? '' : `<span class="small"><b class="${gainClass(delta)}">${esc(signed(delta))}</b> <span class="muted">w tym miesiącu</span></span>`}
-  <span class="hb-stats">${stat('Gotówka i konta', zl(now.cash - now.lent))}${now.lent > 0.004 ? stat('Pożyczone innym', zl(now.lent)) : ''}${stat('Inwestycje', zl(now.investments), '', inv.positions ? `<small class="${gainClass(inv.gain)}">${esc(gainText(inv.gain, inv.gainPct))}</small>` : '')}${stat('Długi', now.debt > 0.004 ? `−${zl(now.debt)}` : zl(0), now.debt > 0.004 ? 'neg' : '')}</span>${now.missing.length ? `<span class="small warn">Bez kursu waluty: ${esc(now.missing.join(', '))}</span>` : ''}</span></button>`;
+  <span class="hb-stats">${stat('Gotówka i konta', zl(now.cash - now.lent), '', idle > 0.5 ? `<small class="muted">w tym ${esc(zl(idle))} na kontach inwestycyjnych</small>` : '')}${now.lent > 0.004 ? stat('Pożyczone innym', zl(now.lent)) : ''}${stat('Inwestycje', zl(now.investments), '', inv.positions ? `<small class="${gainClass(inv.gain)}">${esc(gainText(inv.gain, inv.gainPct))}</small>` : '')}${stat('Długi', now.debt > 0.004 ? `−${zl(now.debt)}` : zl(0), now.debt > 0.004 ? 'neg' : '')}</span>${now.missing.length ? `<span class="small warn">Bez kursu waluty: ${esc(now.missing.join(', '))}</span>` : ''}</span></button>${freshLine()}`;
 }
 
 function alerts() {
@@ -655,6 +814,19 @@ function planRepairBanners() {
     const dates = doubles.map((d) => `${shortDate(d.date, true)} – ${money(d.amount, acc(d.accountId)?.currency)}`).join('; ');
     out.push(`<div class="banner warn">⚠️ <b>${doubles.length} ${plural(doubles.length, 'wpłata do planu pobrała', 'wpłaty do planu pobrały', 'wpłat do planu pobrało')} pieniądze drugi raz.</b> Plan ${esc(plans)}: ${esc(dates)}. W tych dniach był już osobny przelew na to konto, a wpłata zapisała kolejny. Naprawa kupi te jednostki z wolnej gotówki i zwróci ${esc(backText)}. <button class="link" data-plan-fix="1">Napraw</button> · <button class="link" data-plan-fix-ok="1">To nie błąd</button></div>`);
   }
+  for (const d of planExternalDoubles(fin)) {
+    const a = acc(d.accountId);
+    // Konto poza majątkiem i zerowa gotówka: zapis podwójny, ale żadna kwota w aplikacji nie jest przez to błędna.
+    if (!inWorth(a) && d.correctionId && !d.repeats.length) continue;
+    const src = fin.txs.find((t) => t.id === d.sourceId);
+    const sum = (v) => esc(money(v, a.currency));
+    const day = (v) => esc(shortDate(v, true));
+    const effect = inWorth(a) ? ' Wpływy są przez to zawyżone, a wynik inwestycji zaniżony.' : '';
+    const repeat = d.repeats.map((r) => ` Ten sam przychód jest też wpisany drugi raz (${sum(r.amount)} z ${day(r.date)}) i skasowany korektą salda, więc zawyża przychody w raportach. Naprawa usunie obie te operacje.`).join('');
+    const after = d.correctionId ? 'Jednostki i stan konta się nie zmienią' : `Jednostki się nie zmienią, a z konta zejdzie ${sum(d.amount)} wolnej gotówki, za którą je kupiono`;
+    const key = esc(`${d.accountId}|${d.planId}|${d.entryId}`);
+    out.push(`<div class="banner warn">⚠️ <b>${esc(a.name)}: ${sum(d.amount)} jest zapisane dwa razy</b> – jako ${src?.type === 'przelew' ? 'przelew' : 'przychód'} z ${day(src?.date ?? d.date)} i jako wpłata do planu „spoza aplikacji” z ${day(d.date)}.${effect}${repeat} ${after}. <button class="link" data-plan-ext-fix="${key}">Napraw</button> · <button class="link" data-plan-ext-ok="${key}">To nie błąd</button></div>`);
+  }
   for (const { accountId, planId, a: x, b: y } of planDuplicates(fin)) {
     const p = planOf(accountId, planId);
     const cur = acc(accountId)?.currency;
@@ -698,9 +870,9 @@ function categoryRows(list, from, to) {
         const rows = liveTx(fin)
           .filter((t) => t.type === ui.kind && t.date >= from && t.date <= to && (key === '_none' ? !t.categoryId : t.categoryId === key))
           .sort(byNewest);
-        txs = `<div class="cat-tx">${rows.slice(0, 30).map(txRow).join('')}${rows.length > 30 ? `<button class="link small" data-cat-all="${esc(key)}">Pokaż wszystkie (${rows.length})</button>` : ''}</div>`;
+        txs = `<div class="cat-tx">${rows.slice(0, 30).map(txRowDated).join('')}${rows.length > 30 ? `<button class="link small" data-cat-all="${esc(key)}">Pokaż wszystkie (${rows.length})</button>` : ''}</div>`;
       }
-      return `<li><button class="cat-line" data-open-cat="${esc(key)}" aria-expanded="${open}" style="${colorVar(c.color)}"><span class="cat-ico">${esc(c.emoji)}</span><span class="cat-name"><b>${esc(c.name)}</b><span class="cat-bar"><span style="width:${(fill * 100).toFixed(1)}%${over ? ';background:var(--neg)' : ''}"></span></span>${note}</span><span class="cat-amt"><b>${esc(zl(c.amount))}</b><small>${pct(c.share)}</small></span></button>${txs}</li>`;
+      return `<li><button class="cat-line" data-open-cat="${esc(key)}" aria-expanded="${open}" style="${colorVar(c.color)}"><span class="cat-ico">${esc(c.emoji)}</span><span class="cat-name"><b>${esc(c.name)}</b><span class="cat-bar"><span style="width:${(fill * 100).toFixed(1)}%${over ? ';background:var(--neg)' : ''}"></span></span>${note}</span><span class="cat-amt"><b>${esc(zl(c.amount))}</b><small>${esc(pctPart(c.share))}</small></span></button>${txs}</li>`;
     })
     .join('')}</ul>`;
 }
@@ -742,7 +914,8 @@ function reportCards(s) {
       s.byMonth.map((m) => ({ label: monthLabel(m.month), tick: `${MONTHS_SHORT[Number(m.month.slice(5, 7)) - 1]}${m.month.endsWith('-01') ? ` ${m.month.slice(2, 4)}` : ''}`, przychody: m.income, wydatki: m.expense })),
       { series },
     )}</section>`);
-  if (s.topMerchants.length)
+  if (s.biggest.length > 2) out.push(`<section class="card"><h2>Największe wydatki</h2>${s.biggest.map(txRowDated).join('')}</section>`);
+  if (s.topMerchants.length > 1)
     out.push(`<section class="card"><h2>Gdzie wydajesz najwięcej</h2><ul class="cat-list">${s.topMerchants.map((m) => `<li><div class="cat-row"><span>${esc(m.name)} <span class="muted small">× ${m.count}</span></span><b class="num">${esc(zl(m.amount))}</b></div></li>`).join('')}</ul></section>`);
   return out.join('');
 }
@@ -772,6 +945,7 @@ function viewOverview() {
     <div class="net-line">Bilans: <b class="${s.net >= 0 ? 'pos' : 'neg'}">${esc(signed(s.net))}</b>${net}</div>
     ${donut(list, total, exp ? 'wydatki' : 'przychody')}
     <div class="big-btns"><button class="big-btn exp" data-act="add-exp"><i>−</i>Wydatek</button><button class="big-btn inc" data-act="add-inc"><i>+</i>Przychód</button></div>
+    ${widgetOn() ? `<div class="widget-row"><button class="btn small" data-act="import-ap">Wczytaj wydatki z widżetu</button><span class="small muted">${esc(lastImportText())}</span></div>${SHORTCUT_FILE}` : ''}
     ${categoryRows(list, from, to)}
   </section>
   ${reportCards(s)}`;
@@ -1003,23 +1177,35 @@ function loanInfo(a, b) {
   ${Math.abs(drift) >= 1 ? `<div class="small warn">Saldo w dzienniku różni się od harmonogramu o ${esc(money(Math.abs(drift), cur))}. <button class="link small" data-loan-sync="${esc(a.id)}">Ustaw według harmonogramu</button></div>` : ''}`;
 }
 
-// Konto powiązane z portfelem GEM (np. XTB IKE): limit wpłat, wycena z portfela i wpłaty z portfela do zapisania tutaj.
-function gemInfo(a, b) {
+// Konto powiązane z portfelem GEM (np. XTB IKE): co na nim jest (ETF-y i wolne środki), wpłaty, wynik i limit roczny.
+function gemInfo(a) {
   const gemTxs = gemTxsLoad();
+  const calc = gemCalcTxs(fin, gemTxs);
   const year = Number(today().slice(0, 4));
   const limit = gemLimit(a.gemAccount, year);
-  const dep = gemYearDeposits(gemTxs, a.gemAccount, year);
+  const dep = gemYearDeposits(calc, a.gemAccount, year);
   const out = [];
+  const s = a.gemValuation ? gemStates[a.gemAccount] : null;
+  if (s) {
+    const cash = Math.max(0, s.cash);
+    const part = (x) => (s.value > 0 ? Math.round((x / s.value) * 100) : 0);
+    const row = (label, value, cls = '') => `<div><span>${esc(label)}</span><b class="${cls}">${esc(value)}</b></div>`;
+    const units = holdings(calc.filter((t) => t.account === a.gemAccount && t.date <= today()), { fx: MARKET.fx, instruments: MARKET.assets }, today());
+    out.push(`${s.value > 0 ? `<div class="split" role="img" aria-label="ETF-y ${part(s.units)}%, wolne środki ${part(cash)}%">${s.units > 0 ? `<span class="s-inv" style="flex:${s.units}"></span>` : ''}${cash > 0 ? `<span class="s-cash" style="flex:${cash}"></span>` : ''}</div>` : ''}
+    <div class="split-key"><div><span><i class="key s-inv"></i>W ETF-ach</span><b>${esc(zl(s.units))}</b><small>${part(s.units)}% konta</small></div><div><span><i class="key s-cash"></i>Wolne środki</span><b>${esc(zl(cash))}</b><small>${s.checked ? `zgrane z XTB ${esc(shortDate(s.checked.date))}` : 'policzone z wpisów'}</small></div></div>
+    <div class="money-rows">${units.map((h) => `<div><span>${esc(h.ticker)} · ${esc(fmtQty(h.quantity, 4))} szt.</span><b>${h.value === null ? 'brak ceny' : `${esc(zl(h.value))} <small class="${gainClass(h.gain)}">${esc(signed(h.gain))}</small>`}</b></div>`).join('')}${row('Wpłacono', zl(s.paid))}${Math.abs(s.income) >= 0.005 ? row('Dywidendy i odsetki', zl(s.income)) : ''}${row('Wynik', gainText(s.gain, s.gainPct), gainClass(s.gain))}</div>`);
+    for (const m of s.missing.slice(0, 2)) out.push(`<div class="lv-box small">${m.type === 'wyplata' ? 'Wypłata' : `Zakup ${esc(m.ticker ?? '')}`} z ${esc(shortDate(m.date, true))} – o <b>${esc(zl(m.amount))}</b> więcej, niż według wpisów było wtedy na rachunku. Pewnie brakuje wpłaty. <a href="index.html#portfel">Uzupełnij w portfelu GEM</a></div>`);
+  } else if (a.gemValuation) out.push('<div class="ike-line muted">W portfelu GEM nie ma jeszcze wpisów z tego rachunku, więc konto pokazuje sumę przelewów.</div>');
   if (limit) {
     const share = Math.min(1, dep / limit);
     out.push(`<div class="meter" title="Wykorzystany limit wpłat"><span style="width:${(share * 100).toFixed(1)}%;background:${share >= 1 ? 'var(--warn)' : 'var(--accent)'}"></span></div><div class="ike-line">Wpłaty w ${year}: <b>${esc(zl(dep))}</b> z ${esc(zl0(limit))} limitu ${esc(a.gemAccount)} · zostało <b>${esc(zl(Math.max(0, limit - dep)))}</b></div>`);
   }
-  const g = MARKET.gemValues?.[a.gemAccount];
-  if (g) {
-    const gain = Number.isFinite(g.invested) ? g.value - g.invested : null;
-    out.push(`<div class="ike-line">Portfel GEM (${esc(GEM_ACCOUNTS[a.gemAccount] ?? a.gemAccount)}): wartość <b>${esc(zl(g.value))}</b>${Number.isFinite(g.invested) ? ` · wpłacono netto ${esc(zl(g.invested))} · zysk <b class="${gainClass(gain)}">${esc(gainText(gain, g.invested > 0 ? g.value / g.invested - 1 : null))}</b>` : ''} <span class="muted">(wycena z ${esc(shortDate(g.date, true))})</span></div>`);
-  } else if (a.gemValuation) out.push('<div class="ike-line muted">Wycena pojawi się po otwarciu zakładki GEM → Mój portfel GEM (na tym urządzeniu). Do tego czasu konto pokazuje sumę przelewów.</div>');
-  if (a.gemValuation) out.push(`<div class="ike-line muted">Przelewy na to konto (wpłaty netto w dzienniku): ${esc(money(b, a.currency))}</div>`);
+  // Operacje zapisane tylko w Finansach liczą się do stanu konta, ale zakładka GEM ich nie zna.
+  const loose = a.gemValuation ? calc.filter((g) => g.loose && g.amountPLN > 0 && g.account === a.gemAccount) : [];
+  if (loose.length) {
+    const names = { wplata: 'wpłata', wyplata: 'wypłata', dywidenda: 'przychód' };
+    out.push(`<div class="lv-box small">${loose.length === 1 ? 'Jedna operacja jest' : `${loose.length} ${plural(loose.length, 'operacja jest', 'operacje są', 'operacji jest')}`} tylko w Finansach: ${esc(loose.slice(0, 5).map((g) => `${names[g.type]} ${shortDate(g.date)} – ${zl(g.amountPLN)}`).join(', '))}${loose.length > 5 ? '…' : ''}. <button type="button" class="btn small" data-gem-push="${esc(a.gemAccount)}">Dopisz do portfela GEM</button></div>`);
+  }
   const pending = unlinkedGemTxs(fin, gemTxs, a);
   if (pending.length) {
     const list = pending.slice(0, 6).map((g2) => `${g2.type === 'wplata' ? 'wpłata' : 'wypłata'} ${shortDate(g2.date)} – ${zl(g2.amountPLN)}`).join(', ');
@@ -1085,7 +1271,7 @@ function accountItem(a, b) {
     : '';
   const cards = a.cards?.length ? `<div class="small muted">Apple Pay: ${esc(a.cards.join(', '))}</div>` : '';
   const lent = isLent(a);
-  const details = `${lent ? lentInfo(a, b) : ''}${inv && !gemVal ? investmentLines(a, b) : ''}${inv && !gemVal ? plansInfo(a) : ''}${a.gemAccount ? gemInfo(a, b) : ''}${loan ? loanInfo(a, b) : ''}${cardInfo}${cards}`;
+  const details = `${lent ? lentInfo(a, b) : ''}${inv && !gemVal ? investmentLines(a, b) : ''}${inv && !gemVal ? plansInfo(a) : ''}${a.gemAccount ? gemInfo(a) : ''}${loan ? loanInfo(a, b) : ''}${cardInfo}${cards}`;
   const buttons = [
     inv && !gemVal ? `<button class="btn small" data-plan-new="${esc(a.id)}">+ Plan inwestycyjny</button>` : '',
     card && st.debt > 0.004 ? `<button class="btn small primary" data-repay="${esc(a.id)}">Spłać kartę</button>` : '',
@@ -1093,6 +1279,7 @@ function accountItem(a, b) {
     lent && b > 0.004 ? `<button class="btn small primary" data-lend-back="${esc(a.id)}">Zwrot</button>` : '',
     lent ? `<button class="btn small" data-lend-more="${esc(a.id)}">Pożycz więcej</button>` : '',
     a.gemAccount ? `<button class="btn small primary" data-gem-pay="${esc(a.id)}">Wpłać na ${esc(a.gemAccount === 'ZWYKLE' ? 'konto' : a.gemAccount)}</button>` : '',
+    gemVal ? `<a class="btn small" href="index.html#portfel/kupno/${esc(a.gemAccount)}">+ Zakup ETF-u</a><a class="btn small" href="index.html#portfel/gotowka/${esc(a.gemAccount)}">Popraw wolne środki</a>` : '',
     inv && !gemVal ? `<button class="btn small ${a.gemAccount ? '' : 'primary'}" data-lots="${esc(a.id)}">Aktywa</button>` : '',
     `<button class="btn small" data-history="${esc(a.id)}">Historia</button>`,
     `<button class="btn small ghost" data-edit-acc="${esc(a.id)}">Edytuj</button>`,
@@ -1139,7 +1326,7 @@ function viewAccounts() {
   ${active.length ? accountGroups(active, bal) : '<p class="muted">Nie masz jeszcze kont. Dodaj konto w banku, kartę kredytową, konto inwestycyjne albo gotówkę.</p>'}
   ${active.length > 1 ? '<div class="row-btns"><button class="btn" data-act="transfer">⇄ Przelew między kontami</button></div>' : ''}</section>
   ${cardPrompt()}
-  ${hidden.length ? `<details class="card"><summary>Ukryte konta (${hidden.length})</summary><ul class="acc-list">${hidden.map((a) => accountItem(a, bal[a.id])).join('')}</ul></details>` : ''}
+  ${hidden.length ? `<details class="card" data-det="ukryte" ${ui.detOpen.has('ukryte') ? 'open' : ''}><summary>Ukryte konta (${hidden.length})</summary><ul class="acc-list">${hidden.map((a) => accountItem(a, bal[a.id])).join('')}</ul></details>` : ''}
   <p class="small muted">${esc(marketNote())} Karta kredytowa ma saldo ujemne: to Twoje zadłużenie. Wydatek kartą je powiększa, a „Spłać kartę” przelewa pieniądze z wybranego konta (spłata nie jest wydatkiem). Konto inwestycyjne: wartość to wolna gotówka plus aktywa wyceniane po bieżących cenach. Wykres majątku i prognozę znajdziesz w zakładce Majątek.</p>`;
 }
 
@@ -1315,7 +1502,7 @@ const DAY_MODES = {
 // Seria dzienna jest liczona raz na zmianę danych (zapis, nowe ceny, nowy dzień).
 let dayCache = { key: '', days: [] };
 function dailyCached(t) {
-  const key = `${fin.updatedAt}|${t}|${MARKET.asOf}|${Object.keys(MARKET.assets ?? {}).length}|${JSON.stringify(MARKET.gemValues ?? {}).length}`;
+  const key = `${fin.updatedAt}|${t}|${priceStamp}|${gemStamp}`;
   if (dayCache.key !== key) dayCache = { key, days: dailyWealth(fin, MARKET, { today: t }) };
   return dayCache.days;
 }
@@ -1398,7 +1585,7 @@ function dayCard(days, fc, approxUntil) {
   ${dayChart(points, m)}
   ${dayAnalysis(days)}
   ${fcText}
-  <p class="small muted">${explain}${approx} Zysk z inwestycji to wartość pozycji minus ich koszt zakupu (z odsetkami i zyskiem ze sprzedanych pozycji). Wykres i tabela liczą się z Twoich operacji i cen z każdego dnia – przeliczają się przy każdej aktualizacji cen (w dni robocze rano). Dotknij wykresu, aby zobaczyć wartości z danego dnia.</p></section>`;
+  <p class="small muted">${explain}${approx} Zysk z inwestycji to wartość pozycji minus ich koszt zakupu (z odsetkami i zyskiem ze sprzedanych pozycji). Wykres i tabela liczą się z Twoich operacji i cen z każdego dnia – przeliczają się po każdej zmianie kursów. Dotknij wykresu, aby zobaczyć wartości z danego dnia.</p></section>`;
 }
 
 // ---------- Cele finansowe: ile odkładać, gdzie trzymać pieniądze i ile dalej inwestować ----------
@@ -1551,6 +1738,12 @@ function wealthHistoryCard(all) {
   <p class="small muted">Dotknij wykresu, aby zobaczyć wartości z danego miesiąca. Ostatni punkt to dziś. ${esc(marketNote())}</p></section>`;
 }
 
+// Konta wyłączone z majątku – ich operacje nie liczą się do „odłożonych” ani do prognozy.
+function outsideNote() {
+  const list = fin.accounts.filter((a) => a.excludeFromTotal && !a.archived).map((a) => a.name);
+  return list.length ? ` Bez ${list.length === 1 ? 'konta' : 'kont'} poza majątkiem: ${list.join(', ')}.` : '';
+}
+
 function wealthChangeCard(all) {
   const points = ui.worthRange ? all.slice(-ui.worthRange) : all;
   // Wynik inwestycji z tej samej serii co wykres „Majątek dzień po dniu” (zysk z pozycji), korekty sald – w „Pozostałych”.
@@ -1559,7 +1752,7 @@ function wealthChangeCard(all) {
   const ch = wealthChange(points, { gainAt });
   if (!ch) return '';
   const items = [
-    ['Odłożone z dochodów', ch.saved, `przychody ${zl0(ch.income)} − wydatki ${zl0(ch.expense)}`],
+    ['Odłożone z dochodów', ch.saved, `przychody ${zl0(ch.income)} − wydatki ${zl0(ch.expense)}${Math.abs(ch.outside) >= 1 ? ` ${ch.outside > 0 ? '−' : '+'} przelewy ${ch.outside > 0 ? 'na konta' : 'z kont'} poza majątkiem ${zl0(Math.abs(ch.outside))}` : ''}`],
     ['Wpłaty spoza budżetu', ch.external, 'np. składki pracodawcy do PPE i aktywa dopisane do dziennika'],
     ['Wynik inwestycji', ch.invGain, 'zmiana zysku z pozycji: ich wartość minus koszt zakupu, z odsetkami i zyskiem ze sprzedanych'],
     ['Pozostałe', ch.other, 'korekty sald (także na kontach inwestycyjnych) i zmiany kursów walut na kontach'],
@@ -1568,7 +1761,7 @@ function wealthChangeCard(all) {
   return `<section class="card"><h2>Skąd ta zmiana</h2>
   <p class="lead">Majątek ${ch.change >= 0 ? 'urósł' : 'zmalał'} o <b class="${gainClass(ch.change)}">${esc(zl0(Math.abs(ch.change)))}</b> ${esc(sinceText(points[0].month))} do dziś.</p>
   <ul class="bar-rows">${items.map(([label, v, note]) => barRow(esc(label), signed(v), Math.abs(v) / max, v >= 0 ? 's-cash' : 's-debt', esc(note))).join('')}</ul>
-  <p class="small muted">Spłata kapitału kredytu nie zmienia majątku (ubywa gotówki i długu jednocześnie); odsetki są w wydatkach.</p></section>`;
+  <p class="small muted">Spłata kapitału kredytu nie zmienia majątku (ubywa gotówki i długu jednocześnie); odsetki są w wydatkach.${esc(outsideNote())}</p></section>`;
 }
 
 // Pominięte w średnich: niepełny pierwszy miesiąc dziennika i bieżący miesiąc, który jeszcze trwa.
@@ -1595,7 +1788,7 @@ function savingsCard(stats, liquid) {
   <div class="kpis">${kpiTile('Średnio miesięcznie', zl0(stats.avgSaved), `z ${stats.n} ${plural(stats.n, 'pełnego miesiąca', 'pełnych miesięcy', 'pełnych miesięcy')}`, gainClass(stats.avgSaved))}${kpiTile('Stopa oszczędności', stats.rate === null ? '–' : pct(stats.rate), 'tyle przychodów zostaje')}${cushion === null ? '' : kpiTile('Poduszka finansowa', `${NF1.format(cushion)} mies.`, esc(cushionNote))}</div>
   ${stats.n >= 2 ? savedChart(stats) : ''}
   <p class="small muted">Liczone są tylko pełne miesiące: ${esc(monthsRange(stats.months))}. ${esc(skipped)}</p>
-  <p class="small muted">Średnio w miesiącu: przychody ${esc(zl0(stats.avgIncome))}, wydatki ${esc(zl0(stats.avgExpense))}${stats.avgInvested > 1 ? `, na inwestycje trafia ${esc(zl0(stats.avgInvested))}` : ''}${stats.avgExternal > 1 ? `, spoza budżetu (np. PPE) ${esc(zl0(stats.avgExternal))}` : ''}. Poduszka finansowa: pieniądze na kontach, oszczędnościach i w gotówce (${esc(zl0(liquid))}) podzielone przez średnie wydatki.</p></section>`;
+  <p class="small muted">Średnio w miesiącu: przychody ${esc(zl0(stats.avgIncome))}, wydatki ${esc(zl0(stats.avgExpense))}${stats.avgInvested > 1 ? `, na inwestycje trafia ${esc(zl0(stats.avgInvested))}` : ''}${stats.avgExternal > 1 ? `, spoza budżetu (np. PPE) ${esc(zl0(stats.avgExternal))}` : ''}${stats.avgOutside > 1 ? `, na konta poza majątkiem ${esc(zl0(stats.avgOutside))}` : ''}.${esc(outsideNote())} Poduszka finansowa: pieniądze na kontach, oszczędnościach i w gotówce (${esc(zl0(liquid))}) podzielone przez średnie wydatki.</p></section>`;
 }
 
 function structureCard(st) {
@@ -1658,7 +1851,7 @@ function forecastCard(all, stats, fc) {
     if (m > 0) miles.push(['🌴', `Niezależność finansowa (${zl0(25 * yearly)} w dzisiejszych pieniądzach)`, fcDate(fc.dates[m])]);
   }
   // Co daje dodatkowe 100 zł miesięcznie: inwestowane albo trzymane w gotówce.
-  const extra = (invest) => at(wealthForecast(fin, MARKET, { today: today(), months, overrides: { ...o, saved: fc.params.saved + 100, invested: fc.params.invested + (invest ? 100 : 0) } }).base, months) - at(fc.base, months);
+  const extra = (invest) => value(extraSaving(months, { returnPct: fc.params.returnPct, inflationPct: infl, invest }), months);
   const marks = [...new Set([1, 5, 10, 20, 30].filter((y) => y <= years))];
   const rows = marks.map((y) => `<tr><td>za ${esc(yearsLabel(y))}</td><td class="num">${esc(zl0(at(fc.low, y * 12)))}</td><td class="num"><b>${esc(zl0(at(fc.base, y * 12)))}</b></td><td class="num">${esc(zl0(at(fc.high, y * 12)))}</td></tr>`).join('');
   const basis = { historia: `średnia z ostatnich ${d.n} pełnych miesięcy`, krotka: `tylko ${d.n} ${plural(d.n, 'pełny miesiąc', 'pełne miesiące', 'pełnych miesięcy')} historii – prognoza będzie dokładniejsza z czasem`, stale: 'stałe pozycje i plany (za mało historii)', brak: 'Twoje założenia' }[d.basis];
@@ -1671,7 +1864,7 @@ function forecastCard(all, stats, fc) {
   ${goalsNote(fc, o)}
   <div class="tbl-wrap"><table class="fc-table"><thead><tr><th></th><th class="num">Ostrożnie</th><th class="num">Bazowo</th><th class="num">Optymistycznie</th></tr></thead><tbody>${rows}</tbody></table></div>
   ${miles.length ? `<ul class="miles">${miles.map(([ico, label, when]) => `<li><span>${ico}</span><span>${esc(label)}</span><b>${esc(when)}</b></li>`).join('')}</ul>` : ''}
-  <div class="banner info small">Każde dodatkowe <b>100 zł</b> odkładane co miesiąc to po ${esc(afterYears(years))} około <b>${esc(zl0(extra(true)))}</b> więcej, jeśli je inwestujesz, albo ${esc(zl0(extra(false)))}, jeśli zostają w gotówce.${cashShare > 0.4 && years >= 10 ? ` Przy obecnych nawykach ${esc(pct(cashShare))} aktywów będzie wtedy w gotówce, która nie zarabia.` : ''}</div>
+  <div class="banner info small">Każde dodatkowe <b>100 zł</b> odkładane co miesiąc (i podnoszone o inflację) to po ${esc(afterYears(years))} około <b>${esc(zl0(extra(true)))}</b> więcej, jeśli je inwestujesz, albo ${esc(zl0(extra(false)))}, jeśli zostają w gotówce.${cashShare > 0.4 && years >= 10 ? ` Przy obecnych nawykach ${esc(pct(cashShare))} aktywów będzie wtedy w gotówce, która nie zarabia.` : ''}</div>
   <h3 class="sub-h">Założenia <span class="muted">– ${esc(basis)}</span></h3>
   ${forecastInputs(fc, o)}
   <details class="cx-table"><summary>Jak powstaje prognoza</summary><div class="small muted">
@@ -1813,7 +2006,7 @@ function viewInbox() {
   ${list.length
     ? list
         .slice(0, 50)
-        .map((t) => `<div class="inbox-item"><div class="cat-row"><span><b>${esc(t.merchant || 'Bez opisu')}</b><br><span class="small muted">${esc(dayLabel(t.date))}${t.card ? ` · ${esc(t.card)}` : ''}${t.accountId ? ` · ${esc(accName(t.accountId))}` : ''}</span></span><b class="num ${t.type === 'przychod' ? 'pos' : ''}">${TYPE_SIGN[t.type]}${esc(zl(t.amount))}</b></div>
+        .map((t) => `<div class="inbox-item"><div class="cat-row"><span><b>${esc(t.merchant || 'Bez opisu')}</b><br><span class="small muted">${esc(dayLabel(t.date))}${t.card ? ` · ${esc(t.card)}` : ''}${t.accountId ? ` · ${esc(accName(t.accountId))}` : ''}${t.source === 'widzet' && t.note ? `<br>${esc(t.note)}` : ''}</span></span><b class="num ${t.type === 'przychod' ? 'pos' : ''}">${TYPE_SIGN[t.type]}${esc(zl(t.amount))}</b></div>
     <div class="cat-grid">${cats(t.type).map((c) => `<button class="cat-pick" style="--c:${esc(c.color)}" data-assign="${esc(t.id)}" data-cat="${esc(c.id)}">${esc(c.emoji)} ${esc(c.name)}</button>`).join('')}</div>
     ${t.merchant ? `<label class="check small"><input type="checkbox" data-remember="${esc(t.id)}" checked> Zapamiętaj dla „${esc(rulePatternFor(t.merchant))}”</label>` : ''}</div>`)
         .join('')
@@ -1821,7 +2014,7 @@ function viewInbox() {
 }
 
 // ---------- Więcej: kategorie, import, dokumenty, Apple Pay, kopia ----------
-const SET_TABS = [['kategorie', 'Kategorie'], ['import', 'Import'], ['dokumenty', 'Dokumenty'], ['applepay', 'Apple Pay'], ['kopia', 'Kopia']];
+const SET_TABS = [['kategorie', 'Kategorie'], ['widzet', 'Widżet'], ['applepay', 'Apple Pay'], ['import', 'Import'], ['dokumenty', 'Dokumenty'], ['kopia', 'Kopia']];
 
 function settingsCategories() {
   const catRow = (c) =>
@@ -1908,6 +2101,60 @@ function settingsDocs() {
   <p class="small muted">Kopia zapasowa z dokumentami: Więcej → Kopia. Usunięcie danych witryny w ustawieniach Safari usuwa też dokumenty.</p></section>`;
 }
 
+// ---------- Więcej → Widżet: wydatki wpisywane na ekranie początkowym (aplikacja Skróty) ----------
+// Strona nie może mieć widżetu na iPhonie. Kwotę wpisuje się w widżecie Skrótów, skrót dopisuje wiersz do wydatki.txt
+// na iPhonie, a dziennik wczytuje ten plik – bez internetu.
+const SHORTCUT_FILE = '<input type="file" id="ap-file" accept=".txt,text/plain,.csv" hidden>';
+const widgetOn = () => Boolean(fin.widget) || fin.txs.some((t) => t.source === 'widzet');
+function lastImportText() {
+  const ap = fin.applePay;
+  if (!ap?.lastImport) return 'jeszcze nic nie wczytano';
+  const d = new Date(ap.lastImport);
+  return `ostatnio ${shortDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)}, nowych: ${ap.lastAdded}`;
+}
+const importErrors = (ap) => (ap?.errorCount ? `<div class="banner warn small"><b>Wiersze z błędem: ${ap.errorCount}.</b><ul class="plain">${(ap.lastErrors ?? []).map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>` : '');
+
+// Folder Skrótów jest zwykle w iCloud Drive: bez tego ustawienia lista wydatków wychodziłaby z telefonu.
+const FILE_PRIVACY = '<p class="banner info small"><b>Żeby wydatki zostały tylko w telefonie:</b> Ustawienia → Twoje imię i nazwisko → iCloud → Drive → wyłącz <b>Skróty</b>. Inaczej plik wydatki.txt trafi też do Twojego iCloud. Potem znajdziesz go w Plikach → Na moim iPhonie → Skróty.</p>';
+
+function settingsWidget() {
+  const count = liveTx(fin).filter((t) => t.source === 'widzet').length;
+  const used = recentUse(fin, 'accountId');
+  const accounts = activeAccounts()
+    .filter((a) => !isInvAccount(a) && !isLoan(a) && !isLent(a) && !a.gemAccount)
+    .sort((a, b) => (used.get(b.id) ?? 0) - (used.get(a.id) ?? 0));
+  const first = accounts[0]?.name ?? 'Gotówka';
+  return `<section class="card"><h2>Wydatki z ekranu początkowego</h2>
+    <p>Dotykasz widżetu, wpisujesz kwotę i wybierasz kategorię – bez otwierania dziennika. iPhone nie pozwala stronom na własne widżety, więc działa to przez aplikację <b>Skróty</b>, którą masz już w telefonie. Wydatki czekają w pliku <b>wydatki.txt</b>, a dziennik wczytuje je jednym przyciskiem.</p>
+    <div class="row-btns"><button class="btn primary" data-act="import-ap">Wczytaj wydatki z widżetu</button></div>${SHORTCUT_FILE}
+    <p class="small muted">${count ? `Z widżetu masz już ${count} ${plural(count, 'wydatek', 'wydatki', 'wydatków')}; ${esc(lastImportText())}. ` : ''}Plik może rosnąć: wpisy wczytane wcześniej są pomijane, a usunięte w dzienniku nie wracają.</p>
+    ${importErrors(fin.applePay)}</section>
+  <section class="card"><h2>Jak zrobić widżet</h2>
+    <p class="small muted">Robisz to raz. Nazwy czynności mogą się trochę różnić między wersjami iOS, dlatego przy dwóch podaję też angielskie.</p>
+    ${FILE_PRIVACY}
+    <ol class="steps-mini">
+      <li>Skopiuj kategorie. Najczęściej używane są na początku listy.<div class="row-btns"><button class="btn small" data-act="copy-widget-cats">Kopiuj kategorie</button></div></li>
+      <li>W <b>Skrótach</b> dotknij <b>+</b>, a potem <b>Nowy skrót → Zmień nazwę</b>. Nazwij go jak konto, np. „${esc(first)}”. Przyciskiem <b>Dodaj czynność</b> dodaj po kolei czynności z kroków 3–8.</li>
+      <li><b>Prośba o informacje</b>: typ wejścia <b>Liczba</b>, pytanie „Kwota”.</li>
+      <li><b>Tekst</b>: wklej skopiowane kategorie.</li>
+      <li><b>Rozdziel tekst</b> (wyszukaj „tekst”, ang. <i>Split Text</i>): podział na nowe wiersze.</li>
+      <li><b>Wybierz z listy</b>: listą jest wynik kroku 5.</li>
+      <li><b>Tekst</b>: wklej wzór dla swojego konta i zamień trzy słowa na zmienne: DATA → <b>Bieżąca data</b>, KWOTA → wynik kroku 3, KATEGORIA → wynik kroku 6.
+        ${accounts.slice(0, 5).map((a) => `<div class="widget-line"><code>${esc(widgetLine(a.name))}</code><button class="btn small" data-widget-line="${esc(a.id)}">Kopiuj</button></div>`).join('') || `<div class="widget-line"><code>${esc(widgetLine(first))}</code></div>`}</li>
+      <li><b>Dołącz do pliku tekstowego</b> (wyszukaj „dołącz”, ang. <i>Append to Text File</i>): plik <b>wydatki.txt</b>, opcja „Utwórz nowy wiersz” włączona. Na koniec możesz dodać <b>Pokaż powiadomienie</b> z kwotą.</li>
+      <li>Uruchom skrót raz w Skrótach i pozwól mu zapisywać plik. Potem dotknij wyżej <b>Wczytaj wydatki z widżetu</b> i wskaż wydatki.txt z folderu Skróty. Wydatek pojawi się w dzienniku.</li>
+      <li>Kolejne konto: przytrzymaj skrót → <b>Powiel</b>, zmień jego nazwę i nazwę konta na końcu wiersza z kroku 7. Skróty przenieś do jednego folderu, np. „Wydatki” (przytrzymaj skrót → <b>Przenieś</b>).</li>
+      <li>Przytrzymaj puste miejsce na ekranie początkowym, dodaj widżet <b>Skróty</b> i wybierz wielkość. Przytrzymaj widżet → <b>Edycja widżetu</b>: w małym wskaż skrót, w większym folder „Wydatki”.</li>
+    </ol>
+    <details><summary>Gdy coś nie działa</summary><ul class="steps-mini">
+      <li><b>„Nie można wczytać” w widżecie</b> – dodaj na początku skrótu czynność <b>Kontynuuj skrót w aplikacji</b>.</li>
+      <li><b>Otwiera się aplikacja Skróty</b> – iOS robi to, gdy nie może wykonać czynności w samym widżecie. Dokończ wpis tam, zapisze się tak samo.</li>
+      <li><b>Błąd zapisu po wyłączeniu iCloud</b> – w czynności <b>Dołącz do pliku tekstowego</b> dotknij pola pliku i wskaż folder Skróty jeszcze raz.</li>
+      <li><b>Bez kategorii</b> – pomiń kroki 1 i 4–6, a we wzorze zostaw puste miejsce zamiast słowa KATEGORIA. Kategorię wybierzesz po wczytaniu.</li>
+      <li><b>Szybciej niż widżet</b> – ten sam skrót uruchomisz stuknięciem w tył iPhone’a: Ustawienia → Dostępność → Dotyk → Stuknięcie w tył.</li>
+    </ul></details></section>`;
+}
+
 function settingsApplePay() {
   const ap = fin.applePay;
   const mapped = fin.accounts.filter((a) => a.cards?.length);
@@ -1916,7 +2163,7 @@ function settingsApplePay() {
   const diag = ap?.lastImport
     ? `<p>Ostatni import: <b>${esc(shortDate(new Date(ap.lastImport).toISOString().slice(0, 10), true))}</b>${ap.lastLines !== undefined ? ` · wierszy w pliku: ${ap.lastLines}` : ''} · nowe płatności: ${ap.lastAdded}${ap.lastUpdated ? ` · uzupełnione kategorie: ${ap.lastUpdated}` : ''}${ap.lastRemoved ? ` · usunięte („Pomiń”): ${ap.lastRemoved}` : ''}. Razem z Apple Pay: ${fromAp.length}.</p>
        ${noCat ? `<p class="small">Płatności bez kategorii: <b>${noCat}</b> – <button class="link" data-act="inbox">przypisz teraz</button>. To normalne, gdy okno z listą się nie pokazało: płatność i tak jest zapisana.</p>` : ''}
-       ${ap.errorCount ? `<div class="banner warn small"><b>Wiersze z błędem: ${ap.errorCount}.</b><ul class="plain">${(ap.lastErrors ?? []).map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>` : ''}`
+       ${importErrors(ap)}`
     : '<p class="warn"><b>Nie było jeszcze żadnego importu z Apple Pay.</b> Strona nie może sama czytać Portfela – płatności trafiają tu przez automatyzację w aplikacji Skróty (instrukcja poniżej).</p>';
   return `<section class="card"><h2>Stan połączenia z Apple Pay</h2>
     ${diag}
@@ -1924,17 +2171,18 @@ function settingsApplePay() {
   ${cardPrompt()}
   <section class="card" id="applepay"><h2>Apple Pay na iPhonie (Skróty)</h2>
     <p>Po każdej płatności Apple Pay automatyzacja w aplikacji <b>Skróty</b> <b>najpierw od razu zapisuje płatność</b> w pliku na iPhonie (bez internetu), a dopiero potem pokazuje listę kategorii i dopisuje wybór. Jeśli okno z listą się nie pokaże albo iOS przerwie skrót („skrót nie zadziałał poprawnie”), płatność i tak jest w pliku – kategorię wybierzesz po imporcie w oknie „Do przypisania”.</p>
+    ${FILE_PRIVACY}
     <ol class="steps-mini"><li>Skróty → Automatyzacja → <b>+</b> → <b>Portfel</b> (albo „Transakcja”) → wybierz karty → <i>Uruchom natychmiast</i> → Nowy pusty skrót.</li><li><b>Tekst</b>: Bieżąca data (ISO 8601);Kwota;Sprzedawca;<b>;</b>Karta – czwarte pole puste (dwa średniki obok siebie).</li><li><b>Dołącz do pliku tekstowego</b>: wydatki.txt, „Utwórz nowy wiersz” włączone. Na tym etapie płatność jest już zapisana.</li><li><b>Lista</b>: nazwy kategorii dokładnie jak w aplikacji, na końcu „Później” i „Pomiń”.</li><li><b>Wybierz z listy</b> (komunikat: Kategoria: Kwota Sprzedawca).</li><li><b>Tekst</b>: Bieżąca data (ISO 8601);Kwota;Sprzedawca;Wybrany element;Karta.</li><li><b>Dołącz do pliku tekstowego</b>: ten sam plik wydatki.txt, nowy wiersz.</li><li>Raz na jakiś czas: <b>Importuj wydatki.txt</b>. Oba wiersze tej samej płatności łączą się w jedną operację, duplikaty są pomijane.</li></ol>
     <p class="small muted"><b>Tryb cichy</b> (bez okienek i bez komunikatów o błędach): zostaw tylko kroki 1–3. Kategorie przypiszesz po imporcie, a „Zapamiętaj dla tego sprzedawcy” sprawi, że kolejne płatności w tym samym sklepie dostaną kategorię same. Pełna instrukcja: plik FINANSE.md. „Pobierz kategorie.txt” zapisuje aktualne nazwy kategorii do skopiowania.</p>
     <div class="row-btns"><button class="btn" data-act="dl-cats">Pobierz kategorie.txt</button><button class="btn primary" data-act="import-ap">Importuj wydatki.txt</button></div>
-    <input type="file" id="ap-file" accept=".txt,text/plain,.csv" hidden>
+    ${SHORTCUT_FILE}
     <details><summary>Wklej wpisy ręcznie</summary><textarea id="ap-paste" rows="4" placeholder="2026-11-02T14:33:00+01:00;45,20 zł;Biedronka;Zakupy spożywcze;mBank Visa"></textarea><button class="btn" data-act="paste-ap">Dodaj wklejone</button></details></section>`;
 }
 
 function settingsBackup() {
   const size = Math.round(JSON.stringify(fin).length / 1024);
   const docs = fin.docs?.length ?? 0;
-  return `<section class="card"><h2>Kopia zapasowa</h2><p class="small muted">Dane są tylko w tej przeglądarce (${liveTx(fin).length} operacji, ${fin.accounts.length} kont, ${docs} dokumentów, ok. ${size} KB bez dokumentów). Rób kopię co jakiś czas i zapisuj ją w Plikach. Usunięcie danych witryny w ustawieniach Safari usunie też dziennik.</p>
+  return `<section class="card"><h2>Kopia zapasowa</h2><p class="small muted">Dane są tylko w tej przeglądarce (${liveTx(fin).length} operacji, ${fin.accounts.length} kont, ${docs} dokumentów, ok. ${size} KB bez dokumentów). Rób kopię co jakiś czas i zapisuj ją w Plikach. Usunięcie danych witryny w ustawieniach Safari usunie też dziennik. Kopia zawiera także portfel GEM z drugiej zakładki (np. wpisy z IKE).</p>
     ${docs ? '<label class="check small"><input type="checkbox" id="bk-docs" checked> Dołącz dokumenty (plik będzie większy)</label>' : ''}
     <div class="row-btns"><button class="btn primary" data-act="backup">Eksportuj kopię (JSON)</button><button class="btn" data-act="restore">Wczytaj kopię…</button></div><input type="file" id="restore-file" accept="application/json,.json" hidden>
     <details class="danger"><summary>Usuń wszystkie dane dziennika</summary><p class="small">Tej operacji nie można cofnąć po zamknięciu powiadomienia. Najpierw wyeksportuj kopię.</p><button class="btn danger" data-act="wipe">Usuń dziennik…</button></details></section>
@@ -1961,7 +2209,7 @@ document.addEventListener('change', (ev) => {
 
 function viewSettings() {
   const seg = `<div class="seg small set-seg" style="margin-top:12px">${SET_TABS.map(([k, l]) => `<button data-set-tab="${k}" class="${ui.setTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  return `${seg}${{ kategorie: settingsCategories, import: settingsImport, dokumenty: settingsDocs, applepay: settingsApplePay, kopia: settingsBackup }[ui.setTab]()}`;
+  return `${seg}${{ kategorie: settingsCategories, import: settingsImport, dokumenty: settingsDocs, widzet: settingsWidget, applepay: settingsApplePay, kopia: settingsBackup }[ui.setTab]()}`;
 }
 
 function csvMapping() {
@@ -2020,7 +2268,7 @@ function toggleCmpPop(btn, key) {
   const avg = col === 'avg' ? ` · średnio ${zl(total / avgN)} / mies.` : '';
   const shown = list.slice(0, 40);
   cmpPop.innerHTML = `<div class="pop-head"><div><b>${esc(c.emoji)} ${esc(c.name)}</b><small>${esc(label)} · ${list.length} ${plural(list.length, 'wydatek', 'wydatki', 'wydatków')} · ${esc(zl(total))}${esc(avg)}</small></div><button type="button" class="pop-x" aria-label="Zamknij">×</button></div>
-  <div class="pop-list">${shown.length ? shown.map(txRow).join('') : '<p class="muted small">Brak wydatków w tym okresie.</p>'}${list.length > shown.length ? `<p class="muted small">…i ${list.length - shown.length} więcej. Pełną listę zobaczysz w Operacjach.</p>` : ''}</div>`;
+  <div class="pop-list">${shown.length ? shown.map(txRowDated).join('') : '<p class="muted small">Brak wydatków w tym okresie.</p>'}${list.length > shown.length ? `<p class="muted small">…i ${list.length - shown.length} więcej. Pełną listę zobaczysz w Operacjach.</p>` : ''}</div>`;
   cmpPop.hidden = false;
   cmpAnchor = btn;
   btn.setAttribute('aria-expanded', 'true');
@@ -2052,6 +2300,8 @@ window.addEventListener('resize', () => !cmpPop.hidden && hideCmpPop());
 
 function render() {
   hideCmpPop();
+  renderDue = false;
+  refreshGemValues();
   for (const b of $$('#fin-nav button')) b.classList.toggle('on', b.dataset.view === ui.view);
   const root = $('#fin-root');
   root.innerHTML = ui.inbox ? viewInbox() : VIEWS[ui.view]();
@@ -2069,6 +2319,7 @@ function setView(v) {
 // Zapisuje stałe pozycje z automatem, których termin minął (przy otwarciu i po powrocie do aplikacji).
 function runRecurring() {
   const before = fin.recurring.map((r) => r.nextDate).join();
+  const known = new Set(fin.txs.map((t) => t.id));
   const r = processRecurring(fin, today(), { newId, market: MARKET });
   fin = r.fin;
   // Raty kredytów z automatycznym zapisem: kapitał jako przelew na kredyt, odsetki i opłaty jako wydatek.
@@ -2077,6 +2328,9 @@ function runRecurring() {
   // Obligacje skarbowe: odsetki (COI, ROR, DOR) i wykup z terminem do dziś – na konto wskazane przy obligacjach.
   const b = processBonds(fin, today(), { newId, market: MARKET });
   fin = b.fin;
+  // Stały przelew na konto powiązane z portfelem GEM (np. IKE) to też wpłata w portfelu.
+  const deposits = r.posted ? gemLoose().filter((g) => g.type !== 'dywidenda' && !known.has(g.finTxId)) : [];
+  if (deposits.length) pushGemTxs(deposits);
   if (r.posted || l.posted || b.posted || fin.recurring.map((x) => x.nextDate).join() !== before) save();
   const parts = [];
   if (r.posted) parts.push(`${r.posted} ${plural(r.posted, 'stałą pozycję', 'stałe pozycje', 'stałych pozycji')}`);
@@ -2324,6 +2578,20 @@ $('#fin-root').addEventListener('click', async (ev) => {
       for (const x of planDoubleCharges(fin)) fin = markPlanEntryOk(fin, x.accountId, x.planId, x.entryId, 'double');
     });
   }
+  if (d.widgetLine) return copyForShortcut(widgetLine(accName(d.widgetLine)), 'Skopiowano wzór. W Skrótach zamień DATA, KWOTA i KATEGORIA na zmienne.');
+  if (d.planExtFix) {
+    const found = planExternalDoubles(fin).find((x) => `${x.accountId}|${x.planId}|${x.entryId}` === d.planExtFix);
+    if (!found) return render();
+    return undoable('Naprawiono: wpłata liczy się teraz raz.', () => {
+      fin = fixPlanExternalDouble(fin, found, { market: MARKET, newId });
+    });
+  }
+  if (d.planExtOk) {
+    const [accId, planId, entryId] = d.planExtOk.split('|');
+    return undoable('Oznaczono wpłatę jako poprawną.', () => {
+      fin = markPlanEntryOk(fin, accId, planId, entryId, 'double');
+    });
+  }
   if (d.planCash) {
     const [accId, planId, entryId] = d.planCash.split('|');
     return undoable('Wpłata kupiona z wolnej gotówki – jej przelew usunięty.', () => {
@@ -2360,6 +2628,10 @@ $('#fin-root').addEventListener('click', async (ev) => {
     return openTx(null, { type: 'przelew', toAccountId: a.id, accountId: defaultAccount('przelew'), merchant: `Wpłata na ${a.gemAccount === 'ZWYKLE' ? 'konto inwestycyjne' : a.gemAccount}` });
   }
   if (d.gemLink) return linkGemTxs(d.gemLink);
+  if (d.gemPush) {
+    const list = gemLoose(d.gemPush);
+    return undoable(`Dopisano do portfela GEM: ${list.length} ${plural(list.length, 'operacja', 'operacje', 'operacji')}.`, () => pushGemTxs(list), { gem: true });
+  }
   if (d.editRec?.startsWith('loan:')) return openLoan(d.editRec.slice(5));
   if (d.history) {
     Object.assign(ui, { account: d.history, category: '', type: '', q: '', txMode: 'lista' });
@@ -2393,6 +2665,8 @@ $('#fin-root').addEventListener('click', async (ev) => {
       return openTx(null, { accountId: ui.account || undefined });
     case 'add-day':
       return openTx(null, { date: ui.calDay || today() });
+    case 'refresh':
+      return refreshLive?.({ manual: true });
     case 'transfer':
       return openTx(null, { type: 'przelew' });
     case 'add-acc':
@@ -2426,6 +2700,8 @@ $('#fin-root').addEventListener('click', async (ev) => {
     }
     case 'dl-cats':
       return download('kategorie.txt', shortcutCategoriesText(fin), 'text/plain');
+    case 'copy-widget-cats':
+      return copyForShortcut(widgetCategoriesText(fin), 'Skopiowano kategorie. Wklej je w Skrótach w czynności Tekst.');
     case 'import-ap':
       return $('#ap-file').click();
     case 'paste-ap':
@@ -2490,7 +2766,7 @@ $('#fin-root').addEventListener('click', async (ev) => {
       return showUndo('Zaimportowano dane z Money Managera.', snapshot);
     }
     case 'backup': {
-      const data = JSON.parse(JSON.stringify(fin));
+      const data = backupData(fin, gemTxsLoad());
       if ($('#bk-docs')?.checked && fin.docs?.length) {
         data.docsData = {};
         for (const doc of fin.docs) {
@@ -2507,7 +2783,7 @@ $('#fin-root').addEventListener('click', async (ev) => {
     case 'restore':
       return $('#restore-file').click();
     case 'wipe': {
-      const res = await confirmAction({ title: 'Usunąć cały dziennik?', body: '<p>Znikną wszystkie konta, operacje, kategorie, stałe pozycje i dokumenty z tego urządzenia.</p>', ack: 'Rozumiem, że usuwam wszystkie dane dziennika', ok: 'Usuń wszystko' });
+      const res = await confirmAction({ title: 'Usunąć cały dziennik?', body: '<p>Znikną wszystkie konta, operacje, kategorie, stałe pozycje i dokumenty z tego urządzenia. Portfel GEM z drugiej zakładki zostanie.</p>', ack: 'Rozumiem, że usuwam wszystkie dane dziennika', ok: 'Usuń wszystko' });
       if (!res) return;
       undoable('Dziennik wyczyszczony.', () => {
         fin = emptyFinance();
@@ -2600,17 +2876,16 @@ $('#fin-root').addEventListener('change', async (ev) => {
   } else if (el.id === 'restore-file' && el.files[0]) {
     const file = el.files[0];
     el.value = '';
-    let data;
+    let copy;
     try {
-      data = JSON.parse(await file.text());
-      if (data?.version !== 1 || !Array.isArray(data.txs)) throw new Error('to nie jest kopia dziennika');
+      copy = readBackup(JSON.parse(await file.text()));
     } catch (err) {
       return toast(`Nie udało się wczytać kopii: ${err.message}`, 6000);
     }
-    const res = await confirmAction({ title: 'Wczytać kopię zapasową?', body: `<p>Kopia z pliku <b>${esc(file.name)}</b> (${data.txs.filter((t) => !t.deleted).length} operacji) zastąpi wszystkie obecne dane dziennika na tym urządzeniu.</p>`, ack: 'Rozumiem, że obecne dane zostaną zastąpione', ok: 'Wczytaj kopię', danger: false });
+    const gemCount = copy.gemTxs.filter((t) => !t.deleted).length;
+    const res = await confirmAction({ title: 'Wczytać kopię zapasową?', body: `<p>Kopia z pliku <b>${esc(file.name)}</b> (${liveTx(copy.fin).length} operacji) zastąpi wszystkie obecne dane dziennika na tym urządzeniu.</p><p class="small muted">${gemCount ? `Wpisy portfela GEM z kopii (${gemCount}) dołączą do obecnych, bez powtórzeń.` : 'W tej kopii nie ma portfela GEM – jego wpisy na tym urządzeniu zostają bez zmian.'}</p>`, ack: 'Rozumiem, że obecne dane zostaną zastąpione', ok: 'Wczytaj kopię', danger: false });
     if (!res) return;
-    const { docsData, ...rest } = data;
-    for (const [id, f] of Object.entries(docsData ?? {})) {
+    for (const [id, f] of Object.entries(copy.docsData)) {
       try {
         const bytes = Uint8Array.from(atob(f.data), (c) => c.charCodeAt(0));
         await docStore('readwrite', (s) => s.put({ name: f.name, type: f.type, data: bytes.buffer }, id));
@@ -2618,9 +2893,14 @@ $('#fin-root').addEventListener('change', async (ev) => {
         // pojedynczy dokument nie do odtworzenia – reszta kopii i tak się wczyta
       }
     }
-    undoable(`Wczytano kopię: ${rest.txs.filter((t) => !t.deleted).length} operacji.`, () => {
-      fin = { ...emptyFinance(), ...rest };
-    });
+    undoable(
+      `Wczytano kopię: ${liveTx(copy.fin).length} operacji.`,
+      () => {
+        fin = copy.fin;
+        if (copy.gemTxs.length) gemTxsSave(mergeTransactions(gemTxsLoad(), copy.gemTxs));
+      },
+      { gem: true },
+    );
     return setView('przeglad');
   } else return;
   render();
@@ -2677,9 +2957,25 @@ $('#fin-root').addEventListener(
   { passive: true },
 );
 
+// Tekst do wklejenia w Skrótach. Kto kopiuje, ten ustawia widżet – od tej chwili przycisk importu jest też w Przeglądzie.
+async function copyForShortcut(text, done) {
+  if (!fin.widget) {
+    fin.widget = true;
+    save();
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(done, 5000);
+  } catch {
+    confirmAction({ title: 'Skopiuj tekst', body: `<textarea rows="8" readonly>${esc(text)}</textarea><p class="small muted">Przeglądarka nie pozwoliła skopiować tekstu. Przytrzymaj go i wybierz „Zaznacz wszystko”, a potem „Kopiuj”.</p>`, ok: 'Gotowe', danger: false });
+  }
+}
+
 function importShortcutText(text, source) {
   const { txs, errors, lines } = parseShortcutLog(text, fin);
+  for (const t of txs) if (t.source === 'widzet' && !t.accountId && !t.card) t.accountId = defaultAccount('wydatek') || null; // wiersz bez konta
   const r = mergeImported(fin, txs.map(localizeTx), { newId });
+  const fresh = r.added ? r.fin.txs.slice(-r.added) : [];
   fin = r.fin;
   // Diagnostyka ostatniego importu (Więcej → Apple Pay): ile wierszy, co dodano, co uzupełniono, jakie błędy.
   fin.applePay = { lastImport: Date.now(), lastAdded: r.added, lastUpdated: r.updated, lastRemoved: r.removed, lastLines: lines, errorCount: errors.length, lastErrors: errors.slice(0, 5) };
@@ -2688,10 +2984,10 @@ function importShortcutText(text, source) {
   const parts = [`dodano ${r.added}`];
   if (r.updated) parts.push(`uzupełniono kategorię w ${r.updated}`);
   if (r.removed) parts.push(`usunięto ${r.removed} oznaczonych „Pomiń”`);
-  if (r.skipped) parts.push(`pominięto ${r.skipped} już zapisanych`);
-  if (errors.length) parts.push(`${errors.length} wierszy z błędem (szczegóły: Więcej → Apple Pay)`);
-  toast(`Z ${source}: ${parts.join(', ')}.${unmapped.length ? ' Przypisz karty do kont (Przegląd).' : ''}`, 7000);
-  if (r.added && txs.some((t) => !t.categoryId && !t.apSkip)) ui.inbox = true;
+  if (r.skipped) parts.push(`pominięto ${r.skipped} wczytanych wcześniej`);
+  if (errors.length) parts.push(`${errors.length} ${plural(errors.length, 'wiersz', 'wiersze', 'wierszy')} z błędem (szczegóły: Więcej → Widżet)`);
+  toast(`Z ${source}: ${parts.join(', ')}.${unmapped.length ? ' Wybierz konta dla nowych nazw (Przegląd).' : ''}`, 7000);
+  if (fresh.some((t) => !t.categoryId)) ui.inbox = true;
   else if (unmapped.length) ui.view = 'przeglad';
   render();
 }
@@ -2851,8 +3147,18 @@ $('#fd-doc-file').addEventListener('change', (ev) => {
   renderTxDocs();
 });
 
+let txSaving = false; // drugie „Zapisz”, gdy dołączone dokumenty jeszcze się zapisują, nie doda operacji drugi raz
 txForm.addEventListener('submit', async (ev) => {
   ev.preventDefault();
+  if (txSaving) return;
+  txSaving = true;
+  try {
+    await saveTxForm();
+  } finally {
+    txSaving = false;
+  }
+});
+async function saveTxForm() {
   const f = txForm;
   const prev = fin.txs.find((x) => x.id === f.dataset.id);
   const korekta = f.dataset.korekta === '1';
@@ -2945,7 +3251,7 @@ txForm.addEventListener('submit', async (ev) => {
   if (freq && !prev) runRecurring();
   render();
   if (!prev && !rec) offerPlanBuy(t);
-});
+}
 $('#fd-delete').addEventListener('click', () => deleteTxFlow(txForm.dataset.id));
 
 // Pieniądze, które wpłynęły na konto z planem inwestycyjnym (np. składka do PPE zapisana jako przychód albo przelew
@@ -2966,10 +3272,14 @@ async function offerPlanBuy(t) {
 const ACC = $('#acc-dialog');
 const accForm = $('form', ACC);
 
+const gemCashOf = (a) => (a?.gemValuation && gemStates[a.gemAccount] ? round2(Math.max(0, gemStates[a.gemAccount].cash)) : null);
 function openAccount(id) {
   const f = accForm;
   const a = id ? acc(id) : null;
-  const b = a ? balances(fin)[a.id] : 0;
+  // Rachunek wyceniany przez portfel GEM (np. IKE): kwota w oknie to wolne środki, a nie suma przelewów.
+  const gem = gemCashOf(a);
+  const b = a ? gem ?? balances(fin)[a.id] : 0;
+  f.dataset.gemCash = gem === null ? '' : String(gem);
   f.dataset.id = a?.id ?? '';
   $('#ad-title').textContent = a ? 'Edytuj konto' : 'Nowe konto';
   f.elements.name.value = a?.name ?? '';
@@ -3018,11 +3328,6 @@ function lendTx(fromId, toId, amountTo, date, merchant) {
 // ---------- Formularz kredytu (rodzaj konta „Kredyt / pożyczka”) ----------
 const lnRadio = () => accForm.querySelector('input[name="lnRateType"]:checked')?.value ?? 'stale';
 const round4 = (x) => Math.round(x * 1e4) / 1e4;
-const isoAddDays = (iso, n) => {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
 // Początek bieżącego okresu odsetkowego: termin ostatniej raty przed dziś (albo uruchomienie kredytu).
 const loanPeriodStart = (L, date = today()) => loanSchedule(L).filter((r) => r.kind === 'rata' && r.date <= date).at(-1)?.date ?? L.start;
 
@@ -3167,6 +3472,8 @@ function syncAccForm() {
   $('#ad-balance-hint').textContent =
     lent && !f.dataset.id
       ? 'Kwota pożyczki. Jeśli pieniądze wychodzą teraz z Twojego konta, wybierz je niżej – zapisze się przelew (majątek się nie zmienia, pieniądze zmieniają tylko miejsce). Zwroty zapiszesz przyciskiem „Zwrot” przy tym koncie.'
+      : type === 'inwestycje' && f.dataset.gemCash
+      ? 'Kwota „Wolne środki” z XTB. Zmiana zapisze się w portfelu GEM jako wpis „Wolne środki” z dzisiejszą datą.'
       : type === 'inwestycje'
       ? 'Same pieniądze, bez ETF-ów. Aktywa dodasz przyciskiem „Aktywa” na liście kont – ich wartość liczy się osobno, po bieżących cenach.'
       : f.dataset.id
@@ -3199,6 +3506,7 @@ accForm.addEventListener('submit', (ev) => {
   const lentFrom = lentType && !prev ? f.elements.lentFrom.value : '';
   if (lentType && !prev && !lentFrom) errors.push('Wybierz, skąd były pieniądze na pożyczkę.');
   if (lentType && !prev && !(target > 0)) errors.push('Podaj kwotę pożyczki.');
+  if (f.dataset.gemCash && type === 'inwestycje' && f.elements.gemAccount.value && f.elements.gemValuation.checked && target < 0) errors.push('Wolne środki nie mogą być ujemne.');
   if (errors.length) {
     $('#ad-errors').textContent = errors.join(' ');
     return;
@@ -3217,6 +3525,7 @@ accForm.addEventListener('submit', (ev) => {
   a.gemLinkedAt = gemAccount ? (prev?.gemAccount === gemAccount ? prev.gemLinkedAt ?? today() : today()) : undefined;
   a.gemAccount = gemAccount;
   a.gemValuation = gemAccount ? f.elements.gemValuation.checked || undefined : undefined;
+  const gemCash = a.gemValuation && prev?.gemAccount === gemAccount ? gemCashOf(prev) : null;
   a.loan = loanType ? loan : undefined;
   a.dueDate = lentType ? f.elements.lentDue.value || undefined : undefined;
   fin.accounts = prev ? fin.accounts.map((x) => (x.id === id ? a : x)) : [...fin.accounts, a];
@@ -3225,7 +3534,9 @@ accForm.addEventListener('submit', (ev) => {
     setBalance(fin, id, 0);
     fin.txs.push(lendTx(lentFrom, id, target, f.elements.lentDate.value || today(), `Pożyczka – ${lentWho(name)}`));
   } else if (!prev || (loanType && !isLoan(prev))) setBalance(fin, id, target);
-  else if (!loanType && Math.abs(balances(fin)[id] - target) >= 0.005) adjustBalance(fin, id, target, { date: today(), newId, market: MARKET });
+  else if (gemCash !== null) {
+    if (Math.abs(gemCash - target) >= 0.005) gemTxsSave([...gemTxsLoad(), { id: newId(), type: 'gotowka', date: today(), account: gemAccount, amountPLN: round2(target), createdAt: Date.now(), updatedAt: Date.now() }]);
+  } else if (!loanType && Math.abs(balances(fin)[id] - target) >= 0.005) adjustBalance(fin, id, target, { date: today(), newId, market: MARKET });
   if (loanType) runRecurring();
   save();
   closeDialog(ACC);
@@ -3254,7 +3565,7 @@ const latestMark = (l) => (l.marks?.length ? l.marks.at(-1)[1] : l.price);
 const lotPicker = instPicker({
   extra: () => gemAssets().map(([symbol, a]) => ({ symbol, name: a.name, currency: a.currency })),
   onPick: async (it) => {
-    libraryQuotes = libraryQuotes ?? (await instLoadQuotes());
+    await needQuotes();
     const gem = MARKET.assets?.[it.symbol] && !MARKET.assets[it.symbol].library;
     if (!gem) addLibraryAsset(it.symbol, it.name, it.currency);
     const priced = gem || MARKET.assets?.[it.symbol] || it.market === 'PL' || it.market === 'US' || it.proxy;
@@ -3299,7 +3610,7 @@ function openLots(accountId) {
     fundCategory: a.fundCategory ?? '',
   };
   $('#ld-title').textContent = `Aktywa: ${a.name}`;
-  $('#ld-info').textContent = `${marketNote()} Akcje i ETF-y z GPW wyceniam po kursie zamknięcia z giełdy, fundusze ING TFI (np. w PPE) – po wycenie jednostki z ING TFI, popularne ETF-y UCITS – od ceny zakupu według zmiany indeksu, który śledzą (wycena przybliżona, oznaczona „≈”), złoto – po cenie NBP za gram, kryptowaluty – po kursie z CoinGecko, a obligacje skarbowe – według wzorów z listów emisyjnych (inflacja GUS, stopa referencyjna NBP).`;
+  $('#ld-info').textContent = `${marketNote()} Akcje i ETF-y z GPW wyceniam po kursie z giełdy, fundusze ING TFI (np. w PPE) – po wycenie jednostki z ING TFI, popularne ETF-y UCITS – od ceny zakupu według zmiany indeksu, który śledzą (wycena przybliżona, oznaczona „≈”), złoto – po cenie NBP za gram, kryptowaluty – po kursie z CoinGecko, a obligacje skarbowe – według wzorów z listów emisyjnych (inflacja GUS, stopa referencyjna NBP).`;
   if (!$('#ld-picker').firstChild) $('#ld-picker').append(lotPicker);
   $('#ld-picker').hidden = true;
   $('#ld-fund').hidden = true;
@@ -3311,27 +3622,16 @@ function openLots(accountId) {
   renderLots();
   openDialog(LOTS);
   const mine = () => lotsState?.accountId === accountId;
-  const refresh = () => mine() && lotsState.lots.some((l) => isMarketLot(l) && !MARKET.assets?.[l.asset] && addLibraryAsset(l.asset, l.name, l.currency)) && renderLots();
-  instLoadQuotes().then((data) => {
-    libraryQuotes = libraryQuotes ?? data;
-    refresh();
-  });
-  if (lotsState.lots.some(isFundLot) || /ppe|ppk|ing tfi/i.test(a.name)) {
-    instLoadFunds().then((data) => {
-      fundsData = fundsData ?? data;
-      refresh();
-    });
-  }
-  if (lotsState.lots.some(isGoldLot))
-    assetLoadGold().then((data) => {
-      goldData = goldData ?? data;
-      refresh();
-    });
-  if (lotsState.lots.some(isCryptoLot))
-    assetLoadCrypto().then((data) => {
-      cryptoData = cryptoData ?? data;
-      refresh();
-    });
+  const refresh = () => {
+    if (!mine()) return;
+    let added = false;
+    for (const l of lotsState.lots) if (isMarketLot(l) && !MARKET.assets[l.asset]) added = addLibraryAsset(l.asset, l.name, l.currency) || added;
+    if (added) renderLots();
+  };
+  needQuotes().then(refresh);
+  if (lotsState.lots.some(isFundLot) || /ppe|ppk|ing tfi/i.test(a.name)) needFunds().then(refresh);
+  if (lotsState.lots.some(isGoldLot)) needGold().then(refresh);
+  if (lotsState.lots.some(isCryptoLot)) needCrypto().then(refresh);
   // Parametry bieżącej oferty obligacji – do podpowiedzi przy dodawaniu.
   ensureBondData().then((added) => added && mine() && renderLots());
 }
@@ -3347,7 +3647,7 @@ function lotSource(l) {
     return q ? `Kurs z CoinGecko: ${fmtCoinPrice(q[1])} zł (${shortDate(q[0], true)}).` : 'Kurs pojawi się po najbliższej aktualizacji aplikacji.';
   }
   const a = MARKET.assets?.[l.asset];
-  if (a && !a.library) return 'ETF strategii GEM – cena z codziennej aktualizacji';
+  if (a && !a.library) return a.quotes?.length ? `Fundusz strategii GEM – kurs z GPW (${shortDate(a.quotes.at(-1)[0], true)}).` : `Fundusz strategii GEM – cena zakupu przesunięta o zmianę indeksu (ETF ${a.proxy ?? '–'}).`;
   if (a) return instSourceLabel(a, libraryQuotes);
   if (isFundLot(l)) return 'Wycena jednostki z ING TFI pojawi się po najbliższej aktualizacji aplikacji.';
   if (l.asset?.endsWith('.US')) return 'Brak notowań – wycena według ceny zakupu. Dopisz symbol do obserwowanych (Rynki → Instrumenty), aby pobierać kurs.';
@@ -3541,7 +3841,7 @@ $('#ld-add-fund').addEventListener('click', async () => {
   $('#ld-picker').hidden = true;
   $('#ld-crypto').hidden = true;
   if (box.hidden) return;
-  fundsData = fundsData ?? (await instLoadFunds());
+  await needFunds();
   fillFundPanel();
 });
 $('#ldf-ok').addEventListener('click', () => {
@@ -3731,7 +4031,7 @@ $('#ld-add-bond').addEventListener('click', async () => {
 });
 $('#ld-add-gold').addEventListener('click', async () => {
   closeLotPanels();
-  goldData = goldData ?? (await assetLoadGold());
+  await needGold();
   addLibraryAsset(GOLD_ASSET, 'Złoto', 'PLN');
   lotsState.lots.push({ id: newId(), asset: GOLD_ASSET, name: 'Złoto', currency: 'PLN', qty: 0, price: 0, date: today(), gold: { product: 'moneta-1oz' }, pieces: 0, pprice: 0 });
   renderLots();
@@ -3764,7 +4064,7 @@ $('#ld-add-crypto').addEventListener('click', async () => {
   closeLotPanels();
   box.hidden = !show;
   if (!show) return;
-  cryptoData = cryptoData ?? (await assetLoadCrypto());
+  await needCrypto();
   renderCryptoList();
   $('#ldc-q').focus();
 });
@@ -3898,7 +4198,7 @@ const planPicker = instPicker({
   placeholder: 'Szukaj ETF-u lub akcji z XTB',
   extra: () => gemAssets().map(([symbol, a]) => ({ symbol, name: a.name, currency: a.currency })),
   onPick: async (it) => {
-    libraryQuotes = libraryQuotes ?? (await instLoadQuotes());
+    await needQuotes();
     if (!MARKET.assets?.[it.symbol]) addLibraryAsset(it.symbol, it.name, it.currency);
     addPlanItem({ asset: it.symbol, name: it.name, currency: it.currency });
     planPicker.reset();
@@ -3909,21 +4209,20 @@ const planPicker = instPicker({
 // Ceny do planu: biblioteka XTB i fundusze ING TFI dla instrumentów, których jeszcze nie ma w wycenie.
 async function ensurePlanAssets(items) {
   const coin = (i) => String(i.asset).startsWith(CRYPTO_PREFIX);
-  if (items.some(coin)) cryptoData = cryptoData ?? (await assetLoadCrypto());
-  if (items.some((i) => String(i.asset).startsWith(FUND_PREFIX))) fundsData = fundsData ?? (await instLoadFunds());
-  if (items.some((i) => !String(i.asset).startsWith(FUND_PREFIX) && !coin(i))) libraryQuotes = libraryQuotes ?? (await instLoadQuotes());
+  if (items.some(coin)) await needCrypto();
+  if (items.some((i) => String(i.asset).startsWith(FUND_PREFIX))) await needFunds();
+  if (items.some((i) => !String(i.asset).startsWith(FUND_PREFIX) && !coin(i))) await needQuotes();
   for (const i of items) if (!MARKET.assets?.[i.asset]) addLibraryAsset(i.asset, i.name, i.currency);
 }
 
 // Wolna gotówka na koncie (w walucie konta).
 const freeCash = (a) => balances(fin)[a.id] ?? 0;
 function planFromOptions(a, selected) {
-  const others = fin.accounts.filter((x) => x.id !== a.id && !x.archived && !isLoan(x) && !isCard(x));
+  const others = fin.accounts.filter((x) => x.id !== a.id && !x.archived && !isLoan(x) && !isCard(x) && (!isLent(x) || x.id === selected));
   const opt = (v, l) => `<option value="${esc(v)}" ${v === selected ? 'selected' : ''}>${esc(l)}</option>`;
   return `${opt(a.id, `Z wolnej gotówki na tym koncie (${money(freeCash(a), a.currency)})`)}${others.map((x) => opt(x.id, `Nowy przelew z konta: ${x.name}`)).join('')}${opt(PLAN_EXTERNAL, 'Spoza aplikacji (np. składka pracodawcy do PPE)')}`;
 }
-// Domyślnie zakup z wolnej gotówki, gdy na koncie jakaś jest (pieniądze przelane wcześniej) – inaczej przelew z konta.
-const defaultPlanFrom = (a) => (/ppe|ppk/i.test(a.name) ? PLAN_EXTERNAL : freeCash(a) >= 1 ? a.id : defaultAccount('przelew') || a.id);
+const defaultPlanFrom = (a) => planDefaultSource(a, freeCash(a), defaultAccount('przelew'));
 
 function addPlanItem(item) {
   const d = planState?.draft;
@@ -4062,14 +4361,16 @@ function updatePlanPay() {
     if (amtEl) amtEl.textContent = money(part.amount, cur);
     if (qtyEl) qtyEl.textContent = price > 0 && amtAsset !== null ? fmtQty(Math.round((amtAsset / price) * 1e4) / 1e4) || '0' : '–';
   }
-  // Podpowiedź o źródle pieniędzy: przelew z banku przy wolnej gotówce na koncie zapisze przelew drugi raz.
+  // Podpowiedź o źródle pieniędzy: wpłata z innego źródła przy wolnej gotówce na koncie policzyłaby je drugi raz.
   const hint = $('#pp-hint', PLAN);
   if (!hint) return;
   const cash = freeCash(a);
   const from = acc(s.fromId);
+  const warning = planSourceWarning(a, { fromId: s.fromId, amount: s.amount, cash });
   let text = '';
-  if (s.fromId === a.id && s.amount > cash + 0.005) text = `Wolnej gotówki na koncie jest ${money(cash, cur)} – mniej niż kwota wpłaty. Jeśli pieniądze dopiero przelewasz, zapisz najpierw przelew na to konto albo wybierz konto, z którego idzie przelew.`;
-  else if (from && s.fromId !== a.id && cash >= 1) text = `Na koncie jest ${money(cash, cur)} wolnej gotówki. Jeśli przelew z konta ${from.name} jest już zapisany, wybierz „Z wolnej gotówki” – inaczej pieniądze zejdą z konta ${from.name} drugi raz.`;
+  if (warning === 'brak') text = `Wolnej gotówki na koncie jest ${money(cash, cur)} – mniej niż kwota wpłaty. Jeśli pieniądze dopiero przelewasz, zapisz najpierw przelew na to konto albo wybierz konto, z którego idzie przelew.`;
+  else if (warning && !from) text = `Na koncie jest już ${money(cash, cur)} wolnej gotówki. Jeśli to składka zapisana wcześniej jako przychód, wybierz „Z wolnej gotówki” – inaczej policzy się dwa razy.`;
+  else if (warning) text = `Na koncie jest ${money(cash, cur)} wolnej gotówki. Jeśli przelew z konta ${from.name} jest już zapisany, wybierz „Z wolnej gotówki” – inaczej pieniądze zejdą z konta ${from.name} drugi raz.`;
   hint.textContent = text;
   hint.className = `small ${text ? 'warn' : ''}`;
   hint.hidden = !text;
@@ -4148,7 +4449,7 @@ PLAN.addEventListener('click', async (ev) => {
     const box = $('#pl-crypto');
     box.hidden = !box.hidden;
     if (box.hidden) return;
-    cryptoData = cryptoData ?? (await assetLoadCrypto());
+    await needCrypto();
     $('#plc-coin').innerHTML = cryptoData?.coins?.length ? cryptoData.coins.map((c) => `<option value="${esc(c.id)}">${c.rank ? `#${c.rank} ` : ''}${esc(c.name)} (${esc(c.symbol)})</option>`).join('') : '<option value="">Brak danych – pojawią się po aktualizacji aplikacji</option>';
   } else if (b.dataset.plcOk) {
     const c = cryptoInfo(cryptoData, $('#plc-coin').value);
@@ -4167,7 +4468,7 @@ PLAN.addEventListener('click', async (ev) => {
     const box = $('#pl-fund');
     box.hidden = !box.hidden;
     if (!box.hidden) {
-      fundsData = fundsData ?? (await instLoadFunds());
+      await needFunds();
       fillPlanFunds();
     }
   } else if (b.dataset.plfOk) {
@@ -4648,10 +4949,12 @@ document.addEventListener('visibilitychange', () => {
   render();
 });
 
+restoreView();
 runRecurring();
 render();
 refreshLibraryAssets();
 runPlans().catch(() => {});
 handleHash();
 scheduleDocCleanup(20000);
+refreshLive = liveStart(onLive);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

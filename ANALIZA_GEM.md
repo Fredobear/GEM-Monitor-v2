@@ -1,6 +1,6 @@
 # Analiza strategii GEM (Global Equity Momentum) dla inwestora z Polski w XTB
 
-Dokument techniczny narzędzia GEM Monitor. Stan wiedzy: listopad 2026.
+Dokument techniczny narzędzia GEM Monitor. Stan wiedzy: grudzień 2026.
 Liczby z rozdziału 4 pochodzą z backtestu, który narzędzie odtwarza poleceniem `npm run research` (pełne tabele: [research/wyniki.md](research/wyniki.md)).
 
 > **Zastrzeżenie.** To opracowanie opisuje opublikowaną, mechaniczną strategię i sposób jej realizacji. Nie jest poradą inwestycyjną. Autor nie jest licencjonowanym doradcą. Wyniki historyczne nie gwarantują przyszłych.
@@ -10,15 +10,16 @@ Liczby z rozdziału 4 pochodzą z backtestu, który narzędzie odtwarza poleceni
 ## 0. Najważniejsze wnioski
 
 1. **GEM to strategia w pełni mechaniczna.** Raz w miesiącu porównuje 12-miesięczne stopy zwrotu i wybiera jedną z trzech pozycji: akcje USA, akcje poza USA albo obligacje. Nie ma w niej miejsca na prognozy ani interpretację wiadomości.
-2. **Główną wartością jest ochrona przed długimi bessami, a nie wyższy zysk.** W backteście 1991–2026 GEM dał 11,7% rocznie wobec 11,1% dla akcji USA. Maksymalne obsunięcie wyniosło jednak −24%, a nie −50%. W latach 2000–2002 GEM zarobił +3,9%, gdy akcje USA straciły 45%. W kryzysie 2007–2009 stracił 7,7%, gdy akcje USA straciły 50%.
-3. **Po publikacji książki (2014) wyniki wyraźnie osłabły.** W latach 2014–2026 GEM zarabiał 7,1% rocznie, akcje USA 13,4%, a portfel 60/40 8,6%. Zgadza się to z niezależnymi testami (rozdz. 4.6). Strategia nie chroni przed nagłymi krachami: w czasie krachu COVID straciła 20%. Nie chroni też, gdy obligacje tracą razem z akcjami: w 2022 r. straciła 18%.
-4. **Polskie koszty mają duże znaczenie.** Przewalutowanie w XTB kosztuje 0,5% przy każdej wymianie walut. Podatek Belki (19%) płacisz przy każdej zmianie pozycji na koncie zwykłym. Razem obniżają wynik GEM z 11,7% do ok. 8,3% rocznie, czyli poniżej strategii „kup i trzymaj” po podatku (10,4%). Na IKE/IKZE podatek znika i wynik wynosi ok. 10,1%. **Najrozsądniej realizować GEM na IKE/IKZE.**
-5. **ETF-y dostępne w XTB** (sprawdzone w ofercie xtb.com/pl 2 listopada 2026 r.):
-   - akcje USA: **CSPX.UK**;
-   - akcje poza USA: **EXUS.DE**;
+2. **Główną wartością jest ochrona przed długimi bessami, a nie wyższy zysk.** W backteście 1991–2026 GEM dał 11,7% rocznie wobec 11,0% dla akcji USA. Maksymalne obsunięcie wyniosło jednak −24%, a nie −50%. W latach 2000–2002 GEM zarobił +3,9%, gdy akcje USA straciły 45%. W kryzysie 2007–2009 stracił 7,7%, gdy akcje USA straciły 50%.
+3. **Po publikacji książki (2014) wyniki wyraźnie osłabły.** W latach 2014–2026 GEM zarabiał 7,0% rocznie, akcje USA 13,2%, a portfel 60/40 8,6%. Zgadza się to z niezależnymi testami (rozdz. 4.6). Strategia nie chroni przed nagłymi krachami: w czasie krachu COVID straciła 20%. Nie chroni też, gdy obligacje tracą razem z akcjami: w 2022 r. straciła 18%.
+4. **Polskie koszty mają duże znaczenie.** Przewalutowanie w XTB kosztuje 0,5% przy każdej wymianie walut. Podatek Belki (19%) płacisz przy każdej zmianie pozycji na koncie zwykłym. Razem obniżają wynik GEM z 11,7% do ok. 8,2% rocznie, czyli poniżej strategii „kup i trzymaj” po podatku (10,4%). Na IKE/IKZE podatek znika: wynik to 10,0% rocznie, gdy wszystkie fundusze są w obcej walucie, i 10,3%, gdy akcje USA kupujesz w złotówkach na GPW. **Najrozsądniej realizować GEM na IKE/IKZE.**
+5. **ETF-y dostępne w XTB** (sprawdzone 26 grudnia 2026 r., uzasadnienie w rozdz. 5):
+   - akcje USA na IKE, IKZE i OKI: **LYPS.PL** (S&P 500 w złotówkach, bez przewalutowania);
+   - akcje USA na koncie zwykłym: **CSPX.UK** (USD) albo **SXR8.DE** (EUR);
+   - akcje poza USA: **VXUS.NL** (cały świat bez USA, razem z rynkami wschodzącymi);
    - obligacje USA: **IUAA.UK**;
-   - bony skarbowe USA: **IB01.UK**;
-   - rynki wschodzące (wariant rozszerzony): **EIMI.UK**.
+   - bony skarbowe USA: **ZPR1.DE**;
+   - wariant rozszerzony: **EXUS.DE** (rynki rozwinięte bez USA) i **EIMI.UK** (rynki wschodzące).
 6. **Wiadomości polityczne i geopolityczne są w narzędziu kontekstem, a nie przełącznikiem sygnału.** Pokazują, dlaczego rynki zachowują się tak, a nie inaczej, i jakie ryzyka obserwować. Gdyby mogły zmieniać sygnał, powstałaby nowa, nieprzetestowana strategia, a przewaga GEM wynika właśnie z dyscypliny (rozdz. 7).
 
 ---
@@ -64,18 +65,19 @@ Każdy punkt poniżej odpowiada konkretnemu fragmentowi kodu i jest objęty test
 
 | Element | Jak to robi narzędzie | Dlaczego |
 |---|---|---|
-| Dane do sygnału | Dzienne ceny skorygowane o dywidendy (stopa zwrotu całkowitego) ETF-ów notowanych w USA, które śledzą te same indeksy: SPY (S&P 500), ACWX (MSCI ACWI ex USA), AGG (US Aggregate), BIL (bony 1–3M), a informacyjnie EFA i IEMG | Długa historia, dywidendy w cenie, wszystko w USD jak w oryginale. Ich odpowiedniki UCITS w XTB śledzą te same indeksy, więc ranking rynków jest taki sam. |
+| Dane do sygnału | Dzienne ceny skorygowane o dywidendy (stopa zwrotu całkowitego) ETF-ów notowanych w USA, które śledzą te same indeksy: SPY (S&P 500), ACWX (MSCI ACWI ex USA), AGG (US Aggregate), BIL (bony 1–3M), a informacyjnie EFA i IEMG | Długa historia, dywidendy w cenie, wszystko w USD jak w oryginale. Ich odpowiedniki UCITS w XTB śledzą te same albo prawie te same indeksy (rozdz. 5.1). |
 | Dostawcy danych | Tiingo (główny, dane dzienne) + Alpha Vantage (zapasowy i kontrolny, dane miesięczne) | Oficjalne API. Dwa niezależne źródła pozwalają wykryć błąd jednego z nich. |
 | Koniec miesiąca | Ostatnie notowanie w miesiącu kalendarzowym. Musi być nie dalej niż 4 dni od ostatniego dnia roboczego miesiąca (tolerancja na święta). | Gdy brakuje ostatnich sesji, sygnał nie jest liczony na niepełnych danych. |
 | Stopa zwrotu 12M | `cena(koniec M) / cena(koniec M−12) − 1` | Definicja z książki. |
 | Reguła decyzyjna | Dokładnie jak w rozdziale 1. Filtr wymaga nadwyżki > 0, więc remis oznacza obligacje. Przy remisie dwóch rynków akcji zostajesz przy obecnej pozycji. | Brak niejednoznaczności i niepotrzebnych transakcji. |
-| Moment decyzji | Po zamknięciu ostatniej sesji miesiąca. Uruchomienie w dni robocze o 06:15 UTC, przed otwarciem giełd w Europie. | Sygnał jest gotowy rano w pierwszy dzień sesyjny miesiąca, a zlecenie składasz tego samego dnia. |
+| Moment decyzji | Po zamknięciu ostatniej sesji miesiąca. Pełna aktualizacja jest raz dziennie, w dni robocze od 06:15 UTC, przed otwarciem giełd w Europie. Gdy GitHub spóźni to uruchomienie, robi ją pierwsze następne (są co pół godziny). | Sygnał jest gotowy rano w pierwszy dzień sesyjny miesiąca, a zlecenie składasz tego samego dnia. |
+| Kursy w ciągu dnia | Między pełnymi aktualizacjami odświeżane są tylko kursy do wyceny portfela. | Sygnał powstaje wyłącznie z cen zamknięcia – kursy z trwającej sesji na niego nie wpływają. |
 | Podgląd w trakcie miesiąca | 12 miesięcy krocząco do najnowszego notowania. Gdy wynik różni się od sygnału, wysyłane jest ostrzeżenie. | Nie jest to sygnał handlowy. Pozwala przygotować się na możliwą zmianę. |
 | Stabilność | Najmniejszy margines dzielący sygnał od zmiany. Poniżej 1 pp sygnał jest oznaczany jako „na granicy”. | Przy małym marginesie nawet drobny błąd danych mógłby odwrócić decyzję. |
 | Kontrola jakości | Brakujące lub nieaktualne dane, ruchy większe niż 25% w ciągu dnia, luki w notowaniach i rozbieżność między źródłami (> 0,75 pp lub inna decyzja) wywołują ostrzeżenie albo blokadę sygnału oraz powiadomienie o błędzie. | Lepiej nie wysłać sygnału, niż wysłać błędny. |
 | Powiadomienia | Sygnał miesięczny przychodzi dokładnie raz. Zmiana podglądu wywołuje jedno ostrzeżenie, a w poniedziałek przychodzi podsumowanie. Błąd zgłaszany jest najwyżej raz dziennie. Stan zapisywany jest dopiero po udanej wysyłce. | Brak duplikatów i brak zgubionych sygnałów. |
 
-**Testy:** 46 testów automatycznych (`npm test`) sprawdza:
+**Testy:** ponad 200 testów automatycznych (`npm test`) sprawdza między innymi:
 - wszystkie gałęzie reguły i remisy;
 - bufor i obsługę wariantów;
 - granice miesięcy, lata przestępne i weekendy;
@@ -93,7 +95,7 @@ Każdy punkt poniżej odpowiada konkretnemu fragmentowi kodu i jest objęty test
 ### 4.1 Metoda
 
 - **Dane:** Ken French Data Library: miesięczne stopy zwrotu całkowitego w USD dla rynku akcji USA, rynków rozwiniętych bez USA i rynków wschodzących, a także 1-miesięczne bony skarbowe. FRED: rentowności obligacji 5- i 10-letnich, z których liczone są stopy zwrotu obligacji.
-- **Okres:** 08.1991–09.2026, czyli 35 lat. Obejmuje bańkę internetową, kryzys 2008, krach COVID i bessę 2022.
+- **Okres:** 08.1991–10.2026, czyli 35 lat. Obejmuje bańkę internetową, kryzys 2008, krach COVID i bessę 2022.
 - **Przybliżenia:**
   - „Akcje poza USA” to ważona kapitalizacją mieszanka rynków rozwiniętych i wschodzących, czyli przybliżenie MSCI ACWI ex USA.
   - „Obligacje” to po połowie syntetyczne obligacje skarbowe 5- i 10-letnie. Ich duracja (ok. 6) jest zbliżona do indeksu Aggregate. W 2022 r. dały −12% wobec −13% dla indeksu. W 2008 r. były lepsze od indeksu, który zawiera obligacje korporacyjne.
@@ -103,24 +105,24 @@ Każdy punkt poniżej odpowiada konkretnemu fragmentowi kodu i jest objęty test
 
 | Strategia | Średnio rocznie | Zmienność | Sharpe | Maks. obsunięcie | Najgorsze 12 mies. | Zmiany pozycji na rok |
 |---|---:|---:|---:|---:|---:|---:|
-| **GEM klasyczny** | **11,7%** | 13,0% | 0,73 | **−24,4%** | −18,5% | 1,4 |
-| GEM + wybór obligacje/bony | 11,7% | 12,9% | 0,73 | −24,6% | −15,9% | 1,5 |
-| GEM rozszerzony (USA / rozwinięte / wschodzące) | 13,6% | 14,9% | 0,77 | −25,6% | −19,1% | 2,0 |
-| Tylko filtr trendu (USA albo obligacje) | 11,1% | 12,3% | 0,71 | −24,3% | −18,5% | 0,7 |
-| Akcje USA – kup i trzymaj | 11,1% | 15,1% | 0,61 | −50,3% | −42,6% | – |
-| Akcje poza USA – kup i trzymaj | 7,1% | 16,0% | 0,36 | −57,0% | −51,2% | – |
-| 60/40 akcje USA / obligacje | 8,7% | 9,1% | 0,69 | −29,2% | −25,6% | – |
+| **GEM klasyczny** | **11,7%** | 13,0% | 0,73 | **−24,3%** | −18,5% | 1,5 |
+| GEM + wybór obligacje/bony | 11,7% | 12,9% | 0,73 | −24,6% | −15,9% | 1,6 |
+| GEM rozszerzony (USA / rozwinięte / wschodzące) | 13,4% | 14,9% | 0,75 | −25,5% | −19,1% | 2,0 |
+| Tylko filtr trendu (USA albo obligacje) | 11,0% | 12,3% | 0,71 | −24,3% | −18,5% | 0,7 |
+| Akcje USA – kup i trzymaj | 11,0% | 15,1% | 0,61 | −50,3% | −42,6% | – |
+| Akcje poza USA – kup i trzymaj | 7,0% | 16,0% | 0,35 | −57,0% | −51,2% | – |
+| 60/40 akcje USA / obligacje | 8,7% | 9,1% | 0,68 | −29,2% | −25,6% | – |
 
-GEM spędził 52% czasu w akcjach USA, 27% w akcjach poza USA i 21% w obligacjach. Przez 35 lat zmienił pozycję 50 razy.
+GEM spędził 52% czasu w akcjach USA, 27% w akcjach poza USA i 21% w obligacjach. Przez 35 lat zmienił pozycję 52 razy.
 
 ### 4.3 Przed i po publikacji strategii
 
 | Strategia | 1991–2013 | 2014–2026 |
 |---|---:|---:|
-| GEM klasyczny | 14,4% | 7,1% |
-| GEM + wybór obligacje/bony | 14,2% | 7,6% |
-| GEM z buforem 2 pp | 13,9% | 7,8% |
-| Akcje USA – kup i trzymaj | 9,8% | 13,4% |
+| GEM klasyczny | 14,4% | 7,0% |
+| GEM + wybór obligacje/bony | 14,2% | 7,5% |
+| GEM z buforem 2 pp | 13,9% | 7,6% |
+| Akcje USA – kup i trzymaj | 9,8% | 13,2% |
 | 60/40 | 8,7% | 8,6% |
 
 Przewaga GEM pochodzi prawie w całości z okresu przed publikacją. Po 2014 r. rynek USA rósł niemal bez przerwy, a strategia płaciła za fałszywe sygnały (przykłady w rozdz. 6).
@@ -132,23 +134,23 @@ Przewaga GEM pochodzi prawie w całości z okresu przed publikacją. Po 2014 r. 
 | Bańka internetowa 09.2000–09.2002 | +3,9% | +1,5% | −45,0% | −21,3% |
 | Kryzys finansowy 11.2007–02.2009 | −7,7% | −7,7% | −50,3% | −29,2% |
 | Krach COVID 02–03.2020 | −20,2% | −20,2% | −20,2% | −10,0% |
-| Bessa 2022 | −18,1% | **−13,2%** | −19,9% | −16,8% |
+| Bessa 2022 | −18,1% | **−13,1%** | −19,9% | −16,8% |
 | Odbicie 03–12.2009 | +4,2% | +4,2% | +55,7% | +29,5% |
 
 Wnioski:
 - GEM świetnie chroni przed **powolnymi, długimi** bessami.
 - Nie chroni przed **nagłym** krachem: miesięczny rytm decyzji jest za wolny.
 - Gubi część **odbicia** po bessie.
-- W 2022 r. obligacje nie były bezpieczną przystanią. Wariant „lepsze z obligacji i bonów” ograniczył stratę z −18,1% do −13,2%.
+- W 2022 r. obligacje nie były bezpieczną przystanią. Wariant „lepsze z obligacji i bonów” ograniczył stratę z −18,1% do −13,1%.
 
 ### 4.5 Wrażliwość na długość okna (GEM klasyczny)
 
 | Okno | Cały okres | Maks. obsunięcie | Przed 2014 | Po 2014 | Zmiany na rok |
 |---|---:|---:|---:|---:|---:|
-| 3 mies. | 12,9% | −21,5% | 15,7% | 8,0% | 4,0 |
-| 6 mies. | 10,7% | −27,6% | 14,1% | 5,0% | 2,6 |
-| 9 mies. | 11,3% | −23,9% | 13,6% | 7,5% | 1,9 |
-| 12 mies. | 11,7% | −24,4% | 14,4% | 7,1% | 1,4 |
+| 3 mies. | 12,8% | −21,5% | 15,7% | 7,8% | 4,1 |
+| 6 mies. | 10,8% | −27,6% | 14,1% | 5,2% | 2,6 |
+| 9 mies. | 11,2% | −23,9% | 13,6% | 7,2% | 1,9 |
+| 12 mies. | 11,7% | −24,3% | 14,4% | 7,0% | 1,5 |
 
 Wyniki nie układają się monotonicznie, co oznacza, że ich różnice to w dużej mierze szum. Nie wybieraj okna na podstawie backtestu. 12 miesięcy ma najlepsze uzasadnienie w badaniach i najmniej transakcji, a każda transakcja w Polsce kosztuje.
 
@@ -174,78 +176,99 @@ Strategia ma sens dla kogoś, kto boi się spadku o połowę bardziej niż słab
 
 ### 5.1 Instrumenty
 
-Wszystkie instrumenty sprawdzono w ofercie na xtb.com/pl 2 listopada 2026 r., a 7 listopada 2026 r. porównano je ze wszystkimi alternatywami z tabeli specyfikacji instrumentów XTB (OMI, obowiązuje od 5.10.2026).
+Instrumenty sprawdziłem 26 grudnia 2026 r. w ofercie na xtb.com/pl, w tabeli specyfikacji instrumentów XTB (OMI) i na stronach emitentów.
 
-| Rola w GEM | Indeks | Ticker XTB | ETF | ISIN | Rynek, waluta | TER |
+| Rola w GEM | Indeks funduszu | Ticker XTB | ETF | ISIN | Rynek, waluta | TER |
 |---|---|---|---|---|---|---:|
-| Akcje USA | S&P 500 | **CSPX.UK** | iShares Core S&P 500 UCITS ETF (Acc) | IE00B5BMR087 | LSE, USD | 0,07% |
-| Akcje poza USA | MSCI World ex USA | **EXUS.DE** | Xtrackers MSCI World ex USA UCITS ETF 1C | IE0006WW1TQ4 | Xetra, EUR | 0,15% |
+| Akcje USA – IKE, IKZE, OKI | S&P 500 | **LYPS.PL** | Amundi Core S&P 500 Swap UCITS ETF (Dist) | LU0496786574 | GPW, PLN | 0,05% |
+| Akcje USA – konto zwykłe | S&P 500 | **CSPX.UK**, **SXR8.DE** | iShares Core S&P 500 UCITS ETF (Acc) | IE00B5BMR087 | LSE, USD; Xetra, EUR | 0,07% |
+| Akcje poza USA | FTSE All-World ex US | **VXUS.NL** | Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc) | IE0009A5ADV9 | Amsterdam, EUR | 0,12% |
 | Obligacje (bezpieczna przystań) | Bloomberg US Aggregate | **IUAA.UK** | iShares US Aggregate Bond UCITS ETF (Acc) | IE00BYXYYM63 | LSE, USD | 0,25% |
-| Bony skarbowe (wariant obligacje/bony) | US Treasury 0–1Y | **IB01.UK** | iShares $ Treasury Bond 0-1yr UCITS ETF (Acc) | IE00BGSF1X88 | LSE, USD | 0,07% |
+| Bony skarbowe (wariant obligacje/bony) | Bloomberg 1–3 Month T-Bill | **ZPR1.DE** | SPDR Bloomberg 1-3 Month T-Bill UCITS ETF (Acc) | IE00BJXRT698 | Xetra, USD | 0,05% |
+| Rynki rozwinięte (wariant rozszerzony) | MSCI World ex USA | **EXUS.DE** | Xtrackers MSCI World ex USA UCITS ETF 1C | IE0006WW1TQ4 | Xetra, EUR | 0,15% |
 | Rynki wschodzące (wariant rozszerzony) | MSCI EM IMI | **EIMI.UK** | iShares Core MSCI EM IMI UCITS ETF (Acc) | IE00BKM4GZ66 | LSE, USD | 0,18% |
 
-Alternatywy dostępne w XTB:
-- Obligacje 7–10-letnie: CBU0.UK (IE00B3VWN518).
-- Akcje poza USA w innych walutach: XMWX.UK (GBP), IXUA.DE i WEXE.DE (EUR).
+Na GPW fundusz LYPS.PL ma nazwę ETFSP500, a w XTB „Lyxor S&P 500” (Lyxor należy dziś do Amundi). Przed pierwszym zakupem sprawdź ISIN i dokument KID.
 
-TER pochodzi od emitentów. Przed pierwszym zakupem sprawdź dokument KID.
-
-#### Dlaczego akurat te fundusze
+#### Jak wybierałem
 
 Sygnał liczę na amerykańskich ETF-ach (SPY, ACWX, AGG, BIL), bo mają długą, codzienną historię z dywidendami. Kupić ich w XTB nie można, więc dla każdej roli wybrałem fundusz UCITS według kryteriów, w tej kolejności:
 
-1. **Ten sam indeks co sygnał.** Wtedy kupujesz dokładnie to, co strategia zmierzyła, a różnica wyników to tylko koszty.
-2. **UCITS z dokumentem KID.** ETF-y z USA są dla klientów detalicznych z UE niedostępne (brak KID).
-3. **Fundusz irlandzki.** Umowa USA–Irlandia obniża podatek u źródła od dywidend z USA do 15% (fundusze z innych krajów płacą zwykle 30%). Inwestor spoza USA nie podlega też amerykańskiemu podatkowi spadkowemu.
-4. **Akumulujący.** Dywidendy zostają w funduszu, tak jak w stopie zwrotu całkowitego, na której liczony jest sygnał. Na koncie zwykłym nie ma corocznego podatku od wypłat, a na IKE/IKZE nie trzeba reinwestować gotówki.
-5. **Niski koszt i duża płynność.** Spośród zgodnych funduszy w XTB wybrałem najtańsze z największymi obrotami, czyli z najwęższym spreadem.
-6. **Replikacja fizyczna.** Fundusz trzyma prawdziwe akcje i obligacje, bez ryzyka kontrahenta swapu.
-7. **Notowanie w walucie funduszu (USD)**, gdy to możliwe. Na subkoncie USD nie ma wtedy żadnego przewalutowania. Na IKE/IKZE (tylko PLN) każda linia niezłotowa kosztuje tak samo 0,5%, więc liczy się płynność. Doradca waluty w zakładce Sygnał podpowiada najtańszy wariant dla Twojego rachunku.
+1. **Ten sam rynek co w sygnale.** Kupujesz dokładnie to, co strategia zmierzyła, a różnica wyników to tylko koszty.
+2. **UCITS z dokumentem KID.** ETF-y z USA są dla klientów detalicznych z UE niedostępne.
+3. **Jak najmniej przewalutowań.** IKE, IKZE i OKI są w XTB prowadzone tylko w złotówkach, więc fundusz w innej walucie kosztuje 0,5% przy zakupie i 0,5% przy sprzedaży. GEM zmienia pozycję ok. 1,5 raza w roku, dlatego to największy koszt strategii, dużo większy niż różnice w opłatach funduszy.
+4. **Podatek od dywidend wewnątrz funduszu.** Od dywidend z USA fundusz irlandzki płaci 15%, a z większości innych krajów 30%. Wyjątkiem są fundusze S&P 500 ze swapem: nie trzymają amerykańskich akcji, tylko dostają od banku wynik indeksu z całą dywidendą.
+5. **Dywidendy.** Na koncie zwykłym fundusz powinien je zatrzymywać (Acc), bo od wypłaty płacisz 19%. Na IKE i IKZE podatku nie ma, więc fundusz wypłacający dywidendę też się nadaje, tylko trzeba ją samemu dokupić.
+6. **Niski koszt, wielkość i płynność.**
 
-Ocena każdej roli na tle wszystkich alternatyw w XTB:
+#### Ocena każdej roli
 
 | Rola | Wybór | Zgodność z sygnałem | Alternatywy w XTB i dlaczego nie |
 |---|---|---|---|
-| Akcje USA | CSPX.UK | ✅ ten sam indeks (S&P 500), najniższy TER w grupie, największy ETF UCITS na S&P 500 | SXR8.DE – ten sam fundusz w EUR (dobry na koncie z EUR). VUAA.DE (Vanguard, TER 0,07%) – równorzędny. SPXS.UK i I500 – replikacja syntetyczna (swap), historycznie ok. 0,2–0,3 pp rocznie lepsze dzięki braku podatku od dywidend z USA, ale z ryzykiem kontrahenta (ograniczonym przepisami UCITS). IUSA, SPY5 – dystrybuujące. ETFBSPXPL.PL – w PLN z zabezpieczeniem walutowym, bez przewalutowania na IKE, ale to inny wynik niż sygnał i wyższe koszty. |
-| Akcje poza USA | EXUS.DE | ⚠️ kompromis: sygnał liczony na MSCI ACWI ex USA, a fundusz obejmuje tylko rynki rozwinięte (World ex USA, ok. 72% indeksu) | W XTB nie ma żadnego ETF-u UCITS na ACWI ex USA (sprawdzone w pełnej tabeli). IXUA.DE (iShares) – ten sam indeks co EXUS, mniejsze obroty. EXU1.DE – dystrybuujący. XMWX.UK – EXUS w GBP. Wierne odtworzenie: ok. 72% EXUS.DE + 28% EIMI.UK (rozdz. 5.2). |
-| Obligacje | IUAA.UK | ✅ ten sam indeks co AGG (Bloomberg US Aggregate), który był bezpieczną przystanią w oryginale Antonacciego | Jedyny akumulujący fundusz na ten indeks w USD. IUAG.UK – dystrybuujący. CBU0.UK (obligacje skarbowe 7–10 lat, TER 0,07%) – tańszy, ale to inny indeks: dłuższy czas trwania, więcej zyskuje przy spadku stóp i więcej traci przy wzroście (2022). AGGU.UK – obligacje globalne, inna ekspozycja. |
-| Bony skarbowe | IB01.UK | ✅ bardzo bliski BIL: obligacje skarbowe USA do 1 roku (ok. 0,5 roku czasu trwania) zamiast bonów 1–3-miesięcznych; różnica w stopie zwrotu to ułamki punktu | U03A.UK (0–3 miesiące) – jeszcze bliżej BIL, ale znacznie mniejsze obroty. PR1T/PR1H (Amundi), T1EU/TRD1 (Invesco), BBLL.DE (JPM) – równorzędne, notowane w EUR. |
-| Rynki wschodzące (wariant rozszerzony) | EIMI.UK | ✅ ten sam indeks co IEMG (MSCI EM IMI), największy ETF UCITS na rynki wschodzące | IS3N.DE i EMIM.UK – ten sam fundusz w EUR i GBP. VFEA.DE (Vanguard FTSE EM) – inny dostawca indeksu (bez Korei Południowej w rynkach wschodzących). |
+| Akcje USA – IKE, IKZE, OKI | LYPS.PL | ✅ ten sam indeks (S&P 500), w złotówkach | CSPX.UK i SXR8.DE – ten sam indeks, ale ok. 1% na przewalutowaniu przy każdym wejściu i wyjściu. Lepsze tylko wtedy, gdy ceny kupna i sprzedaży LYPS.PL różnią się o więcej niż 1%. ETFBSPXPL.PL – w złotówkach, ale zabezpieczony przed zmianą kursu dolara, więc daje inny wynik niż indeks. |
+| Akcje USA – konto zwykłe | CSPX.UK albo SXR8.DE | ✅ ten sam indeks, dywidendy zostają w funduszu | To jeden fundusz w dwóch walutach; aplikacja podpowiada, którą wybrać. LYPS.PL wypłaca dywidendę (podatek 19%). VUAA.DE (Vanguard) i SPXS.UK (Invesco, swap) – równorzędne. |
+| Akcje poza USA | VXUS.NL | ✅ cały świat bez USA, rynki rozwinięte i wschodzące, jak MSCI ACWI ex USA (inny dostawca indeksu, bardzo podobny skład) | AWEX.DE (Xtrackers, ten sam indeks) – dobry, jeśli wolisz Xetrę; mniejszy i odrobinę droższy (0,15%). EXUS.DE i XMWX.UK – tylko rynki rozwinięte, ok. 72% indeksu (rozdz. 5.2). |
+| Obligacje | IUAA.UK | ✅ ten sam indeks co AGG, czyli bezpieczna przystań z oryginału Antonacciego | Jedyny fundusz Acc na ten indeks w USD. IUAG.UK – wypłaca dywidendę. CBU0.UK (obligacje skarbowe 7–10 lat) – tańszy, ale inny indeks: więcej zyskuje przy spadku stóp i więcej traci przy wzroście. AGGU.UK – obligacje z całego świata. |
+| Bony skarbowe | ZPR1.DE | ✅ ten sam indeks co BIL (bony 1–3-miesięczne) | IB01.UK – obligacje skarbowe do 1 roku, bardzo bliskie; jeśli je masz, nie musisz zamieniać. |
+| Rynki wschodzące (wariant rozszerzony) | EIMI.UK | ✅ ten sam indeks co IEMG | IS3N.DE i EMIM.UK – ten sam fundusz w EUR i GBP. ETFEUNM.PL – iShares MSCI EM na GPW w złotówkach, bez małych spółek; na IKE omija przewalutowanie. |
 
-Wniosek: cztery z pięciu ról mają w XTB fundusz na dokładnie ten sam indeks, na którym liczony jest sygnał. Jedynym realnym kompromisem są akcje poza USA (brak rynków wschodzących w EXUS.DE). Jeśli chcesz pełnej zgodności, kupuj w tej roli ok. 72% EXUS.DE i 28% EIMI.UK albo wybierz wariant rozszerzony. Z punktu widzenia kosztów warto rozważyć jeszcze tylko syntetyczny fundusz na S&P 500 (SPXS.UK) – to decyzja między ok. 0,2–0,3 pp rocznie a ryzykiem kontrahenta.
+**Uwaga na nazwę:** VXUS.US w XTB to kontrakt CFD na inny, amerykański fundusz. Na IKE i do tej strategii właściwy jest VXUS.NL.
 
-### 5.2 Problem akcji poza USA
+**Ryzyko swapu w LYPS.PL.** Wynik indeksu dostarcza bank. Gdyby zbankrutował, fundusz straciłby nierozliczoną część wyniku. Przepisy UCITS ograniczają ją do 10% wartości funduszu, a sam fundusz trzyma w tym czasie koszyk zwykłych akcji. W zamian omija podatek od amerykańskich dywidend: w latach 2022–2025 był średnio o ok. 0,3 pp rocznie lepszy od CSPX.UK (porównanie w euro).
 
-W XTB nie ma ETF-u UCITS na pełny indeks MSCI ACWI ex USA. EXUS.DE obejmuje rynki rozwinięte bez USA, czyli ok. 72% tego indeksu, bez rynków wschodzących. Masz trzy możliwości:
+### 5.2 Akcje poza USA: dlaczego VXUS.NL, a nie EXUS.DE
 
-- **(a) Domyślnie:** sygnał liczony na ACWI ex USA, zakup EXUS.DE. Wierne co do logiki, a różnica w stopie zwrotu jest zwykle niewielka.
-- **(b) Odtworzenie indeksu:** ok. 72% EXUS.DE + 28% EIMI.UK. Wiernie odtwarza indeks, ale wymaga dwóch transakcji.
-- **(c) Wariant „rozszerzony”:** rynki rozwinięte i wschodzące jako osobne kandydaci. W backteście wynik był wyższy w całym okresie (13,6%) dzięki boomowi rynków wschodzących w latach 2003–2007. Po 2014 r. był taki sam jak w wariancie klasycznym (7,1%), przy większej liczbie transakcji.
+Do sierpnia 2026 r. w XTB nie było funduszu na cały świat bez USA, dlatego aplikacja wskazywała EXUS.DE, czyli same kraje rozwinięte. Teraz są dwa: VXUS.NL (Vanguard, notowany od 18 sierpnia 2026 r., ok. 268 mln EUR) i AWEX.DE (Xtrackers, ok. 64 mln EUR). Obejmują też rynki wschodzące, więc kupujesz ten sam rynek, który wybrał sygnał.
+
+Ile to zmienia w backteście (bez kosztów):
+
+| Sygnał liczony na | Kupowany fundusz | 1991–2026 rocznie | 2014–2026 rocznie |
+|---|---|---:|---:|
+| cały świat bez USA | cały świat bez USA (VXUS.NL) | 11,67% | 7,01% |
+| cały świat bez USA | tylko rozwinięte (EXUS.DE) | 11,23% | 6,96% |
+| tylko rozwinięte | tylko rozwinięte (EXUS.DE) | 10,94% | 6,90% |
+
+12-miesięczne wyniki obu rynków różniły się średnio o 1,7 pp, a najbardziej o 9,9 pp (w 2009 r.). Sygnał liczony na samych krajach rozwiniętych wskazałby inny rynek w 15 z 424 miesięcy.
+
+**Masz już EXUS.DE? Nie musisz go zamieniać.** Na IKE sprzedaż i nowy zakup kosztują razem ok. 1%, a po 2014 r. różnica wyniosła 0,05 pp rocznie. Kup VXUS.NL przy następnym wejściu na ten rynek. Aplikacja uznaje EXUS.DE za zgodny z sygnałem.
+
+Wariant „rozszerzony” traktuje rynki rozwinięte i wschodzące jako osobnych kandydatów. W backteście wynik był wyższy w całym okresie (13,4%) dzięki boomowi rynków wschodzących w latach 2003–2007. Po 2014 r. był niższy niż w wariancie klasycznym (6,6% wobec 7,0%), przy większej liczbie transakcji.
 
 ### 5.3 Koszty w XTB
 
 - **Prowizja:** 0% do 100 000 EUR obrotu miesięcznie, powyżej 0,2% (min. 10 EUR).
 - **Przewalutowanie:** 0,5%, jeśli waluta instrumentu różni się od waluty rachunku.
-- **Spread rynkowy:** dla tych ETF-ów zwykle od kilku do kilkunastu setnych procenta. Najwęższy jest w godzinach, gdy działa też giełda w USA.
+- **Spread rynkowy** (różnica między ceną kupna i sprzedaży): dla funduszy z Londynu i Xetry zwykle od kilku do kilkunastu setnych procenta. Najwęższy jest w godzinach, gdy działa też giełda w USA. Dla LYPS.PL na zamknięciu sesji 23 grudnia 2026 r. wynosił 0,57%; w trakcie sesji bywa mniejszy, dlatego sprawdź go przed zleceniem.
 
-Na rachunku w PLN każda zmiana pozycji oznacza dwie wymiany walut (sprzedaż USD→PLN i zakup PLN→USD), czyli ok. 1% kosztu.
+Na rachunku w PLN zmiana między funduszami w obcych walutach oznacza dwie wymiany (sprzedaż na PLN i zakup za PLN), czyli ok. 1% kosztu. Gdy jedną ze stron są akcje USA kupione na GPW, wymiana jest tylko po drugiej stronie. Dotyczy to 87% zmian w historii strategii.
+
+Ile to daje na IKE, z prawdziwymi kosztami funduszy (opłaty, podatek od dywidend w funduszu, przewalutowanie, spread):
+
+| Akcje USA na IKE | 1991–2026 rocznie | 2014–2026 rocznie |
+|---|---:|---:|
+| CSPX.UK (przewalutowanie) | 9,8% | 4,3% |
+| LYPS.PL, spread 0,57% | 10,1% | 4,9% |
+| LYPS.PL, spread 0,15% | 10,4% | 5,4% |
+
+LYPS.PL przestaje się opłacać dopiero przy spreadzie ok. 1%. (Tabela w rozdz. 5.4 pomija opłaty i podatek wewnątrz funduszy, dlatego liczby trochę się różnią).
 
 ### 5.4 Konto, waluta i podatek: skutki w liczbach (1991–2026)
 
 | Scenariusz | GEM rocznie | GEM po likwidacji i podatku | Akcje USA (kup i trzymaj) po podatku |
 |---|---:|---:|---:|
-| Bez kosztów (teoria) | 11,7% | 11,7% | 11,1% |
-| **IKE/IKZE w PLN** (FX 1% przy zmianie, bez podatku) | **10,1%** | **10,1%** | 11,1% |
-| Konto zwykłe w PLN (FX 1% + Belka 19% przy każdej zmianie) | 8,4% | 8,3% | 10,4% |
-| Konto zwykłe z subkontem USD (FX tylko przy ETF w EUR + Belka) | 9,5% | 9,4% | 10,4% |
+| Bez kosztów (teoria) | 11,7% | 11,7% | 11,0% |
+| IKE/IKZE w PLN, wszystkie fundusze w obcej walucie (1% przy zmianie, bez podatku) | 10,0% | 10,0% | 11,0% |
+| **IKE/IKZE w PLN, akcje USA w złotówkach na GPW (LYPS.PL)** | **10,3%** | **10,3%** | 11,0% |
+| Konto zwykłe w PLN (FX 1% + Belka 19% przy każdej zmianie) | 8,3% | 8,2% | 10,4% |
+| Konto zwykłe z subkontem USD (FX tylko przy ETF w EUR + Belka) | 9,4% | 9,4% | 10,4% |
 
 Wnioski praktyczne:
 
-1. **IKE/IKZE to najlepsze miejsce na GEM.** Zmiana pozycji nie wywołuje podatku, a strategia zmienia pozycję średnio 1,4 razy w roku. Sprawdź aktualny roczny limit wpłat na IKE/IKZE.
+1. **IKE/IKZE to najlepsze miejsce na GEM.** Zmiana pozycji nie wywołuje podatku, a strategia zmienia pozycję średnio 1,5 raza w roku. Sprawdź aktualny roczny limit wpłat na IKE/IKZE.
 2. Na koncie zwykłym podatek płacony przy każdej zmianie zjada procent składany. Po kosztach GEM przegrywa wtedy z „kup i trzymaj”, ale nadal ma dwa razy mniejsze obsunięcia.
-3. **Subkonto USD** (konto zwykłe) eliminuje przewalutowanie przy zmianach między ETF-ami w USD, czyli CSPX.UK, IUAA.UK i IB01.UK. EXUS.DE jest w EUR, więc wymaga wymiany.
-4. Bufor 2 pp ogranicza liczbę zmian z 1,4 do 1,1 na rok, co przy kosztach FX ma realną wartość (rozdz. 8).
-5. Możliwy kierunek na przyszłość: ETF-y w PLN z GPW (np. serie Beta ETF) pozwalają uniknąć przewalutowania na IKE. Śledzą jednak inne lub zabezpieczone walutowo indeksy, więc wymagałyby osobnego mapowania i weryfikacji. Narzędzie tego nie robi.
+3. **Subkonto USD** (konto zwykłe) eliminuje przewalutowanie przy zmianach między ETF-ami w USD, czyli CSPX.UK, IUAA.UK i ZPR1.DE. VXUS.NL jest w EUR, więc wymaga wymiany.
+4. Bufor 2 pp ogranicza liczbę zmian z 1,5 do 1,1 na rok, co przy kosztach FX ma realną wartość (rozdz. 8).
+5. Dla akcji poza USA i obligacji USA nie ma na GPW funduszu w złotówkach na odpowiedni indeks, więc te role zostają w EUR i USD.
 
 Pełna strategia podatkowa, w tym konto OKI od 2027 r., kolejność kont i porównanie brokerów na IKE/IKZE: [PODATKI_STRATEGIA.md](PODATKI_STRATEGIA.md).
 
@@ -255,9 +278,11 @@ Sygnał jest liczony w USD, tak jak w oryginale. To jest poprawne: ranking rynk�
 
 ### 5.6 Wykonanie zlecenia
 
-- Pierwsza sesja miesiąca, w godzinach notowań LSE lub Xetra w XTB (ok. 9:00–17:30 czasu polskiego).
+- Pierwsza sesja miesiąca, w godzinach notowań danej giełdy: Londyn, Xetra i Amsterdam ok. 9:00–17:30 czasu polskiego, LYPS.PL na GPW 9:05–16:50.
+- **LYPS.PL:** przed zleceniem porównaj cenę kupna i sprzedaży. Gdy różnią się o więcej niż 1%, poczekaj na spokojniejszy moment sesji albo wybierz CSPX.UK.
 - Zlecenie z limitem ceny, najlepiej nie w pierwszych minutach sesji, gdy spready są szersze.
 - Najpierw sprzedaż starej pozycji, potem zakup nowej za całość środków.
+- **Nowa wpłata na kilka dni przed końcem miesiąca:** sprawdź podgląd. Jeśli wskazuje inny rynek niż obecny sygnał, fundusz kupiony teraz za chwilę trzeba by zamienić (na IKE ok. 1% kosztu). Portfel GEM ostrzega o tym w wierszu „Zanim kupisz”, gdy do decyzji zostało najwyżej 10 dni.
 - Przed transakcją sprawdź, czy ticker nadal jest w ofercie XTB. Mapowanie zmienisz w `config/gem.config.js`.
 
 ---
@@ -309,7 +334,7 @@ Sygnał jest liczony w USD, tak jak w oryginale. To jest poprawne: ranking rynk�
 | `variant` | `klasyczny` | Wariant `rozszerzony` daje osobny wybór rynków wschodzących. Oznacza więcej transakcji, a po 2014 r. nie dał lepszego wyniku. |
 | `lookbackMonths` | 12 | Nie zmieniaj na podstawie backtestu (rozdz. 4.5). |
 | `safeAssetRule` | `obligacje` (oryginał) | **`lepsze_z_obligacji_i_bonow` warto rozważyć.** To ta sama logika momentum absolutnego zastosowana do obligacji. W 2022 r. ograniczyła stratę o 5 pp, a w całym okresie dała ten sam wynik (11,7%). |
-| `switchBufferPct` | 0 | 1–2 pp na IKE/IKZE w PLN, gdzie każda zmiana kosztuje ok. 1% na przewalutowaniu. W backteście 2 pp ograniczyły liczbę zmian o ok. 20%. |
+| `switchBufferPct` | 0 | 1–2 pp na IKE/IKZE w PLN, gdzie każda zmiana kosztuje ok. 1% na przewalutowaniu. W backteście 2 pp ograniczyły liczbę zmian o ok. jedną czwartą. |
 | `skipMonths` | 0 | Wariant 12-1 wyglądał lepiej po 2014 r., ale gorzej przed 2014 r. To typowy objaw dopasowania do danych. |
 
 Zasada nadrzędna: konfigurację wybierz raz, zapisz uzasadnienie i nie zmieniaj jej pod wpływem ostatnich wyników.
@@ -320,7 +345,7 @@ Zasada nadrzędna: konfigurację wybierz raz, zapisz uzasadnienie i nie zmieniaj
 
 ```mermaid
 flowchart LR
-  A[GitHub Actions<br/>pn–pt 06:15 UTC] --> B[Tiingo / Alpha Vantage<br/>ceny ETF-ów]
+  A[GitHub Actions<br/>raz dziennie, pn–pt] --> B[Tiingo / Alpha Vantage<br/>ceny ETF-ów]
   B --> C[Kontrola jakości<br/>i porównanie źródeł]
   C --> D[Silnik GEM<br/>sygnał + podgląd]
   A --> E[FRED, NBP<br/>wskaźniki ryzyka]
@@ -333,6 +358,8 @@ flowchart LR
   G --> J[Telegram / ntfy<br/>telefon]
   H --> J
   D --> K[Stan w repozytorium]
+  L[GitHub Actions<br/>co pół godziny] --> M[GPW, Tiingo, NBP, CoinGecko<br/>bieżące kursy]
+  M --> I
 ```
 
 ---
@@ -352,4 +379,6 @@ flowchart LR
 - [Bestfolio – Dual Momentum's 2022 Problem](https://bestfolio.app/blog/dual-momentum-2022-canary-models)
 - [gem-zi-checkup – polska implementacja GEM z kosztami brokerów](https://github.com/kamilkaczmareksolutions/gem-zi-checkup)
 - [Ken French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), [FRED](https://fred.stlouisfed.org), [API NBP](https://api.nbp.pl)
-- [XTB – konto i opłaty](https://www.xtb.com/pl/konto-i-oplaty), strony instrumentów, np. [CSPX.UK](https://www.xtb.com/pl/etf/ishares-core-s-p-500-ucits-acc-usd), [IUAA.UK](https://www.xtb.com/pl/etf/ishares-us-aggregate-bond-ucits-acc-usd), [EXUS.DE](https://www.xtb.com/pl/etf/xtrackers-msci-world-ex-usa-ucits-acc-eur), [IB01.UK](https://www.xtb.com/pl/etf/ishares-treasury-bond-0-1y-ucits-acc-usd), [EIMI.UK](https://www.xtb.com/pl/etf/ishares-core-msci-em-imi-ucits-acc-usd)
+- [XTB – konto i opłaty](https://www.xtb.com/pl/konto-i-oplaty), [tabela specyfikacji instrumentów (OMI)](https://www.xtb.com/pl/pliki/07.-omi-specification-tables-pl.pdf), strony instrumentów: [VXUS.NL](https://www.xtb.com/pl/etf/vxus-nl), [AWEX.DE](https://www.xtb.com/pl/etf/awex-de), [CSPX.UK](https://www.xtb.com/pl/etf/ishares-core-s-p-500-ucits-acc-usd), [IUAA.UK](https://www.xtb.com/pl/etf/ishares-us-aggregate-bond-ucits-acc-usd), [EXUS.DE](https://www.xtb.com/pl/etf/xtrackers-msci-world-ex-usa-ucits-acc-eur), [EIMI.UK](https://www.xtb.com/pl/etf/ishares-core-msci-em-imi-ucits-acc-usd)
+- justETF: [LYPS.PL (LU0496786574)](https://www.justetf.com/en/etf-profile.html?isin=LU0496786574), [VXUS.NL (IE0009A5ADV9)](https://www.justetf.com/en/etf-profile.html?isin=IE0009A5ADV9), [AWEX.DE (IE000YKHGYN2)](https://www.justetf.com/en/etf-profile.html?isin=IE000YKHGYN2), [ZPR1.DE (IE00BJXRT698)](https://www.justetf.com/en/etf-profile.html?isin=IE00BJXRT698)
+- [Vanguard – karta funduszu FTSE All-World ex-U.S.](https://fund-docs.vanguard.com/FTSE_All-World_Ex-U.S._UCITS_ETF_USD_Acc_E165_CH_RET_EN.pdf), [GPW – ETFSP500](https://www.gpw.pl/etf?isin=LU0496786574), [Invesco – replikacja syntetyczna a podatek od dywidend](https://www.invesco.com/emea/en/invesco-insights/insights/synthetic-replication-may-offer-a-structural-advantage.html)

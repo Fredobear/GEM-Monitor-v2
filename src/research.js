@@ -5,6 +5,7 @@ import { fredSeries } from './providers/fred.js';
 import { monthEnds } from './lib/series.js';
 import { addMonths } from './lib/dates.js';
 import { runStrategy, runBuyAndHold, metrics, windowReturn } from './backtest.js';
+import { GPW_HALF_SPREAD } from './client/core.js';
 
 // Cena obligacji z kuponem półrocznym; przepływy w latach t = T, T-0,5, ... > 0 (cena brudna).
 export function bondPrice(coupon, yld, years) {
@@ -79,11 +80,14 @@ export async function loadLongHistory() {
 
 const EUR_ASSETS = new Set(['EXUS', 'DEVX']);
 const touchesEur = (a, b) => EUR_ASSETS.has(a) || EUR_ASSETS.has(b);
+// Jedna strona zmiany na rachunku tylko w PLN: akcje USA w złotówkach na GPW (połowa spreadu) albo przewalutowanie 0,5%.
+const plnFundSide = (asset) => (asset === 'US' ? GPW_HALF_SPREAD : 0.005);
 
 // Scenariusze kosztów i podatków dla polskiego rezydenta. Koszt zmiany = sprzedaż + zakup.
 export const SCENARIOS = {
   brutto: { label: 'Bez kosztów i podatków', switchCost: () => 0, taxRate: 0 },
   ike: { label: 'IKE/IKZE w XTB (tylko PLN: 2 × 0,5% FX)', switchCost: () => 0.01, taxRate: 0 },
+  ike_pln: { label: 'IKE/IKZE w XTB, akcje USA w złotówkach na GPW (0,3% zamiast FX)', switchCost: (a, b) => plnFundSide(a) + plnFundSide(b), taxRate: 0 },
   ike_tani_fx: { label: 'IKE/IKZE z tańszym FX (2 × 0,15%, np. mBank – do weryfikacji)', switchCost: () => 0.003, taxRate: 0 },
   ike_usd: {
     label: 'IKE/IKZE z subkontem USD (prowizja 2 × 0,29%, FX 0,1% przy ETF w EUR)',
@@ -93,6 +97,13 @@ export const SCENARIOS = {
   oki_usd: {
     label: 'OKI od 2027 (0,85% wartości rocznie, subkonto USD)',
     switchCost: (a, b) => (touchesEur(a, b) ? 0.005 : 0),
+    taxRate: 0,
+    annualAssetTax: 0.0085,
+  },
+  // XTB: wpłaty i wypłaty z OKI w PLN, przewalutowanie 0,5% (xtb.com/pl/oki) – jak na IKE.
+  oki_pln: {
+    label: 'OKI od 2027 w XTB (0,85% wartości rocznie, tylko PLN, akcje USA na GPW)',
+    switchCost: (a, b) => plnFundSide(a) + plnFundSide(b),
     taxRate: 0,
     annualAssetTax: 0.0085,
   },
@@ -203,6 +214,7 @@ export function runResearch({ monthly, first, last }) {
   out.switchStats = {
     perYear: changes.length / (out.signalLog.length / 12),
     eurShare: changes.length ? changes.filter(([a, b]) => touchesEur(a, b)).length / changes.length : 0,
+    usShare: changes.length ? changes.filter(([a, b]) => a === 'US' || b === 'US').length / changes.length : 0,
   };
   // Prawdopodobieństwo kolejnej pozycji po danej pozycji – do wyboru waluty zakupu (doradca walutowy).
   const counts = {};

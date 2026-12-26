@@ -33,8 +33,8 @@ function buildDb(dir) {
   db.exec(SCHEMA);
   db.exec('BEGIN');
   const acc = db.prepare('INSERT INTO account (uid, created, title, color, currencyCode, comment, ignoreInBalance, isActive, isRemoved, position) VALUES (?,?,?,?,?,?,?,?,?,?)');
-  acc.run('main', '2026-09-01T10:00:00.000Z', 'Erste Debit', -16776961, 'PLN', '', 0, 1, 0, 0);
-  acc.run('card', '2026-09-01T10:05:00.000Z', 'Karta kredytowa Erste', -65536, 'PLN', '', 0, 1, 0, 1);
+  acc.run('main', '2026-09-01T10:00:00.000Z', 'Delta Debit', -16776961, 'PLN', '', 0, 1, 0, 0);
+  acc.run('card', '2026-09-01T10:05:00.000Z', 'Karta kredytowa Delta', -65536, 'PLN', '', 0, 1, 0, 1);
   acc.run('eur', '2026-09-01T10:10:00.000Z', 'Inwestycyjne Broker EUR', -16711936, 'EUR', '', 0, 1, 0, 2);
   acc.run('ppe', '2026-09-01T10:15:00.000Z', 'PPE', -1, 'PLN', '', 1, 1, 0, 3);
   acc.run('old', '2026-09-01T10:20:00.000Z', 'Stare konto', -1, 'PLN', '', 0, 1, 1, 4);
@@ -97,7 +97,7 @@ function buildDb(dir) {
   const rem = db.prepare('INSERT INTO reminding (uid, title, text, period, transactionType, startDate, enabled, isRemoved, amount, remindingType, addAutomatically) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
   rem.run('daily', 'Przypomnienie!', 'Dodaj wydatki', 'Day', null, '2026-09-01', 1, 0, 0, 'reminding', 0);
   rem.run('rent', 'Mieszkanie', '', 'Month', 'Expense', '2026-09-30', 1, 0, 50000, 'regularPayments', 1);
-  rem.run('bonus', 'Pluxee', '', 'Month', 'Income', '2026-09-30', 1, 0, 40000, 'regularPayments', 0);
+  rem.run('bonus', 'Bony', '', 'Month', 'Income', '2026-09-30', 1, 0, 40000, 'regularPayments', 0);
   rem.run('weird', 'Codziennie', '', 'Day', 'Expense', '2026-09-30', 1, 0, 100, 'regularPayments', 1);
   for (const [r, a, c] of [['rent', 'main', 'DefaultHome'], ['bonus', 'main', 'DefaultSalary']]) {
     link.run('Reminding', r, 'Account', a, 0);
@@ -197,7 +197,7 @@ function snapshot() {
 // Dziennik prowadzony już przed importem: konto wpisane ręcznie (z literówką) i jedna operacja, która jest też w kopii.
 function existingJournal() {
   const fin = emptyFinance();
-  fin.accounts.push({ id: 'mine', name: 'Ertse konto', type: 'bank', openingBalance: 4000, openingDate: '1970-01-01', cards: [] });
+  fin.accounts.push({ id: 'mine', name: 'Detla konto', type: 'bank', openingBalance: 4000, openingDate: '1970-01-01', cards: [] });
   fin.txs.push({ id: 'manual-pay', type: 'przychod', amount: 8500, date: '2026-10-11', accountId: 'mine', categoryId: 'wynagrodzenie', source: 'reczne', createdAt: 5, updatedAt: 5 });
   return fin;
 }
@@ -242,7 +242,7 @@ test('odczyt kopii: korekty salda, nazwy wbudowanych kategorii, stałe płatnoś
   assert.match(snap.warnings[0], /Codziennie/);
   assert.deepEqual(snap.recurring.map((r) => [r.title, r.type, r.amount, r.freq, r.auto, r.lastPosted]), [
     ['Mieszkanie', 'wydatek', 500, 'miesiac', true, '2026-10-31'],
-    ['Pluxee', 'przychod', 400, 'miesiac', false, null],
+    ['Bony', 'przychod', 400, 'miesiac', false, null],
   ]);
   assert.equal(snap.transfers.find((t) => t.uid === 'tr-null').toAmount, 347.72);
   assert.deepEqual(snap.removedUids.sort(), ['t-del', 'tr-gone']);
@@ -269,7 +269,7 @@ test('plan importu: podobne konto (z literówką), odpowiedniki kategorii, propo
     'c-gone': 'none',
     DefaultSalary: 'wynagrodzenie',
   });
-  assert.deepEqual(plan.recurring.map((r) => [r.title, r.nextDate]), [['Mieszkanie', '2026-11-30'], ['Pluxee', '2026-11-30']]);
+  assert.deepEqual(plan.recurring.map((r) => [r.title, r.nextDate]), [['Mieszkanie', '2026-11-30'], ['Bony', '2026-11-30']]);
   assert.equal(plan.corrections, 4);
 });
 
@@ -313,7 +313,7 @@ test('import: korekty nie są przychodami, salda jak w Money Managerze, duplikat
   // Stałe płatności z Money Managera.
   assert.deepEqual(fin.recurring.map((r) => [r.title, r.accountId, r.categoryId, r.nextDate, r.auto]), [
     ['Mieszkanie', 'mine', 'mieszkanie', '2026-11-30', true],
-    ['Pluxee', 'mine', 'wynagrodzenie', '2026-11-30', false],
+    ['Bony', 'mine', 'wynagrodzenie', '2026-11-30', false],
   ]);
 });
 

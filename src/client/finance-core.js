@@ -132,6 +132,46 @@ export function accountForCard(accounts, card) {
   return accounts.find((a) => !a.archived && (a.cards ?? []).some((x) => norm(x) && (c.includes(norm(x)) || norm(x).includes(c))))?.id ?? null;
 }
 
+/** Konto o podanej nazwie; wystarczy jej część, jeśli pasuje tylko do jednego konta („kredytowa” → „Karta kredytowa”). */
+function accountForName(accounts, name) {
+  const n = norm(name);
+  if (!n) return null;
+  const list = accounts.filter((a) => !a.archived).map((a) => ({ id: a.id, name: norm(fileField(a.name)) }));
+  const similar = list.filter((a) => a.name.includes(n));
+  return (list.find((a) => a.name === n) ?? (similar.length === 1 ? similar[0] : null))?.id ?? null;
+}
+
+// Wydatek wpisany w widżecie aplikacji Skróty na ekranie początkowym: data;kwota;widżet;kategoria;konto[;opis].
+// Trafia do tego samego pliku co płatności Apple Pay. W miejscu sprzedawcy ma słowo „widżet”, a w miejscu karty – konto.
+const WIDGET_MARK = 'widzet'; // „widżet” po norm()
+const fileField = (s) => String(s ?? '').replace(/[;\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+/** Wzór wiersza do wklejenia w Skrótach; słowa DATA, KWOTA i KATEGORIA zastępuje się tam zmiennymi. */
+export const widgetLine = (accountName) => `DATA;KWOTA;widżet;KATEGORIA;${fileField(accountName)}`;
+
+function widgetTx([rawDate, , , categoryName = '', account = '', ...rest], { when, amount, fin, seen }) {
+  if (norm(categoryName) === norm(SKIP_CATEGORY)) return null;
+  const text = rest.join(' ').trim();
+  const category = findCategory(fin.categories.filter((c) => c.kind === 'wydatek'), categoryName);
+  const accountId = accountForName(fin.accounts, account) ?? accountForCard(fin.accounts, account);
+  // Data ze Skrótów bywa bez sekund, a dwa takie same wydatki w jednej minucie (np. bilety) to nie powtórka: numerujemy je.
+  const key = ['wi', rawDate, amount.toFixed(2), norm(categoryName), norm(account)].join('|');
+  const nth = (seen.get(key) ?? 0) + 1;
+  seen.set(key, nth);
+  return {
+    type: 'wydatek',
+    amount,
+    date: when.date,
+    time: when.time,
+    merchant: text || undefined,
+    note: categoryName && !category ? `Kategoria z widżetu: ${categoryName}` : undefined,
+    categoryId: category?.id ?? applyRules(text, fin.rules),
+    accountId,
+    card: accountId ? undefined : account || undefined,
+    source: 'widzet',
+    importKey: nth > 1 ? `${key}|${nth}` : key,
+  };
+}
+
 // Plik zapisywany przez Skrót iOS: jeden wiersz na płatność, pola: data;kwota;sprzedawca;kategoria;karta.
 // Automatyzacja Apple Pay zapisuje płatność dwuetapowo: najpierw od razu wiersz bez kategorii (płatność nie przepadnie,
 // nawet gdy okno z listą się nie pokaże albo iOS przerwie skrót), a po wyborze z listy – drugi wiersz z kategorią.
@@ -143,6 +183,8 @@ export const isSameApplePay = (a, b) =>
 
 export function parseShortcutLog(text, fin) {
   const rows = [];
+  const typed = []; // wydatki wpisane w widżecie
+  const seen = new Map();
   const errors = [];
   let lines = 0;
   text.split(/\r?\n/).forEach((raw, i) => {
@@ -154,6 +196,13 @@ export function parseShortcutLog(text, fin) {
     if (f.length < 3) return errors.push(`Wiersz ${i + 1}: za mało pól („${line.slice(0, 60)}”).`);
     const when = parseDate(f[0]);
     const amount = parseAmount(f[1]);
+    if (norm(f[2]) === WIDGET_MARK) {
+      if (!when) return errors.push(`Wiersz ${i + 1}: nie rozpoznano daty („${f[0]}”) – w skrócie w miejscu słowa DATA wstaw zmienną „Bieżąca data”.`);
+      if (!Number.isFinite(amount) || amount === 0) return errors.push(`Wiersz ${i + 1}: brak kwoty („${f[1]}”) – w skrócie w miejscu słowa KWOTA wstaw wynik czynności „Prośba o informacje”.`);
+      const t = widgetTx(f, { when, amount: Math.abs(amount), fin, seen });
+      if (t) typed.push(t);
+      return;
+    }
     if (!when) return errors.push(`Wiersz ${i + 1}: nie rozpoznano daty („${f[0]}”) – w akcji Tekst ustaw format daty ISO 8601.`);
     if (!Number.isFinite(amount) || amount === 0) return errors.push(`Wiersz ${i + 1}: brak kwoty („${f[1]}”) – bank tej karty nie przekazał kwoty do Portfela albo w akcji Tekst brakuje zmiennej Kwota.`);
     rows.push({ amount: Math.abs(amount), date: when.date, time: when.time, merchant: f[2] || 'Apple Pay', categoryName: f[3] ?? '', card: f.slice(4).join(' ').trim() });
@@ -195,7 +244,7 @@ export function parseShortcutLog(text, fin) {
       apCategory: category ? true : undefined, // kategoria wybrana na liście w Skrótach
     });
   }
-  return { txs, errors, lines };
+  return { txs: [...txs, ...typed], errors, lines };
 }
 
 // Plik CSV z banku: wykrywanie separatora, cudzysłowy, znaki nowej linii w polach.
@@ -306,6 +355,8 @@ export function isSamePayment(a, b) {
 export function mergeImported(fin, txs, { now = Date.now(), newId } = {}) {
   const live = liveTx(fin);
   const keys = new Set(live.filter((t) => t.importKey).map((t) => t.importKey));
+  // Plik ze Skrótów tylko się wydłuża i wczytuje się go wiele razy: wpis usunięty w aplikacji nie może z niego wrócić.
+  const gone = new Set(fin.txs.filter((t) => t.deleted && t.importKey && (t.source === 'applepay' || t.source === 'widzet')).map((t) => t.importKey));
   const fresh = [];
   let crossSource = 0;
   let updated = 0;
@@ -340,6 +391,10 @@ export function mergeImported(fin, txs, { now = Date.now(), newId } = {}) {
         continue;
       }
       if (t.apSkip) continue;
+    }
+    if (gone.has(t.importKey)) {
+      duplicates++;
+      continue;
     }
     const other = t.source === 'csv' ? 'applepay' : t.source === 'applepay' ? 'csv' : null;
     const twin = other && live.find((o) => o.source === other && isSamePayment(o, t));
@@ -428,11 +483,13 @@ export function summarize(fin, from, to, { accountId = null } = {}) {
       expense += t.amount;
       m.expense += t.amount;
       byDay.set(t.date, (byDay.get(t.date) ?? 0) + t.amount);
-      const key = norm(t.merchant) || '—';
-      const mm = merchants.get(key) ?? { name: t.merchant || '—', amount: 0, count: 0 };
-      mm.amount += t.amount;
-      mm.count++;
-      merchants.set(key, mm);
+      const key = norm(t.merchant);
+      if (key) {
+        const mm = merchants.get(key) ?? { name: t.merchant, amount: 0, count: 0 };
+        mm.amount += t.amount;
+        mm.count++;
+        merchants.set(key, mm);
+      }
     }
     byMonth.set(month, m);
     const ck = `${t.type}|${t.categoryId ?? ''}`;
@@ -460,7 +517,8 @@ export function summarize(fin, from, to, { accountId = null } = {}) {
     incomeByCategory: categories('przychod'),
     byDay: [...byDay].sort(),
     byMonth: [...byMonth.values()].sort((a, b) => (a.month < b.month ? -1 : 1)),
-    topMerchants: [...merchants.values()].sort((a, b) => b.amount - a.amount).slice(0, 8),
+    topMerchants: [...merchants.values()].sort((a, b) => b.amount - a.amount).slice(0, 8), // tylko wydatki z opisem
+    biggest: txs.filter((t) => t.type === 'wydatek').sort((a, b) => b.amount - a.amount).slice(0, 5),
     uncategorized: txs.filter((t) => !t.categoryId).length,
   };
 }
@@ -537,7 +595,7 @@ export function repaymentTx({ fromId, cardId, amount, date, newId, now = Date.no
 
 // ---------- Kursy walut i ceny aktywów ----------
 // market = { asOf, fx: { EUR: [[data, kurs średni NBP], …] }, assets: { 'CSPX.UK': { name, currency, series, quotes } } }.
-// Dane są wklejane do strony przy każdej publikacji (GitHub Actions w dni robocze), więc strona nie łączy się z siecią.
+// Kursy i ceny to pliki aplikacji odświeżane przez GitHub Actions (data/ceny.js i data/teraz.js) – strona nic nie wysyła.
 export const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
 
 // Ostatnia para [data, wartość] z datą <= iso; dla daty sprzed początku danych – pierwsza para.
@@ -653,6 +711,25 @@ export function planSplit(plan, amount) {
 }
 
 export const nextPlanDate = (date, day) => shiftMonthsKeepDay(date, 1, day);
+
+/**
+ * Skąd domyślnie pieniądze na wpłatę do planu: wolna gotówka na tym koncie, jeśli jakaś jest (np. składka zapisana jako
+ * przychód albo wcześniejszy przelew). Bez niej: w PPE i PPK wpłata spoza aplikacji (przelewa pracodawca), na innych
+ * kontach przelew z konta bankId.
+ */
+export function planDefaultSource(account, cash, bankId = null) {
+  if (cash >= 1) return account.id;
+  return /ppe|ppk/i.test(account.name) ? PLAN_EXTERNAL : bankId || account.id;
+}
+
+/**
+ * Ostrzeżenie przy wpłacie do planu: 'brak' – wolnej gotówki jest mniej niż kwota wpłaty, 'dwa-razy' – pieniądze leżą
+ * już na koncie, a wpłata ma iść z innego konta albo spoza aplikacji (policzyłyby się drugi raz).
+ */
+export function planSourceWarning(account, { fromId, amount, cash }) {
+  if (fromId === account.id) return amount > cash + 0.005 ? 'brak' : null;
+  return cash >= 1 ? 'dwa-razy' : null;
+}
 
 /**
  * Wpłata do planu: kupno jednostek po cenach z dnia wpłaty (prices: { aktywo: cena w walucie aktywa }).
@@ -794,6 +871,61 @@ export function planDoubleCharges(fin) {
     }
   }
   return out;
+}
+
+/**
+ * Wpłaty do planu zapisane „spoza aplikacji”, chociaż te same pieniądze były już na koncie: jako przychód (np. składka do
+ * PPE) albo przelew, w dniu wpłaty lub do 7 dni wcześniej. Liczą się wtedy we wpływach dwa razy i zaniżają wynik
+ * inwestycji. Pieniądze albo nadal leżą na koncie, albo zdjęła je ręczna korekta (correctionId) – naprawa ją usuwa, bo
+ * zastępuje ją zakup z wolnej gotówki. repeats: ta sama składka wpisana jeszcze raz i skasowana korektą.
+ * Zwraca [{ accountId, planId, entryId, date, amount, sourceId, correctionId, repeats: [{ incomeId, correctionId, amount, date }] }].
+ */
+export function planExternalDoubles(fin) {
+  const live = liveTx(fin);
+  const val = (t) => (t.type === 'przelew' ? t.toAmount ?? t.amount : t.accountAmount ?? t.amount); // w walucie konta
+  const now = balances(fin);
+  const out = [];
+  for (const a of fin.accounts) {
+    if (a.archived || !a.plans?.some((p) => p.log?.some((e) => e.fromId === PLAN_EXTERNAL && !e.okDouble))) continue;
+    const incoming = live.filter((t) => (t.type === 'przychod' && t.accountId === a.id) || (t.type === 'przelew' && t.toAccountId === a.id && t.source !== 'plan'));
+    const manual = live.filter((t) => t.type === 'korekta' && t.accountId === a.id && t.source === 'reczne');
+    const used = new Set();
+    const cancelOf = (t, e, days) => manual.find((k) => !used.has(k.id) && k.date >= t.date && daysBetween(e.date, k.date) <= days && Math.abs(val(k) + val(t)) < 0.005);
+    let free = now[a.id]; // wolna gotówka, której nie przypisaliśmy jeszcze do żadnej wpłaty
+    for (const p of a.plans) {
+      for (const e of p.log ?? []) {
+        if (e.fromId !== PLAN_EXTERNAL || e.okDouble || !e.date) continue;
+        const near = incoming
+          .filter((t) => !used.has(t.id) && t.date <= e.date && daysBetween(t.date, e.date) <= 7 && Math.abs(val(t) - e.amount) <= Math.max(1, e.amount * 0.02))
+          .sort((x, y) => Math.abs(val(x) - e.amount) - Math.abs(val(y) - e.amount) || (y.createdAt ?? 0) - (x.createdAt ?? 0));
+        const source = near[0];
+        if (!source) continue;
+        const held = Math.min(free, balances(fin, e.date)[a.id]) >= e.amount * 0.98 - 0.005;
+        const correction = held ? null : cancelOf(source, e, 7);
+        if (!held && !correction) continue; // pieniądze poszły na inny zakup – wpłata spoza aplikacji jest osobna
+        used.add(source.id);
+        if (correction) used.add(correction.id);
+        else free -= e.amount;
+        const repeats = [];
+        for (const t of near.slice(1)) {
+          const k = t.type === 'przychod' ? cancelOf(t, e, 0) : null;
+          if (!k) continue;
+          used.add(t.id).add(k.id);
+          repeats.push({ incomeId: t.id, correctionId: k.id, amount: val(t), date: t.date });
+        }
+        out.push({ accountId: a.id, planId: p.id, entryId: e.id, date: e.date, amount: e.amount, sourceId: source.id, correctionId: correction?.id ?? null, repeats });
+      }
+    }
+  }
+  return out;
+}
+
+/** Naprawa wpłaty z planExternalDoubles: jednostki zostają, zakup idzie z wolnej gotówki, a składka liczy się raz. */
+export function fixPlanExternalDouble(fin, d, { market = null, newId, now = Date.now() } = {}) {
+  const next = planEntryToCash(fin, d.accountId, d.planId, d.entryId, { market, newId, now });
+  if (next === fin) return fin;
+  const drop = new Set([d.correctionId, ...d.repeats.flatMap((r) => [r.incomeId, r.correctionId])].filter(Boolean));
+  return { ...next, txs: next.txs.map((t) => (drop.has(t.id) && !t.deleted ? { ...t, deleted: true, updatedAt: now } : t)) };
 }
 
 /**
@@ -993,18 +1125,11 @@ export function investSummary(market, account, date, cur = 'PLN') {
 }
 
 // Wartość konta w złotych: saldo (gotówka, w walucie konta) po kursie z dnia + wartość pozycji inwestycyjnych.
-// Konto powiązane z portfelem GEM (gemValuation) ma wartość z wyceny portfela – saldo to wtedy suma przelewów (wpłaty netto).
+// Konto powiązane z portfelem GEM (gemValuation): ETF-y i wolna gotówka z portfela; saldo to wtedy tylko suma przelewów.
 export function accountWorth(fin, account, market, date, balance = balances(fin, date)[account.id]) {
   const gem = account.gemValuation && account.gemAccount ? market?.gemValues?.[account.gemAccount] : null;
-  if (gem && Number.isFinite(gem.value)) {
-    if (date >= isoDays(gem.date, -7)) return { cash: balance, cashPLN: 0, investments: gem.value, total: gem.value, gem: true };
-    // Wcześniejsze daty: wartość portfela z historii, którą zapisuje zakładka GEM (koniec każdego miesiąca).
-    const h = gem.history;
-    if (h?.length && date >= h[0][0]) {
-      const v = pairAt(h, date)[1];
-      return { cash: balance, cashPLN: 0, investments: v, total: v, gem: true };
-    }
-  }
+  const p = gem && Number.isFinite(gem.value) ? gemPointAt(gem, date) : null;
+  if (p) return { cash: Number.isFinite(p[3]) ? p[3] : balance, cashPLN: gemCash(p), investments: p[1] - gemCash(p), total: p[1], gem: true };
   const rate = rateOn(market, account.currency || 'PLN', date);
   const inv = account.lots?.length ? holdingsPLN(market, account, date) : 0;
   if (rate === null || inv === null) return null;
@@ -1233,10 +1358,12 @@ export function validateRecurring(r, fin) {
 }
 
 // Stałe pozycje w przeliczeniu na miesiąc i na złote (bez wstrzymanych i zakończonych) oraz najbliższe raty kredytów.
-export function recurringMonthly(fin, market = null, today = localToday()) {
+// worthOnly – bez przychodów i wydatków na kontach poza majątkiem (do prognozy).
+export function recurringMonthly(fin, market = null, today = localToday(), { worthOnly = false } = {}) {
   const out = { przychod: 0, wydatek: 0, przelew: 0, kredyty: 0 };
+  const skip = new Set(worthOnly ? (fin.accounts ?? []).filter((a) => a.excludeFromTotal).map((a) => a.id) : []);
   for (const r of fin.recurring ?? []) {
-    if (!r.nextDate || !recActive(r, r.nextDate)) continue;
+    if (!r.nextDate || !recActive(r, r.nextDate) || skip.has(r.accountId)) continue;
     const pln = convert(market, r.amount, accountCurrency(fin, r.accountId), 'PLN', r.nextDate) ?? r.amount;
     out[r.type] += pln * (PER_MONTH[r.freq] ?? 1);
   }
@@ -1594,6 +1721,28 @@ export function unlinkedGemTxs(fin, gemTxs, account) {
   return (gemTxs ?? []).filter((g) => !g.deleted && (g.type === 'wplata' || g.type === 'wyplata') && g.account === account.gemAccount && !g.finTxId && !linked.has(g.id) && g.date >= since && g.amountPLN > 0);
 }
 
+/**
+ * Wpisy do policzenia stanu rachunków GEM w Finansach: portfel GEM i operacje zapisane tylko w Finansach na powiązanym
+ * koncie (loose) – przelew bez wpisu w portfelu GEM, odsetki, opłata. Bez nich pieniądze zniknęłyby z majątku. Operacje
+ * sprzed powiązania konta pomijamy, tak samo jak w unlinkedGemTxs.
+ */
+export function gemCalcTxs(fin, gemTxs) {
+  const live = (gemTxs ?? []).filter((g) => !g.deleted);
+  const ids = new Set(live.map((g) => g.id));
+  const saved = new Set(live.map((g) => g.finTxId).filter(Boolean));
+  const loose = [];
+  for (const a of fin.accounts) {
+    if (!a.gemAccount || !a.gemValuation) continue;
+    for (const t of liveTx(fin)) {
+      if (t.date < (a.gemLinkedAt ?? '') || saved.has(t.id) || ids.has(t.gemTxId)) continue;
+      const info = gemTransferInfo(fin, t);
+      if (info?.accountId === a.id) loose.push({ ...gemTxFromTransfer(t, info, { id: `fin:${t.id}`, now: t.updatedAt ?? 0 }), loose: true });
+      else if (t.accountId === a.id && isFlow(t)) loose.push({ id: `fin:${t.id}`, type: 'dywidenda', date: t.date, account: a.gemAccount, amountPLN: t.type === 'przychod' ? t.amount : -t.amount, note: t.merchant, finTxId: t.id, loose: true });
+    }
+  }
+  return [...live, ...loose];
+}
+
 /** Suma wpłat w roku kalendarzowym na rachunek w portfelu GEM (do limitu IKE/IKZE – jak w portfelu). */
 export function gemYearDeposits(gemTxs, gemAccount, year) {
   return round2((gemTxs ?? []).filter((g) => !g.deleted && g.type === 'wplata' && g.account === gemAccount && String(g.date).startsWith(String(year))).reduce((s, g) => s + (g.amountPLN || 0), 0));
@@ -1645,8 +1794,38 @@ export function rulePatternFor(merchant) {
   return word.length >= 3 ? word : String(merchant ?? '').trim().slice(0, 40);
 }
 
+// ---------- Kopia zapasowa ----------
+// Portfel GEM (np. IKE) jest w pamięci przeglądarki osobno niż dziennik. Kopia ma go w polu gemPortfolio, bo bez niego po
+// zmianie telefonu zniknąłby stan IKE. Adresu i tokenu synchronizacji kopia nie zawiera.
+export function backupData(fin, gemTxs = []) {
+  const data = JSON.parse(JSON.stringify(fin));
+  if (gemTxs.length) data.gemPortfolio = { transactions: JSON.parse(JSON.stringify(gemTxs)) };
+  return data;
+}
+
+/** Odczyt kopii: { fin, docsData, gemTxs }. Starsze kopie nie mają portfela GEM (gemTxs jest wtedy puste). */
+export function readBackup(data) {
+  if (data?.version !== 1 || !Array.isArray(data.txs)) throw new Error('to nie jest kopia dziennika');
+  const { docsData, gemPortfolio, ...fin } = data;
+  return { fin: { ...emptyFinance(), ...fin }, docsData: docsData ?? {}, gemTxs: Array.isArray(gemPortfolio?.transactions) ? gemPortfolio.transactions : [] };
+}
+
 export function shortcutCategoriesText(fin) {
   return [...fin.categories.filter((c) => c.kind === 'wydatek' && !c.archived).map((c) => c.name), 'Pomiń'].join('\n');
+}
+
+/** Ile razy w ostatnich 90 dniach użyto przy wydatkach kategorii albo konta (pole field): Map id → liczba. */
+export function recentUse(fin, field, date = localToday()) {
+  const n = new Map();
+  for (const t of liveTx(fin)) if (t.type === 'wydatek' && t[field] && t.date <= date && daysBetween(t.date, date) <= 90) n.set(t[field], (n.get(t[field]) ?? 0) + 1);
+  return n;
+}
+
+/** Kategorie wydatków do listy w widżecie, po jednej w wierszu – najczęściej używane na początku. */
+export function widgetCategoriesText(fin, date = localToday()) {
+  const used = recentUse(fin, 'categoryId', date);
+  const list = fin.categories.filter((c) => c.kind === 'wydatek' && !c.archived);
+  return list.sort((a, b) => (used.get(b.id) ?? 0) - (used.get(a.id) ?? 0)).map((c) => fileField(c.name)).join('\n');
 }
 
 // ---------- Majątek: historia, struktura, skąd przyrost i prognoza ----------
@@ -1688,16 +1867,19 @@ export function wealthAt(fin, market, date, bal = balances(fin, date)) {
  * Przepływy w każdym miesiącu (w złotych): przychody, wydatki, pieniądze przeniesione na konta inwestycyjne
  * (invTransfers), przychody i wydatki zapisane na kontach inwestycyjnych (invFlows), wpłaty spoza budżetu (external),
  * koszty kredytów zapisane z harmonogramu (loanCost) i spłacony kapitał (loanPrincipal).
+ * Konta poza majątkiem (np. PPE, którego nie wliczasz): ich przychodów i wydatków tu nie ma, bo nie zmieniają majątku,
+ * a przelew na takie konto zmniejsza majątek jak wydatek (outside; przelew z powrotem – ze znakiem minus).
  */
 export function monthFlows(fin, market = null, upTo = '9999-12-31') {
-  const kind = new Map(fin.accounts.map((a) => [a.id, { inv: isInvAccount(a) && inWorth(a), loan: isLoan(a) }]));
+  const kind = new Map(fin.accounts.map((a) => [a.id, { inv: isInvAccount(a) && inWorth(a), loan: isLoan(a), out: Boolean(a.excludeFromTotal) }]));
   const flows = new Map();
-  const at = (month) => flows.get(month) ?? flows.set(month, { month, income: 0, expense: 0, invTransfers: 0, invFlows: 0, external: 0, loanCost: 0, loanPrincipal: 0 }).get(month);
+  const at = (month) => flows.get(month) ?? flows.set(month, { month, income: 0, expense: 0, outside: 0, invTransfers: 0, invFlows: 0, external: 0, loanCost: 0, loanPrincipal: 0 }).get(month);
   for (const t of liveTx(fin)) {
     if (!t.date || t.date > upTo) continue;
     const f = at(t.date.slice(0, 7));
     const from = kind.get(t.accountId);
     if (isFlow(t)) {
+      if (from?.out) continue;
       const sign = t.type === 'przychod' ? 1 : -1;
       if (sign > 0) f.income += t.amount;
       else f.expense += t.amount;
@@ -1707,6 +1889,7 @@ export function monthFlows(fin, market = null, upTo = '9999-12-31') {
       const to = kind.get(t.toAccountId);
       if (to?.inv && !from?.inv) f.invTransfers += t.amount;
       if (from?.inv && !to?.inv) f.invTransfers -= t.amount;
+      if (Boolean(from?.out) !== Boolean(to?.out)) f.outside += to?.out ? t.amount : -t.amount;
       if (to?.loan) f.loanPrincipal += t.amount;
     }
   }
@@ -1749,7 +1932,7 @@ export function worthSeries(fin, market, { today, months = 0 } = {}) {
     const end = monthBounds(m).to;
     const date = end < today ? end : today;
     const w = wealthAt(fin, market, date);
-    const f = flows.get(m) ?? { income: 0, expense: 0, invTransfers: 0, invFlows: 0, external: 0, loanCost: 0 };
+    const f = flows.get(m) ?? { income: 0, expense: 0, outside: 0, invTransfers: 0, invFlows: 0, external: 0, loanCost: 0 };
     points.push({
       month: m,
       date,
@@ -1761,7 +1944,8 @@ export function worthSeries(fin, market, { today, months = 0 } = {}) {
       invTotal: w.invTotal,
       income: f.income,
       expense: f.expense,
-      saved: f.income - f.expense,
+      outside: f.outside,
+      saved: f.income - f.expense - f.outside,
       external: f.external,
       invested: f.invTransfers,
       invIn: f.invTransfers + f.invFlows + f.external,
@@ -1772,7 +1956,8 @@ export function worthSeries(fin, market, { today, months = 0 } = {}) {
 }
 
 /**
- * Skąd wzięła się zmiana majątku między pierwszym a ostatnim punktem: odłożone z dochodów (przychody − wydatki),
+ * Skąd wzięła się zmiana majątku między pierwszym a ostatnim punktem: odłożone z dochodów (przychody − wydatki
+ * − przelewy na konta poza majątkiem),
  * wpłaty spoza budżetu (np. pracodawca do PPE), wynik inwestycji i pozostałe (korekty sald, kursy walut).
  */
 export function wealthChange(points, { gainAt = null } = {}) {
@@ -1787,12 +1972,15 @@ export function wealthChange(points, { gainAt = null } = {}) {
   // gainAt(data) – zysk z pozycji w dniu (z dailyWealth): wynik inwestycji to jego zmiana, a korekty sald na kontach
   // inwestycyjnych trafiają do „pozostałych”. Bez niego: zmiana wartości kont inwestycyjnych poza wpłatami.
   const invGain = gainAt ? gainAt(last.date) - gainAt(first.date) : last.invTotal - first.invTotal - sum('invIn');
-  return { from: first.date, to: last.date, months: later.length, change, saved, external, invGain, other: change - saved - external - invGain, income: sum('income'), expense: sum('expense') };
+  return { from: first.date, to: last.date, months: later.length, change, saved, external, invGain, other: change - saved - external - invGain, income: sum('income'), expense: sum('expense'), outside: sum('outside') };
 }
 
-// Wartość i wpłaty portfela GEM w dniu: bieżąca wycena (ostatni tydzień) albo historia z końca miesięcy; null przed historią.
+// Wolna gotówka z punktu historii. Ujemna (zakup przed zapisaną wpłatą) to nie dług – pomniejsza wartość ETF-ów.
+const gemCash = (p) => Math.max(0, p[3] ?? 0);
+// Rachunek GEM w dniu: [data, razem, wpłacone, wolna gotówka] albo null (przed pierwszym wpisem). Historia jest z każdego
+// dnia (daily), a w skrócie zapisanym przez starszą wersję – z końca miesięcy (wtedy ostatni tydzień to bieżąca wycena).
 function gemPointAt(g, date) {
-  if (date >= isoDays(g.date, -7)) return [date, g.value, g.invested];
+  if (date >= (g.daily ? g.date : isoDays(g.date, -7))) return [date, g.value, g.invested, g.cash];
   return g.history?.length && date >= g.history[0][0] ? pairAt(g.history, date) : null;
 }
 
@@ -1864,8 +2052,9 @@ export function dailyWealth(fin, market, { today }) {
       const p = gemPointAt(g, d);
       if (!p) continue;
       const inv = Number.isFinite(p[2]) ? p[2] : bal[a.id];
-      value += p[1];
-      invested += inv;
+      const cash = gemCash(p);
+      value += p[1] - cash;
+      invested += Math.max(0, inv - cash);
       gain += p[1] - inv;
     }
     out.push({ date: d, worth: w.worth, gain, earned: w.worth - gain, value, invested });
@@ -1877,7 +2066,7 @@ export function dailyWealth(fin, market, { today }) {
  * Inwestycje miesiąc po miesiącu – jak wykres „wartość portfela i wpłacony kapitał” w aplikacjach do śledzenia
  * inwestycji. value – ile są warte pozycje (akcje, ETF-y, fundusze, obligacje, złoto, kryptowaluty i portfel GEM);
  * invested – ile pieniędzy w nie włożono: koszt zakupu pozycji, które są wtedy w portfelu, minus odsetki już z nich
- * wypłacone (portfel GEM: wpłaty netto). Różnica to zysk. Pozycje liczą się od daty zakupu, także te dopisane do
+ * wypłacone (portfel GEM: ETF-y i pieniądze w nie włożone, bez wolnej gotówki). Różnica to zysk. Pozycje liczą się od daty zakupu, także te dopisane do
  * dziennika później; sprzedana pozycja znika z obu linii w dniu sprzedaży. Aktywa z wyceną ręczną (np. mieszkanie)
  * są pominięte. Pierwszy punkt to koniec miesiąca przed pierwszym zakupem (zero), ostatni – dziś.
  * approxUntil – do tego dnia brakuje notowań niektórych pozycji (wartość jest tam równa cenie zakupu).
@@ -1925,8 +2114,9 @@ export function investSeries(fin, market, { today }) {
     for (const { a, g } of gems) {
       const p = gemPointAt(g, date);
       if (!p) continue;
-      value += p[1];
-      invested += Number.isFinite(p[2]) ? p[2] : (bal ??= balances(fin, date))[a.id];
+      const cash = gemCash(p);
+      value += p[1] - cash;
+      invested += Math.max(0, (Number.isFinite(p[2]) ? p[2] : (bal ??= balances(fin, date))[a.id]) - cash);
     }
     points.push({ month: m, date, value, invested, gain: value - invested });
   }
@@ -2000,8 +2190,9 @@ export function savingsStats(fin, market, { today, months = 12 } = {}) {
   const list = [];
   if (firstFull) {
     for (let m = shiftMonth(cur, -1), i = 0; m >= firstFull && i < months; m = shiftMonth(m, -1), i++) {
-      const f = flows.get(m) ?? { income: 0, expense: 0, invTransfers: 0, external: 0, loanCost: 0 };
-      list.unshift({ month: m, income: f.income, expense: f.expense, saved: f.income - f.expense, rate: f.income > 0 ? (f.income - f.expense) / f.income : null, invested: f.invTransfers, external: f.external, loanCost: f.loanCost });
+      const f = flows.get(m) ?? { income: 0, expense: 0, outside: 0, invTransfers: 0, external: 0, loanCost: 0 };
+      const saved = f.income - f.expense - f.outside;
+      list.unshift({ month: m, income: f.income, expense: f.expense, outside: f.outside, saved, rate: f.income > 0 ? saved / f.income : null, invested: f.invTransfers, external: f.external, loanCost: f.loanCost });
     }
   }
   const n = list.length;
@@ -2010,7 +2201,7 @@ export function savingsStats(fin, market, { today, months = 12 } = {}) {
   const income = list.reduce((s, x) => s + x.income, 0);
   const sd = n > 1 ? Math.sqrt(list.reduce((s, x) => s + (x.saved - avgSaved) ** 2, 0) / (n - 1)) : 0;
   const skipped = partial && partial < cur && n < months ? partial : null;
-  return { months: list, n, avgIncome: avg('income'), avgExpense: avg('expense'), avgSaved, rate: income > 0 ? (income - list.reduce((s, x) => s + x.expense, 0)) / income : null, sd, avgInvested: avg('invested'), avgExternal: avg('external'), avgLoanCost: avg('loanCost'), start, partial: skipped, current: cur };
+  return { months: list, n, avgIncome: avg('income'), avgExpense: avg('expense'), avgSaved, rate: income > 0 ? (avgSaved * n) / income : null, sd, avgOutside: avg('outside'), avgInvested: avg('invested'), avgExternal: avg('external'), avgLoanCost: avg('loanCost'), start, partial: skipped, current: cur };
 }
 
 // Długoterminowe założenia: oczekiwany zysk roczny (%, nominalnie) i typowy rozrzut wyniku (punkty procentowe).
@@ -2105,7 +2296,7 @@ export function forecastDefaults(fin, market, { today, inflationPct = DEFAULT_IN
   let external = Math.max(0, s.avgExternal);
   let loanCost = s.avgLoanCost;
   if (s.n < 3) {
-    const rec = recurringMonthly(fin, market, today);
+    const rec = recurringMonthly(fin, market, today, { worthOnly: true });
     // Stałe pozycje zamiast krótkiej historii tylko wtedy, gdy obejmują większość dochodów (np. wynagrodzenie) –
     // bez pensji wśród stałych pozycji wychodziłoby, że nic nie zostaje, choć z historii widać nadwyżkę.
     const complete = s.n ? rec.przychod > 0 && rec.przychod >= 0.5 * s.avgIncome : rec.przychod > 0 || rec.wydatek > 0;
@@ -2176,6 +2367,14 @@ export function simulateWealth({ cash, investments, debt, months, saved, investe
 }
 
 /**
+ * Ile po `months` miesiącach daje dodatkowe `monthly` zł odkładane co miesiąc (kwota rośnie z inflacją, jak w prognozie):
+ * zainwestowane albo trzymane w gotówce. Liczone osobno, bo w prognozie nadwyżka gotówki może i tak trafić na inwestycje.
+ */
+export function extraSaving(months, { monthly = 100, returnPct, inflationPct, invest }) {
+  return simulateWealth({ cash: 0, investments: 0, debt: 0, months, saved: monthly, invested: invest ? monthly : 0, returnPct, inflationPct })[months].worth;
+}
+
+/**
  * Co zwykle dzieje się od dzisiejszego dnia miesiąca do jego końca (średnia z ostatnich pełnych miesięcy – tych samych
  * co w savingsStats): wpływ do gotówki bez kosztów kredytu (np. wypłata pod koniec miesiąca minus reszta wydatków),
  * pieniądze przenoszone na inwestycje i wpłaty spoza budżetu. Dzięki temu prognoza nie zależy od tego, czy otwierasz
@@ -2191,13 +2390,16 @@ export function monthRemainder(fin, market, today, months = 12) {
   if (!n) return out;
   const late = (date) => date.slice(0, 7) >= from && date.slice(0, 7) < cur && date.slice(8, 10) > day;
   const kind = new Map(fin.accounts.map((a) => [a.id, isInvAccount(a) && inWorth(a)]));
+  const outside = new Set(fin.accounts.filter((a) => a.excludeFromTotal).map((a) => a.id));
   for (const t of liveTx(fin)) {
     if (!t.date || !late(t.date)) continue;
     if (isFlow(t)) {
+      if (outside.has(t.accountId)) continue;
       if (!(t.type === 'wydatek' && t.source === 'kredyt')) out.cashIn += t.type === 'przychod' ? t.amount : -t.amount;
     } else if (t.type === 'przelew') {
       if (kind.get(t.toAccountId) && !kind.get(t.accountId)) out.invested += t.amount;
       if (kind.get(t.accountId) && !kind.get(t.toAccountId)) out.invested -= t.amount;
+      if (outside.has(t.accountId) !== outside.has(t.toAccountId)) out.cashIn += outside.has(t.accountId) ? t.amount : -t.amount;
     }
   }
   for (const a of fin.accounts) {

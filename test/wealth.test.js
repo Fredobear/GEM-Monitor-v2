@@ -6,6 +6,7 @@ import {
   compareMonth,
   dailyWealth,
   emptyFinance,
+  extraSaving,
   flowStart,
   forecastDefaults,
   holdingsTradeDelta,
@@ -429,4 +430,54 @@ test('drobiazgi: dzisiejsza data lokalna i średnia z poprzednich pełnych miesi
   assert.equal(cmp.avgFrom, '2026-05');
   assert.equal(cmp.rows[0].avg3, 600);
   assert.equal(compareMonth(fin, '2026-10').avgMonths, 3);
+});
+
+// Konto „poza majątkiem” (np. PPE, którego nie wliczasz): jego przychody nie zwiększają majątku, a przelew na nie
+// zmniejsza majątek jak wydatek.
+test('konta poza majątkiem: ich przychody nie liczą się do odłożonych pieniędzy ani do prognozy', () => {
+  const fin = emptyFinance();
+  fin.accounts = [
+    { id: 'bank', name: 'Bank', type: 'bank', openingBalance: 1000 },
+    { id: 'ppe', name: 'PPE', type: 'inwestycje', openingBalance: 0, excludeFromTotal: true },
+  ];
+  for (const m of ['2026-02', '2026-03', '2026-04', '2026-05']) {
+    fin.txs.push(tx('przychod', 5000, `${m}-01`, 'bank'), tx('wydatek', 3000, `${m}-05`, 'bank'));
+    fin.txs.push(tx('przychod', 900, `${m}-10`, 'ppe'));
+    fin.txs.push(tx('przelew', 200, `${m}-12`, 'bank', { toAccountId: 'ppe' }));
+  }
+  fin.txs.push(tx('przelew', 50, '2026-05-20', 'ppe', { toAccountId: 'bank' }));
+  const today = '2026-05-31';
+  const s = savingsStats(fin, MARKET, { today: '2026-06-15' });
+  assert.equal(s.n, 4);
+  near(s.avgIncome, 5000);
+  near(s.avgExpense, 3000);
+  near(s.avgSaved, 2000 - 200 + 50 / 4);
+  near(s.rate, (8000 - 800 + 50) / 20000, 1e-9);
+  const ch = wealthChange(worthSeries(fin, MARKET, { today }));
+  near(ch.change, 3 * 1800 + 50);
+  near(ch.saved, ch.change);
+  near(ch.outside, 550);
+  near(ch.other, 0); // nic nie zostaje „nie wiadomo skąd”
+  const fc = wealthForecast(fin, MARKET, { today: '2026-06-01', months: 1 });
+  near(fc.params.saved, 1812.5);
+  // Reszta miesiąca (po 1. dniu): −3000 zł wydatków i −187,50 zł przelewów na PPE, bez jego przychodów.
+  near(monthRemainder(fin, MARKET, '2026-06-01').cashIn, -3187.5);
+  // Stałe przychody na takim koncie też się nie liczą.
+  const fresh = emptyFinance();
+  fresh.accounts = fin.accounts;
+  fresh.recurring = [
+    { id: 'r1', title: 'Pensja', type: 'przychod', amount: 5000, freq: 'miesiac', nextDate: '2026-07-01', accountId: 'bank', active: true },
+    { id: 'r2', title: 'Składka', type: 'przychod', amount: 900, freq: 'miesiac', nextDate: '2026-07-10', accountId: 'ppe', active: true },
+    { id: 'r3', title: 'Czynsz', type: 'wydatek', amount: 2000, freq: 'miesiac', nextDate: '2026-07-10', accountId: 'bank', active: true },
+  ];
+  near(forecastDefaults(fresh, MARKET, { today: '2026-06-15' }).saved, 3000);
+});
+
+test('dodatkowe 100 zł miesięcznie: w gotówce suma wpłat rosnących z inflacją, w inwestycjach razem z zyskiem', () => {
+  const cash = Array.from({ length: 120 }, (_, i) => 100 * 1.03 ** ((i + 1) / 12)).reduce((a, b) => a + b, 0);
+  near(extraSaving(120, { returnPct: 7, inflationPct: 3, invest: false }), cash);
+  near(extraSaving(120, { returnPct: 0, inflationPct: 3, invest: true }), cash);
+  near(extraSaving(12, { returnPct: 0, inflationPct: 0, invest: true }), 1200);
+  const inv = extraSaving(120, { returnPct: 7, inflationPct: 3, invest: true });
+  assert.ok(inv > 19000 && inv < 20500, String(inv));
 });

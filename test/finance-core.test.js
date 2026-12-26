@@ -16,6 +16,10 @@ import {
   applyRules,
   accountForCard,
   shortcutCategoriesText,
+  widgetCategoriesText,
+  widgetLine,
+  backupData,
+  readBackup,
   monthBounds,
   shiftMonth,
   setBalance,
@@ -46,6 +50,7 @@ import {
   deleteCategory,
   recurringTx,
 } from '../src/client/finance-core.js';
+import { mergeTransactions } from '../src/client/core.js';
 
 test('kwoty w polskich i angielskich formatach', () => {
   assert.equal(parseAmount('45,20 zł'), 45.2);
@@ -469,7 +474,7 @@ test('zmiana salda konta: bez operacji – saldo początkowe, z operacjami – k
 test('usuwanie konta: scalenie z innym kontem albo usunięcie z operacjami bez zmiany innych sald', () => {
   const base = () => {
     const fin = emptyFinance();
-    fin.accounts.push({ id: 'dup', name: 'Erste (ręcznie)', type: 'bank', openingBalance: 20000 }, { id: 'imp', name: 'ERTSE DEBIT', type: 'bank' }, { id: 'card', name: 'Karta', type: 'karta', payFromId: 'imp' });
+    fin.accounts.push({ id: 'dup', name: 'Konto (ręcznie)', type: 'bank', openingBalance: 20000 }, { id: 'imp', name: 'KONTO DEBIT', type: 'bank' }, { id: 'card', name: 'Karta', type: 'karta', payFromId: 'imp' });
     fin.txs.push(
       { id: '1', type: 'korekta', amount: 20300, date: '2026-09-27', accountId: 'imp' },
       { id: '2', type: 'wydatek', amount: 50, date: '2026-10-01', accountId: 'imp', categoryId: 'zakupy' },
@@ -514,4 +519,138 @@ test('usuwanie kategorii: operacje do innej kategorii albo do „Do przypisania�
   out = deleteCategory(fin, 'inne');
   assert.equal(out.txs[0].categoryId, null);
   assert.equal(out.rules.length, 0);
+});
+
+test('kopia zapasowa zawiera portfel GEM i odtwarza go bez powtórzeń; stare kopie też się wczytują', () => {
+  const fin = emptyFinance();
+  fin.txs.push({ id: 't1', type: 'przelew', amount: 1000, date: '2026-12-01', gemTxId: 'g1' });
+  const gem = [
+    { id: 'g1', type: 'wplata', account: 'IKE', date: '2026-12-01', amountPLN: 1000, finTxId: 't1', updatedAt: 5 },
+    { id: 'g2', type: 'gotowka', account: 'IKE', date: '2026-12-20', amountPLN: 950, updatedAt: 6 },
+  ];
+  const copy = readBackup(JSON.parse(JSON.stringify(backupData(fin, gem))));
+  assert.equal('gemPortfolio' in copy.fin, false); // dane portfela nie trafiają do dziennika
+  assert.deepEqual(copy.fin.txs, fin.txs);
+  assert.deepEqual(copy.docsData, {});
+  // Nowy telefon: cały portfel wraca. Ten sam telefon: nowsza wersja wpisu zostaje, nic się nie powtarza.
+  assert.deepEqual(mergeTransactions([], copy.gemTxs).map((t) => t.id), ['g1', 'g2']);
+  const merged = mergeTransactions([{ ...gem[1], amountPLN: 900, updatedAt: 9 }, { id: 'g3', type: 'wplata', account: 'IKE', date: '2026-12-22', amountPLN: 10, updatedAt: 9 }], copy.gemTxs);
+  assert.deepEqual(merged.map((t) => [t.id, t.amountPLN]), [['g1', 1000], ['g2', 900], ['g3', 10]]);
+  assert.equal('gemPortfolio' in backupData(fin, []), false);
+  // Kopia sprzed tej zmiany i plik, który nie jest kopią.
+  assert.deepEqual(readBackup({ ...fin, docsData: { d: { name: 'a' } } }).gemTxs, []);
+  assert.deepEqual(readBackup({ ...fin, docsData: { d: { name: 'a' } } }).docsData, { d: { name: 'a' } });
+  assert.throws(() => readBackup({ version: 1, transactions: [] }), /to nie jest kopia dziennika/);
+});
+
+// ---------- Widżet Skrótów: kwota, kategoria i konto wpisane na ekranie początkowym ----------
+const widgetFin = () => {
+  const fin = emptyFinance();
+  fin.accounts = [
+    { id: 'e', name: 'Bank', type: 'bank', openingBalance: 0, cards: ['VISA Testowa'] },
+    { id: 'k', name: 'BANK Kredytowa', type: 'karta', openingBalance: 0 },
+    { id: 'p', name: 'Bony', type: 'bank', openingBalance: 0 },
+    { id: 'x', name: 'Stare konto', type: 'bank', openingBalance: 0, archived: true },
+  ];
+  return fin;
+};
+let widgetId = 0;
+const widgetNewId = () => `w${++widgetId}`;
+
+test('widżet: wiersz z pliku to wydatek z kategorią i kontem, bez sprzedawcy; daty w obu formatach iPhone’a', () => {
+  const fin = widgetFin();
+  const log = [
+    '2026-12-26T18:05:33+01:00;45,2;widżet;Transport i paliwo;Bank',
+    '26 gru 2026 o 19:10;1 234,56;Widżet;Zakupy spożywcze;Bony',
+    '2026-12-26T20:00:00+01:00;12;widzet;Zakupy spożywcze;kredytowa',
+    '2026-12-26T20:01:00+01:00;13;widżet;Zakupy spożywcze;VISA Testowa',
+    '2026-12-26T20:02:00+01:00;14;widżet;Nieznana kategoria;Nowe konto',
+    '2026-12-26T20:03:00+01:00;15;widżet;;',
+    '2026-12-26T20:04:00+01:00;16;widżet;Zakupy spożywcze;Bank;kawa z Anią',
+    '2026-12-26T20:05:00+01:00;17;widżet;Pomiń;Bank',
+  ].join('\n');
+  const { txs, errors, lines } = parseShortcutLog(log, fin);
+  assert.deepEqual(errors, []);
+  assert.equal(lines, 8);
+  assert.equal(txs.length, 7); // „Pomiń” nic nie zapisuje
+  assert.deepEqual(txs.map((t) => t.accountId), ['e', 'p', 'k', 'e', null, null, 'e']);
+  assert.deepEqual(txs.map((t) => t.amount), [45.2, 1234.56, 12, 13, 14, 15, 16]);
+  assert.ok(txs.every((t) => t.type === 'wydatek' && t.source === 'widzet' && t.date === '2026-12-26'));
+  assert.equal(txs[0].time, '18:05');
+  assert.equal(txs[1].time, '19:10');
+  assert.equal(txs[0].categoryId, 'transport');
+  assert.equal(txs[0].merchant, undefined);
+  assert.equal(txs[6].merchant, 'kawa z Anią');
+  assert.equal(txs[4].card, 'Nowe konto'); // nieznana nazwa: okienko „bez przypisanego konta” zapyta o nią raz
+  assert.equal(txs[4].categoryId, null);
+  assert.equal(txs[5].card, undefined);
+});
+
+test('widżet: ten sam plik wczytany kilka razy niczego nie powtarza, a usuniętych i poprawionych wpisów nie przywraca', () => {
+  let fin = widgetFin();
+  const line = '26 gru 2026 o 18:05;4,40;widżet;Transport i paliwo;Bank';
+  const log = [line, line, '26 gru 2026 o 18:30;30;widżet;Zakupy spożywcze;Bony'].join('\n');
+  let r = mergeImported(fin, parseShortcutLog(log, fin).txs, { newId: widgetNewId });
+  assert.equal(r.added, 3); // dwa jednakowe bilety w tej samej minucie to dwa wydatki
+  fin = r.fin;
+  assert.equal(new Set(fin.txs.map((t) => t.importKey)).size, 3);
+  r = mergeImported(fin, parseShortcutLog(log, fin).txs, { newId: widgetNewId });
+  assert.equal(r.added, 0);
+  assert.equal(r.skipped, 3);
+  // Usunięty wydatek nie wraca, zmieniona kwota zostaje; nowy wiersz na końcu pliku się dodaje.
+  fin.txs[0].deleted = true;
+  fin.txs[2].amount = 31;
+  r = mergeImported(fin, parseShortcutLog(`${log}\n${line}`, fin).txs, { newId: widgetNewId });
+  assert.equal(r.added, 1);
+  assert.deepEqual(r.fin.txs.filter((t) => !t.deleted).map((t) => t.amount), [4.4, 31, 4.4]);
+});
+
+test('płatność z Apple Pay usunięta w aplikacji nie wraca przy kolejnym imporcie tego samego pliku', () => {
+  const fin = widgetFin();
+  const log = '2026-12-26T12:00:00+01:00;18,49 zł;Żabka;;VISA Testowa\n2026-12-26T12:00:20+01:00;18,49 zł;Żabka;Zakupy spożywcze;VISA Testowa';
+  const first = mergeImported(fin, parseShortcutLog(log, fin).txs, { newId: widgetNewId });
+  assert.equal(first.added, 1);
+  first.fin.txs[0].deleted = true;
+  const again = mergeImported(first.fin, parseShortcutLog(log, fin).txs, { newId: widgetNewId });
+  assert.equal(again.added, 0);
+  assert.equal(again.skipped, 1);
+});
+
+test('widżet: niezamienione słowa z wzoru i brak kwoty dają zrozumiały komunikat', () => {
+  const { txs, errors } = parseShortcutLog('DATA;45;widżet;Zakupy spożywcze;Bank\n2026-12-26T12:00:00+01:00;KWOTA;widżet;Zakupy spożywcze;Bank', widgetFin());
+  assert.equal(txs.length, 0);
+  assert.match(errors[0], /Wiersz 1: .*Bieżąca data/);
+  assert.match(errors[1], /Wiersz 2: .*Prośba o informacje/);
+});
+
+test('widżet: kategorie do skopiowania zaczynają się od najczęściej używanych, wzór wiersza pasuje do odczytu', () => {
+  const fin = widgetFin();
+  const add = (categoryId, date, n) => Array.from({ length: n }, () => fin.txs.push({ id: widgetNewId(), type: 'wydatek', amount: 5, date, categoryId, accountId: 'e' }));
+  add('zakupy', '2026-12-01', 2);
+  add('transport', '2026-12-10', 5);
+  add('prezenty', '2025-01-10', 9); // dawno temu – się nie liczy
+  const list = widgetCategoriesText(fin, '2026-12-26').split('\n');
+  assert.deepEqual(list.slice(0, 2), ['Transport i paliwo', 'Zakupy spożywcze']);
+  assert.equal(list.includes('Pomiń'), false);
+  assert.equal(list.length, fin.categories.filter((c) => c.kind === 'wydatek' && !c.archived).length);
+  assert.equal(widgetLine('Bank'), 'DATA;KWOTA;widżet;KATEGORIA;Bank');
+  const filled = widgetLine('Konto; wspólne').replace('DATA', '2026-12-26T12:00:00+01:00').replace('KWOTA', '9,99').replace('KATEGORIA', 'Prezenty');
+  fin.accounts.push({ id: 'w', name: 'Konto; wspólne', type: 'bank', openingBalance: 0 });
+  const [t] = parseShortcutLog(filled, fin).txs;
+  assert.deepEqual([t.amount, t.accountId, t.categoryId], [9.99, 'w', 'prezenty']);
+});
+
+test('podsumowanie: wydatki bez opisu nie tworzą pozycji „—”, są za to największe pojedyncze wydatki', () => {
+  const fin = emptyFinance();
+  const add = (id, amount, merchant, date = '2026-12-05') => fin.txs.push({ id, type: 'wydatek', amount, date, merchant, categoryId: 'zakupy' });
+  add('a', 100, '');
+  add('b', 900, undefined, '2026-12-01');
+  add('c', 50, 'Lidl');
+  add('d', 60, 'LIDL');
+  add('e', 10, 'Kiosk');
+  add('f', 5000, '', '2026-11-30'); // poza okresem
+  fin.txs.push({ id: 'g', type: 'przychod', amount: 9000, date: '2026-12-10' });
+  const s = summarize(fin, '2026-12-01', '2026-12-31');
+  assert.deepEqual(s.topMerchants.map((m) => [m.name, m.amount, m.count]), [['Lidl', 110, 2], ['Kiosk', 10, 1]]);
+  assert.deepEqual(s.biggest.map((t) => t.id), ['b', 'a', 'd', 'c', 'e']);
 });

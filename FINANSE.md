@@ -9,7 +9,7 @@ Zakładka **Finanse** to osobna strona aplikacji (`finanse.html`) do śledzenia 
 | **Majątek** | jak zmienia się majątek, skąd bierze się przyrost, ile odkładasz, z czego majątek się składa i **prognoza** na przyszłość |
 | **Konta** | konta pogrupowane według rodzaju (konta i gotówka, pożyczone innym, inwestycje, karty, kredyty) z sumami, karty kredytowe, konta inwestycyjne z aktywami |
 | **Stałe** | stałe dochody, płatności i przelewy (pensja, czynsz, rachunki, subskrypcje) |
-| **Więcej** | kategorie i reguły, import (Money Manager, wyciąg CSV), dokumenty (paski płacowe, paragony), Apple Pay, kopia zapasowa |
+| **Więcej** | kategorie i reguły, [widżet](#widżet-wydatki-z-ekranu-początkowego) do wpisywania wydatków z ekranu początkowego, Apple Pay, import (Money Manager, wyciąg CSV), dokumenty (paski płacowe, paragony), kopia zapasowa |
 
 ## Prywatność: dlaczego dane nie wychodzą do sieci
 
@@ -17,9 +17,9 @@ Zakładka **Finanse** to osobna strona aplikacji (`finanse.html`) do śledzenia 
 - **Strona ma zablokowaną sieć.** W nagłówku ma politykę bezpieczeństwa `Content-Security-Policy: connect-src 'none'`. Przeglądarka odrzuci każdą próbę połączenia z tej strony, także wysłanie danych w tle. Sprawdziłem to: wszystkie próby połączeń zostały zablokowane.
 - **Import też działa bez sieci.** Pliki .mmbackup i CSV są odczytywane w telefonie, w przeglądarce.
 - **Dokumenty** (paski płacowe, paragony, umowy) są zapisywane w pamięci przeglądarki na urządzeniu (IndexedDB), tak samo bez sieci.
-- **Kursy walut i ceny ETF-ów** nie są pobierane przez dziennik. Automat na GitHubie (ten sam, który liczy sygnał GEM) w każdy dzień roboczy pobiera średnie kursy NBP i ceny, a potem dołącza je do strony dziennika. Telefon pobiera tylko nową wersję strony; nic nie wysyła.
+- **Kursów walut i cen ETF-ów** dziennik nie pobiera z giełd ani banków. Robi to automat na GitHubie (ten sam, który liczy sygnał GEM): raz dziennie w całości, a w dni robocze w ciągu dnia dodatkowo odświeża bieżące kursy. Zapisuje je w gotowych plikach strony (`data/ceny.js`, `data/teraz.js` i podobne). Telefon tylko wczytuje te pliki i nic nie wysyła. Więcej: [Jak często odświeżają się kursy](#jak-często-odświeżają-się-kursy).
 - **Działa bez internetu.** Service worker zapisuje aplikację w pamięci telefonu, więc dziennik otworzysz w trybie samolotowym.
-- **Kopia zapasowa jest ręczna**: *Finanse → Więcej → Kopia → Eksportuj kopię*. Plik zapisz w *Plikach* na iPhonie.
+- **Kopia zapasowa jest ręczna**: *Finanse → Więcej → Kopia → Eksportuj kopię*. Plik zapisz w *Plikach* na iPhonie. Szczegóły: [Kopia zapasowa](#kopia-zapasowa).
 
 Ważne na iPhonie:
 - Używaj aplikacji **dodanej do ekranu początkowego**. Safari i aplikacja z ekranu początkowego mają osobne pamięci, więc dane wpisane w jednym miejscu nie będą widoczne w drugim.
@@ -35,7 +35,7 @@ Masz dwie drogi.
 1. **Konta → + Dodaj konto.** Podaj nazwę, rodzaj i **saldo obecne** (ile jest teraz na koncie). Dla karty kredytowej podajesz **zadłużenie** – patrz niżej.
 2. **Więcej → Kategorie**: zmień nazwy, emoji i kolory, dodaj własne kategorie, ustaw miesięczne budżety.
 3. **Stałe → + Dodaj**: pensja, czynsz, rachunki, subskrypcje.
-4. Wydatki dodajesz przyciskiem **− Wydatek** w Przeglądzie: kwota, kategoria jednym dotknięciem, konto. Przelew między własnymi kontami nie jest wydatkiem.
+4. Wydatki dodajesz przyciskiem **− Wydatek** w Przeglądzie: kwota, kategoria jednym dotknięciem, konto. Przelew między własnymi kontami nie jest wydatkiem. Możesz też wpisywać je z ekranu początkowego iPhone'a, bez otwierania aplikacji: [Widżet](#widżet-wydatki-z-ekranu-początkowego).
 
 Saldo konta zmienia każda zapisana operacja, także dopisana z datą wsteczną. Jeśli saldo się rozjedzie z bankiem, wejdź w **Konta → Edytuj** i wpisz prawidłowe saldo obecne – różnica zapisze się jako [korekta salda](#korekta-salda).
 
@@ -47,7 +47,8 @@ Saldo konta zmienia każda zapisana operacja, także dopisana z datą wsteczną.
 - **Raporty pod spodem:**
   - miesiąc: każda kategoria w porównaniu z poprzednim miesiącem i średnią z 3 poprzednich [pełnych miesięcy](#pełne-miesiące) (w młodym dzienniku – z tylu, ile ich jest). **Dotknij dowolnej kwoty**, a w dymku zobaczysz wydatki, z których się składa (w średniej – wszystkie z miesięcy średniej). Dotknięcie wydatku w dymku otwiera go do edycji, a dotknięcie poza dymkiem go zamyka;
   - rok: przychody i wydatki miesiąc po miesiącu, średnie miesięczne z pełnych miesięcy;
-  - każdy okres: sprzedawcy, u których wydajesz najwięcej.
+  - każdy okres: **największe wydatki** (dotknij, aby otworzyć) i sprzedawcy, u których wydajesz najwięcej.
+- Pod majątkiem widać, ile wolnych środków czeka na kontach inwestycyjnych (np. na IKE), i z której godziny są kursy. Przycisk **Odśwież** wczytuje nowsze.
 - Na górze pojawiają się przypomnienia: operacje bez kategorii, stałe pozycje do zatwierdzenia, zbliżający się termin spłaty karty.
 
 ## Kalendarz
@@ -75,7 +76,7 @@ Kalendarz jest w zakładce **Operacje** – przełącznik **Lista / Kalendarz** 
 4. **Spłać kartę**: zadłużenie karty spada, a z konta schodzi ta sama kwota. Spłata to przelew między Twoimi kontami, więc nie liczy się jako wydatek – wydatkami były zakupy kartą.
 
 Inne:
-- **Majątek** sumuje wszystkie aktywne konta w złotych: konta w innych walutach po bieżącym kursie NBP, konta inwestycyjne razem z aktywami, a zadłużenie kart odejmuje się samo. Pomijane są tylko konta oznaczone „Nie wliczaj do salda łącznego” (np. PPE, z którego nie możesz swobodnie korzystać).
+- **Majątek** sumuje wszystkie aktywne konta w złotych: konta w innych walutach po bieżącym kursie NBP, konta inwestycyjne razem z aktywami, a zadłużenie kart odejmuje się samo. Pomijane są tylko konta oznaczone „Nie wliczaj do salda łącznego” (np. PPE, z którego nie możesz swobodnie korzystać) – na liście mają dopisek „poza majątkiem”. Ich przychody i wydatki nie wchodzą też do kwoty, którą odkładasz, ani do prognozy, a przelew na takie konto zmniejsza odłożoną kwotę. W raportach na Przeglądzie są widoczne jak zwykle.
 - **Historia** przy koncie pokazuje wszystkie jego operacje i saldo.
 - **Ukryj** chowa konto, którego już nie używasz, ale zostawia jego historię. **Usuń…** – patrz [Usuwanie i cofanie zmian](#usuwanie-i-cofanie-zmian).
 
@@ -84,9 +85,11 @@ Inne:
 Wpłatę na IKE, IKZE albo OKI zapisujesz raz, a trafia w dwa miejsca: do dziennika jako **przelew między Twoimi kontami** (nie wydatek, więc nie psuje budżetu) i do zakładki **GEM → Mój portfel GEM** jako **wpłata** (liczy się do rocznego limitu).
 
 1. *Konta → + Dodaj konto* (albo **Edytuj** istniejące) → rodzaj **Konto inwestycyjne** → pole **Rachunek w portfelu GEM**: wybierz **IKE** (albo IKZE, OKI, konto zwykłe). Saldo zostaw 0.
-2. Zostaw zaznaczone **Wartość konta według wyceny portfela GEM**. Wtedy konto pokazuje wartość rachunku z portfela GEM (ETF-y i gotówka po bieżących cenach), a w majątku liczy się jako inwestycja. ETF-ów nie trzeba wpisywać drugi raz. Wycena odświeża się, gdy otworzysz na tym urządzeniu zakładkę GEM.
+2. Zostaw zaznaczone **Wartość konta według wyceny portfela GEM**. Konto pokazuje wtedy wszystko, co jest na rachunku: **ETF-y** po bieżących cenach i **wolne środki**, czyli pieniądze wpłacone, za które jeszcze nic nie kupiłeś. W majątku ETF-y są w inwestycjach, a wolne środki w gotówce. ETF-ów nie trzeba wpisywać drugi raz – dziennik liczy je z wpisów w portfelu GEM.
 3. Przy koncie jest przycisk **Wpłać na IKE**. Otwiera przelew z Twojego konta bankowego na IKE z zaznaczonym polem **„Zapisz też w portfelu GEM jako wpłatę na IKE (liczy się do limitu)”**. To samo pole pojawia się przy każdym przelewie na powiązane konto. Przelew z IKE na konto bankowe zapisze się jako wypłata.
-4. Przy koncie widać **wykorzystanie limitu** w tym roku (np. „Wpłaty w 2026: 1 990 zł z 28 260 zł limitu IKE”) oraz wartość, wpłaty netto i zysk z portfela GEM.
+4. Przy koncie widać, ile jest w ETF-ach, a ile w wolnych środkach, każdy fundusz z liczbą jednostek i zyskiem, sumę wpłat, wynik i **wykorzystanie limitu** w tym roku (np. „Wpłaty w 2026: 1990,00 zł z 28 260 zł limitu IKE”).
+
+**Wolne środki inne niż w XTB?** Dotknij **Popraw wolne środki** i przepisz kwotę z XTB. Aplikacja zapisze ją z dzisiejszą datą i od tego dnia liczy dalej od niej. Gdy zakup kosztował więcej, niż według wpisów było na rachunku, pewnie brakuje wpłaty – zakładka GEM pokaże to z przyciskiem **Dopisz wpłatę** i gotową kwotą.
 
 **Wpłata dodana w zakładce GEM.** Jeśli wpiszesz wpłatę w *GEM → Mój portfel GEM*, przy koncie w Finansach pojawi się ramka „W portfelu GEM jest operacja na IKE, której nie ma w Finansach”. Wybierz konto, z którego były pieniądze, i dotknij **Zapisz jako przelew**. Ramka pokazuje wpłaty od dnia powiązania konta (starsze są już zwykle w saldach).
 
@@ -160,7 +163,7 @@ Rodzaj konta **Konto inwestycyjne** (np. XTB, IKE, IKZE, PPE). Jego wartość to
    Wyłącz tę opcję, gdy saldo konta to tylko gotówka, a aktywa dopisujesz osobno.
 7. **Wolna gotówka na rachunku teraz** (opcjonalnie): wpisz kwotę „Wolne środki” z XTB, a saldo konta ustawi się dokładnie na nią. Przydaje się, gdy saldo zawierało dotąd także wartość ETF-ów – reszta wartości konta to wtedy aktywa i ich zysk, a nie gotówka.
 
-**Pozycje ze średnią ceną (bez całej historii transakcji).** Nie musisz wpisywać każdego zakupu z przeszłości. Wpisz **ilość** i **średnią cenę zakupu** z XTB (albo kwotę „Zainwestowano”), datę możesz zostawić dzisiejszą. Dla ETF-ów z Xetry, Paryża czy Londynu aplikacja nie ma bezpłatnego źródła dokładnego kursu, dlatego przy takiej pozycji jest pole **Kurs teraz z XTB**: przepisz aktualną cenę z XTB (pozycja → aktualna cena). Od razu zobaczysz prawdziwą wartość i zysk, a w kolejne dni kurs będzie zmieniał się razem z indeksem, który ETF śledzi. Kurs możesz poprawić w każdej chwili (np. raz na kilka miesięcy). Dla akcji z GPW, funduszy ING TFI i obserwowanych akcji z USA to pole nie jest potrzebne – kurs przychodzi sam.
+**Pozycje ze średnią ceną (bez całej historii transakcji).** Nie musisz wpisywać każdego zakupu z przeszłości. Wpisz **ilość** i **średnią cenę zakupu** z XTB (albo kwotę „Zainwestowano”), datę możesz zostawić dzisiejszą. Dla ETF-ów z Xetry, Paryża czy Londynu aplikacja nie ma bezpłatnego źródła dokładnego kursu, dlatego przy takiej pozycji jest pole **Kurs teraz z XTB**: przepisz aktualną cenę z XTB (pozycja → aktualna cena). Od razu zobaczysz prawdziwą wartość i zysk, a w kolejne dni kurs będzie zmieniał się razem z indeksem, który ETF śledzi. Kurs możesz poprawić w każdej chwili (np. raz na kilka miesięcy). Dla akcji i ETF-ów z GPW, funduszy ING TFI i obserwowanych akcji z USA to pole nie jest potrzebne – kurs przychodzi sam.
 
 Przykład (Twoje konto XTB EUR po imporcie): saldo 30 126 EUR obejmowało gotówkę i ETF-y. Po dodaniu VWCE, EUNL, MEUD i IS3N ze średnimi cenami w „wolnej gotówce” zostało 4 538 EUR, czyli zysk. Otwórz **Aktywa**, przy każdym ETF-ie wpisz **Kurs teraz z XTB**, a w polu **Wolna gotówka na rachunku teraz** – kwotę z XTB (np. 0). Zysk pojawi się przy pozycjach, a gotówka będzie prawdziwa.
 
@@ -205,19 +208,29 @@ Tak działają plany inwestycyjne w XTB i alokacja wpłat w PPE: wpłacasz jedn�
 
 Każda wpłata zapisuje się jako osobne pozycje z ceną zakupu z tego dnia (dokładny koszt i historia), a na liście kont widać je razem z pozostałymi pozycjami tego instrumentu. Przy planie widać sumę wpłat, a w **Historii wpłat** – każdą wpłatę z datą, kwotą i źródłem pieniędzy. Przy wpłacie z przelewu jest **kup z wolnej gotówki** (usuwa przelew zapisany przez wpłatę), a przy każdej – **usuń** (znikają jej jednostki, przelew i kupno). Usunięcie planu nie usuwa kupionych aktywów.
 
-**Naprawa podwójnych wpłat.** Jeśli przelew na konto inwestycyjne jest zapisany osobno, a wpłata do planu zapisała jeszcze „nowy przelew z konta”, pieniądze zeszły z banku dwa razy, a wolna gotówka się nie zmieniła. Aplikacja wykrywa takie wpłaty (przelew z tego samego konta w dniu wpłaty albo do 7 dni wcześniej, na co najmniej tę kwotę) i pokazuje na Przeglądzie baner **Napraw** – zakup przechodzi wtedy na wolną gotówkę, a pieniądze wracają na konto bankowe. Wykrywa też wpłaty wpisane dwa razy (te same instrumenty, jednostki i ceny) i proponuje usunięcie jednej. Każdą naprawę można cofnąć („Cofnij”), a „To nie błąd” / „To nie duplikat” wyłącza ostrzeżenie.
+**Naprawa podwójnych wpłat.** Jeśli przelew na konto inwestycyjne jest zapisany osobno, a wpłata do planu zapisała jeszcze „nowy przelew z konta”, pieniądze zeszły z banku dwa razy, a wolna gotówka się nie zmieniła. Aplikacja wykrywa takie wpłaty (przelew z tego samego konta w dniu wpłaty albo do 7 dni wcześniej, na co najmniej tę kwotę) i pokazuje na Przeglądzie baner **Napraw** – zakup przechodzi wtedy na wolną gotówkę, a pieniądze wracają na konto bankowe. Wykrywa też:
+- wpłaty wpisane dwa razy (te same instrumenty, jednostki i ceny) – proponuje usunięcie jednej;
+- **składkę zapisaną jako przychód i jeszcze raz jako wpłata „spoza aplikacji”** (zdarza się przy PPE). Przychody są wtedy zawyżone, a wynik inwestycji zaniżony. **Napraw** kupuje te same jednostki z pieniędzy z przychodu; liczba jednostek się nie zmienia.
 
-**Jak liczona jest cena** (odświeżana w każdy dzień roboczy, ten sam sposób co w portfelu GEM):
-- **akcje, ETF-y, ETC i ETN z GPW i NewConnect** – kurs zamknięcia z ostatniej sesji, prosto z giełdy;
-- **fundusze ING TFI** (PPE, PPK, IKE) – wycena jednostki z ING TFI dla wybranej kategorii;
-- **ETF-y strategii GEM** – notowania z codziennej aktualizacji, a między nimi zmiana indeksu, który ETF śledzi;
-- **ETF-y UCITS na popularne indeksy** (np. VWCE, IWDA, SXR8, CNDX) – od ceny zakupu według zmiany amerykańskiego ETF-u na ten sam indeks, przeliczonej na walutę funduszu. To wycena przybliżona, oznaczona „≈” (może się różnić np. o koszty funduszu i dywidendy w funduszach dystrybuujących);
-- **akcje i ETF-y z USA** – kurs zamknięcia, gdy symbol jest na liście obserwowanych (*Rynki → Instrumenty → Edytuj listę obserwowanych*); bez tego – cena zakupu;
+Każdą naprawę można cofnąć („Cofnij”), a „To nie błąd” / „To nie duplikat” wyłącza ostrzeżenie.
+
+**Jak liczona jest cena** (tak samo jak w portfelu GEM):
+- **akcje, ETF-y, ETC i ETN z GPW i NewConnect** – kurs z giełdy: w czasie sesji ostatnia transakcja z opóźnieniem 15 minut, po sesji kurs zamknięcia. Dotyczy to także LYPS.PL, funduszu na S&P 500 ze strategii GEM na IKE;
+- **fundusze ING TFI** (PPE, PPK, IKE) – wycena jednostki z ING TFI dla wybranej kategorii (raz dziennie, zwykle z 1–2-dniowym opóźnieniem);
+- **ETF-y UCITS z innych giełd** (np. VWCE, IWDA, SXR8, a ze strategii VXUS.NL, IUAA.UK, ZPR1.DE) – od ceny zakupu albo kursu, który wpisałeś z XTB, według zmiany amerykańskiego ETF-u na ten sam lub bardzo podobny indeks, przeliczonej na walutę funduszu. To wycena przybliżona, oznaczona „≈” (może się różnić np. o koszty funduszu i dywidendy w funduszach dystrybuujących). W ciągu dnia zmienia się od 15:30, gdy otwiera się giełda w USA;
+- **akcje i ETF-y z USA** – kurs zamknięcia, a w czasie sesji bieżący, gdy symbol jest na liście obserwowanych (*Rynki → Instrumenty → Edytuj listę obserwowanych*); bez tego – cena zakupu;
 - **obligacje skarbowe** – nominał z odsetkami według list emisyjnych (inflacja GUS, stopa referencyjna NBP);
 - **złoto** – cena 1 g z NBP; **kryptowaluty** – kurs w złotych z CoinGecko;
 - dokładną cenę zawsze widzisz w XTB albo w ING TFI24.
 
-Ceny instrumentów spoza strategii strona wczytuje z plików aplikacji (`data/notowania.js`, wyceny funduszy – `data/fundusze.js`, złoto – `data/zloto.js`, kryptowaluty – `data/krypto.js`, dane obligacji – `data/obligacje.js`). To zwykłe pobranie gotowego pliku z tej samej strony – nic nie jest wysyłane, a blokada połączeń sieciowych (`connect-src 'none'`) działa jak dotąd.
+### Jak często odświeżają się kursy
+
+- **Raz dziennie, rano w dni robocze**, automat robi pełną aktualizację: ceny zamknięcia, sygnał GEM, dane do wykresów.
+- **W dni robocze mniej więcej co pół godziny** (od rana do wieczora) odświeża bieżące kursy: GPW i NewConnect, giełdy w USA, kursy walut i cenę złota z NBP (raz dziennie, ok. 12:00), kryptowaluty, wyceny ING TFI. W weekendy dwa razy dziennie – kryptowaluty.
+- **Otwarta strona** wczytuje nowe kursy sama: przy otwarciu, po powrocie do aplikacji i co 10 minut. Na Przeglądzie i w Kontach (a także w portfelu GEM) widać, z której godziny są, i przycisk **Odśwież**.
+- Terminy na GitHubie nie są gwarantowane: automat potrafi ruszyć z opóźnieniem albo pominąć uruchomienie. Dlatego przy kursach zawsze jest godzina.
+
+Ceny strona wczytuje z plików aplikacji (`data/teraz.js` – bieżące kursy, `data/ceny.js` – fundusze strategii i kursy walut, `data/notowania.js` – pozostałe instrumenty, `data/fundusze.js`, `data/zloto.js`, `data/krypto.js`, `data/obligacje.js`). To zwykłe pobranie gotowego pliku z tej samej strony – nic nie jest wysyłane, a blokada połączeń sieciowych (`connect-src 'none'`) działa jak dotąd.
 
 ## Majątek: wykres, struktura i prognoza
 
@@ -229,21 +242,21 @@ Zakładka **Majątek** odpowiada na siedem pytań.
 - **Cały majątek** – linia **Majątek całkowity** i linia **Majątek zarobiony**, czyli majątek bez zysków z inwestycji (to, co pochodzi z pracy, oszczędności i wpłat). Odstęp między liniami to zysk z inwestowania – widać, ile dokładnie dało inwestowanie i jaką część majątku stanowi.
 - **Inwestycje** – linia **Wartość inwestycji** (akcje, ETF-y, fundusze, obligacje, złoto, kryptowaluty i portfel GEM) i linia **Wpłacone pieniądze** (koszt zakupu pozycji, które są w portfelu, minus wypłacone odsetki; portfel GEM – wpłaty netto), jak w aplikacjach do śledzenia portfela.
 
-Pod wykresem **dzienna analiza**: o ile zmienił się majątek dziś, w tym miesiącu i w tym roku – i ile z tego dały inwestycje, a ile pieniądze zarobione (dochody minus wydatki, wpłaty). Niżej krótka **prognoza** z wariantu bazowego: majątek na koniec roku i za rok oraz ile z tego to przyszłe zyski z inwestycji. Wszystko przelicza się z Twoich operacji i cen z każdego dnia – przy każdej aktualizacji cen (w dni robocze rano).
+Pod wykresem **dzienna analiza**: o ile zmienił się majątek dziś, w tym miesiącu i w tym roku – i ile z tego dały inwestycje, a ile pieniądze zarobione (dochody minus wydatki, wpłaty). Niżej krótka **prognoza** z wariantu bazowego: majątek na koniec roku i za rok oraz ile z tego to przyszłe zyski z inwestycji. Wszystko przelicza się z Twoich operacji i cen z każdego dnia, przy każdej [aktualizacji kursów](#jak-często-odświeżają-się-kursy).
 - **Zysk z inwestycji** to wartość pozycji minus ich koszt zakupu, razem z wypłaconymi odsetkami i zyskiem z pozycji już sprzedanych (po sprzedaży nie staje się „zarobiony”).
 - Pozycja dopisana później z rozliczeniem gotówki (jej wartość była wcześniej w saldzie konta): zysk, który miała w dniu dopisania, liczy się od początku dziennika – majątek zarobiony nie spada w dniu dopisania pozycji.
 - Aktywa z wyceną ręczną (np. mieszkanie) nie są inwestycjami – ich wartość jest w majątku całkowitym i zarobionym.
 - Gdy dla części okresu brakuje notowań, wartość pozycji jest tam równa cenie zakupu – w widoku inwestycji widać, do kiedy.
-- Portfel GEM: wartość i wpłaty z historii, którą zapisuje zakładka GEM → Mój portfel GEM przy każdym otwarciu.
+- Portfel GEM: wartość i wpłaty liczone z wpisów w zakładce GEM → Mój portfel GEM. Wolne środki na IKE są w gotówce, ETF-y w inwestycjach.
 
 **3. Jak się zmienia majątek?** Wykres miesiąc po miesiącu (ostatni punkt to dziś), zakres: 6 miesięcy, rok, 3 lata albo całość. Dwa widoki:
 - **Majątek netto** – jedna linia;
 - **Aktywa i długi** – słupki: gotówka i inwestycje nad osią, długi pod osią, a na tym linia majątku netto.
 
-Dotknięcie wykresu pokazuje wartości z danego miesiąca, a „Pokaż liczby w tabeli” – te same dane w tabeli. Konto powiązane z portfelem GEM (np. IKE) ma w historii prawdziwą wartość portfela z końca każdego miesiąca – zapisuje ją zakładka GEM → Mój portfel GEM przy każdym otwarciu.
+Dotknięcie wykresu pokazuje wartości z danego miesiąca, a „Pokaż liczby w tabeli” – te same dane w tabeli. Konto powiązane z portfelem GEM (np. IKE) ma w historii wartość rachunku z końca każdego miesiąca, policzoną z wpisów w portfelu GEM i cen z tego dnia.
 
 **4. Skąd ta zmiana?** Zmiana majątku w wybranym zakresie (do dziś) rozłożona na części, które dają razem dokładnie tę zmianę:
-- **odłożone z dochodów** – przychody minus wydatki;
+- **odłożone z dochodów** – przychody minus wydatki, bez kont „poza majątkiem”; przelew z Twoich kont na takie konto zmniejsza tę kwotę;
 - **wpłaty spoza budżetu** – np. składki pracodawcy do PPE (plan z wpłatą „spoza aplikacji”) i aktywa dopisane bez rozliczenia z gotówką;
 - **wynik inwestycji** – zmiana zysku z inwestycji (ten sam, co na wykresie „Majątek dzień po dniu”: wartość pozycji minus koszt zakupu, z odsetkami i zyskiem ze sprzedanych);
 - **pozostałe** – korekty sald (także na kontach inwestycyjnych, np. wolna gotówka poprawiona według brokera) i zmiany kursów walut na kontach walutowych.
@@ -264,10 +277,10 @@ Jeśli masz kredyt, a w aplikacji nie ma tego, co za niego kupiłeś (mieszkania
 
 O początku dziennika decydują wpisane i zaimportowane przychody i wydatki. Raty kredytów i odsetki z obligacji, które aplikacja zapisuje sama według harmonogramu (także wstecz), nie przesuwają go.
 
-**6. Dokąd zmierzam? – prognoza.** Wykres pokazuje dotychczasowy majątek (linia ciągła), **wariant bazowy** (linia przerywana) i przedział od **ostrożnego** do **optymistycznego** (pasmo). Horyzont: 1 rok, 5, 10, 20 albo 30 lat. Nad wykresem: ile z prognozowanej kwoty to zyski z inwestycji, które dopiero przyjdą. Pod wykresem tabela wariantów, kamienie milowe (spłata kredytów, wyjście na plus, kolejne okrągłe kwoty, niezależność finansowa) i podpowiedź, ile daje każde dodatkowe 100 zł odkładane co miesiąc.
+**6. Dokąd zmierzam? – prognoza.** Wykres pokazuje dotychczasowy majątek (linia ciągła), **wariant bazowy** (linia przerywana) i przedział od **ostrożnego** do **optymistycznego** (pasmo). Horyzont: 1 rok, 5, 10, 20 albo 30 lat. Nad wykresem: ile z prognozowanej kwoty to zyski z inwestycji, które dopiero przyjdą. Pod wykresem tabela wariantów, kamienie milowe (spłata kredytów, wyjście na plus, kolejne okrągłe kwoty, niezależność finansowa) i podpowiedź, ile daje każde dodatkowe 100 zł odkładane co miesiąc (i podnoszone o inflację) – osobno zainwestowane i trzymane w gotówce.
 
 Prognoza opiera się na Twojej historii i nawykach:
-- **Co miesiąc odkładasz** – średnia z ostatnich [pełnych miesięcy](#pełne-miesiące) (przychody minus wydatki). Przy krótszej historii niż 3 pełne miesiące aplikacja korzysta ze stałych pozycji (np. wynagrodzenie i rachunki) i planów inwestycyjnych – ale tylko wtedy, gdy stałe pozycje obejmują większość Twoich dochodów; bez pensji wśród stałych pozycji liczy się krótka historia.
+- **Co miesiąc odkładasz** – średnia z ostatnich [pełnych miesięcy](#pełne-miesiące) (przychody minus wydatki, bez kont „poza majątkiem”). Przy krótszej historii niż 3 pełne miesiące aplikacja korzysta ze stałych pozycji (np. wynagrodzenie i rachunki) i planów inwestycyjnych – ale tylko wtedy, gdy stałe pozycje obejmują większość Twoich dochodów; bez pensji wśród stałych pozycji liczy się krótka historia.
 - **Cele finansowe** – zakupy z celów (np. samochód) zmniejszają majątek w miesiącu celu, po cenie z inflacją. Przełącznik „Uwzględnij cele finansowe” pod wykresem pokazuje prognozę bez nich.
 - **Z tego inwestujesz** – ile średnio co miesiąc przenosisz na konta inwestycyjne (przelewy, wpłaty do planów). Reszta zostaje w gotówce.
 - **Zysk z inwestycji** – wynika ze składu portfela: akcje, ETF-y i portfel GEM ok. 7% rocznie, fundusze 6%, obligacje indeksowane: inflacja + marża, obligacje zmiennoprocentowe: stopa NBP + marża, złoto: inflacja + 1,5 pkt proc., kryptowaluty 7% (z bardzo szerokim przedziałem). To założenia długoterminowe, a nie wynik z ostatnich miesięcy – krótka historia własnego portfela niczego nie przesądza.
@@ -317,7 +330,7 @@ Wszystko można zmienić albo usunąć, ale nie przez przypadek:
 - **Kategoria**: *Więcej → Kategorie → Usuń…* – operacje przenosisz do innej kategorii albo do „Do przypisania”.
 - **Stała pozycja, dokument, dane z importu, cały dziennik** – też zawsze przez okno potwierdzenia.
 
-Po każdym usunięciu przez 10 sekund widać przycisk **Cofnij**, który przywraca wszystko, jak było.
+Po każdym usunięciu przez 10 sekund widać przycisk **Cofnij**, który przywraca wszystko, jak było. Wydatek z widżetu albo z Apple Pay usunięty w dzienniku nie wraca, gdy wczytasz ten sam plik wydatki.txt jeszcze raz.
 
 ## Dokumenty: paski płacowe, paragony, umowy
 
@@ -339,6 +352,70 @@ Dwa tryby:
 
 Na górze zakładki Stałe widać stałe przychody i wydatki w przeliczeniu na miesiąc oraz ile z tego zostaje. Niżej jest lista terminów z najbliższych 30 dni. Zaplanowane terminy widać też w kalendarzu.
 
+## Widżet: wydatki z ekranu początkowego
+
+Dotykasz widżetu na ekranie początkowym, wpisujesz kwotę, wybierasz kategorię i gotowe – dziennika nie trzeba otwierać. iPhone nie pozwala stronom internetowym na własne widżety, więc działa to przez aplikację **Skróty** od Apple, którą masz już w telefonie. Skrót dopisuje wydatek do pliku `wydatki.txt` w telefonie, a dziennik wczytuje go jednym przyciskiem. Wszystko działa bez internetu.
+
+> Nie mogłem sprawdzić skrótu na prawdziwym iPhonie. Kroki opierają się na instrukcjach Apple, a wczytywanie pliku sprawdziłem na przykładowych wpisach. Nazwy czynności mogą się trochę różnić między wersjami iOS.
+
+Te same kroki, z przyciskami do kopiowania Twoich kategorii i nazw kont, masz w aplikacji: *Finanse → Więcej → Widżet*. Najwygodniej otworzyć tę stronę i przechodzić między nią a Skrótami.
+
+**Zanim zaczniesz – plik tylko w telefonie.** Folder aplikacji Skróty jest zwykle w iCloud Drive, więc `wydatki.txt` trafiłby też do Twojego iCloud. Żeby tak się nie stało: *Ustawienia → Twoje imię i nazwisko → iCloud → Drive* → wyłącz **Skróty**. Plik będzie wtedy w *Plikach → Na moim iPhonie → Skróty*.
+
+### 1. Skrót (robisz raz, ok. 10 minut)
+
+1. W *Finanse → Więcej → Widżet* dotknij **Kopiuj kategorie**. Skopiuje się lista Twoich kategorii wydatków, od najczęściej używanych.
+2. Otwórz **Skróty**, dotknij **+**, a potem **Nowy skrót → Zmień nazwę**. Nazwij go jak konto, z którego płacisz, np. „Mój bank”. Przyciskiem **Dodaj czynność** dodaj po kolei:
+3. **Prośba o informacje** – typ wejścia **Liczba**, pytanie „Kwota”.
+4. **Tekst** – wklej skopiowane kategorie (każda w osobnym wierszu).
+5. **Rozdziel tekst** (ang. *Split Text*) – podział na nowe wiersze.
+6. **Wybierz z listy** – listą jest wynik kroku 5.
+7. **Tekst** – wklej wzór dla swojego konta (w aplikacji jest przy nim przycisk **Kopiuj**) i zamień trzy słowa na zmienne: DATA → **Bieżąca data**, KWOTA → wynik kroku 3, KATEGORIA → wynik kroku 6. Wzór dla konta „Mój bank”:
+
+   ```
+   DATA;KWOTA;widżet;KATEGORIA;Mój bank
+   ```
+8. **Dołącz do pliku tekstowego** (ang. *Append to Text File*) – plik `wydatki.txt`, opcja **Utwórz nowy wiersz** włączona. Na koniec możesz dodać **Pokaż powiadomienie** z kwotą.
+9. Uruchom skrót raz w aplikacji Skróty i pozwól mu zapisywać plik.
+
+**Kilka kont:** przytrzymaj skrót → **Powiel**, zmień jego nazwę i nazwę konta na końcu wiersza z kroku 7. Przenieś te skróty do jednego folderu, np. „Wydatki” (przytrzymaj skrót → **Przenieś**).
+
+### 2. Widżet na ekranie
+
+1. Przytrzymaj puste miejsce na ekranie początkowym i dodaj widżet **Skróty**.
+2. Mały widżet uruchamia jeden skrót, większy pokazuje kilka z wybranego folderu (np. po jednym na konto).
+3. Przytrzymaj widżet → **Edycja widżetu** i wskaż skrót albo folder „Wydatki”.
+
+Ten sam skrót uruchomisz też stuknięciem w tył iPhone'a: *Ustawienia → Dostępność → Dotyk → Stuknięcie w tył*.
+
+### 3. Wczytanie do dziennika
+
+*Finanse → Więcej → Widżet → **Wczytaj wydatki z widżetu*** i wskaż `wydatki.txt` z folderu Skróty (w iCloud Drive albo *Na moim iPhonie*).
+
+- Możesz to robić raz dziennie albo raz w tygodniu – każdy wydatek trafia do dnia, w którym go wpisałeś.
+- Pliku nie trzeba czyścić. Wpisy wczytane wcześniej są pomijane, a usunięte w dzienniku nie wracają.
+- Ten sam plik może zbierać płatności Apple Pay i wydatki z widżetu.
+- Pod przyciskiem widać, ile wydatków jest z widżetu i które wiersze mają błąd (np. słowo KWOTA niezamienione na zmienną).
+
+Wiersz w pliku ma postać `data;kwota;widżet;kategoria;konto`, a po koncie możesz dopisać `;opis`. Nazwa konta musi być taka jak w dzienniku. Wydatek z nieznaną albo pustą kategorią trafi do okna **Do przypisania**.
+
+### Gdy coś nie działa
+
+- **„Nie można wczytać” w widżecie** – dodaj na początku skrótu czynność **Kontynuuj skrót w aplikacji**.
+- **Otwiera się aplikacja Skróty** – iOS robi to, gdy nie może wykonać czynności w samym widżecie. Dokończ wpis tam, zapisze się tak samo.
+- **Błąd zapisu po wyłączeniu iCloud** – w czynności **Dołącz do pliku tekstowego** dotknij pola pliku i wskaż folder **Skróty** jeszcze raz.
+- **Bez wybierania kategorii** – pomiń kroki 1 i 4–6, a we wzorze zostaw puste miejsce zamiast słowa KATEGORIA. Kategorię wybierzesz po wczytaniu.
+- **Nowa kategoria** – dopisz ją w skrócie w kroku 4, tak samo jak w dzienniku.
+
+## Kopia zapasowa
+
+*Finanse → Więcej → Kopia → **Eksportuj kopię*** zapisuje jeden plik z całym dziennikiem i **portfelem GEM** (wpisy z IKE, IKZE, OKI i konta zwykłego), a jeśli zaznaczysz – także z dokumentami. Zapisz go w *Plikach*.
+
+- **Wczytaj kopię…** na nowym telefonie albo po wyczyszczeniu przeglądarki odtwarza dziennik i portfel GEM. Zaraz potem można to cofnąć.
+- Ten sam plik wczytasz też w *GEM → Mój portfel GEM* – stamtąd odtworzy się tylko portfel GEM.
+- Klucz do synchronizacji portfela GEM z prywatnym repozytorium nie jest zapisywany w kopii.
+- Starsze kopie, bez portfela GEM, nadal się wczytują.
+
 ## Import z Money Managera
 
 Przenosi dane z aplikacji *Money Manager: finanse, przychody i wydatki* (Orange Dog), która zapisuje kopię zapasową jako plik **.mmbackup**.
@@ -346,9 +423,9 @@ Przenosi dane z aplikacji *Money Manager: finanse, przychody i wydatki* (Orange 
 1. W Money Managerze utwórz kopię zapasową i zapisz plik `.mmbackup` w aplikacji *Pliki* na iPhonie (np. *Na moim iPhonie*).
 2. W dzienniku: *Finanse → Więcej → Import → Wybierz plik .mmbackup* i wskaż ten plik.
 3. Pojawi się **kreator importu** w trzech krokach. Każdą propozycję możesz zmienić:
-   - **Konta** – dla każdego konta z Money Managera: *połącz z kontem z dziennika* (aplikacja sama proponuje konto o podobnej nazwie, nawet z literówką, np. „ERTSE DEBIT” → „Erste konto”), *nowe konto* albo *nie importuj*. Operacje, które już są na połączonym koncie (ta sama kwota, data ± 1 dzień), nie zostaną dodane drugi raz. Opcja „Ustaw salda połączonych kont tak jak w Money Managerze” ustawia saldo z kopii.
+   - **Konta** – dla każdego konta z Money Managera: *połącz z kontem z dziennika* (aplikacja sama proponuje konto o podobnej nazwie, nawet z literówką, np. „MBNAK DEBIT” → „mBank konto”), *nowe konto* albo *nie importuj*. Operacje, które już są na połączonym koncie (ta sama kwota, data ± 1 dzień), nie zostaną dodane drugi raz. Opcja „Ustaw salda połączonych kont tak jak w Money Managerze” ustawia saldo z kopii.
    - **Kategorie** – dla każdej kategorii z Money Managera: odpowiednik w dzienniku (np. „Jedzenie na mieście” → „Restauracje i kawiarnie”, „Hobby” → „Rozrywka i hobby”), *nowa kategoria* albo *Do przypisania*. Gdy kategoria ma 3 operacje lub więcej, a nie ma odpowiednika, aplikacja proponuje utworzenie nowej. Przy mniejszej liczbie operacji trafiają one do „Do przypisania”, żeby lista kategorii została przejrzysta.
-   - **Stałe płatności** – stałe płatności z Money Managera (np. czynsz, Pluxee) trafią do zakładki Stałe z kolejnym terminem.
+   - **Stałe płatności** – stałe płatności z Money Managera (np. czynsz, abonament) trafią do zakładki Stałe z kolejnym terminem.
 4. **Importuj.** Przez 10 sekund możesz jeszcze kliknąć *Cofnij*.
 
 **Korekty salda.** Money Manager zapisuje saldo początkowe przy zakładaniu konta i każdą zmianę salda (np. aktualizację wyceny XTB albo PPE) jako operację bez kategorii. Takie operacje są importowane jako [korekty salda](#korekta-salda): zmieniają saldo konta, ale nie są liczone jako przychody ani wydatki – tak samo jak w Money Managerze.
@@ -369,9 +446,11 @@ iOS nie pozwala stronom ani zwykłym aplikacjom czytać historii płatności z P
 
 Działa natomiast **automatyzacja w aplikacji Skróty**. Uruchamia się przy każdej płatności Apple Pay dowolną kartą z Portfela i dostaje kwotę, sprzedawcę i nazwę karty. Skrót **najpierw od razu zapisuje płatność** w pliku tekstowym w telefonie, a dopiero potem pokazuje listę Twoich kategorii i dopisuje wybór. Aplikacja wczytuje ten plik jednym przyciskiem i łączy oba wiersze tej samej płatności w jedną operację.
 
+Płacisz też kartą fizyczną, BLIK-iem albo gotówką? Takie wydatki najszybciej wpiszesz [z widżetu](#widżet-wydatki-z-ekranu-początkowego). Trafiają do tego samego pliku.
+
 **Czy Apple Pay jest już podłączone?** Nie samo z siebie – dopóki nie ustawisz automatyzacji w Skrótach (kroki niżej), dziennik nie dostaje żadnych płatności. Stan sprawdzisz w *Finanse → Więcej → Apple Pay*: jest tam data ostatniego importu, liczba wierszy w pliku, nowe płatności, uzupełnione kategorie, wiersze z błędem (z opisem przyczyny) i lista kart przypisanych do kont.
 
-**Z jakiej karty była płatność.** Skrót zapisuje nazwę karty z Portfela (np. „Erste Visa”). Gdy pierwszy raz pojawi się płatność kartą, która nie jest przypisana do żadnego konta, w Przeglądzie zobaczysz okienko **Karty bez przypisanego konta**. Wybierz konto i kliknij **Przypisz** – ta i kolejne płatności tą kartą trafią na to konto. Jeśli to karta kredytowa, zakup od razu zwiększy jej zadłużenie.
+**Z jakiej karty była płatność.** Skrót zapisuje nazwę karty z Portfela (np. „mBank Visa”). Gdy pierwszy raz pojawi się płatność kartą, która nie jest przypisana do żadnego konta, w Przeglądzie zobaczysz okienko **Karty bez przypisanego konta**. Wybierz konto i kliknij **Przypisz** – ta i kolejne płatności tą kartą trafią na to konto. Jeśli to karta kredytowa, zakup od razu zwiększy jej zadłużenie.
 
 > Nie mogłem przetestować Skrótu na prawdziwym iPhonie. Opis bazuje na funkcjach iOS 17–26. Nazwy akcji mogą się nieco różnić między wersjami systemu (w nawiasach podaję nazwy angielskie).
 
@@ -452,7 +531,7 @@ Format wiersza, jeśli chcesz coś wkleić ręcznie (*Wklej wpisy ręcznie*):
 
 ### Ograniczenia automatyzacji
 
-- Działa tylko dla **płatności Apple Pay** (telefonem lub zegarkiem). Nie obejmuje płatności fizyczną kartą, BLIK-iem, przelewów ani poleceń zapłaty. Te operacje dodasz z wyciągu CSV, ręcznie albo jako stałe pozycje.
+- Działa tylko dla **płatności Apple Pay** (telefonem lub zegarkiem). Nie obejmuje płatności fizyczną kartą, BLIK-iem, przelewów ani poleceń zapłaty. Te operacje dodasz [z widżetu](#widżet-wydatki-z-ekranu-początkowego), z wyciągu CSV, ręcznie albo jako stałe pozycje.
 - Niektórzy wydawcy kart nie przekazują kwoty albo nazwy sprzedawcy. Takie wiersze aplikacja pokaże w podsumowaniu importu jako błędne albo bez nazwy sklepu.
 - Automatyzacja może się uruchomić także dla płatności odrzuconej. Taki wpis usuniesz w aplikacji.
 - Przy zablokowanym telefonie lista pojawia się jako powiadomienie. Dotknij go, aby wybrać kategorię – a jeśli nie zdążysz, płatność i tak jest już zapisana.

@@ -1,34 +1,17 @@
 // Strona finanse.html (dziennik finansowy) i service worker (praca bez internetu).
 // Dziennik ma politykę bezpieczeństwa „connect-src 'none'”: przeglądarka zablokuje każde połączenie sieciowe z tej strony.
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { CSS, HEAD_COMMON, navHtml } from './dashboard.js';
+import { CSS, HEAD_COMMON, clientBundle, navHtml } from './dashboard.js';
 import { ACCOUNT_ICONS, ACCOUNT_TYPES, CURRENCIES, FREQS, GEM_ACCOUNTS, GOAL_ICONS, LOAN_KINDS, LOAN_RATE_TYPES } from './client/finance-core.js';
-import { addDays } from './lib/dates.js';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
+// client/core.js: ten sam silnik portfela GEM co w zakładce GEM, żeby stan IKE był w obu miejscach identyczny.
+const FIN_SCRIPTS = ['client/core.js', 'client/assets.js', 'client/finance-core.js', 'client/instruments.js', 'client/live.js', 'client/mmbackup.js', 'client/finance-ui.js'];
 
-// Kursy NBP i ceny instrumentów dla dziennika (z danych pobieranych przez GitHub Actions do portfela GEM):
-// ostatnie 100 dni dzień po dniu, wcześniej ostatni dzień każdego miesiąca. Trafiają do strony jako dane,
-// więc dziennik nie musi niczego pobierać z sieci.
-export function marketSnapshot(prices, config, podatki = null) {
-  const thin = (pairs = []) => {
-    if (!pairs.length) return [];
-    const cut = addDays(pairs[pairs.length - 1][0], -100);
-    return pairs.filter(([d], i) => d >= cut || i === pairs.length - 1 || pairs[i + 1][0].slice(0, 7) !== d.slice(0, 7));
-  };
-  const fx = Object.fromEntries(Object.entries(prices?.fx ?? {}).filter(([, p]) => p?.length).map(([c, p]) => [c, thin(p)]));
-  const assets = {};
-  for (const [ticker, inst] of Object.entries(prices?.instruments ?? {})) {
-    if (!inst.series?.length && !inst.quotes?.length) continue;
-    assets[ticker] = { name: inst.name ?? config?.portfolio?.instruments?.[ticker]?.name ?? ticker, currency: inst.currency, series: thin(inst.series), quotes: (inst.quotes ?? []).slice(-10) };
-  }
-  const latest = (list) => list.filter(Boolean).sort().at(-1) ?? null;
-  // Limity wpłat IKE/IKZE (do paska limitu przy koncie powiązanym z portfelem GEM).
-  const limits = Object.fromEntries(Object.entries(podatki?.limits ?? {}).map(([y, l]) => [y, { ike: l.ike, ikze: l.ikze, ikzeFirma: l.ikzeFirma, status: l.status }]));
-  return { asOf: latest(Object.values(fx).map((p) => p.at(-1)[0])), pricesAsOf: latest(Object.values(assets).map((a) => a.series.at(-1)?.[0])), fx, assets, limits };
-}
+// Dane wpisane w stronę: czas aktualizacji i limity wpłat IKE/IKZE (do paska limitu przy koncie powiązanym z portfelem
+// GEM). Kursy NBP i ceny funduszy strategii strona czyta z data/ceny.js – tego samego pliku, co zakładka GEM.
+const pageInfo = (podatki, generatedAt) => ({
+  generatedAt: generatedAt ?? null,
+  limits: Object.fromEntries(Object.entries(podatki?.limits ?? {}).map(([y, l]) => [y, { ike: l.ike, ikze: l.ikze, ikzeFirma: l.ikzeFirma, status: l.status }])),
+});
 
 const FIN_CSS = `
 .offline-badge{display:inline-block;background:var(--pos-soft);color:var(--pos);border-radius:999px;padding:3px 10px;font-weight:600;font-size:12px;white-space:nowrap}
@@ -40,8 +23,9 @@ const FIN_CSS = `
 .link.danger-text,.btn.danger-text{color:var(--neg)}
 label.check{display:flex}
 .check.opt{align-items:flex-start;margin:10px 0 4px}.check.opt>span{flex:1;min-width:0}.check.opt select{margin-top:6px;width:100%}.check.sub{margin-left:26px;align-items:flex-start}
-.seg.set-seg button{font-size:12.5px;padding:6px 1px;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:400px){.seg.set-seg button{font-size:11.5px}}
+@media (max-width:520px){.seg.set-seg{display:grid;grid-template-columns:repeat(3,1fr)}}
+.widget-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:10px 0 2px}
+.widget-line{display:flex;align-items:center;gap:8px;margin:8px 0 0}.widget-line code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12.5px;background:var(--surface-2);border-radius:8px;padding:7px 9px}
 .worth-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 0 6px}
 .worth-chart .wc-line{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
 .worth-chart .wc-area{fill:color-mix(in srgb,var(--accent) 14%,transparent)}
@@ -97,13 +81,15 @@ dialog{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 .hero-bal{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;background:linear-gradient(135deg,var(--accent-soft),var(--surface) 75%)}
 .hb-main{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .hb-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.hb-top .hb-chev{font-size:22px}
-.hb-stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.hb-stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .hb-stats>span{display:flex;flex-direction:column;min-width:0}
 .hb-stats i{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hb-stats b{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}.hb-stats small{font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hb-stats b{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}.hb-stats small{font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}.hb-stats small.muted{white-space:normal}
 @media (max-width:560px){.hb-stats{grid-auto-flow:row;grid-template-columns:1fr;gap:7px}.hb-stats>span{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline}.hb-stats i{font-size:13.5px}.hb-stats b{font-size:15.5px;text-align:right}.hb-stats small{grid-column:1/-1;justify-self:end;font-size:12px;margin-top:-2px}}
 .hb-val{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
 .hb-chev{font-size:30px;line-height:1;color:var(--muted)}
+.hero-bal+.fresh{margin:-4px 4px 14px}
+.acc-more .split{margin:12px 0 10px}.acc-more .money-rows{margin:10px 0 8px}.money-rows small{font-weight:600}
 .period{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .period-seg,.set-seg{display:flex;width:100%}.seg.period-seg button,.seg.set-seg button{flex:1;padding:6px 2px;min-width:0}
 .pswitch{display:flex;align-items:center;gap:10px}
@@ -237,9 +223,6 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 .dlg-hint:empty{display:none}
 .field small{font-size:12px;color:var(--muted)}
 /* Zakładka Majątek: kafle, paski i wykresy. Kolory serii sprawdzone pod kątem daltonizmu (jasny i ciemny motyw). */
-:root{--s-cash:#2a78d6;--s-inv:#1baf7a;--s-debt:#e34948}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--s-cash:#3987e5;--s-inv:#199e70;--s-debt:#e66767}}
-:root[data-theme=dark]{--s-cash:#3987e5;--s-inv:#199e70;--s-debt:#e66767}
 .wealth-hero{background:linear-gradient(135deg,var(--accent-soft),var(--surface) 70%)}
 .hero-fig{font-size:clamp(32px,10.5vw,48px);font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-top:2px}
 .hero-deltas{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13.5px;color:var(--muted);margin-top:6px}
@@ -445,7 +428,7 @@ const REPAY_DIALOG = `<dialog id="repay-dialog"><form method="dialog" novalidate
 ${actions('', '', 'Spłać kartę')}
 </form></dialog>`;
 
-// Pozycje konta inwestycyjnego: ETF-y z listy (wycena co dzień roboczy) i aktywa z wyceną ręczną.
+// Pozycje konta inwestycyjnego: instrumenty z wyszukiwarki (wycena po bieżących kursach) i aktywa z wyceną ręczną.
 const LOTS_DIALOG = `<dialog id="lots-dialog"><form method="dialog" novalidate>
 <h3 id="ld-title">Aktywa na koncie</h3>
 <p class="small muted" id="ld-info"></p>
@@ -503,9 +486,8 @@ const DOC_DIALOG = `<dialog id="doc-dialog"><form method="dialog" novalidate>
 <div class="dlg-actions"><span style="flex:1"></span><button type="button" class="btn" id="dv-share">Udostępnij / zapisz</button><button type="button" class="btn primary" data-close>Zamknij</button></div>
 </form></dialog>`;
 
-export function renderFinancePage({ prices = null, config = null, podatki = null } = {}) {
-  const read = (name) => readFileSync(path.join(HERE, 'client', name), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '');
-  const market = JSON.stringify(marketSnapshot(prices, config, podatki)).replace(/</g, '\\u003c');
+export function renderFinancePage({ podatki = null, generatedAt = null } = {}) {
+  const info = JSON.stringify(pageInfo(podatki, generatedAt)).replace(/</g, '\\u003c');
   // blob: tylko do podglądu dokumentów zapisanych na urządzeniu; połączenia sieciowe nadal zablokowane.
   const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'";
   return `<!doctype html><html lang="pl"><head>${HEAD_COMMON}
@@ -517,39 +499,75 @@ ${navHtml('finanse')}
 <main>
 <nav class="fin-tabs" id="fin-nav" aria-label="Dziennik">${TABS.map(([k, l]) => `<button data-view="${k}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${l}</span></button>`).join('')}</nav>
 <div id="fin-root"><p class="muted">Ładowanie…</p></div>
-<footer><p><b>Prywatność:</b> dziennik działa bez internetu. Dane i dokumenty są zapisane wyłącznie w pamięci tej przeglądarki na tym urządzeniu. Strona ma zablokowane wszystkie połączenia sieciowe (Content-Security-Policy: connect-src 'none'), więc nie może wysłać danych nigdzie, także na GitHub. Kursy NBP i ceny ETF-ów strategii są dołączane do strony przy każdej aktualizacji aplikacji, a ceny pozostałych akcji i ETF-ów z oferty XTB, wyceny funduszy ING TFI, cenę złota, kursy kryptowalut i dane do wyceny obligacji skarbowych strona wczytuje z plików aplikacji (data/notowania.js, data/fundusze.js, data/zloto.js, data/krypto.js, data/obligacje.js) – to tylko pobranie gotowego pliku, bez wysyłania jakichkolwiek danych. Kopię zapasową tworzysz ręcznie w zakładce Więcej.</p></footer>
+<footer><p><b>Prywatność:</b> dziennik działa bez internetu. Dane i dokumenty są zapisane wyłącznie w pamięci tej przeglądarki na tym urządzeniu. Strona ma zablokowane wszystkie połączenia sieciowe (Content-Security-Policy: connect-src 'none'), więc nie może wysłać danych nigdzie, także na GitHub. Kursy walut i ceny strona wczytuje z gotowych plików aplikacji: data/ceny.js (NBP i fundusze strategii), data/teraz.js (kursy z ostatnich minut), data/notowania.js, data/fundusze.js, data/zloto.js, data/krypto.js i data/obligacje.js. To tylko pobranie pliku, bez wysyłania jakichkolwiek danych. Kopię zapasową tworzysz ręcznie w zakładce Więcej.</p></footer>
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 ${TX_DIALOG}${ACC_DIALOG}${REC_DIALOG}${REPAY_DIALOG}${LOTS_DIALOG}${PLAN_DIALOG}${LOAN_DIALOG}${GOAL_DIALOG}${CONFIRM_DIALOG}${DOC_DIALOG}
 <noscript><p>Dziennik wymaga włączonej obsługi JavaScript.</p></noscript>
-<script type="application/json" id="fin-market">${market}</script>
-<script type="module">${read('assets.js')}\n${read('finance-core.js')}\n${read('instruments.js')}\n${read('mmbackup.js')}\n${read('finance-ui.js')}</script>
+<script type="application/json" id="fin-market">${info}</script>
+<script defer src="data/ceny.js"></script>
+<script type="module">${clientBundle(FIN_SCRIPTS)}</script>
 </body></html>`;
 }
 
-// Service worker: najpierw sieć (świeże dane GEM), a bez internetu – kopia z pamięci podręcznej.
+/**
+ * Service worker: najpierw sieć (świeże dane), a gdy jej nie ma albo odpowiada dłużej niż 4 sekundy – kopia z pamięci.
+ * Kopie są zapisywane pod adresem bez parametrów, bo data/teraz.js?t=… to ciągle ten sam plik.
+ */
 export function serviceWorker(version) {
   return `// Wygenerowano automatycznie (${version}).
 const CACHE = 'gem-${version.replace(/[^0-9A-Za-z]/g, '')}';
-const CORE = ['./', './index.html', './finanse.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())));
-self.addEventListener('activate', (e) =>
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('gem-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())),
+const CORE = ['./', './index.html', './finanse.html', './data/ceny.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const WAIT = 4000;
+const keyOf = (url) => url.origin + url.pathname;
+
+self.addEventListener('install', (e) =>
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())),
 );
+
+// Nowa wersja aplikacji: dane wczytane wcześniej (notowania, fundusze, krypto…) przechodzą do nowej pamięci,
+// żeby bez internetu nadal było z czego wycenić majątek.
+async function takeOver() {
+  const cache = await caches.open(CACHE);
+  const old = (await caches.keys()).filter((k) => k.startsWith('gem-') && k !== CACHE).sort().reverse();
+  for (const name of old) {
+    const from = await caches.open(name);
+    for (const req of await from.keys()) {
+      const url = new URL(req.url);
+      if (!url.pathname.includes('/data/') || (await cache.match(keyOf(url)))) continue;
+      const res = await from.match(req);
+      if (res) await cache.put(keyOf(url), res);
+    }
+    await caches.delete(name);
+  }
+  await self.clients.claim();
+}
+self.addEventListener('activate', (e) => e.waitUntil(takeOver()));
+
+async function answer(net, url, page) {
+  const cache = await caches.open(CACHE);
+  const copy = async () => (await cache.match(keyOf(url))) ?? (page ? cache.match(url.pathname.endsWith('finanse.html') ? './finanse.html' : './index.html') : undefined);
+  try {
+    const res = await Promise.race([net, new Promise((done) => setTimeout(done, WAIT))]);
+    if (res?.ok || res?.type === 'opaqueredirect') return res;
+    return (await copy()) ?? (await net);
+  } catch {
+    return (await copy()) ?? Response.error();
+  }
+}
+
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match(url.pathname.endsWith('finanse.html') ? './finanse.html' : './index.html'))),
-  );
+  const net = fetch(e.request);
+  // Zapis kopii trwa także wtedy, gdy strona dostała już starszą, bo sieć odpowiadała za długo.
+  const saved = net.then((res) => {
+    if (!res.ok) return null;
+    const own = res.clone();
+    return caches.open(CACHE).then((c) => c.put(keyOf(url), own));
+  });
+  e.waitUntil(saved.catch(() => {}));
+  e.respondWith(answer(net, url, e.request.mode === 'navigate'));
 });
 `;
 }

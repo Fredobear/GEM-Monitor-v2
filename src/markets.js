@@ -212,7 +212,7 @@ export async function loadWorldMarkets({ now = new Date(), proxies = {}, fx = {}
     const pairs = w.src === 'fred' ? fredPairs[w.id] : w.src === 'proxy' ? proxies[w.id] : w.src === 'nbp' ? fx[w.id] : gpw[w.id];
     const m = seriesMetrics((pairs ?? []).filter(([d]) => d <= today), w.kind);
     if (!m) continue;
-    rows.push({ key: w.key, name: w.name, short: w.short, group: w.group, kind: w.kind, src: w.src, bond: Boolean(w.bond), ...m });
+    rows.push({ key: w.key, name: w.name, short: w.short, group: w.group, kind: w.kind, src: w.src, id: w.id, bond: Boolean(w.bond), ...m });
   }
   return { asOf: rows.reduce((d, r) => (r.date > d ? r.date : d), ''), rows, warnings };
 }
@@ -225,6 +225,8 @@ export const STANCES = {
   defensywne: { label: 'defensywne', tone: 'neg', text: 'Rynek jest w trybie stresu: trendy spadkowe i wysoka zmienność.' },
 };
 
+const BASIS_TEXT = { 'średnia 200 sesji': 'średniej z 200 sesji', 'średnia 10 miesięcy': 'średniej z 10 miesięcy' };
+
 /** Ocena warunków rynkowych z kilku prostych wskaźników (każdy daje −2…+1 pkt). */
 export function marketStance({ world, macro, signals, config }) {
   const factors = [];
@@ -232,7 +234,7 @@ export function marketStance({ world, macro, signals, config }) {
   const rows = world?.rows ?? [];
   const spx = rows.find((r) => r.key === 'SPX');
   const pct = (x) => `${x < 0 ? '−' : '+'}${Math.abs(x * 100).toFixed(1).replace('.', ',')}%`;
-  if (spx?.trend) add('Trend S&P 500', spx.trend === 'up' ? 1 : -1, spx.trend === 'up' ? `powyżej ${spx.trendBasis}` : `poniżej ${spx.trendBasis}`);
+  if (spx?.trend) add('Trend S&P 500', spx.trend === 'up' ? 1 : -1, `${spx.trend === 'up' ? 'powyżej' : 'poniżej'} ${BASIS_TEXT[spx.trendBasis] ?? 'średniej'}`);
   const eq = rows.filter((r) => isEquity(r) && r.trend);
   if (eq.length >= 4) {
     const up = eq.filter((r) => r.trend === 'up').length / eq.length;
@@ -350,15 +352,19 @@ export function baseRates(series) {
   return { since: series[0]?.date ?? null, until: series.at(-1)?.date ?? null, table };
 }
 
-/** Reżim na ostatni dzień serii (trend, zmienność). */
-export function currentRegime(series) {
+/**
+ * Reżim na ostatni dzień serii (trend, zmienność). trend – kierunek z tabeli rynków (indeks S&P 500): blisko średniej
+ * ETF z dywidendami i sam indeks potrafią pokazać co innego, a na ekranie ma być jedna odpowiedź.
+ */
+export function currentRegime(series, { trend: shown = null } = {}) {
   if (!series?.length || series.length < 220) return null;
   const values = series.map((p) => p.value);
   const { keys, vols } = regimes(values);
   const key = keys.at(-1);
   if (!key) return null;
-  const [trend, vol] = key.split('|');
-  return { key, trend, vol, volValue: round(vols.at(-1), 4), date: series.at(-1).date };
+  const [own, vol] = key.split('|');
+  const trend = shown ?? own;
+  return { key: `${trend}|${vol}`, trend, vol, volValue: round(vols.at(-1), 4), date: series.at(-1).date };
 }
 
 /** Statystyka liczona raz w miesiącu z pełnej historii SPY (Tiingo, od 1993). */
@@ -377,6 +383,14 @@ const firstWeekdayOf = (month, dow) => {
     if (new Date(`${iso}T00:00:00Z`).getUTCDay() === dow) return iso;
   }
   return null;
+};
+// Raport z rynku pracy w USA: pierwszy piątek miesiąca. Gdy wypada w Nowy Rok – tydzień później, a gdy w Dzień
+// Niepodległości (4 lipca albo piątek 3 lipca, obchodzony za sobotę) – dzień wcześniej.
+const usJobsDate = (month) => {
+  const friday = firstWeekdayOf(month, 5);
+  const day = friday.slice(5);
+  if (day === '01-01') return addDays(friday, 7);
+  return day === '07-03' || day === '07-04' ? addDays(friday, -1) : friday;
 };
 const firstBusinessDay = (month) => {
   for (let d = 1; d <= 7; d++) {
@@ -405,7 +419,7 @@ export function upcomingEvents(calendar, now = new Date(), { days = 35 } = {}) {
   for (const e of calendar?.inne ?? []) push(e.date, e.title, 'inne', e.note ?? '');
   for (let m = 0; m <= 1; m++) {
     const month = addMonths(monthOf(today), m);
-    push(firstWeekdayOf(month, 5), 'Raport z rynku pracy w USA (zatrudnienie, bezrobocie)', 'dane', 'Zwykle pierwszy piątek miesiąca o 14:30 – termin orientacyjny.', true);
+    push(usJobsDate(month), 'Raport z rynku pracy w USA (zatrudnienie, bezrobocie)', 'dane', 'Zwykle pierwszy piątek miesiąca o 14:30 – termin orientacyjny.', true);
     push(lastBusinessDay(month), 'Szybki szacunek inflacji w Polsce (GUS)', 'dane', 'Zwykle ostatni dzień roboczy miesiąca o 10:00 – termin orientacyjny.', true);
     push(firstBusinessDay(addMonths(month, 1)), 'Nowy sygnał GEM (po zamknięciu miesiąca)', 'gem', 'Aplikacja sprawdzi sygnał i powiadomi, jeśli trzeba zmienić ETF.');
   }
@@ -472,10 +486,12 @@ export function buildMarketNote({ world, stance, stats, regime, events, news, si
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3);
   if (themes.length) {
+    const used = new Set(); // jeden nagłówek bywa w kilku tematach – przykłady mają się nie powtarzać
     sections.push({
       title: 'Co się dzieje na świecie',
       items: themes.map(([t, n]) => {
-        const head = (news.items ?? []).find((i) => i.themes?.includes(t));
+        const head = (news.items ?? []).find((i) => i.themes?.includes(t) && !used.has(i.title));
+        if (head) used.add(head.title);
         return `${t} (${n} ${n === 1 ? 'wiadomość' : n < 5 ? 'wiadomości' : 'wiadomości'}): ${THEME_IMPACT[t] ?? ''}.${head ? ` Przykład: „${head.title}” (${head.source}).` : ''}`;
       }),
     });
@@ -542,7 +558,7 @@ export async function buildMarketOverview({ root, now = new Date(), env = proces
   } catch (err) {
     warnings.push(`Statystyka S&P 500: ${err.message}`);
   }
-  const regime = currentRegime(market?.series?.US ?? []);
+  const regime = currentRegime(market?.series?.US ?? [], { trend: world.rows.find((r) => r.key === 'SPX' && r.trendBasis === 'średnia 200 sesji')?.trend });
   const stance = marketStance({ world, macro, signals, config });
   const cal = upcomingEvents(calendar, now);
   if (cal.warning) warnings.push(cal.warning);

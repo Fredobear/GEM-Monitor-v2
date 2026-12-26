@@ -3,8 +3,8 @@
 
 export const ACCOUNTS = ['IKE', 'IKZE', 'OKI', 'ZWYKLE'];
 export const ACCOUNT_LABELS = { ALL: 'Wszystkie', IKE: 'IKE', IKZE: 'IKZE', OKI: 'OKI', ZWYKLE: 'Konto zwykłe' };
-export const TX_LABELS = { kupno: 'Kupno', sprzedaz: 'Sprzedaż', wplata: 'Wpłata', wyplata: 'Wypłata', wycena: 'Wycena' };
-const TYPE_ORDER = { wplata: 0, sprzedaz: 1, kupno: 2, wycena: 3, wyplata: 4 };
+export const TX_LABELS = { kupno: 'Kupno', sprzedaz: 'Sprzedaż', wplata: 'Wpłata', wyplata: 'Wypłata', dywidenda: 'Dywidenda, odsetki', gotowka: 'Wolne środki', wycena: 'Wycena' };
+const TYPE_ORDER = { wplata: 0, dywidenda: 1, sprzedaz: 1, kupno: 2, wycena: 3, wyplata: 4, gotowka: 5 };
 const EPS = 1e-9;
 
 export function isoAddDays(iso, n) {
@@ -91,7 +91,7 @@ export function makePricer(prices, txs) {
 
 export function lastDataDate(prices) {
   let last = null;
-  for (const pairs of [prices?.fx?.USD, ...Object.values(prices?.instruments ?? {}).map((i) => i.series)]) {
+  for (const pairs of [prices?.fx?.USD, ...Object.values(prices?.instruments ?? {}).flatMap((i) => [i.series, i.quotes])]) {
     const d = pairs?.[pairs.length - 1]?.[0];
     if (d && (!last || d > last)) last = d;
   }
@@ -163,6 +163,153 @@ export function buildTimeline(txs, prices, { account = 'ALL', today = null } = {
     prevValue = value;
   }
   return { points, issues: [...issues], units };
+}
+
+// ---------- Stan rachunku: wolna gotówka + ETF-y ----------
+// Rachunki prowadzone tylko w złotych: zakup funduszu w innej walucie kosztuje w XTB 0,5% przewalutowania.
+const PLN_ONLY = new Set(['IKE', 'IKZE', 'OKI']);
+export const FX_FEE = 0.005;
+const LATE_DEPOSIT_DAYS = 5;
+const grosze = (x) => Math.round(x * 100) / 100;
+
+/**
+ * Wolna gotówka na rachunku dzień po dniu, z wpisów: wpłaty, wypłaty, zakupy i sprzedaże (z prowizją i kosztem
+ * przewalutowania, jeśli nie podano kwoty z XTB), dywidendy i odsetki. Zakup większy niż gotówka z wpisów oznacza
+ * wpłatę, której nie ma w dzienniku: trafia do missing i liczy się jako wpłacona (inaczej wynik byłby sztucznie wysoki).
+ * Wpis „Wolne środki” (gotowka) ustawia kwotę z aplikacji XTB. Gdy gotówki jest mniej, niż wynika z wpisów, najpierw
+ * znikają brakujące wpłaty – zakup opłaciła widocznie wpłata zapisana później; reszta różnicy to koszty albo odsetki.
+ * paid – wpłacone minus wypłacone; days – [[data, gotówka, wpłacone], …].
+ */
+export function accountCash(txs, fx, account) {
+  const first = cashFlow(txs, fx, account, new Map());
+  return first.covered.size ? cashFlow(txs, fx, account, first.covered) : first;
+}
+
+// covered – zakupy (id → kwota) opłacone wpłatą zapisaną później: do czasu tej wpłaty gotówka jest o tyle na minusie.
+function cashFlow(txs, fx, account, covered) {
+  const out = { cash: 0, paid: 0, income: 0, adjusted: 0, missing: [], checked: null, days: [], issues: [], covered: new Map() };
+  let floor = 0;
+  for (const t of sortTx(activeTx(txs))) {
+    if (t.account !== account) continue;
+    const amount = Number(t.amountPLN) || 0;
+    let size = amount;
+    if (t.type === 'wplata') {
+      // Przelew zaksięgowany parę dni po zakupie, który z niego opłacono: to te same pieniądze.
+      let left = amount;
+      for (const m of out.missing) {
+        if (dayDiff(m.date, t.date) > LATE_DEPOSIT_DAYS) continue;
+        const used = Math.min(m.amount, left);
+        m.amount = grosze(m.amount - used);
+        left -= used;
+      }
+      out.missing = out.missing.filter((m) => m.amount > 0);
+      out.cash += left;
+      out.paid += left;
+    } else if (t.type === 'wyplata') {
+      out.cash -= amount;
+      out.paid -= amount;
+    } else if (t.type === 'dywidenda') {
+      out.cash += amount;
+      out.income += amount;
+    } else if (t.type === 'gotowka') {
+      for (const m of out.missing) {
+        const used = grosze(Math.min(m.amount, Math.max(0, out.cash - amount)));
+        if (!(used > 0)) continue;
+        m.amount = grosze(m.amount - used);
+        out.cash -= used;
+        out.paid -= used;
+        out.covered.set(m.id, used);
+      }
+      out.missing = out.missing.filter((m) => m.amount > 0);
+      out.adjusted += amount - out.cash;
+      out.cash = amount;
+      floor = 0;
+      out.checked = { date: t.date, amount };
+    } else if (t.type === 'kupno' || t.type === 'sprzedaz') {
+      const gross = cashPLN(t, fx);
+      if (gross === null) {
+        out.issues.push(`Brak kursu ${t.currency} z ${t.date} – wpisz kwotę w PLN dla tej transakcji.`);
+        continue;
+      }
+      const exchange = PLN_ONLY.has(account) && t.currency !== 'PLN' && !(amount > 0) ? FX_FEE : 0;
+      size = gross;
+      out.cash += t.type === 'kupno' ? -(gross * (1 + exchange) + (t.feePLN || 0)) : gross * (1 - exchange) - (t.feePLN || 0);
+      floor -= covered.get(t.id) ?? 0;
+    } else continue;
+    if (out.cash < floor) {
+      const lack = grosze(floor - out.cash);
+      out.cash = floor;
+      // Różnica do 1% transakcji to kurs wymiany albo zaokrąglenie, a nie brakująca wpłata.
+      if (lack > Math.max(2, 0.01 * size)) {
+        out.missing.push({ id: t.id, date: t.date, amount: lack, type: t.type, ticker: t.ticker });
+        out.paid += lack;
+      } else out.adjusted += lack;
+    }
+    for (const k of ['cash', 'paid', 'income', 'adjusted']) out[k] = grosze(out[k]);
+    if (out.days.at(-1)?.[0] === t.date) out.days.pop();
+    out.days.push([t.date, out.cash, out.paid]);
+  }
+  return out;
+}
+
+/**
+ * Ile jest na rachunku (albo na wszystkich): value = units (ETF-y) + cash (wolna gotówka), paid – wpłacone pieniądze,
+ * gain – wynik. points – to samo dzień po dniu, od pierwszego wpisu do dziś. Wpisy z przyszłą datą jeszcze się nie liczą.
+ */
+export function accountState(txs, prices, { account = 'ALL', today = null } = {}) {
+  const live = activeTx(txs).filter((t) => !today || t.date <= today);
+  const accounts = ACCOUNTS.filter((a) => (account === 'ALL' || a === account) && live.some((t) => t.account === a && t.type !== 'wycena'));
+  const flows = accounts.map((a) => accountCash(live, prices?.fx ?? {}, a));
+  const timeline = buildTimeline(live, prices, { account, today });
+  const unitsAt = new Map(timeline.points.map((p) => [p.date, p.value]));
+  const dates = [...new Set([...unitsAt.keys(), ...flows.flatMap((f) => f.days.map((d) => d[0]))])].sort();
+  if (today && dates.length && dates.at(-1) < today) dates.push(today);
+  let units = 0;
+  const points = dates.map((date) => {
+    units = unitsAt.get(date) ?? units;
+    let cash = 0;
+    let paid = 0;
+    for (const f of flows) {
+      const d = lastOnOrBefore(f.days, date);
+      cash += d?.[1] ?? 0;
+      paid += d?.[2] ?? 0;
+    }
+    return { date, value: units + cash, units, cash, paid };
+  });
+  const last = points.at(-1) ?? { date: today, value: 0, units: 0, cash: 0, paid: 0 };
+  const sum = (k) => flows.reduce((s, f) => s + f[k], 0);
+  const gain = last.value - last.paid;
+  return {
+    ...last,
+    accounts,
+    gain,
+    gainPct: last.paid > 0 ? gain / last.paid : null,
+    income: sum('income'),
+    adjusted: sum('adjusted'),
+    checked: flows.length === 1 ? flows[0].checked : null,
+    missing: flows.flatMap((f, i) => f.missing.map((m) => ({ ...m, account: accounts[i] }))),
+    issues: [...new Set([...timeline.issues, ...flows.flatMap((f) => f.issues)])],
+    points,
+    timeline,
+  };
+}
+
+/** Skrót stanu rachunku dla Finansów; historia: [data, razem, wpłacone, gotówka] z końca miesięcy albo z każdego dnia. */
+/**
+ * Zakup tuż przed decyzją: ile dni do niej zostało, gdy podgląd wskazuje inny rynek niż obecny sygnał. Fundusz kupiony
+ * teraz trzeba by wtedy zaraz zamienić, a każda zamiana kosztuje. null – nie ma o czym uprzedzać.
+ */
+export function switchRisk(signalAsset, previewAsset, today, nextDecision, maxDays = 10) {
+  if (!signalAsset || !previewAsset || previewAsset === signalAsset || !nextDecision) return null;
+  const days = Math.round((Date.parse(nextDecision) - Date.parse(today)) / 86400000);
+  return days >= 0 && days <= maxDays ? days : null;
+}
+
+export function accountSummary(state, { daily = false } = {}) {
+  const rows = state.points
+    .filter((p, i, all) => daily || i === all.length - 1 || all[i + 1].date.slice(0, 7) !== p.date.slice(0, 7))
+    .map((p) => [p.date, grosze(p.value), grosze(p.paid), grosze(p.cash)]);
+  return { value: grosze(state.value), units: grosze(state.units), cash: grosze(state.cash), invested: grosze(state.paid), date: state.date, daily, history: daily ? rows : rows.slice(-240) };
 }
 
 // Statystyki dla zakresu dat: zysk w PLN, TWR, TWR rocznie, maks. obsunięcie, przepływy.
@@ -341,32 +488,47 @@ export function planContributions({ budget, year, podatki, used = {}, taxRate, s
     add('IKE', ikeRoom, ikeReason);
     add('IKZE', ikzeRoom, 'Przy Twojej stawce odliczenie jest niższe niż 10% ryczałtu przy wypłacie, więc IKZE ma sens dopiero po wypełnieniu IKE.');
   }
-  if (okiAvailable) add('OKI', Infinity, `Bez limitu wpłat i bez podatku od zysków. Za zagraniczne ETF-y płacisz ${(okiRate * 100).toFixed(2).replace('.', ',')}% wartości rocznie. Dla GEM w backteście korzystniejsze niż konto zwykłe.`);
+  if (okiAvailable) add('OKI', Infinity, `Bez limitu wpłat i bez podatku od zysków. Za zagraniczne ETF-y płacisz ${(okiRate * 100).toFixed(2).replace('.', ',')}% wartości rocznie. W XTB (konto tylko w złotówkach) GEM wypada w backteście tak samo jak na koncie zwykłym z subkontem USD, a lepiej niż na koncie zwykłym w złotówkach.`);
   else add('ZWYKLE', Infinity, 'Podatek Belki przy każdej zmianie pozycji. Załóż subkonto USD i realizuj straty przed końcem roku. Od 2027 r. rozważ OKI.');
   const ikze = steps.find((s) => s.account === 'IKZE')?.amount ?? 0;
   return { steps, refund: ikze * taxRate, ikeRoom, ikzeRoom, ikeLimit: lim.ike, ikzeLimit, limitYear: lim.year, limitStatus: lim.status, exactYear: lim.exact };
 }
 
-// Roczny koszt zmian pozycji GEM u brokera. Bez subkonta walutowego każda zmiana to dwa przewalutowania;
-// z subkontem USD przewalutowanie dotyczy tylko zmian z udziałem ETF-u w EUR (eurShare).
-export function brokerCost(broker, { value, perYear, eurShare, wrapper, afterPromo = false }) {
+// Połowa różnicy między ceną kupna i sprzedaży funduszu na S&P 500 notowanego w złotówkach na GPW (LYPS.PL / ETFSP500):
+// zamknięcie 23.12.2026 – 0,57%, przyjmujemy ostrożnie 0,6%.
+export const GPW_HALF_SPREAD = 0.003;
+
+// Roczny koszt zmian pozycji GEM u brokera. Z subkontem USD przewalutowanie dotyczy tylko zmian z udziałem ETF-u w EUR
+// (eurShare). Na rachunku tylko w PLN każda zmiana to przewalutowanie przy sprzedaży i przy zakupie, chyba że jedną ze
+// stron są akcje USA kupione w złotówkach na GPW (usShare) – wtedy zamiast przewalutowania płacisz połowę spreadu.
+export function brokerCost(broker, { value, perYear, eurShare, usShare = 0, wrapper, afterPromo = false }) {
   const available = wrapper === 'ike' ? broker.accounts.ike === 'tak' : broker.accounts.zwykle === 'tak';
   if (!available) return { available: false };
   const usd = wrapper === 'ike' ? broker.ikeUsd === true : broker.regularUsd === true;
   const commission = afterPromo && Number.isFinite(broker.commissionAfterPromo) ? broker.commissionAfterPromo : broker.commission;
-  const perSwitch = 2 * commission + (usd ? eurShare * broker.fx : 2 * broker.fx);
+  const plnSide = Math.min(broker.fx, GPW_HALF_SPREAD);
+  const perSwitch = 2 * commission + (usd ? eurShare * broker.fx : (2 - usShare) * broker.fx + usShare * plnSide);
   return { available: true, usd, perSwitch, annualPct: perSwitch * perYear, annualPLN: perSwitch * perYear * value };
 }
 
+// Notowania funduszu na danym rynku, które mają sens na rachunku (np. fundusz w PLN wypłacający dywidendę ma w konfiguracji
+// accounts: ['IKE', 'IKZE', 'OKI'] – na koncie zwykłym od dywidendy płaci się podatek).
+export function listingsFor(asset, account = null) {
+  const all = asset?.listings?.length ? asset.listings : [{ ticker: asset.xtb.ticker, currency: asset.xtb.currency, exchange: asset.xtb.exchange }];
+  const allowed = account ? all.filter((l) => !l.accounts || l.accounts.includes(account)) : all;
+  return allowed.length ? allowed : all;
+}
+
 // Doradca waluty zakupu. Waluta notowania nie zmienia ekspozycji walutowej (fundusz S&P 500 trzyma akcje w USD,
-// niezależnie od tego, czy kupisz go w USD, czy w EUR), ale decyduje o liczbie przewalutowań:
+// niezależnie od tego, czy kupisz go w USD, EUR, czy PLN), ale decyduje o liczbie przewalutowań:
 // teraz (gotówka w innej walucie) i przy kolejnej zmianie pozycji (prawdopodobieństwa z historii sygnałów).
-export function currencyAdvice({ asset, assets, accountCurrencies = ['PLN'], cash = 'PLN', transitions = {}, fx = 0.005 }) {
-  const a = assets[asset];
-  const listings = a?.listings?.length ? a.listings : [{ ticker: a.xtb.ticker, currency: a.xtb.currency, exchange: a.xtb.exchange }];
+export function currencyAdvice({ asset, assets, account = null, accountCurrencies = ['PLN'], cash = 'PLN', transitions = {}, fx = 0.005 }) {
+  const listings = listingsFor(assets[asset], account);
   const plnOnly = accountCurrencies.every((c) => c === 'PLN');
   if (plnOnly) {
-    return { listing: listings[0], plnOnly: true, conversionsNow: 1, expectedFuture: 1, costNow: fx, alternatives: listings.slice(1), plnAlternative: a.plnAlternative ?? null };
+    const listing = listings.find((l) => l.currency === 'PLN') ?? listings[0];
+    const conversions = listing.currency === 'PLN' ? 0 : 1;
+    return { listing, plnOnly: true, conversionsNow: conversions, expectedFuture: conversions, costNow: conversions * fx, alternatives: listings.filter((l) => l !== listing) };
   }
   const next = transitions[asset] ?? {};
   const ranking = listings
@@ -375,21 +537,23 @@ export function currencyAdvice({ asset, assets, accountCurrencies = ['PLN'], cas
       const now = l.currency === cash ? 0 : 1;
       let future = 0;
       for (const [nextAsset, p] of Object.entries(next)) {
-        const currencies = (assets[nextAsset]?.listings ?? []).map((x) => x.currency);
+        const currencies = assets[nextAsset] ? listingsFor(assets[nextAsset], account).map((x) => x.currency) : [];
         future += currencies.includes(l.currency) ? 0 : p;
       }
       return { listing: l, now, future, total: now + future };
     })
     .sort((x, y) => x.total - y.total);
-  if (!ranking.length) return { listing: listings[0], plnOnly: false, conversionsNow: 1, expectedFuture: 1, costNow: fx, alternatives: listings.slice(1), plnAlternative: a.plnAlternative ?? null };
+  if (!ranking.length) return { listing: listings[0], plnOnly: false, conversionsNow: 1, expectedFuture: 1, costNow: fx, alternatives: listings.slice(1) };
   const best = ranking[0];
-  return { listing: best.listing, plnOnly: false, conversionsNow: best.now, expectedFuture: best.future, costNow: best.now * fx, ranking, alternatives: listings.filter((l) => l !== best.listing), plnAlternative: a.plnAlternative ?? null };
+  return { listing: best.listing, plnOnly: false, conversionsNow: best.now, expectedFuture: best.future, costNow: best.now * fx, ranking, alternatives: listings.filter((l) => l !== best.listing) };
 }
 
 export function currencyAdviceText(advice, cash) {
   const l = advice.listing;
   if (advice.plnOnly) {
-    return `${l.ticker} (${l.currency}, ${l.exchange}). Rachunek jest tylko w PLN, więc każda waluta kosztuje tyle samo: 0,5% przy zakupie i 0,5% przy sprzedaży. Wybierz najpłynniejsze notowanie.${advice.plnAlternative ? ` Bez przewalutowania: ${advice.plnAlternative.ticker} (${advice.plnAlternative.note}).` : ''}`;
+    if (advice.conversionsNow) return `${l.ticker} (${l.currency}, ${l.exchange}). Rachunek jest tylko w PLN, więc zapłacisz 0,5% za przewalutowanie przy zakupie i 0,5% przy sprzedaży.`;
+    const others = advice.alternatives.map((x) => x.ticker).join(', ');
+    return `${l.ticker} (${l.currency}, ${l.exchange}) – bez przewalutowania przy zakupie i sprzedaży.${others ? ` Ten sam indeks w innej walucie (${others}) kosztuje na tym rachunku 0,5% przy zakupie i 0,5% przy sprzedaży.` : ''}`;
   }
   const now = advice.conversionsNow ? `przewalutowanie ${cash}→${l.currency} teraz (0,5%)` : `bez przewalutowania (masz już ${l.currency})`;
   const future = advice.expectedFuture > 0 ? `; przy następnej zmianie pozycji ok. ${Math.round(advice.expectedFuture * 100)}% szans na kolejne przewalutowanie` : '; następna zmiana pozycji też bez przewalutowania';
@@ -417,6 +581,7 @@ export function validateTx(t) {
     if (!t.currency) errors.push('Podaj walutę.');
   }
   if (['kupno', 'sprzedaz'].includes(t.type) && !(t.quantity > 0)) errors.push('Podaj liczbę jednostek.');
-  if (['wplata', 'wyplata'].includes(t.type) && !(t.amountPLN > 0)) errors.push('Podaj kwotę w PLN.');
+  if (['wplata', 'wyplata', 'dywidenda'].includes(t.type) && !(t.amountPLN > 0)) errors.push('Podaj kwotę w PLN.');
+  if (t.type === 'gotowka' && !(t.amountPLN >= 0)) errors.push('Podaj kwotę wolnych środków z XTB (może być 0).');
   return errors;
 }

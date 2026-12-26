@@ -30,7 +30,7 @@ export function signalMessage({ signals, explanation, macro, ai, config, dashboa
   if (explanation.currency?.length) {
     const [ike, ...regular] = explanation.currency;
     const reg = regular.map((r) => `${r.key.endsWith('PLN') ? 'nowe PLN' : `masz ${r.key.slice(-3)}`} → ${r.ticker}`).join(', ');
-    parts.push(`<b>Waluta zakupu:</b> IKE/IKZE w XTB: ${esc(ike.ticker)} (rachunek w PLN, 0,5% przewalutowania). Konto zwykłe: ${esc(reg)}.`);
+    parts.push(`<b>Waluta zakupu:</b> IKE/IKZE w XTB: ${esc(ike.ticker)} (${ike.conversions === 0 ? 'w złotówkach, bez przewalutowania' : 'rachunek w PLN, 0,5% przewalutowania'}). Konto zwykłe: ${esc(reg)}.`);
   }
   if (dashboardUrl) parts.push(`🔗 ${esc(dashboardUrl)}`);
   parts.push(`<i>${DISCLAIMER}</i>`);
@@ -112,12 +112,28 @@ export function errorMessage({ error, lastSignal, dashboardUrl }) {
   return { title: 'GEM: problem z danymi', html, priority: 4, tags: ['x'] };
 }
 
+// Telegram przyjmuje do 4096 znaków. Za długą wiadomość skracamy całymi akapitami (ostatni, z linkiem, zostaje): ucięcie
+// w środku znacznika HTML sprawia, że Telegram odrzuca całą wiadomość.
+export function fitHtml(html, max = 4000) {
+  if (html.length <= max) return html;
+  const parts = html.split('\n\n');
+  const last = parts.pop();
+  const kept = [];
+  let size = last.length + 5; // „\n\n…\n\n” przed ostatnim akapitem
+  for (const p of parts) {
+    if (size + p.length + 2 > max) break;
+    kept.push(p);
+    size += p.length + 2;
+  }
+  return kept.length ? [...kept, '…', last].join('\n\n') : `${esc(stripTags(html).slice(0, Math.floor(max * 0.8)))}…`;
+}
+
 async function sendTelegram(msg, env) {
   const res = await fetchWithRetry(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
     label: 'Telegram',
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: msg.html.slice(0, 4000), parse_mode: 'HTML', disable_web_page_preview: true }),
+    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: fitHtml(msg.html), parse_mode: 'HTML', disable_web_page_preview: true }),
   });
   if (!res.ok) throw new Error(`Telegram: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
 }

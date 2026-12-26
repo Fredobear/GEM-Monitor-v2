@@ -82,13 +82,14 @@ test('cały cykl: sygnał miesięczny raz, ostrzeżenie o zmianie podglądu, pod
   // 1) Pierwszy dzień miesiąca (wtorek): nowy sygnał miesięczny.
   const r1 = await runAt('2026-11-03T06:15:00Z');
   assert.equal(r1.signals.official.forMonth, '2026-11');
-  assert.equal(r1.explanation.target.ticker, 'CSPX.UK');
+  assert.equal(r1.explanation.target.ticker, 'LYPS.PL');
   assert.equal(sent.length, 1);
   assert.match(sent[0], /sygnał na listopad 2026/);
   assert.ok(existsSync(path.join(tmp, 'docs', 'index.html')));
   assert.ok(existsSync(path.join(tmp, 'docs', 'icon-180.png')));
   const html = await readFile(path.join(tmp, 'docs', 'index.html'), 'utf8');
-  assert.match(html, /CSPX\.UK/);
+  assert.match(html, /LYPS\.PL/);
+  assert.match(html, /Konto zwykłe: CSPX\.UK \(USD\) albo SXR8\.DE \(EUR\)/);
   assert.match(html, /id="tab-portfel"/);
   assert.match(html, /Strategia podatkowa dla GEM/);
   // Nowy układ: GEM (Sygnał, Mój portfel GEM) i Rynki (Przegląd z notatką, Instrumenty, Podatki).
@@ -116,6 +117,8 @@ test('cały cykl: sygnał miesięczny raz, ostrzeżenie o zmianie podglądu, pod
   assert.ok(prices.fx.USD.length > 0);
   assert.ok(prices.instruments['CSPX.UK'].series.length > 100);
   assert.ok(prices.instruments['EXUS.DE'].series.length > 100);
+  assert.ok(prices.instruments['LYPS.PL'].series.length > 100);
+  assert.ok(prices.instruments['VXUS.NL'].series.length > 100);
   assert.ok(prices.benchmarks.sp500.length > 100 && prices.benchmarks.gem.length > 0);
 
   // 2) Ponowne uruchomienie tego samego dnia: bez duplikatu.
@@ -139,7 +142,7 @@ test('cały cykl: sygnał miesięczny raz, ostrzeżenie o zmianie podglądu, pod
   assert.equal(errors.length, 1);
   const state = JSON.parse(await readFile(path.join(tmp, 'state', 'state.json'), 'utf8'));
   assert.ok(state.lastError);
-  assert.equal(state.official.ticker, 'CSPX.UK');
+  assert.equal(state.official.ticker, 'LYPS.PL');
 
   // 5) Poniedziałek: podsumowanie tygodnia.
   const before = sent.length;

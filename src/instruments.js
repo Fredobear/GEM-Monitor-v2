@@ -38,7 +38,7 @@ const PROXY_RULES = [
   [/semiconductor/i, 'SMH'],
   [/(?:s&p ?500|msci world|msci usa).{0,30}(?:information technology|info(?:rmation)? tech)|technology select sector/i, 'XLK'],
   [new RegExp(String.raw`s&p ?500(?!.{0,30}(?:${SECTOR}))|msci usa(?!.{0,20}(?:${SECTOR}))|total (?:us|u\.s\.) (?:stock )?market`, 'i'), 'SPY'],
-  [/acwi ex[ -]?us/i, 'ACWX'],
+  [/(?:acwi|all[ -]world) ex[ -]?u\.?s/i, 'ACWX'],
   [/world ex[ -]?us|developed (?:markets? )?ex[ -]?us/i, 'VEA'],
   [/\beafe\b/i, 'EFA'],
   [new RegExp(String.raw`all[ -]world(?!.{0,25}(?:${SECTOR}|high div))|all country world(?!.{0,25}(?:${SECTOR}))|msci acwi(?!.{0,25}(?:${SECTOR}))|global all cap`, 'i'), 'VT'],
@@ -67,10 +67,20 @@ export function proxyFor(name, type = 'E') {
   return /hedg|hdg/i.test(name) ? `${rule[1]}:h` : rule[1];
 }
 
-export async function loadCatalog(root) {
+// Fundusze strategii, których nie ma jeszcze w tabeli XTB (nowe w ofercie), dopisane do katalogu. Kolejność symboli musi
+// zostać rosnąca, bo przeglądarka szuka w katalogu metodą połowienia.
+export function withStrategyInstruments(items, instruments = {}) {
+  const known = new Set(items.map((r) => r[0]));
+  const extra = Object.entries(instruments)
+    .filter(([ticker, i]) => i.isin && !known.has(ticker))
+    .map(([ticker, i]) => [ticker, i.name, i.isin, i.currency, 'E']);
+  return extra.length ? [...items, ...extra].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)) : items;
+}
+
+export async function loadCatalog(root, config = null) {
   const json = JSON.parse(await readFile(path.join(root, 'config', 'xtb-instrumenty.json'), 'utf8'));
   const { instrumenty, ...meta } = json;
-  return { meta, items: instrumenty };
+  return { meta, items: withStrategyInstruments(instrumenty, config?.portfolio?.instruments) };
 }
 
 // Plik z listą obserwowanych instrumentów spoza GPW: jeden symbol XTB w wierszu, # zaczyna komentarz.
@@ -152,7 +162,7 @@ export async function gpwLastSession(today, { fetchImpl = fetchWithRetry } = {})
   return { date: null, prices: new Map(), warnings: ['GPW: brak notowań z ostatnich 7 dni.'] };
 }
 
-const NC_URL = 'https://newconnect.pl/ajaxindex.php?action=NCExternalDataFrontController&start=showTable&tab=all&lang=PL&type=ALL&full=1&system_type=&format=html&download_xls=1';
+export const NC_URL = 'https://newconnect.pl/ajaxindex.php?action=NCExternalDataFrontController&start=showTable&tab=all&lang=PL&type=ALL&full=1&system_type=&format=html&download_xls=1';
 const plNumber = (s) => {
   const v = Number(String(s ?? '').replace(/\s|&nbsp;/g, '').replace(',', '.'));
   return Number.isFinite(v) ? v : null;

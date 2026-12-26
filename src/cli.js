@@ -49,8 +49,36 @@ async function telegramChatId() {
   for (const c of chats) console.log(`TELEGRAM_CHAT_ID=${c.id}   (${c.name})`);
 }
 
+// Kursy w ciągu dnia (docs/data/teraz.js) – bez liczenia sygnału i bez powiadomień.
+async function quotes() {
+  const { live } = await import('./live.js');
+  const { loadConfig } = await import('./run.js');
+  await live({ root: ROOT, config: await loadConfig(ROOT) });
+}
+
+// Pełna aktualizacja, a po niej bieżące kursy – także wtedy, gdy pełna się nie powiodła.
+async function fullRun() {
+  const { run } = await import('./run.js');
+  try {
+    await run({ flags, root: ROOT });
+  } finally {
+    if (!flags.has('--dry')) await quotes().catch((err) => console.error(`Kursy z sesji: ${err.message}`));
+  }
+}
+
+// Harmonogram: raz dziennie pełna aktualizacja, przy pozostałych uruchomieniach tylko kursy.
+async function auto() {
+  const { autoMode } = await import('./live.js');
+  const { readState } = await import('./state.js');
+  const mode = autoMode(await readState(ROOT));
+  console.log(mode === 'pelna' ? 'Tryb: pełna aktualizacja.' : 'Tryb: tylko kursy (pełna aktualizacja już dziś była albo jeszcze na nią za wcześnie).');
+  await (mode === 'pelna' ? fullRun() : quotes());
+}
+
 const COMMANDS = {
-  run: async () => (await import('./run.js')).run({ flags, root: ROOT }),
+  run: fullRun,
+  auto,
+  kursy: quotes,
   research,
   demo: async () => (await import('./demo.js')).demo({ root: ROOT }),
   'test-notify': testNotify,
@@ -60,6 +88,8 @@ const COMMANDS = {
   run                 pobiera dane, liczy sygnał, generuje panel i wysyła powiadomienia
     --dry             bez wysyłania powiadomień i bez zapisu stanu
     --ai              wymusza komentarz AI (wymaga ANTHROPIC_API_KEY)
+  auto                dla harmonogramu: pierwsze uruchomienie w dniu roboczym jak „run”, kolejne jak „kursy”
+  kursy               odświeża tylko bieżące kursy (GPW, ETF-y z USA, NBP, złoto, kryptowaluty) – bez powiadomień
   research            długi backtest od 1991 r. (Ken French + FRED), zapis do research/
   demo                panel demonstracyjny na danych historycznych (bez kluczy API)
   test-notify         wysyła wiadomość testową na skonfigurowane kanały

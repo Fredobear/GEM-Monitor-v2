@@ -14,6 +14,7 @@ import {
   parseWatchlist,
   proxyFor,
   tiingoSymbol,
+  withStrategyInstruments,
 } from '../src/instruments.js';
 import { instEntry, instFind, instItem, instPenceHint, instProxySeries, instSearch, instSourceLabel } from '../src/client/instruments.js';
 import { makePricer } from '../src/client/core.js';
@@ -219,6 +220,34 @@ test('katalog dla przeglądarki i wyszukiwarka: symbol, ISIN, słowa z nazwy, po
   assert.equal(instItem(['ABC.UK', 'X Fund (Acc, GBp)', 'IE0000000000', 'GBP', 'E']).market, 'UK');
   assert.match(instPenceHint(instItem(['ABC.UK', 'X Fund (Acc, GBp)', 'IE0000000000', 'GBP', 'E'])), /pensach/);
   assert.equal(instPenceHint(it), '');
+});
+
+test('fundusze na cały świat bez USA mają proxy ACWX, a sam świat i rynki rozwinięte – własne', () => {
+  assert.equal(proxyFor('Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc)'), 'ACWX');
+  assert.equal(proxyFor('Vanguard FTSE All-World Ex-U.S. (UCITS, ACC, EUR)'), 'ACWX');
+  assert.equal(proxyFor('Xtrackers FTSE All-World ex US UCITS ETF (Acc)'), 'ACWX');
+  assert.equal(proxyFor('MSCI ACWI ex USA'), 'ACWX');
+  assert.equal(proxyFor('Vanguard FTSE All-World UCITS ETF (Acc EUR)'), 'VT');
+  assert.equal(proxyFor('Xtrackers MSCI World ex USA UCITS (Acc EUR)'), 'VEA');
+});
+
+test('fundusze strategii, których nie ma w tabeli XTB, trafiają do katalogu w kolejności symboli', () => {
+  const items = withStrategyInstruments(CATALOG.items, {
+    'VXUS.NL': { name: 'Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc)', isin: 'IE0009A5ADV9', currency: 'EUR' },
+    'AWEX.DE': { name: 'Xtrackers FTSE All-World ex US UCITS ETF (Acc)', isin: 'IE000YKHGYN2', currency: 'EUR' },
+    'CSPX.UK': { name: 'inna nazwa', isin: 'IE00B5BMR087', currency: 'USD' }, // już jest w tabeli XTB – bez zmian
+    'BEZ.DE': { name: 'bez ISIN', currency: 'EUR' },
+  });
+  const symbols = items.map((r) => r[0]);
+  assert.deepEqual(symbols, [...symbols].sort());
+  assert.equal(items.length, CATALOG.items.length + 2);
+  assert.deepEqual(items.find((r) => r[0] === 'VXUS.NL'), ['VXUS.NL', 'Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc)', 'IE0009A5ADV9', 'EUR', 'E']);
+  assert.equal(items.find((r) => r[0] === 'CSPX.UK')[1], 'iShares Core S&P 500 UCITS ETF (Acc USD)');
+  // Wyszukiwarka w przeglądarce (wyszukiwanie binarne) znajduje dopisany fundusz.
+  const sandbox = {};
+  new Function('self', katalogScript({ meta: {}, items }))(sandbox);
+  assert.equal(instFind(sandbox.GEM_KATALOG, 'VXUS.NL').proxy, 'ACWX');
+  assert.equal(instFind(sandbox.GEM_KATALOG, 'AWEX.DE').marketName, 'Xetra');
 });
 
 test('wycena w przeglądarce: notowania, proxy przeliczone na walutę, klasa zabezpieczona bez przeliczenia', () => {

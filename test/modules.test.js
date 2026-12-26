@@ -1,17 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { parseFeed, classify, decodeEntities } from '../src/news.js';
 import { readZip } from '../src/lib/zip.js';
 import { parseFrenchMonthly } from '../src/providers/french.js';
 import { parseFredCsv } from '../src/providers/fred.js';
-import { bondPrice, parBondReturns, emShare } from '../src/research.js';
+import { bondPrice, parBondReturns, emShare, runResearch, SCENARIOS } from '../src/research.js';
 import { runStrategy, runBuyAndHold, metrics, buildIndex } from '../src/backtest.js';
 import { explainSignal } from '../src/explain.js';
-import { signalMessage } from '../src/notify.js';
+import { fitHtml, signalMessage, stripTags } from '../src/notify.js';
+import { riskSummary } from '../src/macro.js';
 import { computeSignals } from '../src/engine.js';
 import { resolveRules } from '../src/strategy.js';
 import { addMonths } from '../src/lib/dates.js';
+import { addExchangeQuotes, convertFromUsd } from '../src/prices.js';
+import { loadCatalog } from '../src/instruments.js';
 import { makeDaily, testConfig } from './helpers.js';
 
 test('parser RSS i Atom, encje i CDATA', () => {
@@ -130,6 +135,105 @@ test('koszt zmiany pozycji i podatek obniżają wynik', () => {
   assert.ok(net.taxPaid >= 0);
 });
 
+test('scenariusz IKE z funduszem na USA w złotówkach: przewalutowanie tylko po stronie pozostałych rynków', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} ≠ ${b}`);
+  near(SCENARIOS.ike.switchCost('US', 'EXUS'), 0.01);
+  near(SCENARIOS.ike_pln.switchCost('US', 'EXUS'), 0.008); // połowa spreadu na GPW + przewalutowanie zakupu
+  near(SCENARIOS.ike_pln.switchCost('BONDS', 'US'), 0.008);
+  near(SCENARIOS.ike_pln.switchCost('EXUS', 'BONDS'), 0.01);
+  // Statystyka zmian: jaka część zmian ma po jednej stronie akcje USA (do kalkulatora kosztów).
+  const months = Array.from({ length: 120 }, (_, i) => addMonths('2010-01', i));
+  const series = (f) => new Map(months.map((m, i) => [m, f(i)]));
+  const monthly = { US: series((i) => (i % 24 < 12 ? 0.03 : -0.02)), EXUS: series((i) => (i % 24 < 12 ? 0.0 : 0.02)), DEVX: series(() => 0.001), EM: series(() => 0.001), BONDS: series(() => 0.002), TBILLS: series(() => 0.001) };
+  const res = runResearch({ monthly, first: months[0], last: months.at(-1) });
+  const log = res.signalLog.map((s) => s.asset);
+  const changes = log.slice(1).map((b, i) => [log[i], b]).filter(([a, b]) => a !== b);
+  assert.ok(changes.length > 0);
+  near(res.switchStats.usShare, changes.filter(([a, b]) => a === 'US' || b === 'US').length / changes.length);
+  assert.ok(res.scenarios.ike_pln.rows.gem.cagr >= res.scenarios.ike.rows.gem.cagr);
+  // OKI w XTB: te same koszty zmian co na IKE, a do tego podatek od wartości.
+  near(SCENARIOS.oki_pln.switchCost('US', 'EXUS'), SCENARIOS.ike_pln.switchCost('US', 'EXUS'));
+  assert.ok(res.scenarios.oki_pln.rows.gem.cagr < res.scenarios.ike_pln.rows.gem.cagr);
+});
+
+test('uzasadnienie: fundusze zamienne, godziny giełdy i osobna podpowiedź dla konta zwykłego', () => {
+  const config = {
+    ...testConfig,
+    accountCurrencies: { IKE: ['PLN'], ZWYKLE: ['PLN', 'USD', 'EUR'] },
+    assets: {
+      ...testConfig.assets,
+      US: {
+        name: 'Akcje USA',
+        index: 'S&P 500',
+        proxy: 'SPY',
+        xtb: { ticker: 'LYPS.PL', name: 'Amundi S&P 500', isin: 'LU0496786574', exchange: 'GPW (Warszawa)', hours: '9:05–16:50', currency: 'PLN', note: 'Notatka o funduszu.' },
+        listings: [{ ticker: 'LYPS.PL', currency: 'PLN', exchange: 'GPW', accounts: ['IKE', 'IKZE', 'OKI'] }, { ticker: 'CSPX.UK', currency: 'USD', exchange: 'LSE' }, { ticker: 'SXR8.DE', currency: 'EUR', exchange: 'Xetra' }],
+      },
+      EXUS: {
+        name: 'Akcje poza USA',
+        index: 'MSCI ACWI ex USA',
+        proxy: 'ACWX',
+        xtb: { ticker: 'VXUS.NL', name: 'Vanguard ex-US', isin: 'IE0009A5ADV9', exchange: 'Euronext Amsterdam', currency: 'EUR' },
+        listings: [{ ticker: 'VXUS.NL', currency: 'EUR', exchange: 'Amsterdam' }],
+        equivalents: ['EXUS.DE', 'XMWX.UK'],
+      },
+    },
+  };
+  const rules = resolveRules(config);
+  const now = new Date('2026-11-02T06:00:00Z');
+  const flat = { BONDS: makeDaily('2023-01-02', '2026-10-30', 0.002), TBILLS: makeDaily('2023-01-02', '2026-10-30', 0.003) };
+  // Zmiana z akcji poza USA na akcje USA na koniec października.
+  const toUs = computeSignals({ series: { ...flat, US: makeDaily('2023-01-02', '2026-10-30', (m) => (m === '2026-10' ? 0.2 : 0.01)), EXUS: makeDaily('2023-01-02', '2026-10-30', 0.012) }, rules, now });
+  const us = explainSignal({ signals: toUs, config });
+  assert.equal(us.action.type, 'zmiana');
+  assert.equal(us.action.text, 'ZMIANA: sprzedaj VXUS.NL lub EXUS.DE (co masz), kup LYPS.PL');
+  assert.match(us.execution[0], /GPW \(Warszawa\), 9:05–16:50/);
+  assert.ok(us.execution.includes('Notatka o funduszu.'));
+  assert.equal(us.target.ordinary, 'CSPX.UK (USD) albo SXR8.DE (EUR)');
+  assert.ok(us.execution.some((e) => e.startsWith('Konto zwykłe: kup CSPX.UK (USD) albo SXR8.DE (EUR)')));
+  assert.equal(us.currency.find((r) => r.key === 'IKE').ticker, 'LYPS.PL');
+  assert.ok(us.currency.filter((r) => r.key.startsWith('ZWYKLE')).every((r) => r.ticker !== 'LYPS.PL'));
+  // Brak zmiany w rynku poza USA: posiadany EXUS.DE też spełnia sygnał.
+  const stay = computeSignals({ series: { ...flat, US: makeDaily('2023-01-02', '2026-10-30', 0.004), EXUS: makeDaily('2023-01-02', '2026-10-30', 0.012) }, rules, now });
+  const ex = explainSignal({ signals: stay, config });
+  assert.equal(ex.action.text, 'BEZ ZMIAN: trzymaj VXUS.NL lub EXUS.DE (co masz)');
+  assert.equal(ex.target.ordinary, undefined);
+  assert.match(ex.execution[0], /ok\. 9:00–17:30/);
+  assert.ok(ex.execution.some((e) => /przy zakupie i 0,5% przy sprzedaży/.test(e)));
+});
+
+test('ceny do wyceny: fundusz w złotówkach z indeksu w USD i prawdziwe kursy z GPW', () => {
+  const fxPairs = { USD: [['2026-12-01', 4], ['2026-12-02', 4.1]], EUR: [['2026-12-01', 4.4], ['2026-12-02', 4.4]] };
+  const proxy = [{ date: '2026-12-01', value: 100 }, { date: '2026-12-02', value: 101 }];
+  assert.deepEqual(convertFromUsd(proxy, 'PLN', fxPairs), [['2026-12-01', 400], ['2026-12-02', 414.1]]);
+  assert.deepEqual(convertFromUsd(proxy, 'USD', fxPairs), [['2026-12-01', 100], ['2026-12-02', 101]]);
+  const prices = { instruments: { 'LYPS.PL': { currency: 'PLN', series: [], quotes: [['2026-12-01', 310]] }, 'CSPX.UK': { currency: 'USD', series: [], quotes: [] } } };
+  addExchangeQuotes(prices, { quotes: { 'LYPS.PL': [['2026-12-01', 310], ['2026-12-02', 312.2]], 'CSPX.UK': [['2026-12-02', 1]] }, src: { 'LYPS.PL': 'gpw', 'CSPX.UK': 'proxy' } });
+  assert.deepEqual(prices.instruments['LYPS.PL'].quotes, [['2026-12-01', 310], ['2026-12-02', 312.2]]);
+  assert.deepEqual(prices.instruments['CSPX.UK'].quotes, []);
+  assert.doesNotThrow(() => addExchangeQuotes(null, null));
+});
+
+test('konfiguracja: każdy fundusz strategii ma wycenę, a wybrane notowania zgadzają się z tabelą XTB', async () => {
+  const { default: config } = await import('../config/gem.config.js');
+  const { items } = await loadCatalog(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), config);
+  const bySymbol = new Map(items.map((r) => [r[0], r]));
+  for (const [key, a] of Object.entries(config.assets)) {
+    const tickers = [a.xtb.ticker, ...a.listings.map((l) => l.ticker), ...(a.equivalents ?? [])];
+    assert.ok(a.short && a.name && a.xtb.isin, key);
+    assert.equal(a.listings[0].ticker, a.xtb.ticker, `${key}: główny fundusz jest pierwszym notowaniem`);
+    for (const t of tickers) assert.ok(bySymbol.has(t), `${key}: ${t} nie ma w katalogu`);
+    for (const l of a.listings) assert.equal(bySymbol.get(l.ticker)[3], l.currency, `${l.ticker}: waluta`);
+    assert.equal(bySymbol.get(a.xtb.ticker)[2], a.xtb.isin, `${a.xtb.ticker}: ISIN`);
+    assert.ok(config.portfolio.instruments[a.xtb.ticker], `${a.xtb.ticker}: brak wyceny`);
+  }
+  for (const [t, i] of Object.entries(config.portfolio.instruments)) {
+    assert.equal(bySymbol.get(t)[2], i.isin, t);
+    assert.equal(bySymbol.get(t)[3], i.currency, t);
+    assert.ok(config.assets[i.proxy], t);
+  }
+});
+
 test('uzasadnienie i treść powiadomienia zawierają ticker XTB i liczby', () => {
   const config = {
     ...testConfig,
@@ -154,4 +258,26 @@ test('uzasadnienie i treść powiadomienia zawierają ticker XTB i liczby', () =
   assert.match(msg.html, /sygnał na listopad 2026/);
   assert.match(msg.html, /S&amp;P 500/);
   assert.match(msg.html, /To nie jest porada inwestycyjna/);
+});
+
+test('za długa wiadomość na Telegram jest skracana całymi akapitami, a link na końcu zostaje', () => {
+  const link = '🔗 https://example.test/';
+  const short = ['<b>Nagłówek</b>', 'Treść', link].join('\n\n');
+  assert.equal(fitHtml(short), short);
+  const parts = ['<b>Nagłówek</b>', ...Array.from({ length: 80 }, (_, i) => `• <i>punkt ${i}</i> S&amp;P 500 ${'x'.repeat(60)}`), link];
+  const cut = fitHtml(parts.join('\n\n'), 1000);
+  assert.ok(cut.length <= 1000);
+  assert.ok(cut.startsWith('<b>Nagłówek</b>') && cut.endsWith(`…\n\n${link}`));
+  assert.equal((cut.match(/<i>/g) ?? []).length, (cut.match(/<\/i>/g) ?? []).length); // znaczniki domknięte
+  // Jeden ogromny akapit: zwykły tekst bez znaczników, ze znakami specjalnymi zapisanymi bezpiecznie.
+  const one = fitHtml(`<b>${'a &lt; b '.repeat(200)}</b>`, 1000);
+  assert.doesNotMatch(one, /<b>/);
+  assert.match(stripTags(one), /^a < b /);
+});
+
+test('podsumowanie wskaźników ryzyka: poprawna odmiana', () => {
+  assert.equal(riskSummary(0), 'Wskaźniki ryzyka w normie.');
+  assert.match(riskSummary(1), /^Jeden wskaźnik ryzyka podwyższony/);
+  assert.match(riskSummary(3), /^3 wskaźniki ryzyka podwyższone /);
+  assert.match(riskSummary(5), /^5 wskaźników ryzyka podwyższonych /);
 });

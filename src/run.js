@@ -8,7 +8,7 @@ import { explainSignal } from './explain.js';
 import { loadMacro } from './macro.js';
 import { loadNews } from './news.js';
 import { aiCommentary, aiMarketNote } from './ai.js';
-import { buildPrices } from './prices.js';
+import { addExchangeQuotes, buildPrices } from './prices.js';
 import { buildQuotes, loadCatalog, loadWatchlist, readNotowania } from './instruments.js';
 import { buildFunds, readFunds } from './funds.js';
 import { buildGold, readGold } from './gold.js';
@@ -112,8 +112,9 @@ export async function run({ flags = new Set(), root, env = process.env, now = ne
   // Biblioteka instrumentów XTB: kursy z GPW i NewConnect, obserwowane z USA, wycena ETF-ów UCITS przez indeks-proxy.
   const library = { editUrl: watchlistEditUrl(env) };
   try {
-    library.catalog = await loadCatalog(root);
+    library.catalog = await loadCatalog(root, config);
     library.notowania = await buildQuotes({ config, catalog: library.catalog, market, previous: await readNotowania(docsDir), watchlist: await loadWatchlist(root), env, now });
+    addExchangeQuotes(prices, library.notowania);
     priceWarnings.push(...library.notowania.warnings.map((w) => `Biblioteka instrumentów – ${w}`));
   } catch (err) {
     priceWarnings.push(`Biblioteka instrumentów nie została odświeżona: ${err.message}`);

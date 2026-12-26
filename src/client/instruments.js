@@ -21,6 +21,22 @@ export function instLoadScript(src, globalName) {
   });
   return INST_SCRIPTS[src];
 }
+/** Wczytuje plik od nowa, z pominięciem kopii w przeglądarce (stamp trafia do adresu); null, gdy się nie udało. */
+export function instReloadScript(src, globalName, stamp) {
+  if (typeof document === 'undefined') return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const el = document.createElement('script');
+    const done = (value) => {
+      el.remove();
+      resolve(value);
+    };
+    el.src = `${src}?t=${encodeURIComponent(stamp)}`;
+    el.async = true;
+    el.onload = () => done(self[globalName] ?? null);
+    el.onerror = () => done(null);
+    document.head.append(el);
+  });
+}
 export const instLoadCatalog = () => instLoadScript('data/katalog.js', 'GEM_KATALOG');
 export const instLoadQuotes = () => instLoadScript('data/notowania.js', 'GEM_NOTOWANIA');
 
@@ -125,7 +141,7 @@ export function instSearch(catalog, query, { limit = 25, type = '' } = {}) {
 }
 
 // Ostatnia para [data, wartość] z datą ≤ date (pary posortowane rosnąco).
-function instAt(pairs, date) {
+export function instAt(pairs, date) {
   let lo = 0;
   let hi = (pairs?.length ?? 0) - 1;
   let found = null;
@@ -173,6 +189,10 @@ const instDate = (iso) => (iso ? iso.split('-').reverse().join('.') : '');
 export function instSourceLabel(entry, data) {
   if (!entry) return 'wycena ręczna – brak darmowych notowań';
   const last = entry.quotes?.at(-1)?.[0];
+  // Kurs z trwającej sesji (data/teraz.js): z godziną, a nie jako kurs zamknięcia.
+  const session = (mark) => mark && !mark.final && mark.date === last;
+  if (entry.source === 'gpw' && session(data?.liveGpw)) return `kurs z GPW (${instDate(last)}, ${data.liveGpw.at})`;
+  if (entry.source === 'tiingo' && session(data?.liveUs)) return `kurs z giełdy w USA (${instDate(last)}, w trakcie sesji)`;
   if (entry.source === 'gpw') return `kurs zamknięcia z GPW${last ? ` (${instDate(last)})` : ''}`;
   if (entry.source === 'nc') return `kurs z NewConnect${last ? ` (${instDate(last)})` : ''}`;
   if (entry.source === 'tiingo') return `kurs zamknięcia z giełdy w USA${last ? ` (${instDate(last)})` : ''}`;
@@ -186,12 +206,12 @@ export function instExpectedSource(item, data, fx = null) {
   if (!item) return '';
   const entry = instEntry(data, item.symbol, item.currency, fx);
   if (entry) return instSourceLabel(entry, data);
-  if (item.market === 'PL') return 'kurs z GPW – pojawi się po najbliższej aktualizacji (dni robocze)';
+  if (item.market === 'PL') return 'kurs z GPW – pojawi się w czasie najbliższej sesji';
   if (item.proxy) {
     const [code] = item.proxy.split(':');
     return `wycena przybliżona według indeksu ${data?.proxyNames?.[code] ?? code}`;
   }
-  if (item.market === 'US') return 'dopisz symbol do listy obserwowanych, aby codziennie pobierać kurs (Tiingo); do tego czasu wycena ręczna';
+  if (item.market === 'US') return 'dopisz symbol do listy obserwowanych, żeby pobierać kurs z giełdy w USA; do tego czasu wycena ręczna';
   return 'brak darmowych notowań – wycena ręczna (aktualizuj cenę od czasu do czasu)';
 }
 

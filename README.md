@@ -13,14 +13,16 @@ Narzędzie, które codziennie analizuje rynki według strategii **Global Equity 
 Aplikacja ma trzy części (menu na dole ekranu): **GEM** – strategia i jej portfel, **Finanse** – Twoje pieniądze (konta, wydatki, inwestycje, PPE), **Rynki** – co się dzieje na świecie, wyszukiwarka instrumentów i podatki. Stronę, która otwiera się na starcie, wybierzesz w Ustawieniach (koło zębate) albo w Finansach (Więcej → Kopia → Aplikacja).
 
 - **GEM → Sygnał:**
-  - sygnał miesięczny pierwszego dnia sesyjnego miesiąca, np. „BEZ ZMIAN: trzymaj CSPX.UK” albo „ZMIANA: sprzedaj CSPX.UK, kup IUAA.UK”, z nazwą ETF-u, ISIN, giełdą, walutą i uzasadnieniem opartym na liczbach;
+  - sygnał miesięczny pierwszego dnia sesyjnego miesiąca, np. „BEZ ZMIAN: trzymaj LYPS.PL” albo „ZMIANA: sprzedaj LYPS.PL, kup IUAA.UK”, z nazwą ETF-u, ISIN, giełdą, walutą i uzasadnieniem opartym na liczbach;
   - podgląd w trakcie miesiąca: ostrzeżenie, gdy wstępny sygnał zaczyna wskazywać inny rynek;
   - ranking rynków, historia sygnałów i wyniki strategii od 1991 r.;
-  - waluta zakupu: na IKE/IKZE w XTB (rachunek tylko w PLN) i na koncie zwykłym (np. SXR8.DE w EUR zamiast CSPX.UK w USD, żeby uniknąć przewalutowania);
+  - który fundusz na którym koncie: na IKE i IKZE w XTB (rachunek tylko w złotówkach) akcje USA kupujesz w PLN, bez przewalutowania (LYPS.PL), a na koncie zwykłym CSPX.UK w USD albo SXR8.DE w EUR;
   - komentarz AI (opcjonalnie): Claude z wyszukiwaniem w sieci opisuje kontekst sygnału i ryzyka do obserwowania.
 - **GEM → Mój portfel GEM:**
+  - na górze: **ile masz na koncie** (np. na IKE), ile z tego jest w ETF-ach, a ile w wolnych środkach, suma wpłat, zysk i limit; gdy w historii brakuje wpłaty, aplikacja to pokaże i podpowie kwotę;
   - dziennik wpłat, zakupów, sprzedaży i wycen dla kont IKE, IKZE, OKI i zwykłego;
-  - wycena w PLN po kursach NBP;
+  - wycena w PLN po kursach NBP, odświeżana w ciągu dnia (zob. [Jak często odświeżają się dane](#jak-często-odświeżają-się-dane));
+  - ostrzeżenie „Zanim kupisz”, gdy tuż przed decyzją podgląd wskazuje inny rynek niż obecny sygnał;
   - wykres zwrotu z dowolnym zakresem dat (przyciski, daty od–do albo przeciągnięcie palcem), porównanie z modelem GEM i S&P 500;
   - zysk do PIT-38 liczony według przepisów i podpowiedzi realizacji strat;
   - limity IKE i IKZE oraz eksport danych do pliku.
@@ -47,7 +49,7 @@ Aplikacja ma trzy części (menu na dole ekranu): **GEM** – strategia i jej po
   - stałe przelewy i dochody (pensja, czynsz, subskrypcje), zapisywane automatycznie albo po zatwierdzeniu;
   - karty kredytowe: zadłużenie jako saldo ujemne, limit, termin, oprocentowanie, minimalna spłata i spłata z wybranego konta;
   - **kredyty i pożyczki**: oprocentowanie stałe, zmienne (WIBOR/WIRON + marża) albo 0%, raty równe lub malejące, karencja, prowizja, ubezpieczenie, harmonogram, RRSO, całkowity koszt, zmiany oprocentowania, nadpłaty z symulacją (krótszy okres albo niższa rata) i raty zapisywane w dzienniku (kapitał jako przelew, odsetki jako wydatek);
-  - **przelew na IKE/IKZE/OKI**: konto powiązane z portfelem GEM – przelew zapisuje się w dzienniku i jako wpłata w portfelu GEM (limit), a konto pokazuje wycenę z portfela;
+  - **przelew na IKE/IKZE/OKI**: konto powiązane z portfelem GEM – przelew zapisuje się w dzienniku i jako wpłata w portfelu GEM (limit), a konto pokazuje ETF-y i wolne środki;
   - konta w złotych, euro, dolarach, funtach i frankach – przeliczane na złote po kursie średnim NBP;
   - konto inwestycyjne z aktywami: dowolny instrument z oferty XTB (wycena automatyczna, gdy jest darmowe źródło notowań), fundusz ING TFI z PPE (wycena jednostki z ING TFI), **obligacje skarbowe** (EDO, COI, ROS, ROD, TOS, DOR, ROR, OTS – wartość z odsetkami według list emisyjnych, wypłaty odsetek i wykup zapisywane same, kwota na rękę przy wcześniejszym wykupie), **złoto** (monety i sztabki, cena NBP), **kryptowaluty** (kurs z CoinGecko) albo inne aktywo z wyceną ręczną;
   - przy każdym koncie inwestycyjnym i każdej pozycji: **ile zainwestowano, ile to jest warte i jaki jest zysk** (w złotych i procentach, z efektem kursu walut), a w podsumowaniu majątku – łączny zysk z inwestycji; pozycje można wpisać ze średnią ceną i kursem z XTB (zysk od razu, bez całej historii transakcji);
@@ -58,20 +60,37 @@ Aplikacja ma trzy części (menu na dole ekranu): **GEM** – strategia i jej po
   - zakładka **Majątek**: majątek dzień po dniu – całkowity i zarobiony (bez zysków z inwestycji; odstęp pokazuje, ile dało inwestowanie) albo wartość inwestycji i wpłacone pieniądze, z dzienną analizą (dziś, miesiąc, rok) i krótką prognozą; majątek netto miesiąc po miesiącu (gotówka, inwestycje, długi), skąd bierze się przyrost (odłożone z dochodów, wynik inwestycji, wpłaty pracodawcy), stopa oszczędności i poduszka finansowa, struktura majątku oraz **prognoza** na 1–30 lat z wariantem ostrożnym i optymistycznym, liczona z Twojej historii i nawyków (założenia można zmienić);
   - dokumenty offline (paski płacowe, paragony, umowy) przy operacjach i w osobnej zakładce;
   - usuwanie i zmiany zawsze z potwierdzeniem i przyciskiem „Cofnij”;
+  - **widżet na ekran początkowy iPhone'a** (przez aplikację Skróty): kwota i kategoria wpisane bez otwierania dziennika – instrukcja w [FINANSE.md](FINANSE.md#widżet-wydatki-z-ekranu-początkowego);
   - import z aplikacji Money Manager (plik .mmbackup) z łączeniem kont i kategorii, płatności Apple Pay przez Skróty (karta → konto, zapis dwuetapowy – płatność nie ginie, nawet gdy okno z kategoriami się nie pokaże) i wyciągi CSV z banku;
   - strona ma zablokowaną sieć, więc dane zostają na urządzeniu.
 - **Bezpieczniki:**
   - bez kompletnych i aktualnych danych sygnał nie powstaje, a Ty dostajesz komunikat o problemie;
-  - dwa niezależne źródła danych są ze sobą porównywane;
-  - 149 testów automatycznych.
+  - gdy dodasz klucz Alpha Vantage, sygnał jest porównywany z drugim, niezależnym źródłem danych;
+  - ponad 200 testów automatycznych.
 
 | Rola | ETF w XTB | Waluta |
 |---|---|---|
-| Akcje USA | **CSPX.UK** – iShares Core S&P 500 UCITS ETF (Acc) | USD |
-| Akcje poza USA | **EXUS.DE** – Xtrackers MSCI World ex USA UCITS ETF 1C | EUR |
+| Akcje USA – IKE, IKZE, OKI | **LYPS.PL** – Amundi Core S&P 500 Swap UCITS ETF (Dist), na GPW jako ETFSP500 | PLN |
+| Akcje USA – konto zwykłe | **CSPX.UK** / **SXR8.DE** – iShares Core S&P 500 UCITS ETF (Acc) | USD / EUR |
+| Akcje poza USA | **VXUS.NL** – Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc) | EUR |
 | Obligacje USA | **IUAA.UK** – iShares US Aggregate Bond UCITS ETF (Acc) | USD |
-| Bony skarbowe USA | **IB01.UK** – iShares $ Treasury Bond 0-1yr UCITS ETF (Acc) | USD |
-| Rynki wschodzące (wariant rozszerzony) | **EIMI.UK** – iShares Core MSCI EM IMI UCITS ETF (Acc) | USD |
+| Bony skarbowe USA | **ZPR1.DE** – SPDR Bloomberg 1-3 Month T-Bill UCITS ETF (Acc) | USD |
+| Rynki rozwinięte / wschodzące (wariant rozszerzony) | **EXUS.DE** – Xtrackers MSCI World ex USA / **EIMI.UK** – iShares Core MSCI EM IMI | EUR / USD |
+
+Dlaczego akurat te fundusze i ile to daje: [ANALIZA_GEM.md, rozdział 5](ANALIZA_GEM.md#5-implementacja-w-xtb).
+
+## Jak często odświeżają się dane
+
+| Co | Kiedy |
+|---|---|
+| Sygnał GEM, podgląd, notatka rynkowa, historia cen | raz dziennie w dni robocze, rano (od 06:15 UTC, czyli 7:15 zimą i 8:15 latem) |
+| Kursy GPW i NewConnect (z opóźnieniem 15 minut), ETF-y i akcje z USA, wyceny ING TFI | w dni robocze mniej więcej co pół godziny, gdy działa dana giełda |
+| Kursy walut i cena złota z NBP | w dni robocze ok. 12:00 |
+| Kryptowaluty | przy każdym uruchomieniu, także dwa razy dziennie w weekend |
+
+Otwarta aplikacja wczytuje nowe kursy sama (przy otwarciu, po powrocie do niej i co 10 minut), a przycisk **Odśwież** robi to od razu. Obok widać, z której godziny są kursy. ETF-y z Amsterdamu, Xetry i Londynu są wyceniane według amerykańskiego ETF-u na ten sam indeks, więc w ciągu dnia zmieniają się dopiero od 15:30, gdy otwiera się giełda w USA. Kursy z sesji służą tylko do wyceny – sygnał powstaje wyłącznie z cen zamknięcia.
+
+GitHub nie gwarantuje terminów: potrafi opóźnić uruchomienie o kilka godzin albo je pominąć. Dlatego jest ich wiele, a pełną aktualizację robi pierwsze, które ruszy w danym dniu. Świeże dane na żądanie: *Actions → GEM Monitor → Run workflow*.
 
 ## Wdrożenie krok po kroku (ok. 30 minut, bez programowania)
 
@@ -117,7 +136,7 @@ Panel będzie pod adresem `https://<twój-login>.github.io/gem-monitor/`.
 
 ### Krok 6. Pierwsze uruchomienie
 
-Otwórz **Actions → GEM Monitor → Run workflow**. Po 1–2 minutach dostaniesz powiadomienie z aktualnym sygnałem, a panel się zaktualizuje. Od tej pory narzędzie uruchamia się samo w dni robocze o 06:15 UTC (7:15 zimą, 8:15 latem).
+Otwórz **Actions → GEM Monitor → Run workflow**. Po 1–2 minutach dostaniesz powiadomienie z aktualnym sygnałem, a panel się zaktualizuje. Od tej pory narzędzie uruchamia się samo: raz dziennie robi pełną aktualizację, a potem odświeża kursy (zob. [Jak często odświeżają się dane](#jak-często-odświeżają-się-dane)).
 
 Jeśli krok „Zapis panelu” zgłasza błąd uprawnień: **Settings → Actions → General → Workflow permissions → Read and write permissions → Save**.
 
@@ -171,14 +190,14 @@ Parametry podatkowe (limity, OKI, opłaty brokerów, kalendarz) są w [config/po
 
 Katalog [config/xtb-instrumenty.json](config/xtb-instrumenty.json) zawiera wszystkie akcje oraz ETF-y, ETN i ETC z oferty XTB (ok. 7 000 akcji i 2 000 funduszy z 18 giełd), przepisane z oficjalnej tabeli specyfikacji instrumentów XTB. Wyszukasz je w zakładce **Rynki → Instrumenty**, w oknie transakcji portfela GEM oraz w Finansach (konto inwestycyjne → **Aktywa** → **+ Instrument z XTB**) – po nazwie, symbolu albo ISIN.
 
-Skąd aplikacja bierze ceny (aktualizacja w każdy dzień roboczy razem z sygnałem):
+Skąd aplikacja bierze ceny (kiedy: [Jak często odświeżają się dane](#jak-często-odświeżają-się-dane)):
 
 | Instrumenty | Źródło ceny | Dokładność |
 |---|---|---|
-| ETF-y strategii GEM (CSPX.UK, EXUS.DE, IUAA.UK, IB01.UK, EIMI.UK…) | indeks-proxy i notowania z Alpha Vantage | jak dotąd |
-| Akcje, ETF-y, ETC i ETN z GPW (ok. 420) i NewConnect (ok. 290) | oficjalne archiwum notowań GPW i tabela notowań NewConnect | kurs zamknięcia z ostatniej sesji |
+| Akcje, ETF-y, ETC i ETN z GPW (ok. 420, w tym LYPS.PL ze strategii GEM) i NewConnect (ok. 290) | oficjalne archiwum notowań GPW, a w czasie sesji tabele notowań GPW i NewConnect | ostatni kurs z opóźnieniem 15 minut, po sesji kurs zamknięcia |
+| Pozostałe ETF-y strategii GEM (VXUS.NL, CSPX.UK, IUAA.UK, ZPR1.DE…) | zmiana amerykańskiego ETF-u na ten sam indeks (Tiingo), przeliczona na walutę funduszu; z kluczem Alpha Vantage także prawdziwe kursy zamknięcia części z nich | przybliżona, z kluczem Alpha Vantage dokładniejsza |
 | ETF-y UCITS na popularne indeksy (ok. 450, np. VWCE, IWDA, SXR8, VUAA, CNDX, złoto, obligacje USA) | zmiana amerykańskiego ETF-u na ten sam indeks (Tiingo), przeliczona na walutę funduszu | przybliżona (oznaczona „≈”) – od Twojej ceny zakupu według zmiany indeksu |
-| Akcje i ETF-y z USA | Tiingo – po dopisaniu symbolu do [config/obserwowane.txt](config/obserwowane.txt) (do 20 symboli) | kurs zamknięcia |
+| Akcje i ETF-y z USA | Tiingo – po dopisaniu symbolu do [config/obserwowane.txt](config/obserwowane.txt) (do 20 symboli) | kurs zamknięcia, w czasie sesji bieżący |
 | Pozostałe (np. akcje z Frankfurtu, Paryża, Londynu) | brak darmowego źródła | wycena ręczna |
 
 - **Lista obserwowanych** to zwykły plik tekstowy: jeden symbol XTB w wierszu (np. `AAPL.US`). Edytujesz go na GitHubie (link w karcie Instrumenty XTB), a ceny pojawiają się od następnej aktualizacji. Plik jest publiczny jak całe repozytorium – widać w nim tylko symbole, nigdy ilości ani kwoty.
@@ -189,13 +208,13 @@ Skąd aplikacja bierze ceny (aktualizacja w każdy dzień roboczy razem z sygna�
 
 Pracownicze programy emerytalne w ING prowadzi **ING TFI** (dawniej NN Investment Partners i Goldman Sachs TFI). W PPE dostępnych jest 29 funduszy (akcji, mieszanych, obligacji, cyklu życia „Perspektywa” i innych) w kategoriach jednostek dla PPE: **E, F, S, T albo W** – kategorię wyznacza umowa Twojego pracodawcy i widać ją w serwisie ING TFI24 przy nazwie funduszu. Każda kategoria ma inną cenę jednostki (inne opłaty), dlatego aplikacja zapisuje wszystkie.
 
-- **Skąd dane:** codziennie (w dni robocze) aplikacja odwiedza publiczną stronę notowań [ingtfi.pl/notowania-funduszy](https://www.ingtfi.pl/notowania-funduszy) – tak jak przeglądarka – i pobiera z niej wyceny wszystkich funduszy (46) we wszystkich kategoriach. Za pierwszym razem uzupełnia historię z końców miesięcy z ostatnich 3 lat. Wynik trafia do pliku `data/fundusze.js`. Jeśli ING TFI zmieni zasady strony, aplikacja zostawi ostatnie wyceny i pokaże ostrzeżenie w logu Actions.
+- **Skąd dane:** w dni robocze, kilka razy dziennie, automat odwiedza publiczną stronę notowań [ingtfi.pl/notowania-funduszy](https://www.ingtfi.pl/notowania-funduszy) – tak jak przeglądarka – i pobiera z niej wyceny wszystkich funduszy (46) we wszystkich kategoriach. Za pierwszym razem uzupełnia historię z końców miesięcy z ostatnich 3 lat. Wynik trafia do pliku `data/fundusze.js`. Jeśli ING TFI zmieni zasady strony, aplikacja zostawi ostatnie wyceny i pokaże ostrzeżenie w logu Actions.
 - **Śledzenie zysku z PPE:** Finanse → konto inwestycyjne (np. „PPE ING”) → **Aktywa** → **+ Fundusz ING TFI (PPE)** → wybierz fundusz i kategorię, wpisz **liczbę jednostek** i **sumę wpłat** (obie liczby są w ING TFI24). Aplikacja pokaże wartość według najnowszej wyceny jednostki i zysk w złotych i procentach.
 - **Porównanie funduszy:** Rynki → Instrumenty → **Fundusze ING TFI** – wycena jednostki i stopy zwrotu (miesiąc, 12 miesięcy, od początku roku, 5 lat) w wybranej kategorii.
 
 ## Obligacje skarbowe, złoto i kryptowaluty
 
-Trzy rodzaje inwestycji dostępne dla każdego – obok akcji, ETF-ów i funduszy – z codzienną wyceną w Finansach (konto inwestycyjne → **Aktywa**). Wszystkie dane pobiera GitHub Actions i zapisuje w plikach aplikacji (`data/obligacje.js`, `data/zloto.js`, `data/krypto.js`); strona Finansów tylko je wczytuje – Twoje obligacje, monety czy kryptowaluty nigdzie nie trafiają.
+Trzy rodzaje inwestycji dostępne dla każdego – obok akcji, ETF-ów i funduszy – z bieżącą wyceną w Finansach (konto inwestycyjne → **Aktywa**). Wszystkie dane pobiera GitHub Actions i zapisuje w plikach aplikacji (`data/obligacje.js`, `data/zloto.js`, `data/krypto.js`); strona Finansów tylko je wczytuje – Twoje obligacje, monety czy kryptowaluty nigdzie nie trafiają.
 
 - **Obligacje skarbowe (oszczędnościowe):**
   - **skąd dane:** inflacja z GUS (plik „Miesięczne wskaźniki cen towarów i usług konsumpcyjnych od 1982 roku”), stopa referencyjna NBP (archiwum i bieżąca tabela stóp) oraz bieżąca oferta z [obligacjeskarbowe.pl](https://www.obligacjeskarbowe.pl/) – oprocentowanie w 1. okresie, marża, opłata za wcześniejszy wykup i cena zamiany. Parametry każdej nowej emisji aplikacja zapisuje sama (od listopada 2026);
@@ -204,7 +223,7 @@ Trzy rodzaje inwestycji dostępne dla każdego – obok akcji, ETF-ów i fundusz
   - **wypłaty same w dzienniku:** odsetki z COI, ROR i DOR oraz kwota z wykupu zapisują się na wybranym koncie (np. konto w PKO) jako przychód „Odsetki z obligacji”, po podatku – od dnia dodania obligacji do aplikacji;
   - **starsze serie:** dla obligacji kupionych przed listopadem 2026 wpisz raz oprocentowanie w 1. roku i marżę (są w serwisie obligacji PKO → Moje obligacje albo w liście emisyjnym).
 - **Złoto:** cena 1 g złota w próbie 1000 z NBP (dni robocze, historia od 2013 r.). Wybierasz wyrób – monetę bulionową 1 oz (Krugerrand, Filharmonik, Maple Leaf, Orzeł Bielik…), 1/2, 1/4, 1/10 oz, sztabkę 1 g – 1 kg albo dowolny wyrób z masą i próbą – liczbę sztuk i cenę zakupu. To cena referencyjna: mennice skupują zwykle kilka procent taniej.
-- **Kryptowaluty:** kursy w złotych 100 największych kryptowalut z CoinGecko (codziennie, z historią z ostatniego roku uzupełnianą stopniowo). Lista jest zawsze ta sama, więc z repozytorium nie wynika, co masz. Kryptowalutę spoza listy dopiszesz w `config/gem.config.js` (`aktywa.kryptoDodatkowe` – ta lista jest widoczna w repozytorium) albo dodasz jako „Inne aktywo”. Darmowy klucz `COINGECKO_API_KEY` jest opcjonalny.
+- **Kryptowaluty:** kursy w złotych 100 największych kryptowalut z CoinGecko (w dni robocze co pół godziny, w weekend dwa razy dziennie; historia z ostatniego roku uzupełniana stopniowo). Lista jest zawsze ta sama, więc z repozytorium nie wynika, co masz. Kryptowalutę spoza listy dopiszesz w `config/gem.config.js` (`aktywa.kryptoDodatkowe` – ta lista jest widoczna w repozytorium) albo dodasz jako „Inne aktywo”. Darmowy klucz `COINGECKO_API_KEY` jest opcjonalny.
 - **Rynki → Instrumenty** pokazuje bieżącą ofertę obligacji (z szacunkiem oprocentowania od 2. roku przy obecnej inflacji), cenę złota ze zmianami i tabelę kryptowalut.
 
 ## Przegląd rynku i notatka
@@ -229,7 +248,7 @@ Nikt nie przewiduje rynku w krótkim terminie. Notatka i statystyka to kontekst 
 
 ### Notatka rynkowa AI
 
-Bez klucza notatka powstaje z reguł aplikacji (liczby i tematy wiadomości). Gdy dodasz sekret `ANTHROPIC_API_KEY` (krok 4), codziennie rano model Claude (`claude-sonnet-5-5`) dostaje te same dane, sprawdza w wyszukiwarce najnowsze wydarzenia i kalendarz na 7 dni i pisze notatkę po polsku: **W skrócie**, **Co się dzieje na świecie**, **Wpływ na rynki** (USA, Europa i rynki wschodzące, Polska i złoty, obligacje, surowce), **Najbliższe dni** (wydarzenia z datami i trzy scenariusze – bazowy, pozytywny, negatywny – z orientacyjnym prawdopodobieństwem) i **Co z tym zrobić** (ogólnie, bez osobistych rekomendacji). Źródła są pod notatką.
+Bez klucza notatka powstaje z reguł aplikacji (liczby i tematy wiadomości). Gdy dodasz sekret `ANTHROPIC_API_KEY` (krok 4), codziennie rano model Claude (`claude-sonnet-5-6`) dostaje te same dane, sprawdza w wyszukiwarce najnowsze wydarzenia i kalendarz na 7 dni i pisze notatkę po polsku: **W skrócie**, **Co się dzieje na świecie**, **Wpływ na rynki** (USA, Europa i rynki wschodzące, Polska i złoty, obligacje, surowce), **Najbliższe dni** (wydarzenia z datami i trzy scenariusze – bazowy, pozytywny, negatywny – z orientacyjnym prawdopodobieństwem) i **Co z tym zrobić** (ogólnie, bez osobistych rekomendacji). Źródła są pod notatką.
 
 - Klucz założysz na [console.anthropic.com](https://console.anthropic.com) → API Keys (potrzebne doładowanie konta, np. 10 USD). W konsoli ustaw też miesięczny limit wydatków.
 - Koszt: orientacyjnie 3–5 USD miesięcznie za notatkę (22 dni robocze, do 4 wyszukiwań dziennie) plus 1–2 USD za komentarz do sygnału GEM.
@@ -237,7 +256,7 @@ Bez klucza notatka powstaje z reguł aplikacji (liczby i tematy wiadomości). Gd
 
 ## Komentarz AI do sygnału (opcjonalnie)
 
-Gdy dodasz `ANTHROPIC_API_KEY`, przy sygnale miesięcznym i raz w tygodniu model Claude (`claude-opus-5-5`) przeszuka sieć i napisze krótki komentarz po polsku (zakładka GEM → Sygnał):
+Gdy dodasz `ANTHROPIC_API_KEY`, przy sygnale miesięcznym i raz w tygodniu model Claude (`claude-opus-5-6`) przeszuka sieć i napisze krótki komentarz po polsku (zakładka GEM → Sygnał):
 - dlaczego teraz ten rynek;
 - kontekst polityczny i geopolityczny;
 - ryzyka do obserwowania.
@@ -260,7 +279,8 @@ node src/cli.js demo
 node scripts/serve.js
 ```
 
-- `npm test` uruchamia 149 testów.
+- `npm test` uruchamia wszystkie testy (ponad 200).
+- `node src/cli.js kursy` odświeża tylko bieżące kursy, a `node src/cli.js auto` robi to, co harmonogram: pierwsze uruchomienie w dniu roboczym to pełna aktualizacja, kolejne – same kursy.
 - `node src/cli.js demo` buduje aplikację demonstracyjną bez kluczy API. Sygnał pochodzi z danych historycznych, a w zakładce GEM → Mój portfel GEM możesz wczytać przykładowe transakcje.
 - `node scripts/serve.js` udostępnia panel pod adresem http://localhost:8080.
 
@@ -284,6 +304,8 @@ src/bonds.js              obligacje skarbowe: inflacja GUS, stopa referencyjna N
 src/gold.js, crypto.js    cena złota z NBP i kursy kryptowalut z CoinGecko
 src/client/assets.js      wycena obligacji (wzory z list emisyjnych), złota i kryptowalut w przeglądarce
 src/prices.js             kursy NBP i historia cen do wyceny portfela
+src/live.js               kursy w ciągu dnia (data/teraz.js) i wybór trybu dla harmonogramu
+src/client/live.js        nakładanie bieżących kursów na dane strony, odświeżanie
 src/instruments.js        biblioteka instrumentów XTB: katalog, kursy GPW/NewConnect, Tiingo, wycena przez indeks
 src/xls.js                czytnik plików Excel (.xls) z archiwum notowań GPW, bez zależności
 src/client/instruments.js wyszukiwarka instrumentów, fundusze ING TFI i wycena w przeglądarce
@@ -308,5 +330,6 @@ test/                     testy automatyczne
 
 - **Klucze API** są bezpieczne w *Secrets* i nie trafiają do repozytorium ani na panel.
 - **Panel i historia sygnałów** w publicznym repozytorium są widoczne dla każdego, kto zna adres. Strona nie jest indeksowana przez wyszukiwarki. Jeśli wolisz pełną prywatność, ustaw repozytorium jako prywatne i korzystaj tylko z powiadomień (GitHub Pages dla repozytoriów prywatnych wymaga płatnego planu).
-- GitHub może opóźnić zaplanowane uruchomienie o kilkanaście minut. Gdy przez 60 dni w repozytorium nie ma aktywności, GitHub wyłącza harmonogram. Narzędzie codziennie zapisuje panel, więc aktywność jest, ale jeśli harmonogram się wyłączy, włączysz go w zakładce *Actions*.
-- Przed transakcją upewnij się, że ticker jest nadal w ofercie XTB. Instrumenty sprawdzono 2 listopada 2026 r.
+- GitHub może opóźnić zaplanowane uruchomienie nawet o kilka godzin albo je pominąć (zob. [Jak często odświeżają się dane](#jak-często-odświeżają-się-dane)). Gdy przez 60 dni w repozytorium nie ma aktywności, GitHub wyłącza harmonogram. Narzędzie codziennie zapisuje panel, więc aktywność jest, ale jeśli harmonogram się wyłączy, włączysz go w zakładce *Actions*.
+- Przed transakcją upewnij się, że ticker jest nadal w ofercie XTB. Instrumenty sprawdzono 26 grudnia 2026 r.
+- Kursy w plikach `docs/data` pochodzą m.in. z GPW i Tiingo, które udostępniają je do użytku osobistego. Korzystaj z nich na własne potrzeby i nie rozpowszechniaj ich dalej.

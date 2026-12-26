@@ -4,7 +4,8 @@
 // Zmiany wprowadzasz ręcznie w tym pliku – narzędzie nigdy nie zmienia go samo.
 
 export default {
-  verifiedAt: '2026-11-02',
+  verifiedAt: '2026-12-26', // limity i stawki podatkowe
+  brokersVerifiedAt: '2026-11-02', // opłaty brokerów (XTB sprawdzone ponownie 26.12.2026)
   belka: 0.19,
 
   limits: {
@@ -19,9 +20,10 @@ export default {
       ike: 30099,
       ikze: 12039.6,
       ikzeFirma: 18059.4,
-      status: 'prognoza',
-      note: 'Wyliczone z prognozy przeciętnego wynagrodzenia 10 033 zł (projekt budżetu na 2027 r.). Oficjalne obwieszczenie zwykle w grudniu.',
-      source: 'https://kfas.pl/poradniki/ike-ikze-oki/',
+      status: 'oficjalne',
+      // Obwieszczenia Ministra Rodziny, Pracy i Polityki Społecznej: IKE – M.P. 2026 poz. 1081, IKZE – M.P. 2026 poz. 1062.
+      source: 'https://monitorpolski.gov.pl/MP/2026/1081',
+      sourceIkze: 'https://monitorpolski.gov.pl/MP/2026/1062',
     },
   },
 
@@ -54,7 +56,7 @@ export default {
     {
       id: 'xtb',
       name: 'XTB',
-      accounts: { zwykle: 'tak', ike: 'tak', ikze: 'tak', oki: 'zapowiedź na 2027 r.' },
+      accounts: { zwykle: 'tak', ike: 'tak', ikze: 'tak', oki: 'od stycznia 2027 r.' },
       ikeCurrencies: 'tylko PLN',
       ikeUsd: false,
       regularUsd: true,
@@ -63,8 +65,8 @@ export default {
       commissionNote: '0% do 100 000 EUR obrotu miesięcznie, potem 0,2% (min. 10 EUR)',
       status: { fx: 'oficjalne', commission: 'oficjalne', ikeUsd: 'oficjalne' },
       pros: ['0% prowizji', 'ułamkowe ETF-y', 'bardzo duża oferta ETF-ów', 'subkonta USD/EUR na koncie zwykłym', 'PIT-8C'],
-      cons: ['IKE/IKZE tylko w PLN, więc każda zmiana pozycji to dwa przewalutowania po 0,5%'],
-      sources: ['https://www.xtb.com/pl/ike', 'https://www.xtb.com/pl/konto-i-oplaty'],
+      cons: ['IKE, IKZE i OKI prowadzone w PLN: ETF w innej walucie kosztuje 0,5% przy zakupie i 0,5% przy sprzedaży (S&P 500 kupisz bez tego na GPW)'],
+      sources: ['https://www.xtb.com/pl/ike', 'https://www.xtb.com/pl/konto-i-oplaty', 'https://www.xtb.com/pl/oki'],
     },
     {
       id: 'mbank',
@@ -121,12 +123,6 @@ export default {
       status: 'propozycja grupy roboczej przy Radzie Dialogu Społecznego (październik 2026); Ministerstwo Finansów sceptyczne; brak projektu ustawy',
       text: 'Jedno konto IKE+ z limitem równym sumie limitów IKE i IKZE, wypłata od 60. roku życia, premie za długie oszczędzanie. Do czasu zmiany ustawy obowiązują obecne IKE i IKZE. Środki już zgromadzone powinny zostać objęte przepisami przejściowymi – narzędzie śledzi postęp prac.',
       source: 'https://www.bankier.pl/wiadomosc/Rewolucja-w-oszczedzaniu-Jedno-konto-IKE-i-wyplata-pieniedzy-w-wieku-60-lat-9218328.html',
-    },
-    {
-      title: 'Oficjalne limity IKE/IKZE na 2027 r.',
-      status: 'oczekiwane obwieszczenie (zwykle w grudniu)',
-      text: 'Media podają limit IKZE 12 039,60 zł, zgodny z prognozą przeciętnego wynagrodzenia (10 033 zł). Po publikacji obwieszczenia zmień status w tym pliku na „oficjalne”.',
-      source: 'https://kfas.pl/poradniki/ike-ikze-oki/',
     },
   ],
 

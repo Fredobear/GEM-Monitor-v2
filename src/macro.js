@@ -112,6 +112,11 @@ export async function loadMacro(now = new Date()) {
   }
 
   const stress = indicators.filter((i) => i.tier >= 2).length;
-  const summary = stress === 0 ? 'Wskaźniki ryzyka w normie.' : stress === 1 ? 'Jeden wskaźnik ryzyka podwyższony – warto obserwować.' : `${stress} wskaźniki ryzyka podwyższone – rynek w trybie podwyższonej nerwowości.`;
-  return { indicators, usdpln, stress, summary, errors };
+  return { indicators, usdpln, stress, summary: riskSummary(stress), errors };
+}
+
+export function riskSummary(n) {
+  if (n === 0) return 'Wskaźniki ryzyka w normie.';
+  if (n === 1) return 'Jeden wskaźnik ryzyka podwyższony – warto obserwować.';
+  return `${n} ${n < 5 ? 'wskaźniki ryzyka podwyższone' : 'wskaźników ryzyka podwyższonych'} – rynek w trybie podwyższonej nerwowości.`;
 }

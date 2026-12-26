@@ -1,24 +1,40 @@
 // Deterministyczne uzasadnienie sygnału po polsku – zawsze dostępne, niezależnie od AI.
 import { stability } from './validate.js';
 import { monthNamePL, datePL } from './lib/dates.js';
-import { currencyAdvice, currencyAdviceText } from './client/core.js';
+import { currencyAdvice, currencyAdviceText, listingsFor } from './client/core.js';
 
 // Podpowiedź waluty zakupu dla typowych sytuacji: IKE/IKZE w XTB (tylko PLN) oraz konto zwykłe z subkontami.
 export function currencyGuide({ asset, config, transitions = {} }) {
   const assets = config.assets;
   const currencies = { IKE: ['PLN'], ZWYKLE: ['PLN', 'USD', 'EUR'], ...(config.accountCurrencies ?? {}) };
   const rows = [];
-  const ike = currencyAdvice({ asset, assets, accountCurrencies: currencies.IKE, transitions });
-  rows.push({ key: 'IKE', label: 'IKE i IKZE w XTB (rachunek tylko w PLN)', ticker: ike.listing.ticker, text: currencyAdviceText(ike, 'PLN') });
+  const ike = currencyAdvice({ asset, assets, account: 'IKE', accountCurrencies: currencies.IKE, transitions });
+  rows.push({ key: 'IKE', label: 'IKE i IKZE w XTB (rachunek tylko w PLN)', ticker: ike.listing.ticker, conversions: ike.conversionsNow, text: currencyAdviceText(ike, 'PLN') });
   for (const cash of ['EUR', 'USD', 'PLN']) {
-    const adv = currencyAdvice({ asset, assets, accountCurrencies: currencies.ZWYKLE, cash, transitions });
-    rows.push({ key: `ZWYKLE_${cash}`, label: cash === 'PLN' ? 'Konto zwykłe – wpłacasz nowe złotówki' : `Konto zwykłe – masz ${cash} po sprzedaży`, ticker: adv.listing.ticker, text: currencyAdviceText(adv, cash) });
+    const adv = currencyAdvice({ asset, assets, account: 'ZWYKLE', accountCurrencies: currencies.ZWYKLE, cash, transitions });
+    rows.push({ key: `ZWYKLE_${cash}`, label: cash === 'PLN' ? 'Konto zwykłe – wpłacasz nowe złotówki' : `Konto zwykłe – masz ${cash} po sprzedaży`, ticker: adv.listing.ticker, conversions: adv.conversionsNow, text: currencyAdviceText(adv, cash) });
   }
   return rows;
 }
 
+// Główny fundusz jest tylko na IKE, IKZE i OKI → co kupić na koncie zwykłym, np. „CSPX.UK (USD) albo SXR8.DE (EUR)”.
+function ordinaryChoice(asset) {
+  const allowed = listingsFor(asset, 'ZWYKLE');
+  if (allowed.some((l) => l.ticker === asset.xtb.ticker)) return null;
+  return allowed.map((l) => `${l.ticker} (${l.currency})`).join(' albo ');
+}
+
+// Co możesz już mieć dla danego rynku: główny fundusz albo jego zamiennik (starszy odpowiednik lub fundusz z konta zwykłego).
+function heldText(asset) {
+  const main = asset.xtb.ticker;
+  const other = asset.equivalents?.[0] ?? listingsFor(asset, 'ZWYKLE')[0].ticker;
+  return other === main ? main : `${main} lub ${other} (co masz)`;
+}
+
 export const fmtPct = (x, digits = 1) => (Number.isFinite(x) ? `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(digits).replace('.', ',')}%` : '–');
 export const fmtPp = (x) => `${Math.abs(x * 100).toFixed(1).replace('.', ',')} pp`;
+
+const STABILITY_WORD = { stabilny: 'wysoka', umiarkowany: 'umiarkowana', słaby: 'słaba', 'na granicy': 'na granicy zmiany' };
 
 export function explainSignal({ signals, config, transitions = {} }) {
   const { official, preview, rules } = signals;
@@ -58,23 +74,24 @@ export function explainSignal({ signals, config, transitions = {} }) {
   const prev = official.previous ? A(official.previous) : null;
   let action;
   if (!prev) action = { type: 'kup', text: `KUP ${xtb.ticker}` };
-  else if (official.changed) action = { type: 'zmiana', text: `ZMIANA: sprzedaj ${prev.xtb.ticker}, kup ${xtb.ticker}` };
-  else action = { type: 'trzymaj', text: `BEZ ZMIAN: trzymaj ${xtb.ticker}` };
+  else if (official.changed) action = { type: 'zmiana', text: `ZMIANA: sprzedaj ${heldText(prev)}, kup ${xtb.ticker}` };
+  else action = { type: 'trzymaj', text: `BEZ ZMIAN: trzymaj ${heldText(target)}` };
   if (prev && official.changed && prev.xtb.ticker === xtb.ticker) action = { type: 'trzymaj', text: `BEZ ZMIAN: trzymaj ${xtb.ticker} (ten sam ETF dla obu rynków)` };
 
+  const ordinary = ordinaryChoice(target);
   const execution = [
-    `Kiedy: na pierwszej sesji miesiąca (${monthNamePL(official.forMonth)}), w godzinach notowań ${xtb.exchange} w XTB (ok. 9:00–17:30 czasu polskiego). Zlecenie z limitem ceny chroni przed złą ceną przy otwarciu.`,
+    `Kiedy: na pierwszej sesji miesiąca (${monthNamePL(official.forMonth)}). Godziny notowań w XTB: ${xtb.exchange}, ${xtb.hours ?? 'ok. 9:00–17:30'} czasu polskiego. Zlecenie z limitem ceny chroni przed złą ceną przy otwarciu.`,
   ];
-  if (xtb.currency === 'EUR') execution.push('Instrument jest notowany w EUR. Przy koncie w PLN lub USD XTB pobierze 0,5% za przewalutowanie.');
-  if (xtb.currency === 'USD') execution.push('Instrument jest notowany w USD. Subkonto USD w XTB pozwala uniknąć przewalutowania (0,5%) przy zmianach między ETF-ami w USD.');
+  if (xtb.currency !== 'PLN') execution.push(`Fundusz jest notowany w ${xtb.currency}. Na IKE i IKZE (rachunek tylko w PLN) XTB pobierze 0,5% za przewalutowanie przy zakupie i 0,5% przy sprzedaży. Na koncie zwykłym unikniesz tego, jeśli kupisz z subkonta ${xtb.currency}.`);
   if (xtb.note) execution.push(xtb.note);
+  if (ordinary) execution.push(`Konto zwykłe: kup ${ordinary}${xtb.ordinaryNote ? ` – ${xtb.ordinaryNote}` : ''}.`);
 
   let previewNote = null;
   if (preview) {
     const pa = A(preview.decision.asset);
     previewNote = preview.differsFromOfficial
       ? `Uwaga: wstępny sygnał (dane do ${datePL(preview.asOf)}) wskazuje rynek „${pa.name}” (${pa.xtb.ticker}). To jeszcze nie jest sygnał, bo decyzja zapada na koniec miesiąca. Do tego czasu nie zmieniaj pozycji.`
-      : `Wstępny sygnał na dziś (dane do ${datePL(preview.asOf)}) potwierdza ${xtb.ticker}.`;
+      : `Wstępny sygnał na dziś (dane do ${datePL(preview.asOf)}) potwierdza obecną pozycję: ${target.name} (${xtb.ticker}).`;
   }
 
   return {
@@ -83,9 +100,9 @@ export function explainSignal({ signals, config, transitions = {} }) {
     reasons,
     execution,
     stability: stab,
-    stabilityText: `Stabilność sygnału: ${stab.level} (do zmiany sygnału brakuje ${stab.minMarginPct.toFixed(1).replace('.', ',')} pp).`,
+    stabilityText: `Stabilność sygnału: ${STABILITY_WORD[stab.level] ?? stab.level} (do zmiany sygnału brakuje ${stab.minMarginPct.toFixed(1).replace('.', ',')} pp).`,
     previewNote,
     currency: currencyGuide({ asset: d.asset, config, transitions }),
-    target: { key: d.asset, marketName: target.name, index: target.index, ...xtb },
+    target: { key: d.asset, marketName: target.name, index: target.index, ...xtb, ...(ordinary ? { ordinary } : {}) },
   };
 }

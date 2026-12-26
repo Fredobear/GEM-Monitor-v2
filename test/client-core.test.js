@@ -19,6 +19,7 @@ import {
   isoAddMonths,
   currencyAdvice,
   currencyAdviceText,
+  GPW_HALF_SPREAD,
 } from '../src/client/core.js';
 import podatki from '../config/podatki.js';
 
@@ -172,6 +173,9 @@ test('koszt zmian pozycji u brokerów', () => {
   const c = brokerCost(xtb, { value: 100000, perYear: 1.42, eurShare: 0.62, wrapper: 'ike' });
   assert.ok(Math.abs(c.perSwitch - 0.01) < 1e-12);
   assert.ok(Math.abs(c.annualPLN - 1420) < 1e-6);
+  // Akcje USA kupione w złotówkach (LYPS.PL): przy 80% zmian jedna strona to połowa spreadu na GPW zamiast przewalutowania.
+  const withPln = brokerCost(xtb, { value: 100000, perYear: 1.42, eurShare: 0.62, usShare: 0.8, wrapper: 'ike' });
+  assert.ok(Math.abs(withPln.perSwitch - (1.2 * 0.005 + 0.8 * GPW_HALF_SPREAD)) < 1e-12);
   const z = brokerCost(xtb, { value: 100000, perYear: 1.42, eurShare: 0.62, wrapper: 'zwykle' });
   assert.ok(Math.abs(z.perSwitch - 0.62 * 0.005) < 1e-12);
   const b = brokerCost(bossa, { value: 100000, perYear: 1.42, eurShare: 0.62, wrapper: 'ike', afterPromo: true });
@@ -179,25 +183,37 @@ test('koszt zmian pozycji u brokerów', () => {
   assert.equal(brokerCost(ibkr, { value: 1, perYear: 1, eurShare: 0, wrapper: 'ike' }).available, false);
 });
 
-test('doradca waluty: kupuj w walucie, którą masz; dla nowych PLN wybierz walutę następnej zmiany', () => {
+test('doradca waluty: konto zwykłe – waluta, którą masz; IKE – fundusz w złotówkach bez przewalutowania', () => {
   const assets = {
-    US: { listings: [{ ticker: 'CSPX.UK', currency: 'USD', exchange: 'LSE' }, { ticker: 'SXR8.DE', currency: 'EUR', exchange: 'Xetra' }], plnAlternative: { ticker: 'ETFBSPXPL.PL', note: 'hedged' }, xtb: {} },
-    EXUS: { listings: [{ ticker: 'EXUS.DE', currency: 'EUR', exchange: 'Xetra' }], xtb: {} },
+    US: { listings: [{ ticker: 'LYPS.PL', currency: 'PLN', exchange: 'GPW', accounts: ['IKE', 'IKZE', 'OKI'] }, { ticker: 'CSPX.UK', currency: 'USD', exchange: 'LSE' }, { ticker: 'SXR8.DE', currency: 'EUR', exchange: 'Xetra' }], xtb: {} },
+    EXUS: { listings: [{ ticker: 'VXUS.NL', currency: 'EUR', exchange: 'Amsterdam' }], xtb: {} },
     BONDS: { listings: [{ ticker: 'IUAA.UK', currency: 'USD', exchange: 'LSE' }], xtb: {} },
   };
   const transitions = { US: { EXUS: 0.59, BONDS: 0.41 } };
-  const regular = ['PLN', 'USD', 'EUR'];
-  assert.equal(currencyAdvice({ asset: 'US', assets, accountCurrencies: regular, cash: 'USD', transitions }).listing.ticker, 'CSPX.UK');
-  assert.equal(currencyAdvice({ asset: 'US', assets, accountCurrencies: regular, cash: 'EUR', transitions }).listing.ticker, 'SXR8.DE');
-  const pln = currencyAdvice({ asset: 'US', assets, accountCurrencies: regular, cash: 'PLN', transitions });
+  const regular = { assets, account: 'ZWYKLE', accountCurrencies: ['PLN', 'USD', 'EUR'], transitions };
+  assert.equal(currencyAdvice({ ...regular, asset: 'US', cash: 'USD' }).listing.ticker, 'CSPX.UK');
+  assert.equal(currencyAdvice({ ...regular, asset: 'US', cash: 'EUR' }).listing.ticker, 'SXR8.DE');
+  // Fundusz w PLN wypłaca dywidendę (na koncie zwykłym – podatek), więc jest tylko dla IKE, IKZE i OKI.
+  const pln = currencyAdvice({ ...regular, asset: 'US', cash: 'PLN' });
   assert.equal(pln.listing.ticker, 'SXR8.DE'); // 59% szans, że następny ETF też będzie w EUR
   assert.ok(Math.abs(pln.expectedFuture - 0.41) < 1e-12);
-  // IKE/IKZE w XTB: tylko PLN – waluta nie zmienia kosztu, podpowiedź alternatywy w PLN
-  const ike = currencyAdvice({ asset: 'US', assets, accountCurrencies: ['PLN'], transitions });
-  assert.equal(ike.plnOnly, true);
-  assert.equal(ike.listing.ticker, 'CSPX.UK');
-  assert.match(currencyAdviceText(ike, 'PLN'), /ETFBSPXPL\.PL/);
-  assert.match(currencyAdviceText(currencyAdvice({ asset: 'US', assets, accountCurrencies: regular, cash: 'EUR', transitions }), 'EUR'), /bez przewalutowania/);
+  assert.match(currencyAdviceText(currencyAdvice({ ...regular, asset: 'US', cash: 'EUR' }), 'EUR'), /bez przewalutowania/);
+
+  // IKE/IKZE w XTB (rachunek tylko w PLN): fundusz w złotówkach omija oba przewalutowania.
+  const ike = { assets, account: 'IKE', accountCurrencies: ['PLN'], transitions };
+  const us = currencyAdvice({ ...ike, asset: 'US' });
+  assert.equal(us.plnOnly, true);
+  assert.equal(us.listing.ticker, 'LYPS.PL');
+  assert.equal(us.conversionsNow, 0);
+  assert.equal(us.costNow, 0);
+  assert.match(currencyAdviceText(us, 'PLN'), /^LYPS\.PL \(PLN, GPW\) – bez przewalutowania przy zakupie i sprzedaży\. Ten sam indeks w innej walucie \(CSPX\.UK, SXR8\.DE\) kosztuje na tym rachunku 0,5% przy zakupie i 0,5% przy sprzedaży\.$/);
+  // Bez funduszu w PLN: przewalutowanie w obie strony, niezależnie od waluty notowania.
+  const ex = currencyAdvice({ ...ike, asset: 'EXUS' });
+  assert.equal(ex.listing.ticker, 'VXUS.NL');
+  assert.equal(ex.conversionsNow, 1);
+  assert.match(currencyAdviceText(ex, 'PLN'), /^VXUS\.NL \(EUR, Amsterdam\)\. Rachunek jest tylko w PLN, więc zapłacisz 0,5% za przewalutowanie przy zakupie i 0,5% przy sprzedaży\.$/);
+  // Rachunek, na którym nie wolno używać funduszu w PLN, dostaje następne notowanie.
+  assert.equal(currencyAdvice({ ...ike, account: 'ZWYKLE', asset: 'US' }).listing.ticker, 'CSPX.UK');
 });
 
 test('scalanie danych z dwóch urządzeń, walidacja i wzorce', () => {

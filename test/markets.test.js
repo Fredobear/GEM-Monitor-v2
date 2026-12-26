@@ -238,3 +238,40 @@ test('zysk konta inwestycyjnego: pozycje w walucie obcej i zysk zrealizowany ze 
   near(s.realized, 1000); // 100 × (60 − 50)
   assert.equal(s.positions, 1);
 });
+
+test('raport z rynku pracy w USA: pierwszy piątek miesiąca, a w święto – inny dzień', () => {
+  const jobs = (now) => upcomingEvents({}, new Date(now), { days: 20 }).events.filter((e) => e.title.startsWith('Raport z rynku pracy')).map((e) => e.date);
+  assert.deepEqual(jobs('2026-12-26T10:00:00Z'), ['2027-01-08']); // 1 stycznia to święto
+  assert.deepEqual(jobs('2026-06-25T10:00:00Z'), ['2026-07-02']); // Dzień Niepodległości obchodzony w piątek 3 lipca
+  assert.deepEqual(jobs('2025-06-25T10:00:00Z'), ['2025-07-03']); // 4 lipca w piątek
+  assert.deepEqual(jobs('2027-01-25T10:00:00Z'), ['2027-02-05']);
+});
+
+test('notatka: każdy temat ma inny nagłówek jako przykład, a bez innego – nie ma przykładu', () => {
+  const news = {
+    themeCounts: { 'Konflikty i wojny': 9, 'Energia i surowce': 7, 'Wybory i polityka': 5 },
+    items: [
+      { title: 'Ataki na tankowce', source: 'A', themes: ['Konflikty i wojny', 'Energia i surowce', 'Wybory i polityka'] },
+      { title: 'Ropa drożeje', source: 'B', themes: ['Energia i surowce'] },
+    ],
+  };
+  const items = buildMarketNote({ news, events: [], now: new Date('2026-12-26T10:00:00Z') }).sections.find((s) => s.title === 'Co się dzieje na świecie').items;
+  assert.match(items[0], /Przykład: „Ataki na tankowce”/);
+  assert.match(items[1], /Przykład: „Ropa drożeje”/);
+  assert.doesNotMatch(items[2], /Przykład/);
+});
+
+test('trend S&P 500 w „reżimie” jest ten sam co w tabeli rynków, a opis oceny jest po polsku', () => {
+  const series = randomWalk(600);
+  const own = currentRegime(series);
+  for (const trend of ['up', 'down']) {
+    const r = currentRegime(series, { trend });
+    assert.equal(r.trend, trend);
+    assert.equal(r.vol, own.vol);
+    assert.equal(r.key, `${trend}|${own.vol}`);
+  }
+  assert.equal(currentRegime(series, { trend: null }).trend, own.trend);
+  const detail = (trend, trendBasis) => marketStance({ world: { rows: [{ ...row('SPX', 'Akcje USA', trend), trendBasis }] } }).factors[0].detail;
+  assert.equal(detail('down', 'średnia 200 sesji'), 'poniżej średniej z 200 sesji');
+  assert.equal(detail('up', 'średnia 10 miesięcy'), 'powyżej średniej z 10 miesięcy');
+});

@@ -43,62 +43,71 @@ export default {
 
   // Każdy rynek ma: ETF-proxy notowany w USA (z niego liczone jest momentum – długa historia,
   // dywidendy uwzględnione) oraz instrument do kupienia w XTB (UCITS, potwierdzony w ofercie XTB).
-  // `opis` – po ludzku, co obejmuje indeks (tabela momentum na panelu).
+  // `opis` – po ludzku, co obejmuje indeks (tabela momentum na panelu), `short` – skrót do historii sygnałów.
+  // `xtb` – główny wybór (na IKE/IKZE), `listings` – ten sam indeks w różnych walutach; `accounts` ogranicza notowanie
+  // do wybranych rachunków. `equivalents` – inne fundusze, które też spełniają sygnał: jeśli je masz, nie musisz zamieniać.
+  // Dlaczego akurat te fundusze: ANALIZA_GEM.md, rozdział 5.
   assets: {
     US: {
       name: 'Akcje USA',
+      short: 'USA',
       index: 'S&P 500',
       opis: '500 największych spółek z USA',
       proxy: 'SPY',
       xtb: {
-        ticker: 'CSPX.UK',
-        name: 'iShares Core S&P 500 UCITS ETF (Acc)',
-        isin: 'IE00B5BMR087',
-        exchange: 'LSE (Londyn)',
-        currency: 'USD',
-        ter: 0.07,
+        ticker: 'LYPS.PL',
+        name: 'Amundi Core S&P 500 Swap UCITS ETF (Dist)',
+        isin: 'LU0496786574',
+        exchange: 'GPW (Warszawa)',
+        hours: '9:05–16:50',
+        currency: 'PLN',
+        ter: 0.05,
+        ordinaryNote: 'LYPS.PL wypłaca dywidendę, a na koncie zwykłym płacisz od niej podatek',
+        note: 'LYPS.PL jest notowany w złotówkach (w XTB pod nazwą „Lyxor S&P 500”, na GPW – ETFSP500), więc na IKE i IKZE omija przewalutowanie: 0,5% przy zakupie i 0,5% przy sprzedaży. Przed zleceniem porównaj cenę kupna i sprzedaży. Jeśli różnią się o więcej niż 1%, poczekaj na spokojniejszy moment sesji albo wybierz CSPX.UK. Fundusz raz w roku wypłaca dywidendę (ok. 0,9%), którą trzeba samemu dokupić.',
       },
-      // Notowania tego samego funduszu w różnych walutach (w XTB). Waluta notowania nie zmienia ekspozycji walutowej.
+      // Waluta notowania nie zmienia ekspozycji walutowej. LYPS.PL wypłaca dywidendę, dlatego na koncie zwykłym (podatek
+      // od dywidend) lepsze są fundusze akumulujące: CSPX.UK i SXR8.DE to jeden i ten sam fundusz.
       listings: [
+        { ticker: 'LYPS.PL', currency: 'PLN', exchange: 'GPW', accounts: ['IKE', 'IKZE', 'OKI'] },
         { ticker: 'CSPX.UK', currency: 'USD', exchange: 'LSE' },
         { ticker: 'SXR8.DE', currency: 'EUR', exchange: 'Xetra' },
       ],
-      plnAlternative: { ticker: 'ETFBSPXPL.PL', name: 'Beta ETF S&P 500 PLN-Hedged', note: 'inny fundusz: zabezpieczony walutowo do PLN, wyższe koszty – sprawdź KID' },
     },
     EXUS: {
       name: 'Akcje poza USA',
+      short: 'poza USA',
       index: 'MSCI ACWI ex USA',
       opis: 'cały świat bez USA, razem z rynkami wschodzącymi',
       proxy: 'ACWX',
       xtb: {
-        ticker: 'EXUS.DE',
-        name: 'Xtrackers MSCI World ex USA UCITS ETF 1C',
-        opis: 'kraje rozwinięte bez USA, razem z Kanadą',
-        isin: 'IE0006WW1TQ4',
-        exchange: 'Xetra (Frankfurt)',
+        ticker: 'VXUS.NL',
+        name: 'Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc)',
+        isin: 'IE0009A5ADV9',
+        exchange: 'Euronext Amsterdam',
         currency: 'EUR',
-        ter: 0.15,
-        note: 'W XTB nie ma ETF-u UCITS na pełny MSCI ACWI ex USA. EXUS.DE obejmuje rynki rozwinięte bez USA (ok. 72% indeksu ACWI ex USA). Opcjonalnie: ok. 72% EXUS.DE + 28% EIMI.UK odtwarza indeks wiernie.',
+        ter: 0.12,
+        note: 'VXUS.NL obejmuje cały świat bez USA, razem z rynkami wschodzącymi – dokładnie to, co mierzy sygnał. Masz już EXUS.DE (same kraje rozwinięte, ok. 72% tego indeksu)? Nie musisz go zamieniać: na IKE sprzedaż i nowy zakup kosztują razem ok. 1%. Kup VXUS.NL przy następnym wejściu na ten rynek. Uwaga na podobną nazwę: VXUS.US w XTB to CFD na inny fundusz.',
       },
       listings: [
-        { ticker: 'EXUS.DE', currency: 'EUR', exchange: 'Xetra' },
-        { ticker: 'XMWX.UK', currency: 'GBP', exchange: 'LSE' },
+        { ticker: 'VXUS.NL', currency: 'EUR', exchange: 'Amsterdam' },
+        { ticker: 'AWEX.DE', currency: 'EUR', exchange: 'Xetra' },
       ],
+      equivalents: ['EXUS.DE', 'XMWX.UK'],
     },
     DEVX: {
       name: 'Rynki rozwinięte bez USA',
+      short: 'rozwinięte',
       index: 'MSCI EAFE (Europa, Japonia, Australia i inne)',
       opis: 'Europa, Japonia, Australia – bez USA i Kanady',
       proxy: 'EFA',
       xtb: {
         ticker: 'EXUS.DE',
         name: 'Xtrackers MSCI World ex USA UCITS ETF 1C',
-        opis: 'kraje rozwinięte bez USA, razem z Kanadą',
         isin: 'IE0006WW1TQ4',
         exchange: 'Xetra (Frankfurt)',
         currency: 'EUR',
         ter: 0.15,
-        note: 'W XTB nie ma ETF-u UCITS na MSCI EAFE. EXUS.DE (MSCI World ex USA) obejmuje te same kraje i dodatkowo Kanadę (ok. 1/10 funduszu).',
+        note: 'EXUS.DE obejmuje te same kraje co MSCI EAFE i dodatkowo Kanadę (ok. 1/10 funduszu).',
       },
       listings: [
         { ticker: 'EXUS.DE', currency: 'EUR', exchange: 'Xetra' },
@@ -107,6 +116,7 @@ export default {
     },
     EM: {
       name: 'Rynki wschodzące',
+      short: 'wschodzące',
       index: 'MSCI Emerging Markets IMI',
       opis: 'm.in. Chiny, Indie, Tajwan, Korea, Brazylia',
       proxy: 'IEMG',
@@ -126,6 +136,7 @@ export default {
     },
     BONDS: {
       name: 'Obligacje USA (zagregowane)',
+      short: 'obligacje',
       index: 'Bloomberg US Aggregate',
       opis: 'obligacje skarbowe i firm z USA',
       proxy: 'AGG',
@@ -141,18 +152,20 @@ export default {
     },
     TBILLS: {
       name: 'Bony skarbowe USA (odpowiednik gotówki)',
+      short: 'bony',
       index: 'US Treasury Bills 1–3M',
       opis: 'bony skarbowe USA do 3 miesięcy',
       proxy: 'BIL',
       xtb: {
-        ticker: 'IB01.UK',
-        name: 'iShares $ Treasury Bond 0-1yr UCITS ETF (Acc)',
-        isin: 'IE00BGSF1X88',
-        exchange: 'LSE (Londyn)',
+        ticker: 'ZPR1.DE',
+        name: 'SPDR Bloomberg 1-3 Month T-Bill UCITS ETF (Acc)',
+        isin: 'IE00BJXRT698',
+        exchange: 'Xetra (Frankfurt)',
         currency: 'USD',
-        ter: 0.07,
+        ter: 0.05,
       },
-      listings: [{ ticker: 'IB01.UK', currency: 'USD', exchange: 'LSE' }],
+      listings: [{ ticker: 'ZPR1.DE', currency: 'USD', exchange: 'Xetra' }],
+      equivalents: ['IB01.UK'],
     },
   },
 
@@ -169,18 +182,23 @@ export default {
   tracked: ['US', 'EXUS', 'DEVX', 'EM', 'BONDS', 'TBILLS'],
 
   // Instrumenty do wyceny portfela (zakładka GEM → Mój portfel GEM). Wycena = Twoja cena transakcyjna przesunięta o zmianę
-  // indeksu-proxy (ETF z USA z rynku `proxy`, przeliczony na walutę instrumentu kursami NBP).
-  // `av` – symbol w Alpha Vantage: jeśli działa, używane są rzeczywiste ceny zamknięcia.
+  // indeksu-proxy (ETF z USA z rynku `proxy`, przeliczony na walutę instrumentu kursami NBP). Instrumenty z GPW (.PL) mają
+  // prawdziwe kursy z giełdy. `av` – symbol w Alpha Vantage: jeśli działa, używane są rzeczywiste ceny zamknięcia.
+  // `isin` – instrumenty, których nie ma jeszcze w tabeli XTB (config/xtb-instrumenty.json), trafiają z nim do wyszukiwarki.
   portfolio: {
     instruments: {
-      'CSPX.UK': { name: 'iShares Core S&P 500 UCITS ETF (Acc)', currency: 'USD', proxy: 'US', av: 'CSPX.LON' },
-      'EXUS.DE': { name: 'Xtrackers MSCI World ex USA UCITS ETF 1C', currency: 'EUR', proxy: 'DEVX', av: 'EXUS.DEX' },
-      'IUAA.UK': { name: 'iShares US Aggregate Bond UCITS ETF (Acc)', currency: 'USD', proxy: 'BONDS', av: 'IUAA.LON' },
-      'IB01.UK': { name: 'iShares $ Treasury Bond 0-1yr UCITS ETF (Acc)', currency: 'USD', proxy: 'TBILLS', av: 'IB01.LON' },
-      'EIMI.UK': { name: 'iShares Core MSCI EM IMI UCITS ETF (Acc)', currency: 'USD', proxy: 'EM', av: 'EIMI.LON' },
-      'SXR8.DE': { name: 'iShares Core S&P 500 UCITS ETF (Acc) – EUR', currency: 'EUR', proxy: 'US', av: 'SXR8.DEX' },
-      'IS3N.DE': { name: 'iShares Core MSCI EM IMI UCITS ETF (Acc) – EUR', currency: 'EUR', proxy: 'EM', av: 'IS3N.DEX' },
-      'XMWX.UK': { name: 'Xtrackers MSCI World ex USA UCITS ETF 1C – GBP', currency: 'GBP', proxy: 'DEVX' },
+      'LYPS.PL': { name: 'Amundi Core S&P 500 Swap UCITS ETF (Dist) – PLN', isin: 'LU0496786574', currency: 'PLN', proxy: 'US' },
+      'CSPX.UK': { name: 'iShares Core S&P 500 UCITS ETF (Acc)', isin: 'IE00B5BMR087', currency: 'USD', proxy: 'US', av: 'CSPX.LON' },
+      'SXR8.DE': { name: 'iShares Core S&P 500 UCITS ETF (Acc) – EUR', isin: 'IE00B5BMR087', currency: 'EUR', proxy: 'US', av: 'SXR8.DEX' },
+      'VXUS.NL': { name: 'Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc)', isin: 'IE0009A5ADV9', currency: 'EUR', proxy: 'EXUS', av: 'VXUS.AMS' },
+      'AWEX.DE': { name: 'Xtrackers FTSE All-World ex US UCITS ETF (Acc)', isin: 'IE000YKHGYN2', currency: 'EUR', proxy: 'EXUS', av: 'AWEX.DEX' },
+      'EXUS.DE': { name: 'Xtrackers MSCI World ex USA UCITS ETF 1C', isin: 'IE0006WW1TQ4', currency: 'EUR', proxy: 'DEVX', av: 'EXUS.DEX' },
+      'XMWX.UK': { name: 'Xtrackers MSCI World ex USA UCITS ETF 1C – GBP', isin: 'IE0006WW1TQ4', currency: 'GBP', proxy: 'DEVX' },
+      'EIMI.UK': { name: 'iShares Core MSCI EM IMI UCITS ETF (Acc)', isin: 'IE00BKM4GZ66', currency: 'USD', proxy: 'EM', av: 'EIMI.LON' },
+      'IS3N.DE': { name: 'iShares Core MSCI EM IMI UCITS ETF (Acc) – EUR', isin: 'IE00BKM4GZ66', currency: 'EUR', proxy: 'EM', av: 'IS3N.DEX' },
+      'IUAA.UK': { name: 'iShares US Aggregate Bond UCITS ETF (Acc)', isin: 'IE00BYXYYM63', currency: 'USD', proxy: 'BONDS', av: 'IUAA.LON' },
+      'ZPR1.DE': { name: 'SPDR Bloomberg 1-3 Month T-Bill UCITS ETF (Acc)', isin: 'IE00BJXRT698', currency: 'USD', proxy: 'TBILLS' },
+      'IB01.UK': { name: 'iShares $ Treasury Bond 0-1yr UCITS ETF (Acc)', isin: 'IE00BGSF1X88', currency: 'USD', proxy: 'TBILLS', av: 'IB01.LON' },
     },
     historyStart: '2023-01-01',
   },
@@ -212,14 +230,14 @@ export default {
 
   ai: {
     // Komentarz AI (Claude) generowany jest tylko, gdy ustawisz ANTHROPIC_API_KEY.
-    model: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
     effort: 'medium',
     maxWebSearches: 5,
     // 'sygnal_i_tydzien' – przy sygnale miesięcznym i w cotygodniowym podsumowaniu; 'codziennie' – przy każdym uruchomieniu.
     frequency: 'sygnal_i_tydzien',
     // Codzienna notatka rynkowa (zakładka Rynki → Przegląd): streszczenie wydarzeń, wpływ na rynki i scenariusze.
     // Sonnet wystarcza do streszczania wiadomości i kosztuje ok. połowę mniej niż Opus (orientacyjnie 3–4 USD miesięcznie).
-    marketNote: { enabled: true, model: 'claude-sonnet-5-5', effort: 'medium', maxWebSearches: 4 },
+    marketNote: { enabled: true, model: 'claude-sonnet-5-6', effort: 'medium', maxWebSearches: 4 },
   },
 
   // Monitor przepisów podatkowych w Polsce (zakładka Rynki → Podatki).

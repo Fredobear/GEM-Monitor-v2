@@ -145,10 +145,10 @@ const EMPTY = { dates: [], values: {}, funds: [], categories: {} };
  * Aktualizacja danych funduszy. previous – poprzedni stan (docs/data/fundusze.js).
  * Zapisuje wspólną listę dat i wartości jednostek dla każdego symbolu INGTFI:<id>:<kategoria>.
  */
-export async function buildFunds({ previous = null, now = new Date(), fetchImpl = fetchWithRetry, months = 36, recentDays = 10, maxCalls = 50, pauseMs = 300 } = {}) {
+export async function buildFunds({ previous = null, now = new Date(), fetchImpl = fetchWithRetry, months = 36, recentDays = 10, maxCalls = 50, pauseMs = 300, force = false } = {}) {
   const today = toISO(now);
   const prev = previous?.dates ? previous : EMPTY;
-  if (previous?.fetched === today) return { ...previous, warnings: [] };
+  if (previous?.fetched === today && !force) return { ...previous, warnings: [] };
 
   // Wartości w postaci mapy data → (symbol → wartość), żeby łatwo łączyć stare i nowe wyceny.
   const byDate = new Map(prev.dates.map((d, i) => [d, new Map(Object.entries(prev.values).filter(([, v]) => v[i] !== null && v[i] !== undefined).map(([s, v]) => [s, v[i]]))]));
