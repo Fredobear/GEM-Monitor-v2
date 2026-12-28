@@ -8,7 +8,7 @@
 // Każde źródło może zawieść osobno: zostaje wtedy jego poprzedni odczyt. Blok starszy niż dane dzienne znika z pliku.
 import path from 'node:path';
 import { fetchWithRetry } from './lib/http.js';
-import { localTime } from './lib/dates.js';
+import { addMonths, lastClosedMonth, localTime, toISO } from './lib/dates.js';
 import { readDataScript, writeDataScript } from './lib/datafile.js';
 import { NC_URL, loadCatalog, parseNewConnect, readNotowania, tiingoSymbol } from './instruments.js';
 import { FX_CODES } from './prices.js';
@@ -163,14 +163,16 @@ export async function buildLive({ previous = null, notowania = null, catalog = n
 
 /**
  * Tryb uruchomienia z harmonogramu: pierwsze w dniu roboczym (po 6:00 UTC, gdy są już zamknięcia z USA) robi pełną
- * aktualizację, pozostałe tylko odświeżają kursy. Po nieudanej próbie następna pełna najwcześniej za 2 godziny.
+ * aktualizację, pozostałe tylko odświeżają kursy. Po ostatniej sesji miesiąca pełna aktualizacja rusza także w weekend
+ * i powtarza się, aż będzie nowy sygnał. Po nieudanej próbie następna najwcześniej za 2 godziny.
  */
 export function autoMode(state, now = new Date()) {
-  const today = now.toISOString().slice(0, 10);
-  const dow = now.getUTCDay();
-  if (dow === 0 || dow === 6 || now.getUTCHours() < 6) return 'kursy';
-  if (state?.lastSuccess?.slice(0, 10) === today) return 'kursy';
-  if (state?.lastError && state.lastRun && now - new Date(state.lastRun) < RETRY_AFTER_MS) return 'kursy';
+  if (now.getUTCHours() < 6) return 'kursy';
+  const today = toISO(now);
+  const signalDue = Boolean(state?.official?.forMonth) && state.official.forMonth < addMonths(lastClosedMonth(today), 1);
+  const weekend = now.getUTCDay() === 0 || now.getUTCDay() === 6;
+  if (!signalDue && (weekend || state?.lastSuccess?.slice(0, 10) === today)) return 'kursy';
+  if ((signalDue || state?.lastError) && state?.lastRun && now - new Date(state.lastRun) < RETRY_AFTER_MS) return 'kursy';
   return 'pelna';
 }
 

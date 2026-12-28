@@ -3,7 +3,7 @@ import { tiingoDaily } from './providers/tiingo.js';
 import { alphaVantageMonthly } from './providers/alphavantage.js';
 import { sanityCheckSeries, crossCheck } from './validate.js';
 import { monthEnds, monthlyMomentum } from './lib/series.js';
-import { addMonths, monthOf, toISO } from './lib/dates.js';
+import { addMonths, lastClosedMonth, monthOf, toISO } from './lib/dates.js';
 import { decisionAssets } from './strategy.js';
 
 export class ConfigError extends Error {}
@@ -63,7 +63,7 @@ export async function loadMarketData({ config, rules, env = process.env, now = n
   let check = null;
   if (secondary) {
     try {
-      const month = addMonths(monthOf(toISO(now)), -1);
+      const month = lastClosedMonth(toISO(now));
       const primaryReturns = {};
       const secondaryReturns = {};
       for (const key of required) {

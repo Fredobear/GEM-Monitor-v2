@@ -17,7 +17,7 @@ import { buildBonds, readBonds } from './bonds.js';
 import { buildMarketOverview } from './markets.js';
 import { loadTaxNews, dueReminders, upcoming, aiTaxReport, compareWithConfig } from './taxmonitor.js';
 import { writeDashboard } from './dashboard.js';
-import { send, channels, signalMessage, previewFlipMessage, digestMessage, errorMessage, reminderMessage, taxNewsMessage, stripTags } from './notify.js';
+import { send, channels, signalNews, signalMessage, delayMessage, previewFlipMessage, digestMessage, errorMessage, reminderMessage, taxNewsMessage, stripTags } from './notify.js';
 import { readState, writeState, readJson } from './state.js';
 import { toISO } from './lib/dates.js';
 
@@ -41,6 +41,9 @@ export async function loadCalendar(root) {
 export function watchlistEditUrl(env) {
   return env.GITHUB_REPOSITORY ? `https://github.com/${env.GITHUB_REPOSITORY}/edit/${env.GITHUB_REF_NAME || 'main'}/config/obserwowane.txt` : null;
 }
+
+// Strona, na której aktualizację można uruchomić ręcznie (przycisk „Run workflow”).
+export const workflowUrl = (env) => (env.GITHUB_REPOSITORY ? `https://github.com/${env.GITHUB_REPOSITORY}/actions/workflows/gem.yml` : null);
 
 export function pagesUrl(env) {
   if (env.DASHBOARD_URL) return env.DASHBOARD_URL;
@@ -84,7 +87,7 @@ export async function run({ flags = new Set(), root, env = process.env, now = ne
     state.lastError = { at: now.toISOString(), message: err.message };
     if (dry) throw err;
     const last = await readJson(path.join(docsDir, 'data', 'latest.json'));
-    await writeDashboard(docsDir, { ...(last ?? {}), config, research, podatki, prices: previousPrices, library: { editUrl: watchlistEditUrl(env) }, meta: { ...(last?.meta ?? {}), generatedAt: now.toISOString(), error: err.message } });
+    await writeDashboard(docsDir, { ...(last ?? {}), config, research, podatki, prices: previousPrices, library: { editUrl: watchlistEditUrl(env) }, meta: { ...(last?.meta ?? {}), generatedAt: now.toISOString(), updateUrl: workflowUrl(env), error: err.message } });
     if (state.lastErrorNotified !== today && channels(env).length) {
       await send(errorMessage({ error: err.message, lastSignal: state.official?.ticker, dashboardUrl }), { env, dashboardUrl });
       state.lastErrorNotified = today;
@@ -153,16 +156,15 @@ export async function run({ flags = new Set(), root, env = process.env, now = ne
     priceWarnings.push(`Przegląd rynku nie został odświeżony: ${err.message}`);
   }
 
-  const isNewOfficial = state.official?.forMonth !== official.forMonth;
-  const notifiedPreviewAsset = state.previewNotified?.forMonth === official.forMonth ? state.previewNotified.asset : official.decision.asset;
-  const previewChanged = Boolean(preview) && !isNewOfficial && config.notifications.notifyPreviewFlip && preview.decision.asset !== notifiedPreviewAsset;
+  const change = signalNews({ state, signals, today, previewFlip: config.notifications.notifyPreviewFlip });
+  const signalChanged = change === 'nowy' || change === 'korekta';
   const digestDay = config.notifications.weeklyDigestWeekday;
-  const isDigest = Boolean(digestDay) && now.getUTCDay() === digestDay && state.lastDigest !== today && !isNewOfficial;
+  const isDigest = Boolean(digestDay) && now.getUTCDay() === digestDay && state.lastDigest !== today && !signalChanged;
 
   // Komentarz AI: przy nowym sygnale i w podsumowaniu tygodnia (albo codziennie, jeśli tak ustawiono).
   const aiKey = `${official.forMonth}|${isoWeek(now)}`;
   let ai = state.ai?.result ?? null;
-  const wantAi = env.ANTHROPIC_API_KEY && (flags.has('--ai') || config.ai.frequency === 'codziennie' || isNewOfficial || isDigest || state.ai?.key !== aiKey);
+  const wantAi = env.ANTHROPIC_API_KEY && (flags.has('--ai') || config.ai.frequency === 'codziennie' || signalChanged || isDigest || state.ai?.key !== aiKey);
   if (wantAi) {
     log('Generuję komentarz AI...');
     const fresh = await aiCommentary({ signals, explanation, macro, news, config, env });
@@ -207,17 +209,19 @@ export async function run({ flags = new Set(), root, env = process.env, now = ne
   const taxMonitor = { news: taxNews, upcoming: upcoming(podatki.calendar, now), ai: taxAi, discrepancies: compareWithConfig(taxAi?.check, podatki) };
 
   const warnings = [...market.warnings, ...priceWarnings, ...(macro.errors ?? []).map((e) => `Wskaźniki: ${e}`), ...(news.errors ?? []).map((e) => `Wiadomości: ${e}`), ...(taxNews.errors ?? []).map((e) => `Podatki: ${e}`)];
-  const meta = { generatedAt: now.toISOString(), dataSource: `${market.source}${market.check ? ` (kontrola: ${market.check.source})` : ''}`, warnings: market.warnings, crossCheck: market.check };
+  const meta = { generatedAt: now.toISOString(), updateUrl: workflowUrl(env), dataSource: `${market.source}${market.check ? ` (kontrola: ${market.check.source})` : ''}`, warnings: market.warnings, crossCheck: market.check };
   await writeDashboard(docsDir, { signals, explanation, macro, news, ai, research, config, podatki, prices, taxMonitor, meta, library, rynek });
 
   log(`Sygnał na ${official.forMonth}: ${explanation.action.text} (${explanation.stabilityText})`);
+  if (signals.pending) log(`Sygnał na ${signals.pending.forMonth} czeka na kursy z ${signals.pending.lastSession}: ${signals.pending.missing.join(', ')}`);
   if (preview) log(`Podgląd (${preview.asOf}): ${config.assets[preview.decision.asset].xtb.ticker}${preview.differsFromOfficial ? ' – RÓŻNI SIĘ' : ''}`);
   for (const w of warnings) log(`Ostrzeżenie: ${w}`);
 
   const outbox = [];
-  if (isNewOfficial) outbox.push(signalMessage({ signals, explanation, macro, ai, config, dashboardUrl, firstRun: !state.official }));
-  else if (previewChanged) outbox.push(previewFlipMessage({ signals, config, dashboardUrl }));
-  if (isDigest) outbox.push(digestMessage({ signals, explanation, macro, news, ai, dashboardUrl }));
+  if (signalChanged) outbox.push(signalMessage({ signals, explanation, macro, ai, config, dashboardUrl, firstRun: !state.official, corrected: change === 'korekta' ? state.official.asset : null }));
+  else if (change === 'opoznienie') outbox.push(delayMessage({ pending: signals.pending, config, dashboardUrl }));
+  else if (change === 'podglad') outbox.push(previewFlipMessage({ signals, config, dashboardUrl }));
+  if (isDigest) outbox.push(digestMessage({ signals, explanation, macro, news, ai, config, dashboardUrl }));
 
   const reminders = dueReminders(podatki.calendar, now, state.remindersSent);
   const limits = podatki.limits[now.getUTCFullYear()];
@@ -245,9 +249,10 @@ export async function run({ flags = new Set(), root, env = process.env, now = ne
   // Stan sygnału aktualizujemy tylko po udanej wysyłce, żeby nieudana próba powtórzyła się przy następnym uruchomieniu.
   const signalMessages = outbox.filter((m) => !m.reminderKey && !m.taxLinks).length;
   if (!signalMessages || signalDelivered) {
-    if (isNewOfficial) state.official = { forMonth: official.forMonth, asset: official.decision.asset, ticker: explanation.target.ticker };
+    if (signalChanged) state.official = { forMonth: official.forMonth, asset: official.decision.asset, ticker: explanation.target.ticker };
+    if (change === 'opoznienie') state.pendingNotified = signals.pending.forMonth;
     if (preview) state.previewNotified = { forMonth: official.forMonth, asset: preview.decision.asset };
-    else if (isNewOfficial) state.previewNotified = { forMonth: official.forMonth, asset: official.decision.asset };
+    else if (signalChanged) state.previewNotified = { forMonth: official.forMonth, asset: official.decision.asset };
     if (isDigest) state.lastDigest = today;
   }
   state.lastSuccess = now.toISOString();

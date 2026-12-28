@@ -1,11 +1,11 @@
 // Wylicza oficjalny sygnał miesięczny, podgląd w trakcie miesiąca i historię sygnałów.
 import { monthEnds, monthlyMomentum, rollingMomentum } from './lib/series.js';
-import { monthOf, addMonths, lastWeekdayOfMonth, daysBetween, toISO } from './lib/dates.js';
+import { monthOf, addMonths, lastSessionOfMonth, lastClosedMonth, daysBetween, toISO } from './lib/dates.js';
 import { decide, decisionAssets } from './strategy.js';
 
 export class DataError extends Error {}
 
-// Tolerancja na święta giełdowe przy sprawdzaniu, czy miesiąc ma notowanie z ostatniej sesji.
+// Kurs z końca miesiąca starszy o więcej dni niż ostatnia sesja to już błąd danych, a nie chwilowe opóźnienie.
 const MONTH_END_TOLERANCE_DAYS = 4;
 
 function returnsAt(ends, keys, month, rules) {
@@ -19,11 +19,29 @@ function returnsAt(ends, keys, month, rules) {
 
 const hasAll = (returns, keys) => keys.every((k) => Number.isFinite(returns[k]));
 
+/**
+ * Kursy z końca miesiąca dla rynków decyzyjnych. missing – rynki bez kursu z ostatniej sesji: ten kurs mógł jeszcze nie
+ * przyjść. Gdy są już kursy z nowszego miesiąca, nie ma na co czekać (np. giełda w USA była tego dnia zamknięta).
+ */
+function monthClose(series, ends, required, month) {
+  const lastSession = lastSessionOfMonth(month);
+  const dates = new Set();
+  const missing = [];
+  for (const key of required) {
+    const p = ends[key].get(month);
+    if (!p) throw new DataError(`Brak notowań ${key} za ${month} – sygnał miesięczny nie może zostać wyliczony`);
+    if (daysBetween(p.date, lastSession) > MONTH_END_TOLERANCE_DAYS) {
+      throw new DataError(`Niekompletne dane ${key}: ostatnie notowanie w ${month} to ${p.date}, oczekiwano ${lastSession}`);
+    }
+    if (p.date < lastSession && monthOf(series[key].at(-1).date) === month) missing.push(key);
+    dates.add(p.date);
+  }
+  return { lastSession, dates, missing };
+}
+
 export function computeSignals({ series, rules, tracked = [], now = new Date(), historyMonths = 36, maxStaleDays = 5 }) {
   const warnings = [];
   const today = toISO(now);
-  const currentMonth = monthOf(today);
-  const officialMonth = addMonths(currentMonth, -1);
   const required = decisionAssets(rules);
   const shown = [...new Set([...required, ...tracked])].filter((k) => series[k]?.length);
 
@@ -33,17 +51,13 @@ export function computeSignals({ series, rules, tracked = [], now = new Date(), 
 
   const ends = Object.fromEntries(shown.map((k) => [k, monthEnds(series[k])]));
 
-  // Oficjalny sygnał wymaga notowania z ostatniej sesji zakończonego miesiąca dla każdego rynku decyzyjnego.
-  const expectedEnd = lastWeekdayOfMonth(officialMonth);
-  const endDates = new Set();
-  for (const key of required) {
-    const p = ends[key].get(officialMonth);
-    if (!p) throw new DataError(`Brak notowań ${key} za ${officialMonth} – sygnał miesięczny nie może zostać wyliczony`);
-    if (daysBetween(p.date, expectedEnd) > MONTH_END_TOLERANCE_DAYS) {
-      throw new DataError(`Niekompletne dane ${key}: ostatnie notowanie w ${officialMonth} to ${p.date}, oczekiwano ok. ${expectedEnd}`);
-    }
-    endDates.add(p.date);
-  }
+  // Oficjalny sygnał wymaga kursów z ostatniej sesji miesiąca na każdym rynku decyzyjnym. Bez nich nowy sygnał czeka,
+  // a do tego czasu obowiązuje poprzedni: jeden brakujący kurs potrafi wskazać inny rynek.
+  const closed = lastClosedMonth(today);
+  const close = monthClose(series, ends, required, closed);
+  const pending = close.missing.length ? { month: closed, forMonth: addMonths(closed, 1), lastSession: close.lastSession, missing: close.missing } : null;
+  const officialMonth = pending ? addMonths(closed, -1) : closed;
+  const endDates = pending ? monthClose(series, ends, required, officialMonth).dates : close.dates;
   if (endDates.size > 1) warnings.push(`Rynki mają różne daty końca miesiąca (${[...endDates].join(', ')}) – sprawdź dane.`);
 
   // Historia liczona od najstarszego możliwego miesiąca, by bufor (jeśli włączony) miał poprawny łańcuch pozycji.
@@ -99,9 +113,10 @@ export function computeSignals({ series, rules, tracked = [], now = new Date(), 
     rules,
     official,
     preview,
+    pending, // nowy sygnał czeka na kursy z ostatniej sesji miesiąca; official to wtedy sygnał poprzedni
     history: recent.map(({ decision, ...h }) => ({ ...h, excess: decision.excess, nearTie: decision.nearTie })),
     switchesInHistory: switches,
-    nextDecisionDate: lastWeekdayOfMonth(currentMonth),
+    nextDecisionDate: lastSessionOfMonth(official.forMonth),
     lastDataDate: lastCommon,
     warnings,
   };

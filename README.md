@@ -13,13 +13,14 @@ Narzędzie, które codziennie analizuje rynki według strategii **Global Equity 
 Aplikacja ma trzy części (menu na dole ekranu): **GEM** – strategia i jej portfel, **Finanse** – Twoje pieniądze (konta, wydatki, inwestycje, PPE), **Rynki** – co się dzieje na świecie, wyszukiwarka instrumentów i podatki. Stronę, która otwiera się na starcie, wybierzesz w Ustawieniach (koło zębate) albo w Finansach (Więcej → Kopia → Aplikacja).
 
 - **GEM → Sygnał:**
-  - sygnał miesięczny pierwszego dnia sesyjnego miesiąca, np. „BEZ ZMIAN: trzymaj LYPS.PL” albo „ZMIANA: sprzedaj LYPS.PL, kup IUAA.UK”, z nazwą ETF-u, ISIN, giełdą, walutą i uzasadnieniem opartym na liczbach;
+  - sygnał miesięczny dzień po ostatniej sesji miesiąca, np. „BEZ ZMIAN: trzymaj LYPS.PL” albo „ZMIANA: sprzedaj LYPS.PL, kup IUAA.UK”, z nazwą ETF-u, ISIN, giełdą, walutą i uzasadnieniem opartym na liczbach;
   - podgląd w trakcie miesiąca: ostrzeżenie, gdy wstępny sygnał zaczyna wskazywać inny rynek;
   - ranking rynków, historia sygnałów i wyniki strategii od 1991 r.;
   - który fundusz na którym koncie: na IKE i IKZE w XTB (rachunek tylko w złotówkach) akcje USA kupujesz w PLN, bez przewalutowania (LYPS.PL), a na koncie zwykłym CSPX.UK w USD albo SXR8.DE w EUR;
   - komentarz AI (opcjonalnie): Claude z wyszukiwaniem w sieci opisuje kontekst sygnału i ryzyka do obserwowania.
 - **GEM → Mój portfel GEM:**
   - na górze: **ile masz na koncie** (np. na IKE), ile z tego jest w ETF-ach, a ile w wolnych środkach, suma wpłat, zysk i limit; gdy w historii brakuje wpłaty, aplikacja to pokaże i podpowie kwotę;
+  - **Zgraj z XTB**: przepisujesz z XTB wolne środki, pozostały limit wpłat i liczbę jednostek, a aplikacja mówi, której wpłaty albo zakupu brakuje we wpisach, i dopisuje je po zapisaniu;
   - dziennik wpłat, zakupów, sprzedaży i wycen dla kont IKE, IKZE, OKI i zwykłego;
   - wycena w PLN po kursach NBP, odświeżana w ciągu dnia (zob. [Jak często odświeżają się dane](#jak-często-odświeżają-się-dane));
   - ostrzeżenie „Zanim kupisz”, gdy tuż przed decyzją podgląd wskazuje inny rynek niż obecny sygnał;
@@ -54,7 +55,7 @@ Aplikacja ma trzy części (menu na dole ekranu): **GEM** – strategia i jej po
   - konto inwestycyjne z aktywami: dowolny instrument z oferty XTB (wycena automatyczna, gdy jest darmowe źródło notowań), fundusz ING TFI z PPE (wycena jednostki z ING TFI), **obligacje skarbowe** (EDO, COI, ROS, ROD, TOS, DOR, ROR, OTS – wartość z odsetkami według list emisyjnych, wypłaty odsetek i wykup zapisywane same, kwota na rękę przy wcześniejszym wykupie), **złoto** (monety i sztabki, cena NBP), **kryptowaluty** (kurs z CoinGecko) albo inne aktywo z wyceną ręczną;
   - przy każdym koncie inwestycyjnym i każdej pozycji: **ile zainwestowano, ile to jest warte i jaki jest zysk** (w złotych i procentach, z efektem kursu walut), a w podsumowaniu majątku – łączny zysk z inwestycji; pozycje można wpisać ze średnią ceną i kursem z XTB (zysk od razu, bez całej historii transakcji);
   - **plany inwestycyjne**: wpłata dzielona procentowo na kilka ETF-ów, funduszy albo kryptowalut (jak plany w XTB i alokacja w PPE), także cyklicznie i automatycznie; udział 0% dla instrumentów bez wpłat, zakup z wolnej gotówki na koncie (np. po przelewie z banku na konto w euro albo po składce PPE zapisanej jako przychód), historia wpłat i naprawa wpłat, które pobrały pieniądze drugi raz albo są wpisane dwa razy;
-  - tabela porównania kategorii z poprzednim miesiącem: dotknięcie kwoty pokazuje dymek z wydatkami, z których się składa;
+  - tabela porównania kategorii z poprzednim miesiącem (bieżący miesiąc z tymi samymi dniami poprzedniego): dotknięcie kwoty pokazuje dymek z wydatkami, z których się składa;
   - **cele finansowe** (np. samochód): ile odkładać co miesiąc, gdzie trzymać pieniądze zależnie od terminu (konto oszczędnościowe, obligacje skarbowe z bieżącej oferty, przy długim terminie część w ETF-ach), poduszka finansowa i ile dalej inwestować – liczone z Twoich średnich; cele w prognozie majątku;
   - **pożyczone komuś**: konto z kwotą do zwrotu, terminem i przypomnieniem, liczone do majątku (przelew z konta przy pożyczce, przycisk „Zwrot”);
   - zakładka **Majątek**: majątek dzień po dniu – całkowity i zarobiony (bez zysków z inwestycji; odstęp pokazuje, ile dało inwestowanie) albo wartość inwestycji i wpłacone pieniądze, z dzienną analizą (dziś, miesiąc, rok) i krótką prognozą; majątek netto miesiąc po miesiącu (gotówka, inwestycje, długi), skąd bierze się przyrost (odłożone z dochodów, wynik inwestycji, wpłaty pracodawcy), stopa oszczędności i poduszka finansowa, struktura majątku oraz **prognoza** na 1–30 lat z wariantem ostrożnym i optymistycznym, liczona z Twojej historii i nawyków (założenia można zmienić);
@@ -83,12 +84,14 @@ Dlaczego akurat te fundusze i ile to daje: [ANALIZA_GEM.md, rozdział 5](ANALIZA
 
 | Co | Kiedy |
 |---|---|
-| Sygnał GEM, podgląd, notatka rynkowa, historia cen | raz dziennie w dni robocze, rano (od 06:15 UTC, czyli 7:15 zimą i 8:15 latem) |
+| Sygnał GEM, podgląd, notatka rynkowa, historia cen | raz dziennie w dni robocze, rano (od 06:15 UTC, czyli 7:15 zimą i 8:15 latem), a po ostatniej sesji miesiąca także w weekend |
 | Kursy GPW i NewConnect (z opóźnieniem 15 minut), ETF-y i akcje z USA, wyceny ING TFI | w dni robocze mniej więcej co pół godziny, gdy działa dana giełda |
 | Kursy walut i cena złota z NBP | w dni robocze ok. 12:00 |
 | Kryptowaluty | przy każdym uruchomieniu, także dwa razy dziennie w weekend |
 
 Otwarta aplikacja wczytuje nowe kursy sama (przy otwarciu, po powrocie do niej i co 10 minut), a przycisk **Odśwież** robi to od razu. Obok widać, z której godziny są kursy. ETF-y z Amsterdamu, Xetry i Londynu są wyceniane według amerykańskiego ETF-u na ten sam indeks, więc w ciągu dnia zmieniają się dopiero od 15:30, gdy otwiera się giełda w USA. Kursy z sesji służą tylko do wyceny – sygnał powstaje wyłącznie z cen zamknięcia.
+
+**Nowy sygnał** pojawia się zwykle rano po ostatniej sesji miesiąca. Gdy miesiąc kończy się w piątek, przychodzi w sobotę. Aplikacja liczy go dopiero wtedy, gdy ma kursy z tej sesji dla wszystkich rynków, które o nim decydują. Jeśli któregoś brakuje, sprawdza ponownie: w dni robocze mniej więcej co 2 godziny, w weekend dwa razy dziennie. Do tego czasu strona GEM pokazuje na górze ostrzeżenie, że widzisz jeszcze poprzedni sygnał.
 
 GitHub nie gwarantuje terminów: potrafi opóźnić uruchomienie o kilka godzin albo je pominąć. Dlatego jest ich wiele, a pełną aktualizację robi pierwsze, które ruszy w danym dniu. Świeże dane na żądanie: *Actions → GEM Monitor → Run workflow*.
 
@@ -164,7 +167,9 @@ Token zostaje tylko w przeglądarce i daje dostęp wyłącznie do tego jednego r
 
 | Wiadomość | Kiedy | Co zrobić |
 |---|---|---|
-| 📊 **Sygnał na [miesiąc]** | pierwszy dzień sesyjny miesiąca, rano | **Jedyna wiadomość, na podstawie której działasz.** „BEZ ZMIAN”: nic nie robisz. „ZMIANA”: sprzedajesz stary ETF i kupujesz nowy na pierwszej sesji miesiąca. |
+| 📊 **Sygnał na [miesiąc]** | dzień po ostatniej sesji miesiąca, rano (także w weekend) | **Na jej podstawie działasz.** „BEZ ZMIAN”: nic nie robisz. „ZMIANA”: sprzedajesz stary ETF i kupujesz nowy na pierwszej sesji miesiąca. |
+| 📊 **Poprawiony sygnał na [miesiąc]** | rzadko: gdy dane z końca miesiąca zmieniły się po wysłaniu sygnału i teraz wskazują inny rynek | Kieruj się nowszą wiadomością. Jeśli masz już fundusz z poprzedniej, zamień go. |
+| ⏳ **Sygnał na [miesiąc] się opóźnia** | gdy drugiego dnia nadal brakuje kursów z ostatniej sesji | Nic. Zostań przy obecnym funduszu, sygnał przyjdzie w osobnej wiadomości. |
 | ⚠️ **Zmienił się wstępny sygnał** | w trakcie miesiąca | Nic. To uprzedzenie, że na koniec miesiąca sygnał może się zmienić. |
 | 🗞️ **Podsumowanie tygodnia** | poniedziałek | Przegląd ryzyka i wiadomości. |
 | ❗ **Problem z danymi** | gdy dane są niepełne lub nieaktualne | Nie podejmuj decyzji, dopóki nie przyjdzie poprawny sygnał. |
@@ -318,6 +323,7 @@ src/notify.js             Telegram i ntfy
 src/dashboard.js          aplikacja WWW (docs/) – GEM (Sygnał, Mój portfel GEM), Finanse, Rynki (Przegląd, Instrumenty, Podatki)
 src/client/core.js        obliczenia portfela i podatków (przeglądarka + testy)
 src/client/ui.js          interfejs: dziennik, wykres, kalkulatory, synchronizacja
+src/client/dialogs.js     okna z formularzami: pole na start i przyciski nad klawiaturą telefonu
 src/client/finance-*.js   dziennik finansowy offline (obliczenia, import, raporty, interfejs)
 src/client/mmbackup.js    odczyt kopii .mmbackup z aplikacji Money Manager (ZIP + SQLite, bez sieci)
 src/financePage.js        strona finanse.html (blokada sieci) i service worker (praca offline)

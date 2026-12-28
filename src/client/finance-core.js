@@ -552,23 +552,30 @@ export function flowStart(fin) {
   return { start, firstFull: whole ? month : shiftMonth(month, 1), partial: whole ? null : month };
 }
 
-// Porównanie kategorii z poprzednim miesiącem i średnią z (do) 3 poprzednich pełnych miesięcy (avg3 = null, gdy
-// pełnych miesięcy przed tym miesiącem jeszcze nie ma). avgFrom – pierwszy miesiąc średniej, avgMonths – ich liczba.
-export function compareMonth(fin, month) {
-  const cur = summarize(fin, monthBounds(month).from, monthBounds(month).to);
-  const prev = summarize(fin, monthBounds(shiftMonth(month, -1)).from, monthBounds(shiftMonth(month, -1)).to);
+// Porównanie kategorii z poprzednim miesiącem i średnią z (do) 3 poprzednich pełnych miesięcy (avg3 i avgExpense = null,
+// gdy pełnych miesięcy przed tym miesiącem jeszcze nie ma). avgFrom – pierwszy miesiąc średniej, avgMonths – ich liczba.
+// Miesiąc, który jeszcze trwa (date to dziś), porównujemy z tymi samymi dniami poprzedniego – do dnia previousTo.
+export function compareMonth(fin, month, date = localToday()) {
+  const { from, to } = monthBounds(month);
+  const before = monthBounds(shiftMonth(month, -1));
+  const sameDay = `${before.to.slice(0, 8)}${date.slice(8, 10)}`;
+  const previousTo = date >= from && date < to && sameDay < before.to ? sameDay : before.to;
+  const cur = summarize(fin, from, to);
+  const prev = summarize(fin, before.from, previousTo);
   const { firstFull } = flowStart(fin);
   const avgTo = shiftMonth(month, -1);
   const avgFrom = firstFull && firstFull > shiftMonth(month, -3) ? firstFull : shiftMonth(month, -3);
   const n3 = firstFull && avgFrom <= avgTo ? monthDiff(avgFrom, avgTo) + 1 : 0;
   const last3 = n3 ? summarize(fin, monthBounds(avgFrom).from, monthBounds(avgTo).to) : null;
-  const ids = new Set([...cur.expenseByCategory, ...prev.expenseByCategory].map((c) => c.id));
+  // Także kategorie, na które w tym miesiącu nic jeszcze nie poszło – wtedy wiersze sumują się do „Razem”.
+  const all = [...cur.expenseByCategory, ...prev.expenseByCategory, ...(last3?.expenseByCategory ?? [])];
   const find = (list, id) => list.find((c) => c.id === id)?.amount ?? 0;
-  const rows = [...ids].map((id) => {
-    const c = cur.expenseByCategory.find((x) => x.id === id) ?? prev.expenseByCategory.find((x) => x.id === id);
+  const rows = [...new Set(all.map((c) => c.id))].map((id) => {
+    const c = all.find((x) => x.id === id);
     return { id, name: c.name, emoji: c.emoji, color: c.color, current: find(cur.expenseByCategory, id), previous: find(prev.expenseByCategory, id), avg3: n3 ? find(last3.expenseByCategory, id) / n3 : null };
   });
-  return { current: cur, previous: prev, avgMonths: n3, avgFrom: n3 ? avgFrom : null, rows: rows.sort((a, b) => b.current - a.current) };
+  rows.sort((a, b) => b.current - a.current || b.previous - a.previous || (b.avg3 ?? 0) - (a.avg3 ?? 0));
+  return { current: cur, previous: prev, previousTo, avgMonths: n3, avgFrom: n3 ? avgFrom : null, avgExpense: n3 ? last3.expense / n3 : null, rows };
 }
 
 // ---------- Karty kredytowe ----------
@@ -1375,6 +1382,42 @@ export function recurringMonthly(fin, market = null, today = localToday(), { wor
   return out;
 }
 
+const SALARY_NAME = /wynagr|pensj|wypłat|wyplat/i;
+
+/**
+ * Wypłata, której brakuje w „Stałych”: przychód wpływający co miesiąc (najpierw taki, który tak się nazywa, potem
+ * największy), z ostatnią kwotą i następnym terminem. Liczą się bieżący miesiąc i 3 poprzednie, a wpływ musi być
+ * w co najmniej dwóch z nich. null, gdy dziennik nie ma takiego przychodu.
+ */
+export function salaryFromHistory(fin, today = localToday()) {
+  const from = monthBounds(shiftMonth(today.slice(0, 7), -3)).from;
+  const categoryName = (id) => fin.categories.find((c) => c.id === id)?.name ?? '';
+  const groups = new Map(); // konto i kategoria → największy wpływ w każdym miesiącu
+  for (const t of liveTx(fin)) {
+    if (t.type !== 'przychod' || t.date < from || t.date > today) continue;
+    const a = (fin.accounts ?? []).find((x) => x.id === t.accountId);
+    if (!a || !inWorth(a) || isInvAccount(a)) continue;
+    const key = `${a.id}|${t.categoryId ?? ''}`;
+    if (!groups.has(key)) groups.set(key, new Map());
+    const months = groups.get(key);
+    const month = t.date.slice(0, 7);
+    if (!(months.get(month)?.amount >= t.amount)) months.set(month, t);
+  }
+  const candidates = [...groups.values()]
+    .filter((months) => months.size >= 2)
+    .map((months) => {
+      const list = [...months.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
+      const last = list[list.length - 1];
+      return { last, named: SALARY_NAME.test(`${categoryName(last.categoryId)} ${last.merchant ?? ''}`), avg: list.reduce((s, t) => s + t.amount, 0) / list.length };
+    })
+    .sort((a, b) => b.named - a.named || b.avg - a.avg);
+  if (!candidates.length) return null;
+  const t = candidates[0].last;
+  let nextDate = t.date;
+  while (nextDate <= today) nextDate = nextRecurringDate(nextDate, 'miesiac', Number(t.date.slice(8, 10)));
+  return { title: t.merchant || categoryName(t.categoryId) || 'Wypłata', amount: t.accountAmount ?? t.amount, date: t.date, accountId: t.accountId, categoryId: t.categoryId ?? null, nextDate };
+}
+
 // ---------- Kredyty i pożyczki ----------
 // Konto „Kredyt / pożyczka” ma saldo ujemne (zadłużenie – jak karta kredytowa), a parametry umowy w polu loan:
 //   kind, amount (kwota z umowy), principal (kapitał na początku harmonogramu), start (uruchomienie albo ostatnia rata
@@ -1814,18 +1857,23 @@ export function shortcutCategoriesText(fin) {
   return [...fin.categories.filter((c) => c.kind === 'wydatek' && !c.archived).map((c) => c.name), 'Pomiń'].join('\n');
 }
 
-/** Ile razy w ostatnich 90 dniach użyto przy wydatkach kategorii albo konta (pole field): Map id → liczba. */
-export function recentUse(fin, field, date = localToday()) {
+/** Ile razy w ostatnich 90 dniach użyto przy wydatkach (albo przychodach: type) kategorii lub konta (pole field): Map id → liczba. */
+export function recentUse(fin, field, date = localToday(), type = 'wydatek') {
   const n = new Map();
-  for (const t of liveTx(fin)) if (t.type === 'wydatek' && t[field] && t.date <= date && daysBetween(t.date, date) <= 90) n.set(t[field], (n.get(t[field]) ?? 0) + 1);
+  for (const t of liveTx(fin)) if (t.type === type && t[field] && t.date <= date && daysBetween(t.date, date) <= 90) n.set(t[field], (n.get(t[field]) ?? 0) + 1);
   return n;
+}
+
+/** Kategorie do wyboru (kind: wydatek albo przychod): najczęściej używane na początku, reszta w kolejności z ustawień. */
+export function pickCategories(fin, kind, selected = null, date = localToday()) {
+  const used = recentUse(fin, 'categoryId', date, kind);
+  const list = fin.categories.filter((c) => c.kind === kind && (!c.archived || c.id === selected));
+  return list.sort((a, b) => (used.get(b.id) ?? 0) - (used.get(a.id) ?? 0));
 }
 
 /** Kategorie wydatków do listy w widżecie, po jednej w wierszu – najczęściej używane na początku. */
 export function widgetCategoriesText(fin, date = localToday()) {
-  const used = recentUse(fin, 'categoryId', date);
-  const list = fin.categories.filter((c) => c.kind === 'wydatek' && !c.archived);
-  return list.sort((a, b) => (used.get(b.id) ?? 0) - (used.get(a.id) ?? 0)).map((c) => fileField(c.name)).join('\n');
+  return pickCategories(fin, 'wydatek', null, date).map((c) => fileField(c.name)).join('\n');
 }
 
 // ---------- Majątek: historia, struktura, skąd przyrost i prognoza ----------
@@ -1864,16 +1912,31 @@ export function wealthAt(fin, market, date, bal = balances(fin, date)) {
 }
 
 /**
- * Przepływy w każdym miesiącu (w złotych): przychody, wydatki, pieniądze przeniesione na konta inwestycyjne
+ * Korekty sald, które zastępują zapomniane operacje: ujemna to najpewniej niezapisany wydatek, dodatnia – przychód.
+ * Tylko zwykłe konta w majątku, bo na inwestycyjnym korekta to zmiana wyceny albo zakup aktywów. Pierwszy tydzień
+ * konta się nie liczy: wtedy ustawia się saldo początkowe.
+ */
+function forgottenTx(fin) {
+  const daily = new Set(fin.accounts.filter((a) => !a.excludeFromTotal && !isInvAccount(a) && !isLoan(a) && !isLent(a)).map((a) => a.id));
+  const live = liveTx(fin).filter((t) => t.date);
+  const first = new Map();
+  for (const t of live) for (const id of [t.accountId, t.toAccountId]) if (id && !(first.get(id) <= t.date)) first.set(id, t.date);
+  return new Set(live.filter((t) => t.type === 'korekta' && daily.has(t.accountId) && daysBetween(first.get(t.accountId), t.date) >= 7));
+}
+
+/**
+ * Przepływy w każdym miesiącu (w złotych): przychody, wydatki, zapomniane operacje, które widać po korektach sald
+ * (corrections, zwykle ze znakiem minus), pieniądze przeniesione na konta inwestycyjne
  * (invTransfers), przychody i wydatki zapisane na kontach inwestycyjnych (invFlows), wpłaty spoza budżetu (external),
  * koszty kredytów zapisane z harmonogramu (loanCost) i spłacony kapitał (loanPrincipal).
  * Konta poza majątkiem (np. PPE, którego nie wliczasz): ich przychodów i wydatków tu nie ma, bo nie zmieniają majątku,
  * a przelew na takie konto zmniejsza majątek jak wydatek (outside; przelew z powrotem – ze znakiem minus).
  */
 export function monthFlows(fin, market = null, upTo = '9999-12-31') {
+  const forgotten = forgottenTx(fin);
   const kind = new Map(fin.accounts.map((a) => [a.id, { inv: isInvAccount(a) && inWorth(a), loan: isLoan(a), out: Boolean(a.excludeFromTotal) }]));
   const flows = new Map();
-  const at = (month) => flows.get(month) ?? flows.set(month, { month, income: 0, expense: 0, outside: 0, invTransfers: 0, invFlows: 0, external: 0, loanCost: 0, loanPrincipal: 0 }).get(month);
+  const at = (month) => flows.get(month) ?? flows.set(month, { month, income: 0, expense: 0, corrections: 0, outside: 0, invTransfers: 0, invFlows: 0, external: 0, loanCost: 0, loanPrincipal: 0 }).get(month);
   for (const t of liveTx(fin)) {
     if (!t.date || t.date > upTo) continue;
     const f = at(t.date.slice(0, 7));
@@ -1891,7 +1954,7 @@ export function monthFlows(fin, market = null, upTo = '9999-12-31') {
       if (from?.inv && !to?.inv) f.invTransfers -= t.amount;
       if (Boolean(from?.out) !== Boolean(to?.out)) f.outside += to?.out ? t.amount : -t.amount;
       if (to?.loan) f.loanPrincipal += t.amount;
-    }
+    } else if (forgotten.has(t)) f.corrections += t.amount;
   }
   // Pieniądze spoza budżetu: wpłaty do planów „spoza aplikacji” (np. składka pracodawcy do PPE) oraz pozycje dopisane
   // bez rozliczenia z gotówką (np. kupione, zanim powstał dziennik) – w dniu zakupu, po cenie zakupu.
@@ -1913,6 +1976,11 @@ export function monthFlows(fin, market = null, upTo = '9999-12-31') {
   return flows;
 }
 
+/** Wydatki w zwykłym miesiącu (razem z niezapisanymi): z historii, a gdy jej nie ma – ze stałych pozycji. */
+function monthlySpending(fin, market, today, stats) {
+  return stats.n ? stats.avgSpending : recurringMonthly(fin, market, today).wydatek;
+}
+
 /**
  * Historia majątku miesiąc po miesiącu (ostatni punkt to dziś): wartość, gotówka, inwestycje, długi oraz przepływy
  * miesiąca. invIn – pieniądze, które trafiły na konta inwestycyjne (przelewy, wpłaty spoza budżetu, przychody
@@ -1932,7 +2000,7 @@ export function worthSeries(fin, market, { today, months = 0 } = {}) {
     const end = monthBounds(m).to;
     const date = end < today ? end : today;
     const w = wealthAt(fin, market, date);
-    const f = flows.get(m) ?? { income: 0, expense: 0, outside: 0, invTransfers: 0, invFlows: 0, external: 0, loanCost: 0 };
+    const f = flows.get(m) ?? { income: 0, expense: 0, corrections: 0, outside: 0, invTransfers: 0, invFlows: 0, external: 0, loanCost: 0 };
     points.push({
       month: m,
       date,
@@ -1944,8 +2012,9 @@ export function worthSeries(fin, market, { today, months = 0 } = {}) {
       invTotal: w.invTotal,
       income: f.income,
       expense: f.expense,
+      corrections: f.corrections,
       outside: f.outside,
-      saved: f.income - f.expense - f.outside,
+      saved: f.income - f.expense + f.corrections - f.outside,
       external: f.external,
       invested: f.invTransfers,
       invIn: f.invTransfers + f.invFlows + f.external,
@@ -1956,9 +2025,9 @@ export function worthSeries(fin, market, { today, months = 0 } = {}) {
 }
 
 /**
- * Skąd wzięła się zmiana majątku między pierwszym a ostatnim punktem: odłożone z dochodów (przychody − wydatki
- * − przelewy na konta poza majątkiem),
- * wpłaty spoza budżetu (np. pracodawca do PPE), wynik inwestycji i pozostałe (korekty sald, kursy walut).
+ * Skąd wzięła się zmiana majątku między pierwszym a ostatnim punktem: odłożone z dochodów (przychody − wydatki,
+ * także te niezapisane, które widać po korektach sald, − przelewy na konta poza majątkiem), wpłaty spoza budżetu
+ * (np. pracodawca do PPE), wynik inwestycji i pozostałe (korekty na kontach inwestycyjnych, kursy walut).
  */
 export function wealthChange(points, { gainAt = null } = {}) {
   if (!points || points.length < 2) return null;
@@ -1969,10 +2038,11 @@ export function wealthChange(points, { gainAt = null } = {}) {
   const change = last.worth - first.worth;
   const saved = sum('saved');
   const external = sum('external');
+  const corrections = sum('corrections');
   // gainAt(data) – zysk z pozycji w dniu (z dailyWealth): wynik inwestycji to jego zmiana, a korekty sald na kontach
   // inwestycyjnych trafiają do „pozostałych”. Bez niego: zmiana wartości kont inwestycyjnych poza wpłatami.
   const invGain = gainAt ? gainAt(last.date) - gainAt(first.date) : last.invTotal - first.invTotal - sum('invIn');
-  return { from: first.date, to: last.date, months: later.length, change, saved, external, invGain, other: change - saved - external - invGain, income: sum('income'), expense: sum('expense'), outside: sum('outside') };
+  return { from: first.date, to: last.date, months: later.length, change, saved, corrections, external, invGain, other: change - saved - external - invGain, income: sum('income'), expense: sum('expense'), outside: sum('outside') };
 }
 
 // Wolna gotówka z punktu historii. Ujemna (zakup przed zapisaną wpłatą) to nie dług – pomniejsza wartość ETF-ów.
@@ -2178,8 +2248,9 @@ export function wealthStructure(fin, market, date, bal = balances(fin, date)) {
 }
 
 /**
- * Nawyki z ostatnich pełnych miesięcy: średnie przychody, wydatki, odkładana kwota, stopa oszczędności, ile co miesiąc
- * trafia na inwestycje (invested – z własnych pieniędzy, external – spoza budżetu), średni koszt kredytów i rozrzut
+ * Nawyki z ostatnich pełnych miesięcy: średnie przychody, wydatki, odkładana kwota, stopa oszczędności, korekty sald
+ * (corrections – zwykle niezapisane wydatki, więc zmniejszają odkładaną kwotę), wydatki razem z nimi (avgSpending),
+ * ile co miesiąc trafia na inwestycje (invested – z własnych pieniędzy, external – spoza budżetu), średni koszt kredytów i rozrzut
  * odkładanej kwoty (sd). Bez bieżącego miesiąca (jeszcze trwa – np. wypłata może dopiero wpłynąć) i bez miesiąca,
  * w którym dziennik się zaczyna, jeśli nie od 1. dnia (partial – wtedy, gdy wypadłby w liczonym okresie).
  */
@@ -2190,9 +2261,9 @@ export function savingsStats(fin, market, { today, months = 12 } = {}) {
   const list = [];
   if (firstFull) {
     for (let m = shiftMonth(cur, -1), i = 0; m >= firstFull && i < months; m = shiftMonth(m, -1), i++) {
-      const f = flows.get(m) ?? { income: 0, expense: 0, outside: 0, invTransfers: 0, external: 0, loanCost: 0 };
-      const saved = f.income - f.expense - f.outside;
-      list.unshift({ month: m, income: f.income, expense: f.expense, outside: f.outside, saved, rate: f.income > 0 ? saved / f.income : null, invested: f.invTransfers, external: f.external, loanCost: f.loanCost });
+      const f = flows.get(m) ?? { income: 0, expense: 0, corrections: 0, outside: 0, invTransfers: 0, external: 0, loanCost: 0 };
+      const saved = f.income - f.expense + f.corrections - f.outside;
+      list.unshift({ month: m, income: f.income, expense: f.expense, corrections: f.corrections, outside: f.outside, saved, rate: f.income > 0 ? saved / f.income : null, invested: f.invTransfers, external: f.external, loanCost: f.loanCost });
     }
   }
   const n = list.length;
@@ -2201,7 +2272,9 @@ export function savingsStats(fin, market, { today, months = 12 } = {}) {
   const income = list.reduce((s, x) => s + x.income, 0);
   const sd = n > 1 ? Math.sqrt(list.reduce((s, x) => s + (x.saved - avgSaved) ** 2, 0) / (n - 1)) : 0;
   const skipped = partial && partial < cur && n < months ? partial : null;
-  return { months: list, n, avgIncome: avg('income'), avgExpense: avg('expense'), avgSaved, rate: income > 0 ? (avgSaved * n) / income : null, sd, avgOutside: avg('outside'), avgInvested: avg('invested'), avgExternal: avg('external'), avgLoanCost: avg('loanCost'), start, partial: skipped, current: cur };
+  const avgExpense = avg('expense');
+  const avgCorrections = avg('corrections');
+  return { months: list, n, avgIncome: avg('income'), avgExpense, avgCorrections, avgSpending: avgExpense + Math.max(0, -avgCorrections), avgSaved, rate: income > 0 ? (avgSaved * n) / income : null, sd, avgOutside: avg('outside'), avgInvested: avg('invested'), avgExternal: avg('external'), avgLoanCost: avg('loanCost'), start, partial: skipped, current: cur };
 }
 
 // Długoterminowe założenia: oczekiwany zysk roczny (%, nominalnie) i typowy rozrzut wyniku (punkty procentowe).
@@ -2284,8 +2357,8 @@ export function loanOutlook(fin, market, today, months) {
 /**
  * Założenia prognozy wyprowadzone z historii i nawyków: ile co miesiąc zostaje (saved), ile z tego trafia na
  * inwestycje (invested), wpłaty spoza budżetu (external), koszt kredytów zawarty w historii (loanCost), oczekiwany
- * zysk inwestycji według składu portfela i rozrzut. basis: 'historia' (≥ 3 pełne miesiące), 'krotka', 'stale'
- * (ze stałych pozycji i planów) albo 'brak'.
+ * zysk inwestycji według składu portfela i rozrzut. basis: 'historia' (≥ 3 pełne miesiące), 'krotka' (1–2), 'stale'
+ * (bez pełnego miesiąca: ze stałych pozycji i planów, które nie obejmują codziennych wydatków) albo 'brak'.
  */
 export function forecastDefaults(fin, market, { today, inflationPct = DEFAULT_INFLATION } = {}) {
   const s = savingsStats(fin, market, { today, months: 12 });
@@ -2295,12 +2368,9 @@ export function forecastDefaults(fin, market, { today, inflationPct = DEFAULT_IN
   let invested = Math.max(0, s.avgInvested);
   let external = Math.max(0, s.avgExternal);
   let loanCost = s.avgLoanCost;
-  if (s.n < 3) {
+  if (!s.n) {
     const rec = recurringMonthly(fin, market, today, { worthOnly: true });
-    // Stałe pozycje zamiast krótkiej historii tylko wtedy, gdy obejmują większość dochodów (np. wynagrodzenie) –
-    // bez pensji wśród stałych pozycji wychodziłoby, że nic nie zostaje, choć z historii widać nadwyżkę.
-    const complete = s.n ? rec.przychod > 0 && rec.przychod >= 0.5 * s.avgIncome : rec.przychod > 0 || rec.wydatek > 0;
-    if (complete) {
+    if (rec.przychod > 0 || rec.wydatek > 0) {
       const next = loanOutlook(fin, market, today, 1)[1] ?? { cost: 0 };
       basis = 'stale';
       loanCost = next.cost;
@@ -2326,10 +2396,11 @@ export function forecastDefaults(fin, market, { today, inflationPct = DEFAULT_IN
 /**
  * Symulacja miesiąc po miesiącu (kwoty nominalne). Co miesiąc: inwestycje rosną o oczekiwany zysk, do gotówki trafia
  * odłożona kwota (bez kosztu kredytu z harmonogramu) minus kapitał raty, a zaplanowana część idzie na inwestycje –
- * nigdy więcej, niż jest gotówki. Gdy pieniędzy brakuje, różnica jest pokrywana z inwestycji. Odkładane kwoty rosną
+ * tylko z gotówki ponad poduszkę finansową (reserve). put – ile zainwestowano, cut – czy mniej, niż zaplanowano.
+ * Gdy pieniędzy brakuje, różnica jest pokrywana z inwestycji. Odkładane kwoty rosną
  * z inflacją (realnie się nie zmieniają). Dług maleje zgodnie z harmonogramami kredytów.
  */
-export function simulateWealth({ cash, investments, debt, months, saved, invested = 0, external = 0, loanCost = 0, loans = [], returnPct = 0, inflationPct = 0, indexed = true, month0 = null, spends = [] }) {
+export function simulateWealth({ cash, investments, debt, months, saved, invested = 0, external = 0, loanCost = 0, loans = [], returnPct = 0, inflationPct = 0, indexed = true, month0 = null, spends = [], reserve = 0 }) {
   const rm = (1 + returnPct / 100) ** (1 / 12) - 1;
   const out = [];
   let c = cash;
@@ -2343,16 +2414,18 @@ export function simulateWealth({ cash, investments, debt, months, saved, investe
     i += fromOutside;
     c += cashIn - (d > 0.005 ? loan?.cost ?? 0 : 0) - principal - (spends[m] ?? 0);
     d = Math.max(0, d - principal);
+    const planned = Math.max(0, toInvest);
+    let put = 0;
     if (c < 0) {
       const take = Math.min(i, -c);
       i -= take;
       c += take;
     } else {
-      const put = Math.min(Math.max(0, toInvest), c);
+      put = Math.min(planned, Math.max(0, c - reserve));
       i += put;
       c -= put;
     }
-    out.push({ m, cash: c, investments: i, debt: d, worth: c + i - d, gain });
+    out.push({ m, cash: c, investments: i, debt: d, worth: c + i - d, gain, put, cut: planned - put > 0.5 });
   };
   // Krok 0: do końca bieżącego miesiąca – to, co zwykle jeszcze wpływa i wypływa po tym dniu miesiąca.
   step(0, month0?.cashIn ?? 0, loans[0], month0?.invested ?? 0, month0?.external ?? 0);
@@ -2391,8 +2464,10 @@ export function monthRemainder(fin, market, today, months = 12) {
   const late = (date) => date.slice(0, 7) >= from && date.slice(0, 7) < cur && date.slice(8, 10) > day;
   const kind = new Map(fin.accounts.map((a) => [a.id, isInvAccount(a) && inWorth(a)]));
   const outside = new Set(fin.accounts.filter((a) => a.excludeFromTotal).map((a) => a.id));
+  const forgotten = forgottenTx(fin);
   for (const t of liveTx(fin)) {
     if (!t.date || !late(t.date)) continue;
+    if (forgotten.has(t)) out.cashIn += t.amount;
     if (isFlow(t)) {
       if (outside.has(t.accountId)) continue;
       if (!(t.type === 'wydatek' && t.source === 'kredyt')) out.cashIn += t.type === 'przychod' ? t.amount : -t.amount;
@@ -2415,7 +2490,10 @@ export function monthRemainder(fin, market, today, months = 12) {
 /**
  * Prognoza majątku: wariant bazowy oraz ostrożny i optymistyczny (mniej/więcej odkładanych pieniędzy i niższy/wyższy
  * zysk z inwestycji). Parametry z `overrides` zastępują założenia wyprowadzone z historii.
- * Zwraca też punkt startowy i miesiące prognozy (koniec każdego miesiąca).
+ * Zwraca też punkt startowy i miesiące prognozy (koniec każdego miesiąca), poduszkę, która zostaje w gotówce
+ * (cushion – 3 miesiące wydatków; liquid – pieniądze pod ręką: konta, oszczędności i gotówka, bez wolnych środków
+ * na rachunkach inwestycyjnych; reserve – mniejsza z tych kwot), ile co miesiąc zostaje po racie kredytu (free) i od
+ * którego miesiąca nie starcza na zaplanowane inwestowanie (cutAt; −1, gdy starcza).
  */
 export function wealthForecast(fin, market, { today, months = 120, overrides = {} } = {}) {
   const num = (v, fallback) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : fallback);
@@ -2430,6 +2508,10 @@ export function wealthForecast(fin, market, { today, months = 120, overrides = {
   // proporcjonalnie do tego, ile miesiąca zostało.
   const rest = defaults.basis === 'historia' || defaults.basis === 'krotka' ? monthRemainder(fin, market, today) : null;
   const spends = overrides.goals === false ? [] : goalSpends(fin, today, months, inflationPct);
+  const cushion = 3 * monthlySpending(fin, market, today, defaults.stats);
+  const { liquid } = wealthStructure(fin, market, today);
+  const reserve = Math.max(0, Math.min(start.cash, liquid, cushion));
+  const free = params.saved + (start.debt > 0.005 ? defaults.loanCost - (loans[1]?.cost ?? 0) - (loans[1]?.principal ?? 0) : 0);
   const left = 1 - Number(today.slice(8, 10)) / Number(monthBounds(cur).to.slice(8, 10));
   const run = (k) => {
     const saved = params.saved + k * Math.abs(params.saved) * defaults.savedSpread;
@@ -2445,11 +2527,14 @@ export function wealthForecast(fin, market, { today, months = 120, overrides = {
       returnPct: params.returnPct + k * defaults.spread,
       month0: rest?.n ? { cashIn: rest.cashIn + (saved - defaults.saved) * left, invested: Math.min(rest.invested, params.invested), external: rest.external } : null,
       spends,
+      reserve,
     });
   };
+  const base = run(0);
+  const cutAt = params.invested > free + 0.5 ? base.findIndex((p) => p.m > 0 && p.cut) : -1;
   // Pozycja 0 – koniec bieżącego miesiąca, potem koniec każdego kolejnego (pozycja 12 to „za rok”).
   const dates = Array.from({ length: months + 1 }, (_, i) => monthBounds(shiftMonth(cur, i)).to);
-  return { today, now, start, params, defaults, rest, dates, spends, base: run(0), low: run(-1), high: run(1) };
+  return { today, now, start, params, defaults, rest, dates, spends, cushion, liquid, reserve, free, cutAt, base, low: run(-1), high: run(1) };
 }
 
 // ---------- Cele finansowe: ile odkładać, gdzie trzymać pieniądze i ile dalej inwestować ----------
@@ -2539,7 +2624,7 @@ export function goalPlan(fin, market, { today, inflationPct = DEFAULT_INFLATION 
   const d = forecastDefaults(fin, market, { today, inflationPct });
   const s = d.stats;
   const surplus = Math.max(0, d.saved);
-  const monthlyExpense = s.n ? s.avgExpense : recurringMonthly(fin, market, today).wydatek;
+  const monthlyExpense = monthlySpending(fin, market, today, s);
   const bal = balances(fin, today);
   const st = wealthStructure(fin, market, today, bal);
   const liquidTypes = ['bank', 'oszczednosci', 'gotowka'];

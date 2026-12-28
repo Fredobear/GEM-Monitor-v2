@@ -1,7 +1,7 @@
 // Stan rachunku w portfelu GEM: wolna gotówka + ETF-y = ile naprawdę jest na IKE, ile wpłacono i jaki jest wynik.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { accountCash, accountState, accountSummary, lastDataDate, switchRisk, validateTx } from '../src/client/core.js';
+import { accountCash, accountState, accountSummary, holdings, lastDataDate, rangeStats, switchRisk, tradeTotal, validateTx, xtbCheck } from '../src/client/core.js';
 import { accountWorth, dailyWealth, emptyFinance, gemCalcTxs, investSeries, netWorth, wealthAt, wealthStructure } from '../src/client/finance-core.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} ≠ ${b}`);
@@ -115,6 +115,101 @@ test('stan z XTB rozstrzyga, czy brakująca wpłata była naprawdę: mniej gotó
   near(accountCash([...story().slice(1), tx('gotowka', '2026-12-26', { amountPLN: 4897.3 })], prices.fx, 'IKE').adjusted, -2.7);
   const more = accountCash([...story().slice(1), tx('gotowka', '2026-12-26', { amountPLN: 5305 })], prices.fx, 'IKE');
   assert.deepEqual([more.paid, more.adjusted, more.missing.length], [6400, 5, 1]);
+});
+
+test('zysk pozycji uwzględnia koszt przewalutowania, tak jak zysk konta', () => {
+  const buy = kupno('2026-10-12', 2, 100, undefined); // 850 zł i 0,5% za przewalutowanie
+  const txs = [wplata('2026-10-12', 854.25), buy];
+  const [h] = holdings(txs, prices, '2026-12-23');
+  near(h.cost, 850 * 1.005);
+  const s = accountState(txs, prices, { account: 'IKE', today: '2026-12-23' });
+  near(h.gain, s.gain, 0.006);
+  near(rangeStats(s.timeline.points, '2026-10-12', '2026-12-23').gain, h.gain);
+  // Kwota z XTB zawiera już przewalutowanie, a konto zwykłe z subkontem w euro go nie ma.
+  near(holdings([kupno('2026-10-12', 2, 100, 860)], prices, '2026-12-23')[0].cost, 860);
+  near(holdings([{ ...buy, account: 'ZWYKLE' }], prices, '2026-12-23')[0].cost, 850);
+  near(tradeTotal(tx('sprzedaz', '2026-12-01', { ticker: 'EXUS.DE', currency: 'EUR', quantity: 2, price: 104, feePLN: 1 }), prices.fx), 884 * 0.995 - 1);
+});
+
+test('„Wycena” wpisana w weekend od razu zmienia wartość konta', () => {
+  const txs = [...story(), tx('wycena', '2026-12-26', { ticker: 'EXUS.DE', currency: 'EUR', price: 110 })]; // sobota
+  near(accountState(txs, prices, { account: 'IKE', today: '2026-12-26' }).units, 2.58 * 110 * 4.25);
+  near(accountState(txs, prices, { account: 'IKE', today: '2026-12-27' }).units, 2.58 * 110 * 4.25);
+  near(accountState(txs, prices, { account: 'IKE', today: '2026-12-25' }).units, 2.58 * 104 * 4.25);
+});
+
+// ---------- Zgraj z XTB ----------
+// Prawda w XTB: wpłaty 6400 zł, a do zakupów ze story() doszedł jeszcze jeden: 0,2 jednostki po 104 EUR z 3 grudnia.
+const LIMIT = 28260;
+const SMALL = 0.2 * 104 * 4.25 * 1.005;
+const xtbCash = Math.round((5300 - SMALL) * 100) / 100;
+const XTB = { cash: xtbCash, limitLeft: LIMIT - 6400, units: { 'EXUS.DE': 2.78 }, values: { 'EXUS.DE': 1240.58 } };
+// W aplikacji: pierwsza wpłata o 100 zł za mała, bez małego zakupu, wolne środki przepisane z XTB 20 grudnia.
+const gaps = () => [...story().map((t, i) => (i === 0 ? { ...t, amountPLN: 300 } : t)), tx('gotowka', '2026-12-20', { amountPLN: xtbCash })];
+const check = (o) => xtbCheck({ txs: gaps(), prices, account: 'IKE', today: '2026-12-26', limit: LIMIT, xtb: XTB, ...o });
+const brief = (list) => list.map((t) => [t.type, t.date, t.quantity ?? t.amountPLN ?? 'cena']);
+
+test('zgrywanie z XTB: znajduje brakującą wpłatę i zakup, a zysk wychodzi taki jak w XTB', () => {
+  const r = check();
+  assert.ok(r.before.missing.length, 'przed zgraniem aplikacja widzi, że czegoś brakuje');
+  assert.deepEqual(r.rows.map((x) => [x.key, x.diff]), [['limit', 100], ['units', 0.2], ['cash', 0], ['value', r.rows[3].diff]]);
+  assert.deepEqual(brief(r.txs), [['wplata', '2026-10-12', 100], ['kupno', '2026-12-20', 0.2], ['gotowka', '2026-12-26', xtbCash], ['wycena', '2026-12-26', 'cena']]);
+  near(r.after.gain, xtbCash + 1240.58 - 6400, 0.02);
+  near(r.after.paid, 6400);
+  near(r.after.units, 1240.58, 0.005);
+  near(r.rest, 0, 0.02);
+  assert.deepEqual(r.after.missing, []);
+});
+
+test('zgrywanie z XTB: data i cena podane przez użytkownika mają pierwszeństwo', () => {
+  const r = check({ fill: { deposit: '2026-10-10', buys: { 'EXUS.DE': { date: '2026-12-03', price: 103.5 } } } });
+  assert.deepEqual(r.txs.slice(0, 2).map((t) => [t.type, t.date, t.price]), [['wplata', '2026-10-10', undefined], ['kupno', '2026-12-03', 103.5]]);
+  near(r.after.paid, 6400);
+});
+
+test('zgrywanie z XTB: brakująca wpłata dostaje dzień zakupu, na który zabrakło pieniędzy, a nie dzisiejszy', () => {
+  // Nie ma wpłaty 400 zł z 12 października, a kilkadziesiąt groszy różnicy w gotówce to odsetki.
+  const r = check({ txs: story().slice(1), xtb: { cash: 5300.36, limitLeft: LIMIT - 6400, units: { 'EXUS.DE': 2.58 } } });
+  assert.deepEqual(brief(r.txs), [['wplata', '2026-10-12', 400], ['gotowka', '2026-12-26', 5300.36]]);
+  near(r.rest, 0.36);
+});
+
+test('zgrywanie z XTB: zakup po ostatnim sprawdzeniu gotówki dostaje dzisiejszą datę', () => {
+  // Wolne środki sprawdzone przed zakupem: w XTB jest ich teraz mniej o jego koszt.
+  const txs = [...story(), tx('gotowka', '2026-12-20', { amountPLN: 5300 })];
+  const r = check({ txs });
+  assert.deepEqual(brief(r.txs).slice(0, 2), [['kupno', '2026-12-26', 0.2], ['gotowka', '2026-12-26', xtbCash]]);
+  near(r.rest, 0, 0.02);
+});
+
+test('zgrywanie z XTB: wszystko się zgadza, puste pola pominięte, mniej niż w aplikacji tylko pokazane', () => {
+  const same = check({ txs: story(), xtb: { cash: 5300, limitLeft: LIMIT - 6400, units: { 'EXUS.DE': 2.58 }, values: {} } });
+  assert.ok(same.rows.every((x) => x.diff === 0));
+  assert.deepEqual(brief(same.txs), [['gotowka', '2026-12-26', 5300]]);
+  near(same.after.gain, same.before.gain);
+  assert.deepEqual(check({ xtb: {} }).txs, []);
+  const less = check({ txs: story(), xtb: { limitLeft: LIMIT - 6000, units: { 'EXUS.DE': 2.5 } } });
+  assert.deepEqual(less.rows.map((x) => x.diff), [-400, -0.08]);
+  assert.deepEqual(less.txs, []);
+});
+
+test('zgrywanie z XTB: drugi raz tego samego dnia poprawia wpisy, a fundusz z kursem z giełdy nie potrzebuje wyceny', () => {
+  const first = check();
+  const saved = [...gaps(), ...first.txs.map((t, i) => ({ ...t, id: `nowy${i}` }))];
+  const again = check({ txs: saved, xtb: { ...XTB, cash: xtbCash - 5, values: { 'EXUS.DE': 1250 } } });
+  assert.deepEqual(again.txs.map((t) => [t.type, t.id]), [['gotowka', 'nowy2'], ['wycena', 'nowy3']]);
+  near(again.after.units, 1250, 0.005);
+  near(again.after.cash, xtbCash - 5);
+  const quoted = { ...prices, instruments: { 'EXUS.DE': { ...prices.instruments['EXUS.DE'], quotes: [['2026-12-23', 104]] } } };
+  assert.deepEqual(check({ txs: story(), prices: quoted, xtb: { values: { 'EXUS.DE': 1300 } } }), { ...check({ txs: story(), prices: quoted, xtb: {} }) });
+});
+
+test('dwa sprawdzenia gotówki po kolei wyjaśniają ten sam zakup bez wpłaty: ich kwoty się sumują', () => {
+  // Zakup za 400 zł bez wpłaty; pierwsze sprawdzenie tłumaczy 200 zł, a drugie pozostałe 200 zł.
+  const txs = [...story().slice(1), tx('gotowka', '2026-12-15', { amountPLN: 5100 }), wplata('2026-12-16', 100), tx('gotowka', '2026-12-26', { amountPLN: 5000 })];
+  const c = accountCash(txs, prices.fx, 'IKE');
+  assert.deepEqual([c.cash, c.paid, c.adjusted, c.missing.length, c.late], [5000, 6100, 0, 0, 400]);
+  assert.deepEqual(c.days[0], ['2026-10-12', -400, 0]);
 });
 
 test('wypłata i kilka rachunków razem', () => {

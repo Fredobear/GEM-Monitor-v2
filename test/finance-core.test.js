@@ -16,6 +16,7 @@ import {
   applyRules,
   accountForCard,
   shortcutCategoriesText,
+  pickCategories,
   widgetCategoriesText,
   widgetLine,
   backupData,
@@ -34,6 +35,7 @@ import {
   recurringBetween,
   upcomingRecurring,
   recurringMonthly,
+  salaryFromHistory,
   validateRecurring,
   calendarMonth,
   periodRange,
@@ -225,6 +227,59 @@ test('salda, przelewy i podsumowanie miesiąca', () => {
   assert.equal(s.topMerchants[0].name, 'Lidl');
   const cmp = compareMonth(fin, '2026-10');
   assert.equal(cmp.rows.find((r) => r.id === 'zakupy').previous, 50);
+});
+
+test('porównanie miesięcy: trwający miesiąc z tymi samymi dniami poprzedniego, zakończony z całym', () => {
+  const fin = emptyFinance();
+  fin.accounts.push({ id: 'a', name: 'A', type: 'bank', openingBalance: 0 });
+  const add = (amount, date, categoryId) => fin.txs.push({ id: `p${fin.txs.length}`, type: 'wydatek', amount, date, accountId: 'a', categoryId });
+  add(90, '2026-10-01', 'prezenty');
+  add(100, '2026-11-05', 'zakupy');
+  add(400, '2026-11-28', 'zakupy');
+  add(900, '2026-11-29', 'transport');
+  add(250, '2026-12-10', 'zakupy');
+  const running = compareMonth(fin, '2026-12', '2026-12-28');
+  const row = (id) => running.rows.find((r) => r.id === id);
+  assert.equal(running.previousTo, '2026-11-28');
+  assert.equal(running.previous.expense, 500);
+  assert.deepEqual([row('zakupy').current, row('zakupy').previous], [250, 500]);
+  assert.equal(row('transport').previous, 0); // wydatek z 29 listopada
+  // Średnia jest z całych miesięcy (października i listopada), a wiersze sumują się do „Razem”.
+  assert.equal(running.avgExpense, (90 + 1400) / 2);
+  assert.equal(running.rows.reduce((s, r) => s + r.avg3, 0), running.avgExpense);
+  // Ostatniego dnia miesiąca i po jego końcu – cały poprzedni miesiąc.
+  for (const date of ['2026-12-31', '2027-01-15']) {
+    const cmp = compareMonth(fin, '2026-12', date);
+    assert.deepEqual([cmp.previousTo, cmp.previous.expense], ['2026-11-30', 1400], date);
+  }
+  assert.equal(compareMonth(fin, '2027-03', '2027-03-30').previousTo, '2027-02-28'); // luty jest krótszy
+  assert.equal(compareMonth(fin, '2026-10', '2026-12-28').avgExpense, null); // przed październikiem nie ma pełnego miesiąca
+});
+
+test('stałe pozycje: wypłata podpowiedziana z dziennika to przychód, który wpływa co miesiąc', () => {
+  const fin = emptyFinance();
+  fin.accounts.push({ id: 'a', name: 'Bank', type: 'bank', openingBalance: 0 }, { id: 'ppe', name: 'PPE', type: 'inwestycje', openingBalance: 0 }, { id: 'p', name: 'Poza', type: 'bank', openingBalance: 0, excludeFromTotal: true });
+  const add = (amount, date, categoryId, merchant, accountId = 'a') => fin.txs.push({ id: `w${fin.txs.length}`, type: 'przychod', amount, date, accountId, categoryId, merchant });
+  assert.equal(salaryFromHistory(fin, '2026-12-28'), null);
+  add(7000, '2026-10-10', 'wynagrodzenie', 'Firma');
+  assert.equal(salaryFromHistory(fin, '2026-12-28'), null); // jeden wpływ to jeszcze nie stały dochód
+  add(7200, '2026-11-10', 'wynagrodzenie', 'Firma');
+  add(9500, '2026-10-20', 'zwroty', 'Zwrot podatku'); // większe, ale to nie wypłata
+  add(9000, '2026-11-15', 'zwroty', 'Sprzedaż roweru');
+  add(20, '2026-10-31', 'odsetki', 'Odsetki');
+  add(21, '2026-11-30', 'odsetki', 'Odsetki');
+  for (const [i, m] of ['2026-10', '2026-11'].entries()) {
+    add(9999 + i, `${m}-05`, 'wynagrodzenie', 'Składka pracodawcy', 'ppe');
+    add(9999 + i, `${m}-06`, 'wynagrodzenie', 'Czyjaś wypłata', 'p');
+  }
+  assert.deepEqual(salaryFromHistory(fin, '2026-12-28'), { title: 'Firma', amount: 7200, date: '2026-11-10', accountId: 'a', categoryId: 'wynagrodzenie', nextDate: '2027-01-10' });
+  assert.equal(salaryFromHistory(fin, '2026-12-05').nextDate, '2026-12-10');
+  assert.equal(salaryFromHistory(fin, '2027-06-01'), null); // dawno nie wpływa
+  // Premia w tym samym miesiącu nie zmienia wypłaty, a wpis bez opisu bierze nazwę z kategorii.
+  add(7300, '2026-12-10', 'wynagrodzenie', '');
+  add(500, '2026-12-20', 'wynagrodzenie', 'Premia');
+  const s = salaryFromHistory(fin, '2026-12-28');
+  assert.deepEqual([s.title, s.amount, s.nextDate], ['Wynagrodzenie', 7300, '2027-01-10']);
 });
 
 test('walidacja, reguły, karty, pomocnicze', () => {
@@ -621,6 +676,26 @@ test('widżet: niezamienione słowa z wzoru i brak kwoty dają zrozumiały komun
   assert.equal(txs.length, 0);
   assert.match(errors[0], /Wiersz 1: .*Bieżąca data/);
   assert.match(errors[1], /Wiersz 2: .*Prośba o informacje/);
+});
+
+test('okno operacji: najczęściej używane kategorie są pierwsze, osobno dla wydatków i przychodów', () => {
+  const fin = widgetFin();
+  const add = (type, categoryId, date, n) => Array.from({ length: n }, () => fin.txs.push({ id: widgetNewId(), type, amount: 5, date, categoryId, accountId: 'e' }));
+  const [salary, other] = fin.categories.filter((c) => c.kind === 'przychod').map((c) => c.id);
+  add('wydatek', 'zakupy', '2026-12-01', 2);
+  add('wydatek', 'transport', '2026-12-10', 5);
+  add('wydatek', 'prezenty', '2026-08-10', 9); // ponad 90 dni temu – się nie liczy
+  add('przychod', other, '2026-12-10', 3);
+  const ids = (kind, selected) => pickCategories(fin, kind, selected, '2026-12-26').map((c) => c.id);
+  assert.deepEqual(ids('wydatek').slice(0, 2), ['transport', 'zakupy']);
+  assert.deepEqual(ids('przychod').slice(0, 2), [other, salary]);
+  // Pozostałe zostają w kolejności z ustawień.
+  const rest = fin.categories.filter((c) => c.kind === 'wydatek' && !['transport', 'zakupy'].includes(c.id)).map((c) => c.id);
+  assert.deepEqual(ids('wydatek').slice(2), rest);
+  // Ukryta kategoria wraca na listę tylko wtedy, gdy jest wybrana w edytowanej operacji.
+  fin.categories.find((c) => c.id === 'prezenty').archived = true;
+  assert.equal(ids('wydatek').includes('prezenty'), false);
+  assert.equal(ids('wydatek', 'prezenty').includes('prezenty'), true);
 });
 
 test('widżet: kategorie do skopiowania zaczynają się od najczęściej używanych, wzór wiersza pasuje do odczytu', () => {

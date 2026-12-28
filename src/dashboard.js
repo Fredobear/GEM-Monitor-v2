@@ -23,7 +23,7 @@ const zl = (x) => (Number.isFinite(x) ? `${new Intl.NumberFormat('pl-PL', { mini
 /** Skrypt strony: pliki przeglądarkowe złączone w jeden moduł, bez importów i eksportów (nazwy muszą być różne). */
 export const clientBundle = (files) => files.map((f) => readFileSync(path.join(HERE, f), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 // client/assets.js (złoto, kryptowaluty, obligacje), client/instruments.js i client/live.js są wspólne z dziennikiem finansowym.
-const GEM_SCRIPTS = ['client/core.js', 'client/instruments.js', 'client/live.js', 'client/assets.js', 'strategy.js', 'client/ui.js'];
+const GEM_SCRIPTS = ['client/core.js', 'client/dialogs.js', 'client/instruments.js', 'client/live.js', 'client/assets.js', 'strategy.js', 'client/ui.js'];
 
 /**
  * Dane do wyceny dla obu stron (data/ceny.js, self.GEM_CENY): kursy NBP, fundusze strategii i wzorce do porównań.
@@ -271,6 +271,7 @@ ol.plan li::before{content:counter(s);position:absolute;left:0;top:10px;width:28
 dialog{border:0;border-radius:22px;padding:0;width:min(560px,calc(100% - 24px));max-height:92vh;background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(2,6,23,.35)}
 dialog::backdrop{background:rgba(2,6,23,.55)}
 @media (max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:22px 22px 0 0}}
+.kb dialog{top:calc(var(--kb-top) + var(--kb-height));bottom:auto;margin:0 auto;transform:translateY(-100%);max-height:calc(var(--kb-height) - 12px)}
 dialog form{padding:18px;display:flex;flex-direction:column;gap:12px}
 dialog h3{margin:0;font-size:19px}
 .typesel{display:flex;flex-wrap:wrap;gap:6px}
@@ -278,9 +279,11 @@ dialog h3{margin:0;font-size:19px}
 .typesel input{position:absolute;opacity:0;pointer-events:none}
 .typesel span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
 .typesel input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dlg-actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:4px}
-.errors{color:var(--neg);font-size:13.5px;min-height:1em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>*{min-width:0}
+.dlg-actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;position:sticky;bottom:0;z-index:3;margin:2px -18px -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line)}
+.kb .dlg-actions{padding-bottom:12px}
+.errors{color:var(--neg);font-size:13.5px}.errors:empty{display:none}.dlg-actions .errors{flex:0 0 100%;max-height:26vh;overflow-y:auto}
+#xtb-fields,#xtb-gaps{display:flex;flex-direction:column;gap:12px}#xtb-gaps .banner,#xtb-result .banner{margin:0}#xtb-gaps .field{margin-top:8px;color:var(--ink)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(2,6,23,.3)}
 @media (min-width:761px){.toast{bottom:28px}}
 .inst-picker{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
@@ -367,7 +370,7 @@ function signalTab({ signals, explanation, config, research }) {
   const { official, preview, rules } = signals;
   const t = explanation.target;
   const stab = explanation.stability;
-  const parts = [];
+  const parts = ['<div id="signal-late"></div>'];
   parts.push(`<section class="card hero">
 <div class="chips"><span class="chip">Sygnał na ${esc(monthNamePL(official.forMonth))}</span><span class="chip">oficjalny · koniec ${esc(monthGenitivePL(official.month))}</span><span class="chip">wariant: ${esc(rules.variant)}</span></div>
 <div class="ticker">${esc(t.ticker)}</div>
@@ -377,7 +380,7 @@ function signalTab({ signals, explanation, config, research }) {
 ${t.ordinary ? `<div class="meta">Konto zwykłe: ${esc(t.ordinary)}</div>` : ''}
 <div class="action a-${esc(explanation.action.type)}">${esc(explanation.action.text)}</div>
 <div class="meter" title="margines do zmiany sygnału"><span style="width:${Math.min(100, stab.minMarginPct * 10)}%;background:var(${stab.minMarginPct >= 5 ? '--pos' : stab.minMarginPct >= 2 ? '--accent' : stab.minMarginPct >= 1 ? '--warn' : '--neg'})"></span></div>
-<div class="meta">${esc(explanation.stabilityText)} Następna decyzja: ${esc(datePL(signals.nextDecisionDate))} (ostatnia sesja miesiąca).</div>
+<div class="meta">${esc(explanation.stabilityText)} <span id="next-decision">Następna decyzja: ${esc(datePL(signals.nextDecisionDate))} (ostatnia sesja miesiąca).</span></div>
 <div id="signal-check"></div>
 </section>`);
   parts.push(`<section class="card"><h2>Dlaczego ten rynek</h2><ul class="plain">${explanation.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></section>`);
@@ -614,8 +617,18 @@ const TX_DIALOG = `<dialog id="tx-dialog"><form method="dialog" novalidate>
 <p class="small muted" id="amount-hint" data-show="trade"></p>
 <label class="field" data-show="trade">Prowizja / opłaty w PLN (opcjonalnie)<input name="feePLN" inputmode="decimal" placeholder="0"></label>
 <label class="field">Notatka<input name="note" maxlength="120"></label>
-<div class="errors" id="tx-errors" role="alert"></div>
-<div class="dlg-actions"><button type="button" class="btn danger" id="tx-delete" hidden>Usuń</button><span style="flex:1"></span><button type="button" class="btn ghost" id="tx-cancel">Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+<div class="dlg-actions"><div class="errors" id="tx-errors" role="alert"></div><button type="button" class="btn danger" id="tx-delete" hidden>Usuń</button><span style="flex:1"></span><button type="button" class="btn ghost" id="tx-cancel">Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+</form></dialog>`;
+
+// Pola zależą od rachunku i funduszy, które na nim są (src/client/ui.js: fillXtbForm).
+const XTB_DIALOG = `<dialog id="xtb-dialog"><form method="dialog" novalidate>
+<h3>Zgraj z XTB</h3>
+<p class="small muted">Otwórz ten rachunek w aplikacji XTB i przepisz liczby. Puste pola pomijam.</p>
+<label class="field" id="xtb-account">Rachunek<select name="account"></select></label>
+<div id="xtb-fields"></div>
+<div id="xtb-gaps"></div>
+<div id="xtb-result"></div>
+<div class="dlg-actions"><div class="errors" id="xtb-errors" role="alert"></div><span style="flex:1"></span><button type="button" class="btn ghost" id="xtb-cancel">Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
 </form></dialog>`;
 
 const SETTINGS_DIALOG = (podatki) => `<dialog id="settings-dialog"><form method="dialog" novalidate>
@@ -659,6 +672,9 @@ function clientData({ signals, explanation, config, podatki, research, library, 
     rules: signals?.rules ?? null,
     previous: signals?.official.decision.asset ?? null,
     nextDecision: signals?.nextDecisionDate ?? null,
+    // Nowy sygnał czeka na kursy z ostatniej sesji miesiąca: nazwy rynków, których brakuje.
+    pending: signals?.pending ? { missing: signals.pending.missing.map((k) => config.assets[k].name) } : null,
+    updateUrl: meta.updateUrl ?? null,
     generatedAt: meta.generatedAt,
     instruments: Object.fromEntries(Object.entries(config.portfolio.instruments).map(([t, i]) => [t, { name: i.name, currency: i.currency }])),
     podatki: { limits: podatki.limits, oki: podatki.oki, ike: podatki.ike, ikze: podatki.ikze, belka: podatki.belka, taxForms: podatki.taxForms, brokers: podatki.brokers },
@@ -699,6 +715,7 @@ ${subnavHtml('rynki', 'Rynki')}
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 ${TX_DIALOG}
+${XTB_DIALOG}
 ${SETTINGS_DIALOG(podatki)}
 <script id="gem-data" type="application/json">${data}</script>
 <script defer src="data/ceny.js"></script>

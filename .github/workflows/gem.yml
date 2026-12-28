@@ -7,7 +7,7 @@ on:
     # Pon–pt co pół godziny od 7:07 do 21:37 UTC: bieżące kursy. Pierwsze uruchomienie w danym dniu, które GitHub
     # faktycznie wykona, robi pełną aktualizację (GitHub potrafi opóźnić albo pominąć zaplanowane uruchomienie).
     - cron: '7,37 7-21 * * 1-5'
-    # Weekend: kryptowaluty.
+    # Weekend: kryptowaluty, a po ostatniej sesji miesiąca (np. gdy miesiąc kończy się w piątek) także nowy sygnał.
     - cron: '23 8,18 * * 0,6'
     # 5. dnia miesiąca: odświeżenie długiego backtestu (dane Kennetha Frencha publikowane z opóźnieniem).
     - cron: '0 7 5 * *'
@@ -48,7 +48,8 @@ jobs:
 
       - name: Sygnał GEM, panel i powiadomienia
         if: github.event.schedule != '0 7 5 * *'
-        # Ręczne „Run workflow” zawsze robi pełną aktualizację, harmonogram – tylko raz dziennie.
+        # Ręczne „Run workflow” zawsze robi pełną aktualizację. Harmonogram – raz w dniu roboczym, a po końcu miesiąca
+        # także w weekend i co najmniej co 2 godziny, dopóki nie będzie nowego sygnału.
         run: node src/cli.js ${{ github.event_name == 'workflow_dispatch' && 'run' || 'auto' }} ${{ inputs.ai && '--ai' || '' }}
         env:
           TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}

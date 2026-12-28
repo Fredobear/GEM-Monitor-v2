@@ -435,7 +435,7 @@ function download(name, content, type) {
 }
 
 // ---------- Okna dialogowe ----------
-const openDialog = (dlg) => (dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''));
+dialogKeyboard();
 const closeDialog = (dlg) => (dlg.open ? (dlg.close ? dlg.close() : dlg.removeAttribute('open')) : null);
 for (const dlg of $$('dialog')) dlg.addEventListener('click', (ev) => (ev.target === dlg || ev.target.closest('[data-close]')) && closeDialog(dlg));
 
@@ -464,7 +464,7 @@ function confirmAction({ title, body = '', extra = '', ack = '', ok = 'Usuń', d
       closeDialog(dlg);
     };
     dlg.onclose = () => resolve(null);
-    openDialog(dlg);
+    dialogOpen(dlg);
   });
 }
 
@@ -548,7 +548,7 @@ async function openDoc(id) {
     $('#dv-body').innerHTML = `<img src="${url}" alt="${esc(d.meta.name)}">`;
     $('#dv-share').onclick = () => shareDoc(id);
     $('#doc-dialog').onclose = () => URL.revokeObjectURL(url);
-    return openDialog($('#doc-dialog'));
+    return dialogOpen($('#doc-dialog'));
   }
   // PDF: w aplikacji z ekranu początkowego iPhone'a najpewniej działa arkusz „Udostępnij” (podgląd, zapis w Plikach).
   if (navigator.standalone && navigator.canShare?.({ files: [d.file] })) return shareDoc(id);
@@ -877,20 +877,31 @@ function categoryRows(list, from, to) {
     .join('')}</ul>`;
 }
 
+// Poprzedni miesiąc w porównaniu: cały albo – gdy bieżący jeszcze trwa – tylko te same dni (np. „1–28 lis”).
+function previousDays(cmp, month) {
+  const prev = shiftMonth(month, -1);
+  const day = Number(cmp.previousTo.slice(8, 10));
+  const same = cmp.previousTo < monthBounds(prev).to;
+  const days = day === 1 ? '1' : `1–${day}`;
+  return { from: monthBounds(prev).from, to: cmp.previousTo, same, head: same ? `${days} ${MONTHS_SHORT[Number(prev.slice(5, 7)) - 1]}` : 'Poprz.', label: same ? `${days} ${monthGen(prev)}` : monthLabel(prev) };
+}
+
 function reportCards(s) {
   const out = [];
   const series = [{ key: 'przychody', name: 'Przychody', color: 'var(--pos)' }, { key: 'wydatki', name: 'Wydatki', color: 'var(--neg)' }];
   if (ui.period === 'miesiac') {
     const month = ui.anchor.slice(0, 7);
-    const cmp = compareMonth(fin, month);
+    const cmp = compareMonth(fin, month, today());
+    const before = previousDays(cmp, month);
     // Każda kwota otwiera dymek z wydatkami, z których się składa (kategoria × okres).
     const amt = (id, col, value, cls = '') => `<button type="button" class="amt-pop ${cls}" data-cmp="${esc(id ?? '_none')}|${col}" aria-haspopup="dialog">${zl0(value)}</button>`;
     // Średnia tylko z pełnych miesięcy (bez miesiąca, w którym dziennik zaczyna się później niż 1. dnia).
+    const runningNote = before.same ? ` Miesiąc jeszcze trwa, więc z poprzedniego liczą się te same dni (${before.label})${cmp.avgMonths ? ', a średnia jest z całych miesięcy' : ''}.` : '';
     const avgNote = cmp.avgMonths === 3 ? '' : cmp.avgMonths ? ` Średnia z ${cmp.avgMonths} ${plural(cmp.avgMonths, 'pełnego miesiąca', 'pełnych miesięcy', 'pełnych miesięcy')} – tyle jest ich przed tym miesiącem w dzienniku.` : ' Średnia pojawi się, gdy przed tym miesiącem będzie choć jeden pełny miesiąc w dzienniku.';
     if (cmp.rows.length)
-      out.push(`<section class="card"><h2>Kategorie w porównaniu z poprzednim miesiącem</h2><div class="tbl-wrap"><table class="cmp-table"><thead><tr><th>Kategoria</th><th class="num">${esc(MONTHS_SHORT[Number(month.slice(5, 7)) - 1])}</th><th class="num">Poprz.</th><th class="num">Śr. ${cmp.avgMonths || 3} mies.</th></tr></thead><tbody>${cmp.rows
+      out.push(`<section class="card"><h2>Kategorie w porównaniu z poprzednim miesiącem</h2><div class="tbl-wrap"><table class="cmp-table"><thead><tr><th>Kategoria</th><th class="num">${esc(MONTHS_SHORT[Number(month.slice(5, 7)) - 1])}</th><th class="num">${esc(before.head)}</th><th class="num">Śr. ${cmp.avgMonths || 3} mies.</th></tr></thead><tbody>${cmp.rows
         .map((r) => `<tr><td>${esc(r.emoji)} ${esc(r.name)}</td><td class="num">${amt(r.id, 'cur', r.current, 'strong')}</td><td class="num ${r.current > r.previous ? 'neg' : 'pos'}">${amt(r.id, 'prev', r.previous)}</td><td class="num muted">${r.avg3 === null ? '–' : amt(r.id, 'avg', r.avg3)}</td></tr>`)
-        .join('')}</tbody><tfoot><tr><td><b>Razem</b></td><td class="num">${amt('_all', 'cur', cmp.current.expense, 'strong')}</td><td class="num">${amt('_all', 'prev', cmp.previous.expense)}</td><td></td></tr></tfoot></table></div><p class="small muted">Dotknij kwoty, aby zobaczyć wydatki, z których się składa.${avgNote}</p></section>`);
+        .join('')}</tbody><tfoot><tr><td><b>Razem</b></td><td class="num">${amt('_all', 'cur', cmp.current.expense, 'strong')}</td><td class="num ${cmp.current.expense > cmp.previous.expense ? 'neg' : 'pos'}">${amt('_all', 'prev', cmp.previous.expense)}</td><td class="num muted">${cmp.avgExpense === null ? '–' : amt('_all', 'avg', cmp.avgExpense)}</td></tr></tfoot></table></div><p class="small muted">Dotknij kwoty, aby zobaczyć wydatki, z których się składa.${runningNote}${avgNote}</p></section>`);
   }
   if (ui.period === 'rok') {
     const y = ui.anchor.slice(0, 4);
@@ -1194,7 +1205,7 @@ function gemInfo(a) {
     out.push(`${s.value > 0 ? `<div class="split" role="img" aria-label="ETF-y ${part(s.units)}%, wolne środki ${part(cash)}%">${s.units > 0 ? `<span class="s-inv" style="flex:${s.units}"></span>` : ''}${cash > 0 ? `<span class="s-cash" style="flex:${cash}"></span>` : ''}</div>` : ''}
     <div class="split-key"><div><span><i class="key s-inv"></i>W ETF-ach</span><b>${esc(zl(s.units))}</b><small>${part(s.units)}% konta</small></div><div><span><i class="key s-cash"></i>Wolne środki</span><b>${esc(zl(cash))}</b><small>${s.checked ? `zgrane z XTB ${esc(shortDate(s.checked.date))}` : 'policzone z wpisów'}</small></div></div>
     <div class="money-rows">${units.map((h) => `<div><span>${esc(h.ticker)} · ${esc(fmtQty(h.quantity, 4))} szt.</span><b>${h.value === null ? 'brak ceny' : `${esc(zl(h.value))} <small class="${gainClass(h.gain)}">${esc(signed(h.gain))}</small>`}</b></div>`).join('')}${row('Wpłacono', zl(s.paid))}${Math.abs(s.income) >= 0.005 ? row('Dywidendy i odsetki', zl(s.income)) : ''}${row('Wynik', gainText(s.gain, s.gainPct), gainClass(s.gain))}</div>`);
-    for (const m of s.missing.slice(0, 2)) out.push(`<div class="lv-box small">${m.type === 'wyplata' ? 'Wypłata' : `Zakup ${esc(m.ticker ?? '')}`} z ${esc(shortDate(m.date, true))} – o <b>${esc(zl(m.amount))}</b> więcej, niż według wpisów było wtedy na rachunku. Pewnie brakuje wpłaty. <a href="index.html#portfel">Uzupełnij w portfelu GEM</a></div>`);
+    for (const m of s.missing.slice(0, 2)) out.push(`<div class="lv-box small">${m.type === 'wyplata' ? 'Wypłata' : `Zakup ${esc(m.ticker ?? '')}`} z ${esc(shortDate(m.date, true))} – o <b>${esc(zl(m.amount))}</b> więcej, niż według wpisów było wtedy na rachunku. Brakuje wpłaty albo innego zakupu. <a href="index.html#portfel/zgraj/${esc(a.gemAccount)}">Zgraj z XTB</a></div>`);
   } else if (a.gemValuation) out.push('<div class="ike-line muted">W portfelu GEM nie ma jeszcze wpisów z tego rachunku, więc konto pokazuje sumę przelewów.</div>');
   if (limit) {
     const share = Math.min(1, dep / limit);
@@ -1279,7 +1290,7 @@ function accountItem(a, b) {
     lent && b > 0.004 ? `<button class="btn small primary" data-lend-back="${esc(a.id)}">Zwrot</button>` : '',
     lent ? `<button class="btn small" data-lend-more="${esc(a.id)}">Pożycz więcej</button>` : '',
     a.gemAccount ? `<button class="btn small primary" data-gem-pay="${esc(a.id)}">Wpłać na ${esc(a.gemAccount === 'ZWYKLE' ? 'konto' : a.gemAccount)}</button>` : '',
-    gemVal ? `<a class="btn small" href="index.html#portfel/kupno/${esc(a.gemAccount)}">+ Zakup ETF-u</a><a class="btn small" href="index.html#portfel/gotowka/${esc(a.gemAccount)}">Popraw wolne środki</a>` : '',
+    gemVal ? `<a class="btn small" href="index.html#portfel/kupno/${esc(a.gemAccount)}">+ Zakup ETF-u</a><a class="btn small" href="index.html#portfel/zgraj/${esc(a.gemAccount)}">Zgraj z XTB</a>` : '',
     inv && !gemVal ? `<button class="btn small ${a.gemAccount ? '' : 'primary'}" data-lots="${esc(a.id)}">Aktywa</button>` : '',
     `<button class="btn small" data-history="${esc(a.id)}">Historia</button>`,
     `<button class="btn small ghost" data-edit-acc="${esc(a.id)}">Edytuj</button>`,
@@ -1441,7 +1452,7 @@ function savedChart(stats) {
   const ya = P.y(stats.avgSaved);
   parts.push(`<line x1="${P.x0}" x2="${P.x1}" y1="${ya.toFixed(1)}" y2="${ya.toFixed(1)}" class="cx-avg"/><text x="${P.x1}" y="${(ya - 5).toFixed(1)}" text-anchor="end" class="cx-note">średnio ${esc(zl0(stats.avgSaved))}</text>${cross(P)}`);
   const svg = `<svg viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="Kwota odłożona w każdym miesiącu">${parts.join('')}</svg>`;
-  const tips = list.map((m, i) => [Math.round(cx(i) * 10) / 10, cap(monthLabel(m.month)), [['Odłożone', signed(m.saved), m.saved >= 0 ? 'cash' : 'debt'], ['Przychody', zl0(m.income), ''], ['Wydatki', zl0(m.expense), ''], ['Stopa oszczędności', m.rate === null ? '–' : pct(m.rate), '']]]);
+  const tips = list.map((m, i) => [Math.round(cx(i) * 10) / 10, cap(monthLabel(m.month)), [['Odłożone', signed(m.saved), m.saved >= 0 ? 'cash' : 'debt'], ['Przychody', zl0(m.income), ''], ['Wydatki', zl0(m.expense), ''], ...(Math.abs(m.corrections) >= 1 ? [['Korekty sald', signed(m.corrections), '']] : []), ['Stopa oszczędności', m.rate === null ? '–' : pct(m.rate), '']]]);
   return chartBox(svg, tips, P.W);
 }
 
@@ -1672,7 +1683,7 @@ function openGoal(id) {
   $('#gd-saved-wrap').hidden = Boolean(g?.accountId);
   $('#gd-delete').hidden = !g;
   $('#gd-errors').textContent = '';
-  openDialog(GOAL_DLG);
+  dialogOpen(GOAL_DLG);
 }
 goalForm.addEventListener('change', (ev) => {
   if (ev.target.name === 'accountId') $('#gd-saved-wrap').hidden = Boolean(ev.target.value);
@@ -1746,16 +1757,17 @@ function outsideNote() {
 
 function wealthChangeCard(all) {
   const points = ui.worthRange ? all.slice(-ui.worthRange) : all;
-  // Wynik inwestycji z tej samej serii co wykres „Majątek dzień po dniu” (zysk z pozycji), korekty sald – w „Pozostałych”.
+  // Wynik inwestycji z tej samej serii co wykres „Majątek dzień po dniu” (zysk z pozycji). Korekty sald na zwykłych
+  // kontach są w odłożonych (niezapisane wydatki), a na inwestycyjnych – w „Pozostałych”.
   const days = dailyCached(today());
   const gainAt = days.length ? (date) => (date < days[0].date ? days[0] : days[daysBetween(days[0].date, date)] ?? days[days.length - 1]).gain : null;
   const ch = wealthChange(points, { gainAt });
   if (!ch) return '';
   const items = [
-    ['Odłożone z dochodów', ch.saved, `przychody ${zl0(ch.income)} − wydatki ${zl0(ch.expense)}${Math.abs(ch.outside) >= 1 ? ` ${ch.outside > 0 ? '−' : '+'} przelewy ${ch.outside > 0 ? 'na konta' : 'z kont'} poza majątkiem ${zl0(Math.abs(ch.outside))}` : ''}`],
+    ['Odłożone z dochodów', ch.saved, `przychody ${zl0(ch.income)} − wydatki ${zl0(ch.expense)}${Math.abs(ch.corrections) >= 1 ? ` ${ch.corrections < 0 ? '− niezapisane wydatki' : '+ niezapisane przychody'} ${zl0(Math.abs(ch.corrections))} (korekty sald)` : ''}${Math.abs(ch.outside) >= 1 ? ` ${ch.outside > 0 ? '−' : '+'} przelewy ${ch.outside > 0 ? 'na konta' : 'z kont'} poza majątkiem ${zl0(Math.abs(ch.outside))}` : ''}`],
     ['Wpłaty spoza budżetu', ch.external, 'np. składki pracodawcy do PPE i aktywa dopisane do dziennika'],
     ['Wynik inwestycji', ch.invGain, 'zmiana zysku z pozycji: ich wartość minus koszt zakupu, z odsetkami i zyskiem ze sprzedanych'],
-    ['Pozostałe', ch.other, 'korekty sald (także na kontach inwestycyjnych) i zmiany kursów walut na kontach'],
+    ['Pozostałe', ch.other, 'korekty na kontach inwestycyjnych i zmiany kursów walut na kontach'],
   ].filter(([, v], i) => i === 0 || Math.abs(v) >= 1);
   const max = Math.max(1, ...items.map(([, v]) => Math.abs(v)));
   return `<section class="card"><h2>Skąd ta zmiana</h2>
@@ -1779,16 +1791,26 @@ function monthsRange(list) {
   return a === b ? monthLabel(a) : `od ${gen(a)}${a.slice(0, 4) === b.slice(0, 4) ? '' : ` ${a.slice(0, 4)}`} do ${gen(b)} ${b.slice(0, 4)}`;
 }
 
+// Korekty sald na zwykłych kontach: pieniądze, których brakowało przy poprawianiu salda.
+function correctionsNote(stats) {
+  const v = stats.avgCorrections;
+  if (Math.abs(v) < 1) return '';
+  return v < 0
+    ? `<p class="small"><b>Korekty sald: ${esc(signed(v))} miesięcznie.</b> Tyle brakowało przy poprawianiu sald, więc to najpewniej wydatki, których nie ma w dzienniku. Są już odjęte od odkładanej kwoty.</p>`
+    : `<p class="small"><b>Korekty sald: ${esc(signed(v))} miesięcznie.</b> To najpewniej przychody, których nie ma w dzienniku. Są już doliczone do odkładanej kwoty.</p>`;
+}
+
 function savingsCard(stats, liquid) {
   const skipped = skippedMonthsText(stats.partial, stats.start, stats.current);
   if (!stats.n) return stats.start ? `<section class="card"><h2>Ile odkładasz</h2><p class="muted small">Średnie pojawią się po pierwszym pełnym miesiącu w dzienniku – liczą się tylko miesiące zapisane od pierwszego do ostatniego dnia. ${esc(skipped)}</p></section>` : '';
-  const cushion = stats.avgExpense > 1 ? liquid / stats.avgExpense : null;
+  const cushion = stats.avgSpending > 1 ? liquid / stats.avgSpending : null;
   const cushionNote = cushion === null ? '' : cushion >= 6 ? 'bezpieczny zapas (zwykle zaleca się 3–6 miesięcy)' : cushion >= 3 ? 'w zalecanym przedziale 3–6 miesięcy' : 'poniżej zalecanych 3–6 miesięcy';
   return `<section class="card"><h2>Ile odkładasz</h2>
   <div class="kpis">${kpiTile('Średnio miesięcznie', zl0(stats.avgSaved), `z ${stats.n} ${plural(stats.n, 'pełnego miesiąca', 'pełnych miesięcy', 'pełnych miesięcy')}`, gainClass(stats.avgSaved))}${kpiTile('Stopa oszczędności', stats.rate === null ? '–' : pct(stats.rate), 'tyle przychodów zostaje')}${cushion === null ? '' : kpiTile('Poduszka finansowa', `${NF1.format(cushion)} mies.`, esc(cushionNote))}</div>
   ${stats.n >= 2 ? savedChart(stats) : ''}
+  ${correctionsNote(stats)}
   <p class="small muted">Liczone są tylko pełne miesiące: ${esc(monthsRange(stats.months))}. ${esc(skipped)}</p>
-  <p class="small muted">Średnio w miesiącu: przychody ${esc(zl0(stats.avgIncome))}, wydatki ${esc(zl0(stats.avgExpense))}${stats.avgInvested > 1 ? `, na inwestycje trafia ${esc(zl0(stats.avgInvested))}` : ''}${stats.avgExternal > 1 ? `, spoza budżetu (np. PPE) ${esc(zl0(stats.avgExternal))}` : ''}${stats.avgOutside > 1 ? `, na konta poza majątkiem ${esc(zl0(stats.avgOutside))}` : ''}.${esc(outsideNote())} Poduszka finansowa: pieniądze na kontach, oszczędnościach i w gotówce (${esc(zl0(liquid))}) podzielone przez średnie wydatki.</p></section>`;
+  <p class="small muted">Średnio w miesiącu: przychody ${esc(zl0(stats.avgIncome))}, wydatki ${esc(zl0(stats.avgExpense))}${stats.avgInvested > 1 ? `, na inwestycje trafia ${esc(zl0(stats.avgInvested))}` : ''}${stats.avgExternal > 1 ? `, spoza budżetu (np. PPE) ${esc(zl0(stats.avgExternal))}` : ''}${stats.avgOutside > 1 ? `, na konta poza majątkiem ${esc(zl0(stats.avgOutside))}` : ''}.${esc(outsideNote())} Poduszka finansowa: pieniądze na kontach, oszczędnościach i w gotówce (${esc(zl0(liquid))}) podzielone przez średnie wydatki${stats.avgCorrections <= -1 ? ` razem z niezapisanymi (${esc(zl0(stats.avgSpending))})` : ''}.</p></section>`;
 }
 
 function structureCard(st) {
@@ -1815,6 +1837,18 @@ function goalsNote(fc, o) {
   const on = o.goals !== false;
   const list = goals.map((g) => `${g.name} – ${monthLabel(g.date.slice(0, 7))}`).join(', ');
   return `<label class="check small"><input type="checkbox" data-fc-goals ${on ? 'checked' : ''}> <span>Uwzględnij cele finansowe – zakupy w ich terminach (${esc(list)})</span></label>`;
+}
+
+// Inwestowanie ponad to, co zostaje: od kiedy nie starcza na nie gotówki, bo zostaje z niej tylko poduszka finansowa.
+function reserveNote(fc) {
+  if (fc.cutAt < 0) return '';
+  const plan = `Planujesz inwestować <b>${esc(zl0(fc.params.invested))}</b> miesięcznie, a ${Math.abs(fc.free - fc.params.saved) >= 1 ? 'po racie kredytu zostaje' : 'odkładasz'} <b>${esc(zl0(fc.free))}</b>.`;
+  const short = fc.reserve < fc.cushion - 1;
+  const cash = fc.cutAt > 1
+    ? `Różnica schodzi z gotówki. Około <b>${esc(monthGen(fc.dates[fc.cutAt].slice(0, 7)))}</b> zostanie z niej tylko poduszka finansowa (${esc(zl0(fc.reserve))}) i od tego czasu prognoza zakłada, że inwestujesz tyle, ile zostaje.`
+    : `Na różnicę nie ma z czego dokładać bez naruszania poduszki finansowej (${esc(zl0(fc.reserve))}), więc prognoza zakłada, że inwestujesz tyle, ile zostaje.`;
+  const size = short ? ` Ta poduszka to mniej niż 3 miesiące Twoich wydatków (${esc(zl0(fc.cushion))}).` : '';
+  return `<div class="banner warn small">${plan} ${cash}${size}</div>`;
 }
 
 function forecastCard(all, stats, fc) {
@@ -1845,7 +1879,7 @@ function forecastCard(all, stats, fc) {
     const m = firstM((p) => value(p.worth, p.m) >= target);
     if (m > 0) miles.push([target === 0 ? '⚖️' : '🎯', target === 0 ? 'Majątek netto na plusie' : `Majątek ${zl0(target)}`, fcDate(fc.dates[m])]);
   }
-  const yearly = stats.avgExpense * 12;
+  const yearly = stats.avgSpending * 12;
   if (yearly > 1000) {
     const m = firstM((p) => p.worth / (1 + infl / 100) ** (p.m / 12) >= 25 * yearly);
     if (m > 0) miles.push(['🌴', `Niezależność finansowa (${zl0(25 * yearly)} w dzisiejszych pieniądzach)`, fcDate(fc.dates[m])]);
@@ -1867,8 +1901,9 @@ function forecastCard(all, stats, fc) {
   <div class="banner info small">Każde dodatkowe <b>100 zł</b> odkładane co miesiąc (i podnoszone o inflację) to po ${esc(afterYears(years))} około <b>${esc(zl0(extra(true)))}</b> więcej, jeśli je inwestujesz, albo ${esc(zl0(extra(false)))}, jeśli zostają w gotówce.${cashShare > 0.4 && years >= 10 ? ` Przy obecnych nawykach ${esc(pct(cashShare))} aktywów będzie wtedy w gotówce, która nie zarabia.` : ''}</div>
   <h3 class="sub-h">Założenia <span class="muted">– ${esc(basis)}</span></h3>
   ${forecastInputs(fc, o)}
+  ${reserveNote(fc)}
   <details class="cx-table"><summary>Jak powstaje prognoza</summary><div class="small muted">
-  <p>Punkt wyjścia to dzisiejszy majątek: gotówka i konta ${esc(zl0(fc.start.cash))}, inwestycje ${esc(zl0(fc.start.investments))}${fc.start.debt > 0.5 ? `, kredyty ${esc(zl0(fc.start.debt))}` : ''}. Co miesiąc dodaję kwotę, która zwykle zostaje z dochodów, zaplanowaną część przenoszę na inwestycje, a inwestycje rosną o założony zysk. Odkładane kwoty rosną razem z inflacją (realnie się nie zmieniają).</p>
+  <p>Punkt wyjścia to dzisiejszy majątek: gotówka i konta ${esc(zl0(fc.start.cash))}, inwestycje ${esc(zl0(fc.start.investments))}${fc.start.debt > 0.5 ? `, kredyty ${esc(zl0(fc.start.debt))}` : ''}. Co miesiąc dodaję kwotę, która zwykle zostaje z dochodów, zaplanowaną część przenoszę na inwestycje, a inwestycje rosną o założony zysk. Odkładane kwoty rosną razem z inflacją (realnie się nie zmieniają).${fc.reserve > 1 ? ` Inwestowanie nie zużywa poduszki finansowej: na kontach i w gotówce zostaje ${esc(zl0(fc.reserve))}${fc.reserve < fc.cushion - 1 ? ', czyli tyle, ile masz tam teraz' : ' na 3 miesiące wydatków'}.` : ''}</p>
   ${fc.start.debt > 0.5 ? '<p>Kredyty spłacają się według harmonogramów: kapitał raty zmniejsza gotówkę i dług jednocześnie, a odsetki maleją z każdą ratą – po spłacie kredytu co miesiąc zostaje więcej.</p>' : ''}
   ${d.external > 1 ? `<p>Do inwestycji doliczam też wpłaty spoza budżetu (np. składki pracodawcy do PPE): ${esc(zl0(d.external))} miesięcznie.</p>` : ''}
   <p>Zysk z inwestycji (${esc(pc1(d.returnPct))}% rocznie) wynika ze składu Twojego portfela: ${d.mix.items.length ? esc(d.mix.items.map((i) => `${i.label.toLowerCase()} ${pct(i.share)} → ${pc1(i.ret)}%`).join(', ')) : 'nie masz jeszcze inwestycji, więc przyjmuję 6% jak dla szerokiego portfela akcji i obligacji'}. To założenia długoterminowe (akcje ok. 7% rocznie, obligacje indeksowane: inflacja + marża, złoto: inflacja + 1,5 pkt proc.), a nie wynik z ostatnich miesięcy – krótka historia własnego portfela niczego nie przesądza.</p>
@@ -1973,6 +2008,13 @@ function recRow(r) {
   return `<button class="ftx" data-edit-rec="${esc(r.id)}"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="ftx-main"><b>${esc(r.title)}</b><small>${esc(status)} · ${esc((FREQS[r.freq] ?? '').toLowerCase())}${r.auto ? '' : ' · z potwierdzeniem'}</small></span><span class="ftx-amt ${r.paused || ended ? 'muted' : TYPE_CLASS[r.type]}">${TYPE_SIGN[r.type]}${esc(money(r.amount, accountCurrency(fin, r.accountId)))}</span></button>`;
 }
 
+// Bez wypłaty „Zostaje” byłoby samą sumą stałych wydatków z minusem – podpowiadamy ją z dziennika.
+function salaryPrompt() {
+  const s = salaryFromHistory(fin, today());
+  const last = s ? ` W dzienniku ostatnia to <b>${esc(money(s.amount, accountCurrency(fin, s.accountId)))}</b> z ${esc(shortDate(s.date, true))} („${esc(s.title)}”).` : '';
+  return `<p class="small">Nie ma tu Twojej wypłaty, więc nie widać, ile zostaje po stałych wydatkach.${last}</p><div class="row-btns"><button class="btn small primary" data-act="add-salary">Dodaj wypłatę</button></div>`;
+}
+
 function viewRecurring() {
   const recs = fin.recurring;
   const m = recurringMonthly(fin, MARKET);
@@ -1983,6 +2025,8 @@ function viewRecurring() {
     return list.length ? `<div class="day-sep"><span>${title}</span></div>${list.map(recRow).join('')}` : '';
   };
   const out = m.wydatek + m.kredyty;
+  const noIncome = m.przychod < 0.005;
+  const left = noIncome ? '<b class="muted">–</b><small>brak wypłaty</small>' : `<b class="${m.przychod - out >= 0 ? 'pos' : 'neg'}">${esc(signed(m.przychod - out))}</b><small>miesięcznie</small>`;
   const loans = fin.accounts.filter((a) => isLoan(a) && !a.archived);
   const loanRows = loans
     .map((a) => {
@@ -1990,7 +2034,7 @@ function viewRecurring() {
       return `<button class="ftx" data-loan="${esc(a.id)}"><span class="cat-ico" style="${colorVar(a.color ?? LOAN_CATEGORY.color)}">${esc(accIcon(a))}</span><span class="ftx-main"><b>${esc(a.name)}</b><small>${s.next ? `${esc(shortDate(s.next.date))} · co miesiąc · ${s.left} ${plural(s.left, 'rata', 'raty', 'rat')} do końca${a.loan.autoPost ? '' : ' · zapis ręczny'}` : 'spłacony'}</small></span><span class="ftx-amt neg">${s.next ? `−${esc(money(s.next.payment + (Number(a.loan.insurance) || 0), a.currency))}` : ''}</span></button>`;
     })
     .join('');
-  return `<section class="card"><div class="sum3"><div><span>Stałe przychody</span><b class="pos">+${esc(zl(m.przychod))}</b><small>miesięcznie</small></div><div><span>Stałe wydatki</span><b class="neg">−${esc(zl(out))}</b><small>${m.kredyty ? `w tym raty ${esc(zl(m.kredyty))}` : 'miesięcznie'}</small></div><div><span>Zostaje</span><b class="${m.przychod - out >= 0 ? 'pos' : 'neg'}">${esc(signed(m.przychod - out))}</b><small>miesięcznie</small></div></div></section>
+  return `<section class="card"><div class="sum3"><div><span>Stałe przychody</span><b class="${noIncome ? 'muted' : 'pos'}">${noIncome ? '' : '+'}${esc(zl(m.przychod))}</b><small>miesięcznie</small></div><div><span>Stałe wydatki</span><b class="neg">−${esc(zl(out))}</b><small>${m.kredyty ? `w tym raty ${esc(zl(m.kredyty))}` : 'miesięcznie'}</small></div><div><span>Zostaje</span>${left}</div></div>${noIncome ? salaryPrompt() : ''}</section>
   ${due.length ? `<section class="card pend"><h2>Do zatwierdzenia</h2>${due.map(pendRow).join('')}</section>` : ''}
   <section class="card"><div class="card-head"><h2>Stałe przelewy i dochody</h2><button class="btn small primary" data-act="add-rec">+ Dodaj</button></div>
   ${recs.length ? `${group('przychod', 'Dochody')}${group('wydatek', 'Płatności')}${group('przelew', 'Przelewy między kontami')}` : '<p class="muted">Dodaj pensję, czynsz, rachunki, subskrypcje albo stały przelew na oszczędności. W dniu terminu operacja zapisze się sama albo poprosi o zatwierdzenie (gdy kwota co miesiąc jest inna).</p>'}
@@ -2250,22 +2294,23 @@ function hideCmpPop() {
 // Wydatki kategorii (albo wszystkie) w miesiącu z tabeli, w poprzednim albo w pełnych miesiącach średniej (do 3).
 function cmpExpenses(key, month) {
   const [catKey, col] = key.split('|');
-  const avgFrom = compareMonth(fin, month).avgFrom ?? shiftMonth(month, -1);
-  const range = col === 'cur' ? monthBounds(month) : col === 'prev' ? monthBounds(shiftMonth(month, -1)) : { from: monthBounds(avgFrom).from, to: monthBounds(shiftMonth(month, -1)).to };
-  const label = col === 'cur' ? monthLabel(month) : col === 'prev' || avgFrom === shiftMonth(month, -1) ? monthLabel(shiftMonth(month, -1)) : `${MONTHS[Number(avgFrom.slice(5, 7)) - 1]} – ${monthLabel(shiftMonth(month, -1))}`;
+  const cmp = compareMonth(fin, month, today());
+  const before = previousDays(cmp, month);
+  const avgFrom = cmp.avgFrom ?? shiftMonth(month, -1);
+  const range = col === 'cur' ? monthBounds(month) : col === 'prev' ? before : { from: monthBounds(avgFrom).from, to: monthBounds(shiftMonth(month, -1)).to };
+  const label = col === 'cur' ? monthLabel(month) : col === 'prev' ? before.label : avgFrom === shiftMonth(month, -1) ? monthLabel(avgFrom) : `${MONTHS[Number(avgFrom.slice(5, 7)) - 1]} – ${monthLabel(shiftMonth(month, -1))}`;
   const list = liveTx(fin)
     .filter((t) => t.type === 'wydatek' && t.date >= range.from && t.date <= range.to && (catKey === '_all' || (catKey === '_none' ? !t.categoryId : t.categoryId === catKey)))
     .sort(byNewest);
   const c = catKey === '_all' ? { emoji: '🧾', name: 'Wszystkie wydatki' } : catKey === '_none' ? NONE_CAT : cat(catKey) ?? NONE_CAT;
-  return { list, label, col, c, total: list.reduce((s, t) => s + t.amount, 0) };
+  return { list, label, col, c, total: list.reduce((s, t) => s + t.amount, 0), avgMonths: cmp.avgMonths || 1 };
 }
 
 function toggleCmpPop(btn, key) {
   if (cmpAnchor === btn && !cmpPop.hidden) return hideCmpPop();
   hideCmpPop();
-  const { list, label, col, c, total } = cmpExpenses(key, ui.anchor.slice(0, 7));
-  const avgN = compareMonth(fin, ui.anchor.slice(0, 7)).avgMonths || 1;
-  const avg = col === 'avg' ? ` · średnio ${zl(total / avgN)} / mies.` : '';
+  const { list, label, col, c, total, avgMonths } = cmpExpenses(key, ui.anchor.slice(0, 7));
+  const avg = col === 'avg' ? ` · średnio ${zl(total / avgMonths)} / mies.` : '';
   const shown = list.slice(0, 40);
   cmpPop.innerHTML = `<div class="pop-head"><div><b>${esc(c.emoji)} ${esc(c.name)}</b><small>${esc(label)} · ${list.length} ${plural(list.length, 'wydatek', 'wydatki', 'wydatków')} · ${esc(zl(total))}${esc(avg)}</small></div><button type="button" class="pop-x" aria-label="Zamknij">×</button></div>
   <div class="pop-list">${shown.length ? shown.map(txRowDated).join('') : '<p class="muted small">Brak wydatków w tym okresie.</p>'}${list.length > shown.length ? `<p class="muted small">…i ${list.length - shown.length} więcej. Pełną listę zobaczysz w Operacjach.</p>` : ''}</div>`;
@@ -2673,6 +2718,8 @@ $('#fin-root').addEventListener('click', async (ev) => {
       return openAccount(null);
     case 'add-rec':
       return openRecurring(null);
+    case 'add-salary':
+      return openRecurring(null, { ...salaryFromHistory(fin, today()), type: 'przychod', auto: false }); // z potwierdzeniem: kwota i dzień wypłaty bywają różne
     case 'period-today':
       ui.anchor = today();
       return render();
@@ -2994,8 +3041,7 @@ function importShortcutText(text, source) {
 
 // ---------- Okna: kategorie i konta ----------
 function catGrid(kind, selected) {
-  return fin.categories
-    .filter((c) => c.kind === kind && (!c.archived || c.id === selected))
+  return pickCategories(fin, kind, selected)
     .map((c) => `<button type="button" class="cat-pick ${c.id === selected ? 'on' : ''}" style="--c:${esc(c.color)}" data-pick="${esc(c.id)}">${esc(c.emoji)} ${esc(c.name)}</button>`)
     .join('');
 }
@@ -3035,7 +3081,7 @@ function openTx(t, prefill = {}, { recId = '' } = {}) {
   $('#fd-errors').textContent = '';
   txDocs = { pending: [], existing: t ? (fin.docs ?? []).filter((d) => d.txId === t.id) : [] };
   syncTxForm();
-  openDialog(TX);
+  dialogOpen(TX, !t && !f.elements.amount.value ? f.elements.amount : null); // nowa operacja: kursor od razu w kwocie
 }
 
 function syncTxForm() {
@@ -3076,7 +3122,7 @@ function syncTxForm() {
     if (linked) f.elements.gem.checked = true;
     else if (f.dataset.gemTouched !== '1') f.elements.gem.checked = true;
   }
-  const salary = type === 'przychod' && /wynagr|pensj|wypłat|wyplat/i.test(`${cat(f.dataset.cat)?.name ?? ''} ${f.elements.merchant.value}`);
+  const salary = type === 'przychod' && SALARY_NAME.test(`${cat(f.dataset.cat)?.name ?? ''} ${f.elements.merchant.value}`);
   $('#fd-docs-title').textContent = salary ? 'Dokumenty – dołącz pasek płacowy' : type === 'wydatek' ? 'Dokumenty (np. paragon, faktura)' : 'Dokumenty';
   syncTxAmounts();
   renderTxDocs();
@@ -3128,6 +3174,9 @@ $('#fd-cats').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-pick]');
   if (!b) return;
   txForm.dataset.cat = txForm.dataset.cat === b.dataset.pick ? '' : b.dataset.pick;
+  // Kwota wpisana, kategoria wybrana: klawiatura telefonu nie jest już potrzebna i zasłania resztę okna.
+  const amount = txForm.elements.amount;
+  if (document.activeElement === amount && amount.value.trim()) amount.blur();
   syncTxForm();
 });
 $('#fd-docs').addEventListener('click', (ev) => {
@@ -3310,7 +3359,7 @@ function openAccount(id) {
   $('#ad-errors').textContent = '';
   f.dataset.type = f.elements.type.value;
   syncAccForm();
-  openDialog(ACC);
+  dialogOpen(ACC);
 }
 
 // Komu pożyczono – nazwa konta bez słowa „Pożyczka” na początku (np. „Pożyczka – Kuba” → „Kuba”), do opisów przelewów.
@@ -3620,7 +3669,7 @@ function openLots(accountId) {
   lotsForm.elements.cash.value = '';
   $('#ld-errors').textContent = '';
   renderLots();
-  openDialog(LOTS);
+  dialogOpen(LOTS);
   const mine = () => lotsState?.accountId === accountId;
   const refresh = () => {
     if (!mine()) return;
@@ -4258,7 +4307,7 @@ function openPlan(accountId, planId) {
   $('#pl-picker').hidden = true;
   $('#pl-errors').textContent = '';
   renderPlanEdit();
-  openDialog(PLAN);
+  dialogOpen(PLAN);
 }
 
 function planSumText() {
@@ -4331,7 +4380,7 @@ async function openPlanPay(accountId, planId, due = null, prefill = null) {
   $('#pl-picker').hidden = true;
   $('#pl-errors').textContent = '';
   renderPlanPay();
-  openDialog(PLAN);
+  dialogOpen(PLAN);
 }
 
 function renderPlanPay() {
@@ -4566,7 +4615,7 @@ function openLoan(id) {
   loanView = { id, full: false };
   $('#lv-errors').textContent = '';
   renderLoanView();
-  openDialog(LOAN);
+  dialogOpen(LOAN);
 }
 
 function loanSchedRow(r, L, cur, t, next) {
@@ -4762,9 +4811,9 @@ function linkGemTxs(accountId) {
 const REC = $('#rec-dialog');
 const recForm = $('form', REC);
 
-function openRecurring(id) {
+function openRecurring(id, prefill = {}) {
   const f = recForm;
-  const r = id ? fin.recurring.find((x) => x.id === id) : { type: 'wydatek', freq: 'miesiac', nextDate: today(), auto: true, accountId: defaultAccount('wydatek') };
+  const r = id ? fin.recurring.find((x) => x.id === id) : { type: 'wydatek', freq: 'miesiac', nextDate: today(), auto: true, accountId: defaultAccount(prefill.type ?? 'wydatek'), ...prefill };
   if (!r) return;
   f.dataset.id = id ?? '';
   f.dataset.cat = r.categoryId ?? '';
@@ -4783,7 +4832,7 @@ function openRecurring(id) {
   $('#rd-delete').hidden = !id;
   $('#rd-errors').textContent = '';
   syncRecForm();
-  openDialog(REC);
+  dialogOpen(REC);
 }
 
 function syncRecForm() {
@@ -4880,7 +4929,7 @@ function openRepay(cardId) {
   f.elements.date.value = today();
   $('#rp-errors').textContent = sources.length ? '' : 'Najpierw dodaj konto, z którego spłacasz kartę (np. konto w banku).';
   syncRepay();
-  openDialog(REPAY);
+  dialogOpen(REPAY);
 }
 
 function syncRepay() {

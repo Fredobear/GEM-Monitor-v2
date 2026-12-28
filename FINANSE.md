@@ -35,7 +35,7 @@ Masz dwie drogi.
 1. **Konta → + Dodaj konto.** Podaj nazwę, rodzaj i **saldo obecne** (ile jest teraz na koncie). Dla karty kredytowej podajesz **zadłużenie** – patrz niżej.
 2. **Więcej → Kategorie**: zmień nazwy, emoji i kolory, dodaj własne kategorie, ustaw miesięczne budżety.
 3. **Stałe → + Dodaj**: pensja, czynsz, rachunki, subskrypcje.
-4. Wydatki dodajesz przyciskiem **− Wydatek** w Przeglądzie: kwota, kategoria jednym dotknięciem, konto. Przelew między własnymi kontami nie jest wydatkiem. Możesz też wpisywać je z ekranu początkowego iPhone'a, bez otwierania aplikacji: [Widżet](#widżet-wydatki-z-ekranu-początkowego).
+4. Wydatki dodajesz przyciskiem **− Wydatek** w Przeglądzie: kwota, kategoria jednym dotknięciem, konto. Kursor od razu stoi w kwocie, na początku są kategorie, których ostatnio używasz najczęściej, a przycisk **Zapisz** jest cały czas na dole okna. Przelew między własnymi kontami nie jest wydatkiem. Możesz też wpisywać je z ekranu początkowego iPhone'a, bez otwierania aplikacji: [Widżet](#widżet-wydatki-z-ekranu-początkowego).
 
 Saldo konta zmienia każda zapisana operacja, także dopisana z datą wsteczną. Jeśli saldo się rozjedzie z bankiem, wejdź w **Konta → Edytuj** i wpisz prawidłowe saldo obecne – różnica zapisze się jako [korekta salda](#korekta-salda).
 
@@ -45,7 +45,7 @@ Saldo konta zmienia każda zapisana operacja, także dopisana z datą wsteczną.
 - **Wydatki / Przychody:** przełącznik nad wykresem. Pod nim bilans okresu i jaka część przychodów zostaje.
 - **Kategorie:** dotknięcie kategorii rozwija jej operacje z tego okresu. W widoku miesiąca pasek pokazuje wykorzystanie budżetu (czerwony po przekroczeniu).
 - **Raporty pod spodem:**
-  - miesiąc: każda kategoria w porównaniu z poprzednim miesiącem i średnią z 3 poprzednich [pełnych miesięcy](#pełne-miesiące) (w młodym dzienniku – z tylu, ile ich jest). **Dotknij dowolnej kwoty**, a w dymku zobaczysz wydatki, z których się składa (w średniej – wszystkie z miesięcy średniej). Dotknięcie wydatku w dymku otwiera go do edycji, a dotknięcie poza dymkiem go zamyka;
+  - miesiąc: każda kategoria w porównaniu z poprzednim miesiącem (gdy miesiąc jeszcze trwa – z tymi samymi dniami poprzedniego, np. 1–12 lis) i średnią z 3 poprzednich [pełnych miesięcy](#pełne-miesiące) (w młodym dzienniku – z tylu, ile ich jest). **Dotknij dowolnej kwoty**, a w dymku zobaczysz wydatki, z których się składa (w średniej – wszystkie z miesięcy średniej). Dotknięcie wydatku w dymku otwiera go do edycji, a dotknięcie poza dymkiem go zamyka;
   - rok: przychody i wydatki miesiąc po miesiącu, średnie miesięczne z pełnych miesięcy;
   - każdy okres: **największe wydatki** (dotknij, aby otworzyć) i sprzedawcy, u których wydajesz najwięcej.
 - Pod majątkiem widać, ile wolnych środków czeka na kontach inwestycyjnych (np. na IKE), i z której godziny są kursy. Przycisk **Odśwież** wczytuje nowsze.
@@ -89,7 +89,12 @@ Wpłatę na IKE, IKZE albo OKI zapisujesz raz, a trafia w dwa miejsca: do dzienn
 3. Przy koncie jest przycisk **Wpłać na IKE**. Otwiera przelew z Twojego konta bankowego na IKE z zaznaczonym polem **„Zapisz też w portfelu GEM jako wpłatę na IKE (liczy się do limitu)”**. To samo pole pojawia się przy każdym przelewie na powiązane konto. Przelew z IKE na konto bankowe zapisze się jako wypłata.
 4. Przy koncie widać, ile jest w ETF-ach, a ile w wolnych środkach, każdy fundusz z liczbą jednostek i zyskiem, sumę wpłat, wynik i **wykorzystanie limitu** w tym roku (np. „Wpłaty w 2026: 1990,00 zł z 28 260 zł limitu IKE”).
 
-**Wolne środki inne niż w XTB?** Dotknij **Popraw wolne środki** i przepisz kwotę z XTB. Aplikacja zapisze ją z dzisiejszą datą i od tego dnia liczy dalej od niej. Gdy zakup kosztował więcej, niż według wpisów było na rachunku, pewnie brakuje wpłaty – zakładka GEM pokaże to z przyciskiem **Dopisz wpłatę** i gotową kwotą.
+**Konto różni się od XTB?** Dotknij **Zgraj z XTB** (przy koncie albo w zakładce *GEM → Mój portfel GEM*) i przepisz z aplikacji XTB: wolne środki, pozostały limit wpłat, liczbę jednostek i wartość rynkową funduszu. Wystarczy to, co masz pod ręką – puste pola są pomijane. Aplikacja od razu pokaże:
+- czego brakuje: wpłaty (wynika z limitu) albo zakupu (wynika z liczby jednostek). Podpowie datę i cenę, a po zapisaniu dopisze je do historii. Datę i cenę zakupu sprawdź w historii operacji XTB;
+- ile wolnych środków nie da się wytłumaczyć wpisami (np. odsetki albo koszt wymiany waluty) – ta kwota wchodzi do wyniku;
+- jaki będzie zysk po zapisaniu.
+
+Gdy zakup kosztował więcej, niż według wpisów było na rachunku, zakładka GEM pokaże to sama, z przyciskami **Zgraj z XTB** i **Dopisz wpłatę**.
 
 **Wpłata dodana w zakładce GEM.** Jeśli wpiszesz wpłatę w *GEM → Mój portfel GEM*, przy koncie w Finansach pojawi się ramka „W portfelu GEM jest operacja na IKE, której nie ma w Finansach”. Wybierz konto, z którego były pieniądze, i dotknij **Zapisz jako przelew**. Ramka pokazuje wpłaty od dnia powiązania konta (starsze są już zwykle w saldach).
 
@@ -256,15 +261,15 @@ Pod wykresem **dzienna analiza**: o ile zmienił się majątek dziś, w tym mies
 Dotknięcie wykresu pokazuje wartości z danego miesiąca, a „Pokaż liczby w tabeli” – te same dane w tabeli. Konto powiązane z portfelem GEM (np. IKE) ma w historii wartość rachunku z końca każdego miesiąca, policzoną z wpisów w portfelu GEM i cen z tego dnia.
 
 **4. Skąd ta zmiana?** Zmiana majątku w wybranym zakresie (do dziś) rozłożona na części, które dają razem dokładnie tę zmianę:
-- **odłożone z dochodów** – przychody minus wydatki, bez kont „poza majątkiem”; przelew z Twoich kont na takie konto zmniejsza tę kwotę;
+- **odłożone z dochodów** – przychody minus wydatki, bez kont „poza majątkiem”; przelew z Twoich kont na takie konto zmniejsza tę kwotę, a [korekty sald](#korekta-salda) na zwykłych kontach liczą się jak niezapisane wydatki albo przychody;
 - **wpłaty spoza budżetu** – np. składki pracodawcy do PPE (plan z wpłatą „spoza aplikacji”) i aktywa dopisane bez rozliczenia z gotówką;
 - **wynik inwestycji** – zmiana zysku z inwestycji (ten sam, co na wykresie „Majątek dzień po dniu”: wartość pozycji minus koszt zakupu, z odsetkami i zyskiem ze sprzedanych);
-- **pozostałe** – korekty sald (także na kontach inwestycyjnych, np. wolna gotówka poprawiona według brokera) i zmiany kursów walut na kontach walutowych.
+- **pozostałe** – korekty sald na kontach inwestycyjnych (np. wolna gotówka poprawiona według brokera) i zmiany kursów walut na kontach walutowych.
 
 Spłata kapitału kredytu nie zmienia majątku (ubywa gotówki i długu jednocześnie); odsetki są w wydatkach.
 
 **5. Ile odkładam i z czego składa się majątek?**
-- **Ile odkładasz:** średnia z ostatnich [pełnych miesięcy](#pełne-miesiące) (do 12), stopa oszczędności (jaka część przychodów zostaje), wykres kwoty odłożonej w każdym miesiącu i **poduszka finansowa** – na ile miesięcy wydatków wystarczą pieniądze z kont, oszczędności i gotówki (zwykle zaleca się 3–6 miesięcy). Pod spodem widać, które miesiące są liczone, a które pominięte i dlaczego.
+- **Ile odkładasz:** średnia z ostatnich [pełnych miesięcy](#pełne-miesiące) (do 12), stopa oszczędności (jaka część przychodów zostaje), wykres kwoty odłożonej w każdym miesiącu i **poduszka finansowa** – na ile miesięcy wydatków wystarczą pieniądze z kont, oszczędności i gotówki (zwykle zaleca się 3–6 miesięcy). Pod spodem widać, które miesiące są liczone, a które pominięte i dlaczego. Jeśli poprawiałeś salda kont, zobaczysz też, ile średnio brakowało: to najpewniej wydatki, których nie ma w dzienniku, więc są odjęte od odkładanej kwoty i doliczone do wydatków przy poduszce.
 - **Z czego składa się majątek:** aktywa według rodzaju (konta, oszczędności, akcje i ETF-y, portfel GEM, fundusze, obligacje skarbowe, złoto, kryptowaluty, inne) z udziałem procentowym oraz długi (kredyty, karty).
 
 Jeśli masz kredyt, a w aplikacji nie ma tego, co za niego kupiłeś (mieszkania, samochodu), majątek netto jest zaniżony. Możesz dopisać wartość: konto inwestycyjne (np. „Nieruchomości”) → Aktywa → **Inne aktywo (wycena ręczna)**.
@@ -282,7 +287,7 @@ O początku dziennika decydują wpisane i zaimportowane przychody i wydatki. Rat
 Prognoza opiera się na Twojej historii i nawykach:
 - **Co miesiąc odkładasz** – średnia z ostatnich [pełnych miesięcy](#pełne-miesiące) (przychody minus wydatki, bez kont „poza majątkiem”). Przy krótszej historii niż 3 pełne miesiące aplikacja korzysta ze stałych pozycji (np. wynagrodzenie i rachunki) i planów inwestycyjnych – ale tylko wtedy, gdy stałe pozycje obejmują większość Twoich dochodów; bez pensji wśród stałych pozycji liczy się krótka historia.
 - **Cele finansowe** – zakupy z celów (np. samochód) zmniejszają majątek w miesiącu celu, po cenie z inflacją. Przełącznik „Uwzględnij cele finansowe” pod wykresem pokazuje prognozę bez nich.
-- **Z tego inwestujesz** – ile średnio co miesiąc przenosisz na konta inwestycyjne (przelewy, wpłaty do planów). Reszta zostaje w gotówce.
+- **Z tego inwestujesz** – ile średnio co miesiąc przenosisz na konta inwestycyjne (przelewy, wpłaty do planów). Reszta zostaje w gotówce. Gdy inwestujesz więcej, niż odkładasz, różnica schodzi z gotówki, ale tylko do **poduszki finansowej**: 3 miesiące wydatków albo tyle, ile masz dziś na kontach, oszczędnościach i w gotówce, jeśli to mniej. Od tego momentu prognoza zakłada, że inwestujesz tyle, ile zostaje, a pod wykresem widać, kiedy to nastąpi.
 - **Zysk z inwestycji** – wynika ze składu portfela: akcje, ETF-y i portfel GEM ok. 7% rocznie, fundusze 6%, obligacje indeksowane: inflacja + marża, obligacje zmiennoprocentowe: stopa NBP + marża, złoto: inflacja + 1,5 pkt proc., kryptowaluty 7% (z bardzo szerokim przedziałem). To założenia długoterminowe, a nie wynik z ostatnich miesięcy – krótka historia własnego portfela niczego nie przesądza.
 - **Kredyty** spłacają się według harmonogramów: dług maleje, odsetki z każdą ratą są mniejsze, a po spłacie co miesiąc zostaje więcej.
 - **Wpłaty spoza budżetu** (np. PPE od pracodawcy) są doliczane do inwestycji.
@@ -315,6 +320,8 @@ Korekta salda zmienia saldo konta, ale **nie jest wydatkiem ani przychodem**. Po
 - gdy w *Konta → Edytuj* wpiszesz inne saldo obecne – różnica zapisze się z dzisiejszą datą (ikona ⚖️);
 - przy imporcie z Money Managera – saldo początkowe i późniejsze zmiany salda kont;
 - przy rozliczeniu aktywów z gotówką na koncie inwestycyjnym.
+
+W raportach wydatków korekt nie ma, ale w zakładce Majątek liczą się do tego, **ile odkładasz**: gdy na zwykłym koncie jest mniej pieniędzy, niż wynika z wpisów, to najpewniej brakuje jakiegoś wydatku. Pomijane są korekty z pierwszego tygodnia konta (ustawianie salda początkowego) i na kontach inwestycyjnych.
 
 Korekty widać w historii konta i w Operacjach (filtr „Korekta salda”). Można je poprawić albo usunąć jak zwykłą operację.
 
@@ -350,7 +357,7 @@ Dwa tryby:
 - **Zapisuj automatycznie** (domyślnie): w dniu terminu operacja zapisze się sama, przy otwarciu aplikacji. Gdy aplikacja była zamknięta dłużej, zaległe terminy też się zapiszą.
 - **Z potwierdzeniem** (wyłącz „Zapisuj automatycznie”): dla rachunków, których kwota co miesiąc jest inna, np. prąd. W dniu terminu w Przeglądzie i w zakładce Stałe pojawi się prośba **Zapisz / Pomiń ten termin**. „Zapisz” otwiera okno z wpisaną kwotą, którą możesz poprawić.
 
-Na górze zakładki Stałe widać stałe przychody i wydatki w przeliczeniu na miesiąc oraz ile z tego zostaje. Niżej jest lista terminów z najbliższych 30 dni. Zaplanowane terminy widać też w kalendarzu.
+Na górze zakładki Stałe widać stałe przychody i wydatki w przeliczeniu na miesiąc oraz ile z tego zostaje. Jeśli nie ma tam jeszcze wypłaty, przycisk **Dodaj wypłatę** otworzy okno z kwotą, kontem i terminem z dziennika, do potwierdzania co miesiąc. Niżej jest lista terminów z najbliższych 30 dni. Zaplanowane terminy widać też w kalendarzu.
 
 ## Widżet: wydatki z ekranu początkowego
 

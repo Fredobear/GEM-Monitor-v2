@@ -9,6 +9,7 @@ import {
   extraSaving,
   flowStart,
   forecastDefaults,
+  goalPlan,
   holdingsTradeDelta,
   investmentMix,
   investSeries,
@@ -434,6 +435,115 @@ test('drobiazgi: dzisiejsza data lokalna i średnia z poprzednich pełnych miesi
 
 // Konto „poza majątkiem” (np. PPE, którego nie wliczasz): jego przychody nie zwiększają majątku, a przelew na nie
 // zmniejsza majątek jak wydatek.
+// Dziennik od 1 sierpnia: pensja 8000 zł i 5000 zł wydatków miesięcznie, a saldo poprawiane raz na jakiś czas.
+function forgetful(bank = 10000) {
+  const fin = emptyFinance();
+  fin.accounts = [
+    { id: 'bank', name: 'Bank', type: 'bank', openingBalance: bank },
+    { id: 'karta', name: 'Karta', type: 'karta', openingBalance: 0 },
+    { id: 'xtb', name: 'XTB', type: 'inwestycje', openingBalance: 10000, lots: [] },
+    { id: 'firma', name: 'Firma', type: 'bank', openingBalance: 1000, excludeFromTotal: true },
+    { id: 'dlug', name: 'Pożyczka dla brata', type: 'pozyczka', openingBalance: 500 },
+  ];
+  for (const m of ['2026-08', '2026-09', '2026-10']) {
+    fin.txs.push(tx('przychod', 8000, `${m}-01`, 'bank', { categoryId: 'wynagrodzenie' }), tx('wydatek', 5000, `${m}-10`, 'bank', { categoryId: 'zakupy' }));
+  }
+  fin.txs.push(
+    tx('korekta', 900, '2026-08-03', 'bank'), // pierwsze dni konta: ustawianie salda
+    tx('przelew', 100, '2026-08-20', 'bank', { toAccountId: 'karta' }),
+    tx('korekta', -700, '2026-09-26', 'bank'), // zapomniane wydatki
+    tx('korekta', -80, '2026-10-26', 'karta'),
+    tx('korekta', 30, '2026-10-27', 'bank'), // zapomniany zwrot
+    tx('korekta', -5000, '2026-10-15', 'xtb'), // na koncie inwestycyjnym korekta to nie wydatek
+    tx('korekta', -300, '2026-10-15', 'firma'), // konto poza majątkiem
+    tx('korekta', -200, '2026-10-16', 'dlug'), // umorzona część pożyczki
+  );
+  return fin;
+}
+
+test('korekty sald na zwykłych kontach to niezapisane wydatki: zmniejszają odkładaną kwotę i poduszkę', () => {
+  const fin = forgetful();
+  const s = savingsStats(fin, { fx: {} }, { today: '2026-11-30' });
+  assert.deepEqual(s.months.map((m) => [m.month, m.corrections, m.saved]), [['2026-08', 0, 3000], ['2026-09', -700, 2300], ['2026-10', -50, 2950]]);
+  near(s.avgCorrections, -250);
+  near(s.avgSaved, 2750);
+  near(s.avgExpense, 5000);
+  near(s.avgSpending, 5250);
+  near(s.rate, 8250 / 24000, 1e-9);
+  near(forecastDefaults(fin, { fx: {} }, { today: '2026-11-30' }).saved, 2750);
+  near(goalPlan(fin, { fx: {} }, { today: '2026-11-30' }).emergency.min, 3 * 5250);
+  // Po 20. dniu miesiąca zwykle znika jeszcze tyle, ile wynoszą te korekty.
+  near(monthRemainder(fin, { fx: {} }, '2026-11-20').cashIn, -250);
+  near(monthRemainder(fin, { fx: {} }, '2026-11-28').cashIn, 0);
+  // „Skąd ta zmiana”: w odłożonych, a nie w pozostałych; na koncie inwestycyjnym i pożyczce bez zmian.
+  const ch = wealthChange(worthSeries(fin, { fx: {} }, { today: '2026-11-30' }));
+  near(ch.saved, 2300 + 2950);
+  near(ch.corrections, -750);
+  near(ch.other, -200);
+  near(ch.change, ch.saved + ch.external + ch.invGain + ch.other);
+});
+
+test('korekta w górę to pominięty przychód: podnosi odkładaną kwotę, ale nie zmniejsza wydatków', () => {
+  const fin = forgetful();
+  fin.txs.push(tx('korekta', 1500, '2026-10-28', 'bank'));
+  const s = savingsStats(fin, { fx: {} }, { today: '2026-11-30' });
+  near(s.avgSaved, 3250);
+  near(s.avgSpending, 5000);
+});
+
+test('symulacja: inwestowanie nie zużywa poduszki finansowej', () => {
+  // 20 000 zł gotówki, z tego 15 000 zł poduszki; odkładasz 2500 zł, a inwestować chcesz 3000 zł miesięcznie.
+  const r = simulateWealth({ cash: 20000, investments: 0, debt: 0, months: 24, saved: 2500, invested: 3000, reserve: 15000, indexed: false });
+  near(r[10].cash, 15000);
+  assert.deepEqual([r[1].put, r[10].put, r[11].put, r[24].put], [3000, 3000, 2500, 2500]);
+  assert.deepEqual([r[10].cut, r[11].cut], [false, true]);
+  near(r[24].cash, 15000);
+  near(r[24].investments, 10 * 3000 + 14 * 2500);
+  // Zakup z celu może naruszyć poduszkę, ale potem najpierw ją odbudowujesz.
+  const s = simulateWealth({ cash: 15000, investments: 0, debt: 0, months: 3, saved: 2500, invested: 2500, reserve: 15000, indexed: false, spends: [0, 4000] });
+  assert.deepEqual(s.map((p) => [p.cash, p.put]), [[15000, 0], [13500, 0], [15000, 1000], [15000, 2500]]);
+});
+
+test('prognoza zostawia 3 miesiące wydatków i podaje, od kiedy nie starcza na zaplanowane inwestowanie', () => {
+  const forecast = (fin, o) => wealthForecast(fin, { fx: {} }, { today: '2026-11-30', months: 60, overrides: { returnPct: 0, inflationPct: 0, ...o } });
+  const run = (bank, o) => forecast(forgetful(bank), o);
+  // Gotówka 24 450 zł, poduszka 3 × 5250 zł: nadwyżka 8700 zł starcza na 17 miesięcy po 500 zł.
+  const fc = run(10000, { saved: 2500, invested: 3000 });
+  near(fc.start.cash, 24450);
+  near(fc.reserve, 15750);
+  near(fc.free, 2500);
+  assert.equal(fc.cutAt, 18);
+  assert.equal(fc.dates[fc.cutAt], '2028-05-31');
+  near(fc.base[60].cash, 15750);
+  // Bez przekroczenia nie ma o czym ostrzegać.
+  assert.equal(run(10000, { saved: 2500, invested: 2000 }).cutAt, -1);
+  // Na koncie w banku jest 4130 zł, czyli mniej niż poduszka: zostaje cała ta kwota. Wolne środki na rachunku
+  // inwestycyjnym (5000 zł) i pożyczka to nie poduszka – z nich starcza na 10 miesięcy po 500 zł.
+  const low = run(-5000, { saved: 2500, invested: 3000 });
+  near(low.start.cash, 9450);
+  near(low.liquid, 4130);
+  near(low.cushion, 15750);
+  near(low.reserve, 4130);
+  assert.equal(low.cutAt, 11);
+  near(low.base[60].cash, 4130);
+  // Nic poza poduszką: od pierwszego miesiąca inwestujesz tylko tyle, ile zostaje.
+  const tight = forgetful(-5000);
+  tight.accounts.find((a) => a.id === 'xtb').openingBalance = 5000;
+  assert.equal(forecast(tight, { saved: 2500, invested: 3000 }).cutAt, 1);
+});
+
+test('prognoza z krótkiej historii: pensja w „Stałych” nie ukrywa codziennych wydatków', () => {
+  const fin = emptyFinance();
+  fin.accounts = [{ id: 'bank', name: 'Bank', type: 'bank', openingBalance: 5000 }];
+  fin.txs = [tx('wydatek', 2000, '2026-06-01', 'bank', { categoryId: 'mieszkanie' }), tx('przychod', 8000, '2026-06-10', 'bank', { categoryId: 'wynagrodzenie' }), tx('wydatek', 3500, '2026-06-20', 'bank', { categoryId: 'zakupy' })];
+  fin.recurring = [
+    { id: 'r1', title: 'Pensja', type: 'przychod', amount: 8000, accountId: 'bank', freq: 'miesiac', nextDate: '2026-08-10', auto: true },
+    { id: 'r2', title: 'Czynsz', type: 'wydatek', amount: 2000, accountId: 'bank', freq: 'miesiac', nextDate: '2026-08-01', auto: true },
+  ];
+  const d = forecastDefaults(fin, { fx: {} }, { today: '2026-07-15' });
+  assert.deepEqual([d.basis, d.n, d.saved], ['krotka', 1, 2500]);
+});
+
 test('konta poza majątkiem: ich przychody nie liczą się do odłożonych pieniędzy ani do prognozy', () => {
   const fin = emptyFinance();
   fin.accounts = [

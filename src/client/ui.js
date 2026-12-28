@@ -115,6 +115,7 @@ function redrawPrices() {
   const root = $('#portfel-root');
   const typing = root.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName);
   if (!$('#tab-portfel').hidden && !typing) renderPortfolio();
+  if ($('#xtb-dialog').open) updateXtb();
   renderSignalCheck();
   for (const draw of redraws) draw();
 }
@@ -209,12 +210,13 @@ function showTab(id, scroll = true) {
   if (id === 'podatki') renderTaxTools();
   if (scroll) window.scrollTo({ top: 0 });
 }
-// Adres może też otworzyć okno wpisu, np. #portfel/gotowka/IKE (link z konta IKE w Finansach).
+// Adres może też otworzyć okno, np. #portfel/kupno/IKE albo #portfel/zgraj/IKE (linki z konta IKE w Finansach).
 function route(fallback, scroll = true) {
   const [tab, type, account] = (location.hash.slice(1) || fallback).split('/');
   showTab(tab, scroll);
-  if (tab !== 'portfel' || !TX_LABELS[type]) return;
+  if (tab !== 'portfel' || !(TX_LABELS[type] || type === 'zgraj')) return;
   history.replaceState(null, '', '#portfel');
+  if (type === 'zgraj') return openXtbDialog(account);
   openTxDialog(null, { type, account: ACCOUNTS.includes(account) ? account : state.settings.defaultAccount });
 }
 window.addEventListener('hashchange', () => route('sygnal'));
@@ -461,6 +463,7 @@ function renderPortfolio() {
 
   root.innerHTML = `
   ${active.some((t) => t.demo) ? '<div class="banner info">Widzisz przykładowe dane – ceny i liczby jednostek są orientacyjne. <button class="link" data-act="clear-demo">Usuń przykładowe dane</button></div>' : ''}
+  ${signalLate()}
   ${st.issues.length ? `<div class="banner warn">${st.issues.slice(0, 3).map(esc).join('<br>')}</div>` : ''}
   ${accounts.length > 1 ? `<div class="seg-scroll"><div class="seg" role="tablist">${accounts.map((a) => `<button data-acc="${a}" class="${a === acc ? 'on' : ''}">${ACCOUNT_LABELS[a]}</button>`).join('')}</div></div>` : ''}
   ${moneyCard(st, acc)}
@@ -507,13 +510,18 @@ function beforeDecision(acc, fund) {
   return `<p class="small warn"><b>Zanim kupisz:</b> podgląd z ${dShort(view.date)} wskazuje ${esc((D.assetsLite[view.asset]?.name ?? view.asset).replace(/^./, (c) => c.toLowerCase()))}, a decyzja zapadnie ${when}. Jeśli sygnał się zmieni, fundusz kupiony teraz trzeba będzie od razu zamienić.${cost}</p>`;
 }
 
+// Roczny limit wpłat na rachunek (IKE, IKZE); pozostałe rachunki go nie mają.
+function yearLimit(acc, year) {
+  const lim = limitsFor(D.podatki, year);
+  return acc === 'IKE' ? lim.ike : acc === 'IKZE' ? (state.settings.selfEmployed ? lim.ikzeFirma : lim.ikze) : null;
+}
+
 function moneyCard(st, acc) {
   const total = st.value;
   const cash = Math.max(0, st.cash);
   const part = (x) => (total > 0 ? Math.round((x / total) * 100) : 0);
   const year = Number(todayIso().slice(0, 4));
-  const lim = limitsFor(D.podatki, year);
-  const limit = acc === 'IKE' ? lim.ike : acc === 'IKZE' ? (state.settings.selfEmployed ? lim.ikzeFirma : lim.ikze) : null;
+  const limit = yearLimit(acc, year);
   const paidIn = contributions(state.txs, year)[acc] ?? 0;
   const rows = [`<div><span>Wpłacono</span><b>${zl2(st.paid)}</b></div>`];
   if (Math.abs(st.income) >= 0.005) rows.push(`<div><span>Dywidendy i odsetki</span><b>${zl2(st.income)}</b></div>`);
@@ -538,22 +546,17 @@ function moneyCard(st, acc) {
   <div class="split-key"><div><span><i class="key s-inv"></i>W ETF-ach</span><b>${zl2(st.units)}</b><small>${part(st.units)}% ${acc === 'ALL' ? 'całości' : 'konta'}</small></div><div><span><i class="key s-cash"></i>Wolne środki</span><b>${zl2(cash)}</b><small>${st.checked ? `zgrane z XTB ${dShort(st.checked.date)}` : 'policzone z Twoich wpisów'}</small></div></div>
   <div class="money-rows">${rows.join('')}</div>
   ${each}
-  <div class="row-btns"><button class="btn primary" data-new="wplata">+ Wpłata</button><button class="btn" data-new="kupno">+ Zakup</button><button class="btn" data-new="gotowka">Popraw wolne środki</button></div>
-  ${idle ? `<p class="small muted">Strategia trzyma wszystkie pieniądze w funduszu z sygnału – teraz to ${esc(market)}${fund ? `: ${esc(fund)}${own ? ` albo Twój ${esc(own)}` : ''}` : ''}.${D.nextDecision ? ` Następna decyzja: ${dShort(D.nextDecision)}.` : ''}</p>${beforeDecision(acc, fund)}` : ''}
+  <div class="row-btns"><button class="btn primary" data-new="wplata">+ Wpłata</button><button class="btn" data-new="kupno">+ Zakup</button><button class="btn" data-xtb="${acc}">Zgraj z XTB</button></div>
+  ${idle ? `<p class="small muted">Strategia trzyma wszystkie pieniądze w funduszu z sygnału – teraz to ${esc(market)}${fund ? `: ${esc(fund)}${own ? ` albo Twój ${esc(own)}` : ''}` : ''}.${D.nextDecision && !signalStatus(D, todayIso()) ? ` Następna decyzja: ${dShort(D.nextDecision)}.` : ''}</p>${beforeDecision(acc, fund)}` : ''}
   ${freshLine()}</section>`;
 }
 
-// Zakup, na który według wpisów nie było pieniędzy: albo brakuje wpłaty, albo opłaciła go wpłata zapisana później.
+// Zakup, na który według wpisów nie było pieniędzy: brakuje wpłaty, innego zakupu albo jednego i drugiego.
 function missingBox(st) {
-  if (!st.missing.length) return '';
   return st.missing
     .slice(0, 3)
-    .map((m) => {
-      const where = ACCOUNT_WHERE[m.account];
-      const limited = ['IKE', 'IKZE'].includes(m.account);
-      return `<div class="banner warn"><b>Czegoś brakuje w historii.</b> ${m.type === 'wyplata' ? 'Wypłata' : `Zakup ${esc(m.ticker ?? '')}`} z ${dShort(m.date)} – o ${zl2(m.amount)} więcej, niż według wpisów było wtedy ${where}. Na razie doliczam tę kwotę do wpłat, żeby nie zawyżać zysku.
-      <ul class="plain"><li>Była taka wpłata? <button class="link" data-missing="${esc(`${m.account}|${m.date}|${m.amount}`)}">Dopisz wpłatę ${zl2(m.amount)}</button>${limited ? ` – liczy się do limitu ${m.account}` : ''}.</li><li>Nie było? <button class="link" data-cash="${m.account}">Przepisz „Wolne środki” z XTB</button>, a stan konta się wyrówna.</li></ul></div>`;
-    })
+    .map((m) => `<div class="banner warn"><b>Czegoś brakuje w historii.</b> ${m.type === 'wyplata' ? 'Wypłata' : `Zakup ${esc(m.ticker ?? '')}`} z ${dShort(m.date)} – o ${zl2(m.amount)} więcej, niż według wpisów było wtedy ${ACCOUNT_WHERE[m.account]}. Na razie doliczam tę kwotę do wpłat, żeby nie zawyżać zysku. Porównaj wpisy z XTB, a pokażę, czego dokładnie brakuje.
+      <div class="row-btns"><button class="btn small primary" data-xtb="${m.account}">Zgraj z XTB</button><button class="btn small" data-missing="${esc(`${m.account}|${m.date}|${m.amount}`)}">Dopisz wpłatę ${zl2(m.amount)}</button></div></div>`)
     .join('');
 }
 
@@ -667,7 +670,7 @@ function transactionsCard(acc) {
   const CHIP = { ...TX_LABELS, dywidenda: 'Dywidenda' };
   const item = (t) => {
     const trade = t.type === 'kupno' || t.type === 'sprzedaz';
-    const cash = trade ? cashPLN(t, fx) : t.amountPLN;
+    const cash = trade ? tradeTotal(t, fx) : t.amountPLN;
     // Z perspektywy gotówki na rachunku: kupno i wypłata zmniejszają ją, sprzedaż, wpłata i dywidenda zwiększają.
     const sign = t.type === 'gotowka' ? '' : t.type === 'kupno' || t.type === 'wyplata' ? '−' : '+';
     const detail = trade
@@ -967,7 +970,7 @@ function bindPortfolio(root) {
     if (b.dataset.edit) return openTxDialog(state.txs.find((t) => t.id === b.dataset.edit));
     const account = state.ui.account === 'ALL' || !ACCOUNTS.includes(state.ui.account) ? state.settings.defaultAccount : state.ui.account;
     if (b.dataset.new) return openTxDialog(null, { type: b.dataset.new, account });
-    if (b.dataset.cash) return openTxDialog(null, { type: 'gotowka', account: b.dataset.cash });
+    if (b.dataset.xtb) return openXtbDialog(b.dataset.xtb);
     if (b.dataset.missing) {
       const [acc, date, amount] = b.dataset.missing.split('|');
       return openTxDialog(null, { type: 'wplata', account: acc, date, amountPLN: Number(amount) });
@@ -1073,7 +1076,7 @@ function loadDemo() {
     const d = firstSession(h.forMonth);
     const year = d.slice(0, 4);
     const ticker = fundFor(h, d);
-    if (!priceOf(ticker, d) || (holding && !priceOf(holding, d))) continue;
+    if (d > todayIso() || !priceOf(ticker, d) || (holding && !priceOf(holding, d))) continue;
     if (!out.some((t) => t.type === 'wplata' && t.date.startsWith(year))) {
       const amount = Math.round(limitsFor(D.podatki, Number(year)).ike * 0.6);
       mk({ type: 'wplata', account: 'IKE', date: d, amountPLN: amount });
@@ -1142,22 +1145,23 @@ function openTxDialog(tx, prefill = null) {
   $('#tx-delete').hidden = !editing;
   $('#tx-errors').textContent = '';
   updateTxForm();
-  dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
+  dialogOpen(dlg);
 }
 
 // Wpisy z samą kwotą w złotych.
 const CASH_TYPES = ['wplata', 'wyplata', 'dywidenda', 'gotowka'];
+
+// Liczba z pola: może być wklejona z XTB razem ze spacjami i „zł”, np. „4 915,00 zł”. Puste pole → undefined.
+function num(v) {
+  const s = String(v).replace(/[\s\u00a0\u202f]|zł|PLN/gi, '').replace(',', '.');
+  return s === '' ? undefined : Number(s);
+}
 
 function readTxForm() {
   const f = $('#tx-dialog form');
   const type = f.elements.type.value;
   const tickerSel = f.elements.ticker.value;
   const ticker = tickerSel === '__other' ? f.elements.customTicker.value.trim().toUpperCase() : tickerSel;
-  // Kwota może być wklejona z XTB razem ze spacjami i „zł”, np. „4 915,00 zł”.
-  const num = (v) => {
-    const s = String(v).replace(/[\s\u00a0\u202f]|zł|PLN/gi, '').replace(',', '.');
-    return s === '' ? undefined : Number(s);
-  };
   const t = {
     id: f.elements.id.value || newId(),
     type,
@@ -1214,7 +1218,7 @@ function updateTxForm() {
   hint.textContent = '';
   if (trade && t.date) {
     const rate = t.quantity > 0 && t.price > 0 ? fxAt(D.prices.fx, t.currency, t.date) : null;
-    const cost = t.amountPLN > 0 ? t.amountPLN : rate ? t.quantity * t.price * rate : null;
+    const cost = t.amountPLN > 0 || rate ? tradeTotal(t, D.prices.fx) : null;
     const parts = [];
     if (rate && t.currency !== 'PLN') parts.push(`Według kursu NBP ${NF4.format(rate)} to ${zl2(t.quantity * t.price * rate)}. Jeśli znasz kwotę z potwierdzenia XTB (z przewalutowaniem), wpisz ją.`);
     if (type === 'kupno') {
@@ -1241,6 +1245,151 @@ function cashCheckText(t) {
     if (Math.abs(own.cash - t.amountPLN) < 0.005) lines.push('Zgadza się ✓');
   }
   return lines.join(' ');
+}
+
+// ---------- Zgraj z XTB ----------
+// Użytkownik przepisuje liczby z aplikacji XTB, a xtbCheck (core.js) mówi, czego brakuje we wpisach.
+let xtbHeld = []; // fundusze na wybranym rachunku
+
+function openXtbDialog(account) {
+  const used = ACCOUNTS.filter((a) => activeTx(state.txs).some((t) => t.account === a));
+  if (!used.length) return openTxDialog(null, { type: 'gotowka', account: ACCOUNTS.includes(account) ? account : state.settings.defaultAccount });
+  const dlg = $('#xtb-dialog');
+  const sel = $('form', dlg).elements.account;
+  sel.innerHTML = used.map((a) => `<option value="${a}">${ACCOUNT_LABELS[a]}</option>`).join('');
+  sel.value = used.includes(account) ? account : used[0];
+  $('#xtb-account').hidden = used.length < 2;
+  fillXtbForm();
+  dialogOpen(dlg);
+}
+
+function fillXtbForm() {
+  const today = todayIso();
+  const acc = $('#xtb-dialog form').elements.account.value;
+  xtbHeld = holdings(state.txs.filter((t) => t.date <= today), D.prices, today).filter((h) => h.account === acc);
+  const field = (name, label) => `<label class="field">${label}<input name="${esc(name)}" inputmode="decimal" autocomplete="off"><small data-note="${esc(name)}"></small></label>`;
+  $('#xtb-fields').innerHTML = [
+    field('cash', 'Wolne środki (zł)'),
+    yearLimit(acc, Number(today.slice(0, 4))) ? field('limitLeft', `Pozostały limit wpłat na ${today.slice(0, 4)} rok (zł)`) : '',
+    ...xtbHeld.map((h) => {
+      const units = field(`units:${h.ticker}`, `${esc(h.ticker)}: liczba jednostek`);
+      // Fundusz z kursem z GPW wyceniam według giełdy, więc wartości nie trzeba przepisywać.
+      return D.prices.instruments[h.ticker]?.quotes?.length ? units : `<div class="two">${units}${field(`value:${h.ticker}`, 'Wartość rynkowa (zł)')}</div>`;
+    }),
+  ].join('');
+  $('#xtb-gaps').innerHTML = [
+    `<div class="banner info" id="xtb-deposit" hidden><b></b> Kiedy wpłynęła?<label class="field">Data wpłaty<input type="date" name="depositDate" max="${today}"></label></div>`,
+    ...xtbHeld.map((h) => `<div class="banner info" data-buy="${esc(h.ticker)}" hidden><b></b> Datę i cenę znajdziesz w XTB, w historii operacji. Poniżej jest szacunek.<div class="two"><label class="field">Data zakupu<input type="date" name="buyDate:${esc(h.ticker)}" max="${today}"></label><label class="field">Cena jednostki (${esc(h.currency)})<input name="buyPrice:${esc(h.ticker)}" inputmode="decimal" autocomplete="off"></label></div></div>`),
+  ].join('');
+  $('#xtb-errors').textContent = '';
+  updateXtb();
+}
+
+// Pola dat i cen podpowiadam, dopóki użytkownik ich nie zmieni (data-own).
+function readXtb() {
+  const el = $('#xtb-dialog form').elements;
+  const own = (name) => (el[name]?.dataset.own ? el[name].value : '');
+  const account = el.account.value;
+  const today = todayIso();
+  const xtb = { cash: num(el.cash.value), limitLeft: num(el.limitLeft?.value ?? ''), units: {}, values: {} };
+  const fill = { deposit: own('depositDate'), buys: {} };
+  for (const { ticker } of xtbHeld) {
+    xtb.units[ticker] = num(el[`units:${ticker}`].value);
+    xtb.values[ticker] = num(el[`value:${ticker}`]?.value ?? '');
+    fill.buys[ticker] = { date: own(`buyDate:${ticker}`), price: num(own(`buyPrice:${ticker}`)) };
+  }
+  const limit = yearLimit(account, Number(today.slice(0, 4)));
+  return { limit, xtb, result: xtbCheck({ txs: state.txs, prices: D.prices, account, today, limit, xtb, fill }) };
+}
+
+function updateXtb() {
+  const f = $('#xtb-dialog form');
+  const { limit, xtb, result: r } = readXtb();
+  const acc = f.elements.account.value;
+  const row = (key, ticker) => r.rows.find((x) => x.key === key && x.ticker === ticker);
+  const note = (name, app, typed) => {
+    const el = $$('[data-note]', f).find((x) => x.dataset.note === name);
+    if (!el) return;
+    el.textContent = !typed ? `w aplikacji: ${app}` : typed.diff === 0 ? 'zgadza się ✓' : `w aplikacji: ${app}`;
+    el.className = !typed ? 'muted' : typed.diff === 0 ? 'pos' : 'warn';
+  };
+  note('cash', zl2(r.before.cash), row('cash'));
+  if (limit) note('limitLeft', zl2(Math.max(0, limit - contributions(state.txs.filter((t) => t.date <= todayIso()), todayIso().slice(0, 4))[acc])), row('limit'));
+  for (const h of r.held) {
+    note(`units:${h.ticker}`, NF4.format(h.quantity), row('units', h.ticker));
+    note(`value:${h.ticker}`, h.value === null ? 'brak ceny' : zl2(h.value), row('value', h.ticker));
+  }
+  // Brakujące wpisy: co dopiszę i z jaką datą.
+  const hintInput = (name, value) => {
+    const el = f.elements[name];
+    if (el && !el.dataset.own) el.value = value;
+  };
+  const deposit = r.txs.find((t) => t.type === 'wplata');
+  const box = $('#xtb-deposit');
+  box.hidden = !deposit;
+  if (deposit) {
+    $('b', box).textContent = `Brakuje wpłaty ${zl2(deposit.amountPLN)}.`;
+    hintInput('depositDate', deposit.date);
+  }
+  for (const el of $$('[data-buy]', f)) {
+    const buy = r.txs.find((t) => t.type === 'kupno' && t.ticker === el.dataset.buy);
+    el.hidden = !buy;
+    if (!buy) continue;
+    $('b', el).textContent = `Brakuje zakupu ${NF4.format(buy.quantity)} jedn. ${buy.ticker}.`;
+    hintInput(`buyDate:${buy.ticker}`, buy.date);
+    hintInput(`buyPrice:${buy.ticker}`, String(buy.price).replace('.', ','));
+  }
+  const lines = [];
+  for (const x of r.rows) {
+    if (x.key === 'limit' && x.diff < 0) lines.push(`W aplikacji masz o ${zl2(-x.diff)} więcej wpłat niż w XTB. Popraw je na liście „Historia transakcji”.`);
+    if (x.key === 'units' && x.diff < 0) lines.push(`W aplikacji masz o ${NF4.format(-x.diff)} jedn. ${esc(x.ticker)} więcej niż w XTB: brakuje sprzedaży albo zakup ma złą liczbę. Popraw to na liście „Historia transakcji”.`);
+  }
+  if (r.rows.length && !lines.length && r.rows.every((x) => x.diff === 0)) lines.push('<b>Wszystko się zgadza ✓</b>');
+  if (row('cash') && Math.abs(r.rest) >= 1) lines.push(`Wpisy nie tłumaczą ${zl2(Math.abs(r.rest))} wolnych środków (np. odsetki albo koszt wymiany waluty). Tę kwotę ${r.rest > 0 ? 'dodaję do wyniku' : 'odejmuję od wyniku'}.${r.rest >= 20 && !row('limit') ? ' Jeśli to Twój przelew, dodaj go jako „Wpłata”.' : ''}${r.rest <= -20 ? ' Jeśli to zakup funduszu, którego tu nie ma, dodaj go najpierw przyciskiem „+ Zakup”.' : ''}`);
+  if (r.rows.length) lines.push(`Zysk ${ACCOUNT_WHERE[acc]} po zapisaniu: <b class="${tone(r.after.gain)}">${zl2Signed(r.after.gain)}</b> (teraz ${zl2Signed(r.before.gain)}).`);
+  $('#xtb-result').innerHTML = lines.length ? `<div class="banner good" style="color:var(--ink)">${lines.join('<br>')}</div>` : '';
+  return { limit, xtb, result: r };
+}
+
+function bindXtbDialog() {
+  const dlg = $('#xtb-dialog');
+  const f = $('form', dlg);
+  const close = () => (dlg.close ? dlg.close() : dlg.removeAttribute('open'));
+  const onEdit = (ev) => {
+    if (ev.target.name === 'account') return fillXtbForm();
+    if (/^(depositDate|buy(Date|Price):)/.test(ev.target.name)) ev.target.dataset.own = ev.target.value ? '1' : '';
+    updateXtb();
+  };
+  f.addEventListener('input', onEdit);
+  f.addEventListener('change', onEdit);
+  $('#xtb-cancel').addEventListener('click', close);
+  dlg.addEventListener('click', (ev) => ev.target === dlg && close());
+  f.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const { limit, xtb, result: r } = updateXtb();
+    const typed = [xtb.cash, xtb.limitLeft, ...Object.values(xtb.units), ...Object.values(xtb.values)].filter((x) => x !== undefined);
+    const errors = [];
+    if (!typed.length) errors.push('Przepisz z XTB przynajmniej jedną liczbę.');
+    else if (typed.some((x) => !(x >= 0))) errors.push('Wpisz same liczby, np. 1234,56.');
+    if (limit && xtb.limitLeft > limit) errors.push(`Pozostały limit nie może być większy niż roczny limit: ${plnExact(limit)}.`);
+    if (r.txs.some((t) => t.type !== 'gotowka' && t.date > todayIso())) errors.push('Data nie może być z przyszłości.');
+    for (const t of r.txs) errors.push(...validateTx(t));
+    if (errors.length) {
+      $('#xtb-errors').textContent = [...new Set(errors)].join(' ');
+      return;
+    }
+    const now = Date.now();
+    const entries = r.txs.map((t, i) => {
+      const prev = state.txs.find((x) => x.id === t.id);
+      return { ...prev, ...t, id: prev ? t.id : newId(), createdAt: prev?.createdAt ?? now + i, updatedAt: now, ...(t.type === 'wplata' || t.type === 'kupno' ? { note: 'dopisane przy zgrywaniu z XTB' } : {}) };
+    });
+    saveTxs([...state.txs.filter((t) => !entries.some((e) => e.id === t.id)), ...entries]);
+    close();
+    renderPortfolio();
+    const added = entries.filter((t) => t.note).map((t) => (t.type === 'wplata' ? `wpłatę ${zl2(t.amountPLN)}` : `zakup ${NF4.format(t.quantity)} jedn. ${t.ticker}`));
+    toast(`Zgrane z XTB.${added.length ? ` Dopisano ${added.join(' i ')}.` : ''}`);
+    refreshLibraryPrices();
+  });
 }
 
 function bindTxDialog() {
@@ -1315,7 +1464,7 @@ function openSettings() {
   f.elements.token.value = state.sync?.token ?? '';
   $('#ryczalt-row').hidden = f.elements.taxForm.value !== 'ryczalt';
   $('#sync-status').textContent = state.sync?.lastSync ? `Ostatnia synchronizacja: ${new Date(state.sync.lastSync).toLocaleString('pl-PL')}` : '';
-  dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
+  dialogOpen(dlg);
 }
 
 function bindSettings() {
@@ -1490,7 +1639,24 @@ function signalTickerFor(account) {
   return asset ? listingsFor(asset, account)[0].ticker : D.signal?.ticker ?? null;
 }
 
+const monthFull = (m) => `${MONTHS_FULL[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+
+// Po ostatniej sesji miesiąca, zanim przyjdzie nowy sygnał, strona pokazuje jeszcze poprzedni – mówimy o tym wprost.
+function signalLate() {
+  const late = signalStatus(D, todayIso());
+  if (!late) return '';
+  const why = late.missing
+    ? `Brakuje kursów z ostatniej sesji miesiąca, ${dShort(D.nextDecision)} (${late.missing.map(esc).join(', ')}). Aplikacja sprawdza je kilka razy dziennie.`
+    : `Zwykle pojawia się dzień po ostatniej sesji miesiąca, czyli po ${dShort(D.nextDecision)}.${D.updateUrl ? ` Nie chcesz czekać? Uruchom aktualizację na <a href="${esc(D.updateUrl)}" target="_blank" rel="noopener">GitHubie</a> przyciskiem „Run workflow”.` : ''}`;
+  return `<div class="banner warn"><b>Nie ma jeszcze sygnału na ${monthFull(late.forMonth)}.</b> ${why} Na razie widzisz poprzedni, na ${monthFull(D.signal.forMonth)}. Do czasu nowego nie zmieniaj funduszu.</div>`;
+}
+
 function renderSignalCheck() {
+  const late = $('#signal-late');
+  if (late) {
+    late.innerHTML = signalLate();
+    $('#next-decision').hidden = Boolean(late.innerHTML);
+  }
   const el = $('#signal-check');
   if (!el || !D.signal) return;
   const list = holdings(state.txs, D.prices, valuationDay());
@@ -1502,7 +1668,7 @@ function renderSignalCheck() {
   const market = `${esc(D.signal.market ?? D.signal.ticker)}`;
   const older = [...new Set(list.filter((h) => matchesSignal(h.ticker) && !listingsFor(D.assetsLite[D.signal.asset]).some((l) => l.ticker === h.ticker)).map((h) => h.ticker))];
   el.innerHTML = wrong.length
-    ? `<div class="banner warn"><b>Twój portfel różni się od sygnału.</b> Masz ${wrong.map((h) => `${esc(h.ticker)} (${esc(ACCOUNT_LABELS[h.account])})`).join(', ')}, a sygnał na ten miesiąc to <b>${market}</b>: ${[...new Set(wrong.map((h) => signalTickerFor(h.account)))].map(esc).join(' lub ')}.</div>`
+    ? `<div class="banner warn"><b>Twój portfel różni się od sygnału.</b> Masz ${wrong.map((h) => `${esc(h.ticker)} (${esc(ACCOUNT_LABELS[h.account])})`).join(', ')}, a sygnał na ${monthFull(D.signal.forMonth)} to <b>${market}</b>: ${[...new Set(wrong.map((h) => signalTickerFor(h.account)))].map(esc).join(' lub ')}.</div>`
     : `<div class="banner good">✓ Twój portfel jest zgodny z sygnałem (${market}).${older.length ? ` Masz ${older.map(esc).join(', ')} – nie musisz zamieniać na ${esc(D.signal.ticker)}.` : ''}</div>`;
   renderCurrencyPersonal(list);
 }
@@ -1557,10 +1723,12 @@ function renderLivePreview() {
 // ---------- Start ----------
 applyTheme();
 bindTxDialog();
+bindXtbDialog();
 bindSettings();
 bindTaxTools();
 $('#btn-settings').addEventListener('click', openSettings);
 let resizeTimer = null;
+dialogKeyboard();
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => !$('#tab-portfel').hidden && renderPortfolio.onResize?.(), 150);

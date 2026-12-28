@@ -1,4 +1,5 @@
 // Operacje na datach w UTC. Daty przechowujemy jako 'YYYY-MM-DD', miesiące jako 'YYYY-MM'.
+import { easterSunday } from '../client/assets.js';
 
 export const toISO = (d) => d.toISOString().slice(0, 10);
 export const parseISO = (iso) => new Date(`${iso}T00:00:00Z`);
@@ -23,11 +24,27 @@ export function lastDayOfMonth(monthKey) {
   return toISO(new Date(Date.UTC(y, m, 0)));
 }
 
-// Ostatni dzień roboczy (pn–pt) miesiąca. Święta giełdowe obsługuje tolerancja w walidacji.
+// Ostatni dzień roboczy (pn–pt) miesiąca.
 export function lastWeekdayOfMonth(monthKey) {
   const d = parseISO(lastDayOfMonth(monthKey));
   while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() - 1);
   return toISO(d);
+}
+
+/**
+ * Ostatnia sesja miesiąca w USA. Na końcu miesiąca mogą wypaść dwa święta giełdowe: Wielki Piątek (np. 29.03.2024)
+ * i Memorial Day, czyli ostatni poniedziałek maja (np. 31.05.2027). 31 grudnia sesja jest zawsze.
+ */
+export function lastSessionOfMonth(monthKey) {
+  const day = lastWeekdayOfMonth(monthKey);
+  if (day === addDays(easterSunday(Number(monthKey.slice(0, 4))), -2)) return addDays(day, -1);
+  return monthKey.endsWith('-05') && parseISO(day).getUTCDay() === 1 ? addDays(day, -3) : day;
+}
+
+/** Ostatni miesiąc, którego wszystkie sesje już się odbyły: w weekend po ostatniej z nich to miesiąc bieżący. */
+export function lastClosedMonth(iso) {
+  const month = monthOf(iso);
+  return iso > lastSessionOfMonth(month) ? month : addMonths(month, -1);
 }
 
 export function daysBetween(fromIso, toIso) {

@@ -69,3 +69,42 @@ test('brak serii dla rynku decyzyjnego to błąd danych', () => {
   delete series.TBILLS;
   assert.throws(() => computeSignals({ series, rules, now: new Date('2026-11-14T06:00:00Z') }), /TBILLS/);
 });
+
+test('miesiąc zamknięty w piątek: sygnał na następny miesiąc jest już w sobotę', () => {
+  const res = computeSignals({ series: market({ end: '2026-10-30' }), rules, now: new Date('2026-10-31T09:00:00Z') });
+  assert.equal(res.official.month, '2026-10');
+  assert.equal(res.official.forMonth, '2026-11');
+  assert.equal(res.official.asOf, '2026-10-30');
+  assert.equal(res.nextDecisionDate, '2026-11-30');
+  assert.equal(res.preview, null);
+  assert.equal(res.pending, null);
+});
+
+test('w dniu ostatniej sesji obowiązuje jeszcze stary sygnał', () => {
+  const res = computeSignals({ series: market({ end: '2026-10-29' }), rules, now: new Date('2026-10-30T21:30:00Z') });
+  assert.equal(res.official.forMonth, '2026-10');
+  assert.equal(res.nextDecisionDate, '2026-10-30');
+  assert.equal(res.pending, null);
+});
+
+test('bez kursów z ostatniej sesji sygnał czeka, a nie liczy się ze starszych', () => {
+  const res = computeSignals({ series: market({ end: '2026-10-29' }), rules, now: new Date('2026-11-02T07:15:00Z') });
+  assert.equal(res.official.forMonth, '2026-10', 'do czasu kompletu danych zostaje poprzedni sygnał');
+  assert.deepEqual(res.pending, { month: '2026-10', forMonth: '2026-11', lastSession: '2026-10-30', missing: ['US', 'EXUS', 'TBILLS', 'BONDS'] });
+});
+
+test('brak ostatniej sesji tylko na jednym rynku też wstrzymuje sygnał', () => {
+  const series = market({ end: '2026-10-30' });
+  series.EXUS = series.EXUS.slice(0, -1);
+  const res = computeSignals({ series, rules, now: new Date('2026-11-02T07:15:00Z') });
+  assert.equal(res.official.forMonth, '2026-10');
+  assert.deepEqual(res.pending.missing, ['EXUS']);
+});
+
+test('dzień bez sesji (są już kursy z nowego miesiąca) nie wstrzymuje sygnału', () => {
+  const series = Object.fromEntries(Object.entries(market({ end: '2026-11-02' })).map(([k, l]) => [k, l.filter((p) => p.date !== '2026-10-30')]));
+  const res = computeSignals({ series, rules, now: new Date('2026-11-03T07:15:00Z') });
+  assert.equal(res.pending, null);
+  assert.equal(res.official.forMonth, '2026-11');
+  assert.equal(res.official.asOf, '2026-10-29');
+});

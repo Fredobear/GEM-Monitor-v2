@@ -9,6 +9,7 @@ const EMPTY = {
   lastError: null,
   official: null, // { forMonth, asset, ticker } – ostatni wysłany sygnał miesięczny
   previewNotified: null, // { forMonth, asset } – ostatni zgłoszony stan podglądu
+  pendingNotified: null, // 'RRRR-MM' – miesiąc, dla którego wysłano wiadomość o opóźnieniu sygnału
   lastDigest: null,
   lastErrorNotified: null,
   ai: null, // { key, result }

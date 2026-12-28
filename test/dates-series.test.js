@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addMonths, monthDiff, lastWeekdayOfMonth, shiftMonthsISO, monthNamePL, monthGenitivePL, datePL } from '../src/lib/dates.js';
+import { addMonths, monthDiff, lastWeekdayOfMonth, lastSessionOfMonth, shiftMonthsISO, monthNamePL, monthGenitivePL, datePL } from '../src/lib/dates.js';
 import { normalizeSeries, monthEnds, valueOnOrBefore, monthlyMomentum, rollingMomentum } from '../src/lib/series.js';
 
 test('addMonths przechodzi przez granice lat w obie strony', () => {
@@ -14,6 +14,16 @@ test('lastWeekdayOfMonth pomija weekendy', () => {
   assert.equal(lastWeekdayOfMonth('2026-10'), '2026-10-30'); // 31.10.2026 to sobota
   assert.equal(lastWeekdayOfMonth('2026-05'), '2026-05-29'); // 31.05.2026 to niedziela
   assert.equal(lastWeekdayOfMonth('2026-09'), '2026-09-30');
+});
+
+test('lastSessionOfMonth omija święta giełdowe w USA na końcu miesiąca', () => {
+  assert.equal(lastSessionOfMonth('2026-12'), '2026-12-31');
+  assert.equal(lastSessionOfMonth('2027-01'), '2027-01-29'); // piątek, dalej weekend
+  assert.equal(lastSessionOfMonth('2027-05'), '2027-05-28'); // poniedziałek 31.05 to Memorial Day
+  assert.equal(lastSessionOfMonth('2021-05'), '2021-05-28');
+  assert.equal(lastSessionOfMonth('2024-03'), '2024-03-28'); // Wielki Piątek 29.03
+  assert.equal(lastSessionOfMonth('2018-03'), '2018-03-29'); // Wielki Piątek 30.03
+  assert.equal(lastSessionOfMonth('2026-05'), '2026-05-29'); // Memorial Day 25.05 nie zmienia końca miesiąca
 });
 
 test('shiftMonthsISO przycina dzień do długości miesiąca (lata przestępne)', () => {

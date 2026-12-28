@@ -154,6 +154,9 @@ test('kalendarz: decyzje banków centralnych, dane cykliczne i nowy sygnał GEM'
   assert.deepEqual(list, ['2026-11-20 inne', '2026-11-30 dane', '2026-12-01 gem', '2026-12-02 bank', '2026-12-04 dane', '2026-12-09 bank']);
   assert.ok(events.find((e) => e.date === '2026-12-04').approx);
   assert.match(upcomingEvents({ fed: ['2026-01-28'] }, new Date('2026-11-08T07:00:00Z')).warning, /kalendarz/);
+  // Październik kończy się w piątek: sygnał jest już w sobotę, a nie dopiero w poniedziałek.
+  const october = upcomingEvents(cal, new Date('2026-10-12T07:00:00Z')).events;
+  assert.equal(october.find((e) => e.kind === 'gem').date, '2026-10-31');
 });
 
 test('notatka rynkowa z reguł: podsumowanie, tematy wiadomości, najbliższe dni i wnioski', () => {

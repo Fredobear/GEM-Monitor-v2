@@ -20,6 +20,7 @@ import {
   currencyAdvice,
   currencyAdviceText,
   GPW_HALF_SPREAD,
+  signalStatus,
 } from '../src/client/core.js';
 import podatki from '../config/podatki.js';
 
@@ -142,7 +143,7 @@ test('pozycje z wyceną i średnim kosztem', () => {
   const [h] = holdings(txs, prices, '2026-03-11');
   assert.equal(h.account, 'IKE');
   assert.ok(Math.abs(h.quantity - 6) < 1e-9);
-  assert.ok(Math.abs(h.cost - 4100 * 0.6) < 1e-6);
+  assert.ok(Math.abs(h.cost - 4100 * 1.005 * 0.6) < 1e-6); // IKE: 0,5% za przewalutowanie
   assert.ok(Math.abs(h.value - 6 * 110 * 4.2) < 1e-6);
 });
 
@@ -229,4 +230,14 @@ test('scalanie danych z dwóch urządzeń, walidacja i wzorce', () => {
   assert.deepEqual(validateTx({ type: 'wplata', date: '2026-01-01', account: 'IKE', amountPLN: 100 }), []);
   const r = rebase([['2026-01-01', 100], ['2026-01-02', 110]], '2026-01-01', '2026-01-02');
   assert.ok(Math.abs(r[1][1] - 0.1) < 1e-12);
+});
+
+test('sygnał na stronie: aktualny do ostatniej sesji miesiąca, potem czeka na nowy', () => {
+  const D = { signal: { ticker: 'LYPS.PL', forMonth: '2026-12' }, nextDecision: '2026-12-31', pending: null };
+  assert.equal(signalStatus(D, '2026-12-28'), null);
+  assert.equal(signalStatus(D, '2026-12-31'), null);
+  assert.deepEqual(signalStatus(D, '2027-01-01'), { forMonth: '2027-01', missing: null });
+  // Aktualizacja była, ale brakuje kursów z ostatniej sesji.
+  assert.deepEqual(signalStatus({ ...D, pending: { missing: ['Akcje USA'] } }, '2027-01-01'), { forMonth: '2027-01', missing: ['Akcje USA'] });
+  assert.equal(signalStatus({ signal: null, nextDecision: null }, '2027-01-01'), null);
 });

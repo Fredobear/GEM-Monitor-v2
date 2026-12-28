@@ -143,8 +143,8 @@ export function bondPeriods(type, date) {
 }
 export const bondMaturity = (lot) => (BOND_TYPES[lot?.bond?.type] && lot.date ? bondShift(lot.date, BOND_TYPES[lot.bond.type].months) : null);
 
-// Święta ustawowe w Polsce (do dni roboczych w regule stopy referencyjnej dla ROR i DOR). Wigilia – od 2025 r.
-function bondEaster(y) {
+// Niedziela wielkanocna: święta ustawowe w Polsce (niżej) i Wielki Piątek bez sesji w USA (src/lib/dates.js).
+export function easterSunday(y) {
   const a = y % 19;
   const b = Math.floor(y / 100);
   const c = y % 100;
@@ -156,9 +156,10 @@ function bondEaster(y) {
   return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 const bondHolidayCache = new Map();
+// Święta ustawowe w Polsce (do dni roboczych w regule stopy referencyjnej dla ROR i DOR). Wigilia – od 2025 r.
 function bondHolidays(y) {
   if (bondHolidayCache.has(y)) return bondHolidayCache.get(y);
-  const e = bondUTC(bondEaster(y));
+  const e = bondUTC(easterSunday(y));
   const set = new Set(['01-01', '01-06', '05-01', '05-03', '08-15', '11-01', '11-11', '12-25', '12-26'].map((d) => `${y}-${d}`));
   if (y >= 2025) set.add(`${y}-12-24`);
   for (const n of [0, 1, 49, 60]) set.add(bondIso(e + n * 86400000));

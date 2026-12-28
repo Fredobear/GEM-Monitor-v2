@@ -60,6 +60,14 @@ test('skrypty obu stron to poprawne moduły (bez błędów składni i powtórzon
   }
 });
 
+test('okna: komunikat o błędzie stoi w stopce z „Zapisz”, więc widać go bez przewijania', () => {
+  for (const [name, html] of [['index', index], ['finanse', finance]]) {
+    const dialogs = html.match(/<dialog[\s\S]*?<\/dialog>/g).filter((d) => d.includes('class="errors"'));
+    assert.ok(dialogs.length >= 2, name);
+    for (const d of dialogs) assert.ok(d.indexOf('class="errors"') > d.indexOf('class="dlg-actions"'), d.slice(0, 40));
+  }
+});
+
 test('obie strony biorą ceny z jednego pliku i dostają czas aktualizacji', () => {
   for (const html of [index, finance]) {
     const at = html.indexOf('<script defer src="data/ceny.js"></script>');

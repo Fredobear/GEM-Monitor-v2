@@ -226,6 +226,21 @@ test('tryb automatyczny: pierwsze uruchomienie dnia jest pełne, kolejne tylko z
   assert.equal(autoMode(failed, at('2026-12-28T09:37:00Z')), 'pelna');
 });
 
+test('tryb z harmonogramu: po ostatniej sesji miesiąca pełna aktualizacja także w weekend, aż będzie nowy sygnał', () => {
+  const at = (iso) => new Date(iso);
+  const january = { official: { forMonth: '2027-01' }, lastRun: '2027-01-29T08:10:00.000Z', lastSuccess: '2027-01-29T08:10:00.000Z' };
+  assert.equal(autoMode(january, at('2027-01-29T21:37:00Z')), 'kursy'); // piątek: dane z tej sesji będą dopiero jutro
+  assert.equal(autoMode(january, at('2027-01-30T01:30:00Z')), 'kursy'); // przed 6:00 UTC
+  assert.equal(autoMode(january, at('2027-01-30T08:23:00Z')), 'pelna'); // sobota
+  // Sygnał na luty już jest: reszta weekendu to tylko kursy.
+  const february = { official: { forMonth: '2027-02' }, lastRun: '2027-01-30T08:24:00.000Z', lastSuccess: '2027-01-30T08:24:00.000Z' };
+  assert.equal(autoMode(february, at('2027-01-30T18:23:00Z')), 'kursy');
+  // Dane były niepełne i sygnał czeka: następna próba tego samego dnia, ale najwcześniej po 2 godzinach.
+  const waiting = { ...january, lastRun: '2027-01-30T08:24:00.000Z', lastSuccess: '2027-01-30T08:24:00.000Z' };
+  assert.equal(autoMode(waiting, at('2027-01-30T09:00:00Z')), 'kursy');
+  assert.equal(autoMode(waiting, at('2027-01-30T18:23:00Z')), 'pelna');
+});
+
 // ---------- przeglądarka ----------
 const liveData = () => ({
   updatedAt: '2026-12-28T15:45:00.000Z',

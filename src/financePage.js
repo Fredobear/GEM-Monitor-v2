@@ -4,7 +4,7 @@ import { CSS, HEAD_COMMON, clientBundle, navHtml } from './dashboard.js';
 import { ACCOUNT_ICONS, ACCOUNT_TYPES, CURRENCIES, FREQS, GEM_ACCOUNTS, GOAL_ICONS, LOAN_KINDS, LOAN_RATE_TYPES } from './client/finance-core.js';
 
 // client/core.js: ten sam silnik portfela GEM co w zakładce GEM, żeby stan IKE był w obu miejscach identyczny.
-const FIN_SCRIPTS = ['client/core.js', 'client/assets.js', 'client/finance-core.js', 'client/instruments.js', 'client/live.js', 'client/mmbackup.js', 'client/finance-ui.js'];
+const FIN_SCRIPTS = ['client/core.js', 'client/dialogs.js', 'client/assets.js', 'client/finance-core.js', 'client/instruments.js', 'client/live.js', 'client/mmbackup.js', 'client/finance-ui.js'];
 
 // Dane wpisane w stronę: czas aktualizacji i limity wpłat IKE/IKZE (do paska limitu przy koncie powiązanym z portfelem
 // GEM). Kursy NBP i ceny funduszy strategii strona czyta z data/ceny.js – tego samego pliku, co zakładka GEM.
@@ -59,7 +59,7 @@ label.check{display:flex}
 .inv-sum>div{display:flex;flex-direction:column;min-width:0}.inv-sum span{font-size:11.5px;color:var(--muted)}.inv-sum b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inv-pos{align-items:flex-start}.inv-pos>span{display:flex;flex-direction:column;white-space:normal!important}.inv-pos small{color:var(--muted);font-size:11.5px;white-space:normal}
 .inv-sum small{font-size:11.5px;font-variant-numeric:tabular-nums}
-@media (max-width:420px){.inv-sum b{font-size:12.5px}}
+@media (max-width:560px){.inv-sum{grid-template-columns:1fr;gap:4px}.inv-sum>div{flex-direction:row;align-items:baseline;gap:8px}.inv-sum span{flex:1;font-size:12.5px}.inv-sum b{order:2}}
 .lot-row .full{grid-column:1/-1}.lot-foot{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .doc-row{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .doc-ico{font-size:22px;line-height:1}.doc-main b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.doc-main small{color:var(--muted);font-size:12.5px}
@@ -159,7 +159,7 @@ dialog{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 .acc-item{border-top:1px solid var(--line);padding:12px 0}.acc-item:first-child{border-top:0;padding-top:2px}
 .acc-line{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center}
 .acc-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;line-height:1;background:color-mix(in srgb,var(--c,var(--accent)) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--c,var(--accent)) 28%,var(--line))}
-.acc-main{min-width:0}.acc-main b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acc-main small{color:var(--muted);font-size:12.5px}
+.acc-main{min-width:0}.acc-main b{display:block;overflow-wrap:anywhere;line-height:1.3}.acc-main small{color:var(--muted);font-size:12.5px}
 .acc-bal{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .acc-more{margin-left:56px}.acc-more .meter{margin:10px 0 4px}
 .acc-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -310,8 +310,10 @@ const ICONS = {
 const TABS = [['przeglad', 'Przegląd'], ['operacje', 'Operacje'], ['majatek', 'Majątek'], ['konta', 'Konta'], ['stale', 'Stałe'], ['ustawienia', 'Więcej']];
 
 const typeRadios = () => `<div class="type3" role="radiogroup" aria-label="Typ">${[['wydatek', 'Wydatek'], ['przychod', 'Przychód'], ['przelew', 'Przelew']].map(([v, l]) => `<label><input type="radio" name="type" value="${v}"><span>${l}</span></label>`).join('')}</div>`;
-const actions = (del = '', extra = '', submit = 'Zapisz') =>
-  `<div class="dlg-actions">${del}${extra}<span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">${submit}</button></div>`;
+// Stopka okna: komunikat o błędzie jest razem z przyciskami, więc widać go bez przewijania.
+const errorLine = (id) => `<div class="errors" id="${id}" role="alert"></div>`;
+const actions = (errors, del = '', extra = '', submit = 'Zapisz') =>
+  `<div class="dlg-actions">${errorLine(errors)}${del}${extra}<span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">${submit}</button></div>`;
 
 // Cel finansowy: na co, ile kosztuje dziś, termin, czy cena rośnie z inflacją i gdzie są już odłożone pieniądze.
 const GOAL_DIALOG = `<dialog id="goal-dialog"><form method="dialog" novalidate>
@@ -322,8 +324,7 @@ const GOAL_DIALOG = `<dialog id="goal-dialog"><form method="dialog" novalidate>
 <label class="check small"><input type="checkbox" name="inflate"> <span>Ceny rosną – licz kwotę na dzień zakupu z inflacją (jak w prognozie)</span></label>
 <label class="field">Gdzie odkładasz<select name="accountId"></select><small>Osobne konto na ten cel (np. oszczędnościowe) – postęp liczy się wtedy z jego salda. Bez osobnego konta wpisz, ile już masz.</small></label>
 <label class="field" id="gd-saved-wrap">Już odłożone (zł)<input name="saved" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
-<div class="errors" id="gd-errors" role="alert"></div>
-${actions('<button type="button" class="btn danger" id="gd-delete" hidden>Usuń cel</button>')}
+${actions('gd-errors', '<button type="button" class="btn danger" id="gd-delete" hidden>Usuń cel</button>')}
 </form></dialog>`;
 
 const currencyOptions = () => CURRENCIES.map((c) => `<option value="${c}">${c === 'PLN' ? 'PLN – złoty' : c}</option>`).join('');
@@ -345,8 +346,7 @@ const TX_DIALOG = `<dialog id="fin-dialog"><form method="dialog" novalidate>
 <label class="field" id="fd-repeat">Powtarzaj<select name="repeat"><option value="">Nie powtarzaj</option>${Object.entries(FREQS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
 <div id="fd-docs-wrap"><div class="small muted" id="fd-docs-title">Dokumenty</div><div id="fd-docs"></div><button type="button" class="btn small" id="fd-doc-add">📎 Dodaj dokument</button><input type="file" id="fd-doc-file" accept="application/pdf,image/*" hidden></div>
 <label class="check small" id="fd-remember"><input type="checkbox" name="remember"> Zapamiętaj kategorię dla tego sprzedawcy</label>
-<div class="errors" id="fd-errors" role="alert"></div>
-${actions('<button type="button" class="btn danger" id="fd-delete" hidden>Usuń…</button>')}
+${actions('fd-errors', '<button type="button" class="btn danger" id="fd-delete" hidden>Usuń…</button>')}
 </form></dialog>`;
 
 const ACC_DIALOG = `<dialog id="acc-dialog"><form method="dialog" novalidate>
@@ -396,8 +396,7 @@ const ACC_DIALOG = `<dialog id="acc-dialog"><form method="dialog" novalidate>
 </div>
 <label class="field">Karty w Apple Pay (nazwy z Portfela, po przecinku)<input name="cards" placeholder="np. mBank Visa"></label>
 <label class="check small"><input type="checkbox" name="excludeFromTotal"> Nie wliczaj do salda łącznego</label>
-<div class="errors" id="ad-errors" role="alert"></div>
-${actions('<button type="button" class="btn danger" id="ad-delete" hidden>Usuń…</button>', '<button type="button" class="btn ghost" id="ad-archive" hidden>Ukryj</button>')}
+${actions('ad-errors', '<button type="button" class="btn danger" id="ad-delete" hidden>Usuń…</button>', '<button type="button" class="btn ghost" id="ad-archive" hidden>Ukryj</button>')}
 </form></dialog>`;
 
 const REC_DIALOG = `<dialog id="rec-dialog"><form method="dialog" novalidate>
@@ -413,8 +412,7 @@ ${typeRadios()}
 <label class="check small"><input type="checkbox" name="auto"> Zapisuj automatycznie w dniu terminu</label>
 <p class="dlg-hint" id="rd-hint"></p>
 <label class="check small" id="rd-paused-wrap"><input type="checkbox" name="paused"> Wstrzymaj (bez kolejnych terminów)</label>
-<div class="errors" id="rd-errors" role="alert"></div>
-${actions('<button type="button" class="btn danger" id="rd-delete" hidden>Usuń…</button>')}
+${actions('rd-errors', '<button type="button" class="btn danger" id="rd-delete" hidden>Usuń…</button>')}
 </form></dialog>`;
 
 const REPAY_DIALOG = `<dialog id="repay-dialog"><form method="dialog" novalidate>
@@ -424,8 +422,7 @@ const REPAY_DIALOG = `<dialog id="repay-dialog"><form method="dialog" novalidate
 <div class="chips"><button type="button" class="chip-btn" id="rp-full">Całe zadłużenie</button></div>
 <div class="two"><label class="field">Z konta<select name="fromId"></select></label><label class="field">Data<input type="date" name="date"></label></div>
 <p class="dlg-hint" id="rp-after"></p>
-<div class="errors" id="rp-errors" role="alert"></div>
-${actions('', '', 'Spłać kartę')}
+${actions('rp-errors', '', '', 'Spłać kartę')}
 </form></dialog>`;
 
 // Pozycje konta inwestycyjnego: instrumenty z wyszukiwarki (wycena po bieżących kursach) i aktywa z wyceną ręczną.
@@ -450,8 +447,7 @@ const LOTS_DIALOG = `<dialog id="lots-dialog"><form method="dialog" novalidate>
 <label class="check small"><input type="checkbox" name="settle"> <span>Rozlicz zmianę z wolną gotówką na koncie (kupno ją zmniejsza, sprzedaż zwiększa)</span></label>
 <label class="field">Wolna gotówka na rachunku teraz (opcjonalnie)<input name="cash" inputmode="decimal" placeholder="np. 0,00" autocomplete="off"><small>Kwota „Wolne środki” z XTB. Wpisz ją, jeśli saldo konta zawierało dotąd też wartość ETF-ów (np. po imporcie albo wpisaniu średnich cen) – wtedy różnica nie jest gotówką, tylko zyskiem pokazanym przy aktywach.</small></label>
 <p class="dlg-hint" id="ld-sum"></p>
-<div class="errors" id="ld-errors" role="alert"></div>
-${actions()}
+${actions('ld-errors')}
 </form></dialog>`;
 
 // Plan inwestycyjny: instrumenty z udziałami procentowymi, wpłata cykliczna; tryb „wpłata do planu” (treść z finance-ui.js).
@@ -459,16 +455,14 @@ const PLAN_DIALOG = `<dialog id="plan-dialog"><form method="dialog" novalidate>
 <h3 id="pl-title">Plan inwestycyjny</h3>
 <div id="pl-body"></div>
 <div id="pl-picker" hidden></div>
-<div class="errors" id="pl-errors" role="alert"></div>
-<div class="dlg-actions"><button type="button" class="btn danger" id="pl-delete" hidden>Usuń plan…</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary" id="pl-ok">Zapisz</button></div>
+<div class="dlg-actions">${errorLine('pl-errors')}<button type="button" class="btn danger" id="pl-delete" hidden>Usuń plan…</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary" id="pl-ok">Zapisz</button></div>
 </form></dialog>`;
 
 // Szczegóły kredytu: podsumowanie, koszty, oprocentowanie, nadpłata, symulacje i harmonogram (treść z finance-ui.js).
 const LOAN_DIALOG = `<dialog id="loan-dialog"><form method="dialog" novalidate>
 <h3 id="lv-title">Kredyt</h3>
 <div id="lv-body"></div>
-<div class="errors" id="lv-errors" role="alert"></div>
-<div class="dlg-actions"><button type="button" class="btn ghost" id="lv-edit">Edytuj parametry</button><span style="flex:1"></span><button type="button" class="btn" data-close>Zamknij</button></div>
+<div class="dlg-actions">${errorLine('lv-errors')}<button type="button" class="btn ghost" id="lv-edit">Edytuj parametry</button><span style="flex:1"></span><button type="button" class="btn" data-close>Zamknij</button></div>
 </form></dialog>`;
 
 // Potwierdzenie operacji, których nie da się łatwo odwrócić (usuwanie, nadpisanie danych).

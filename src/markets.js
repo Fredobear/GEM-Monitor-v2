@@ -12,7 +12,7 @@ import { fredSeries } from './providers/fred.js';
 import { tiingoDaily } from './providers/tiingo.js';
 import { fetchWithRetry } from './lib/http.js';
 import { readXls } from './xls.js';
-import { addDays, addMonths, lastDayOfMonth, monthOf, toISO } from './lib/dates.js';
+import { addDays, addMonths, lastDayOfMonth, lastSessionOfMonth, monthOf, toISO } from './lib/dates.js';
 import { mergePairs } from './prices.js';
 import { compactPairs, gpwUrl } from './instruments.js';
 
@@ -392,13 +392,6 @@ const usJobsDate = (month) => {
   if (day === '01-01') return addDays(friday, 7);
   return day === '07-03' || day === '07-04' ? addDays(friday, -1) : friday;
 };
-const firstBusinessDay = (month) => {
-  for (let d = 1; d <= 7; d++) {
-    const iso = `${month}-0${d}`;
-    if (!isWeekend(iso)) return iso;
-  }
-  return `${month}-01`;
-};
 const lastBusinessDay = (month) => {
   let iso = lastDayOfMonth(month);
   while (isWeekend(iso)) iso = addDays(iso, -1);
@@ -421,7 +414,7 @@ export function upcomingEvents(calendar, now = new Date(), { days = 35 } = {}) {
     const month = addMonths(monthOf(today), m);
     push(usJobsDate(month), 'Raport z rynku pracy w USA (zatrudnienie, bezrobocie)', 'dane', 'Zwykle pierwszy piątek miesiąca o 14:30 – termin orientacyjny.', true);
     push(lastBusinessDay(month), 'Szybki szacunek inflacji w Polsce (GUS)', 'dane', 'Zwykle ostatni dzień roboczy miesiąca o 10:00 – termin orientacyjny.', true);
-    push(firstBusinessDay(addMonths(month, 1)), 'Nowy sygnał GEM (po zamknięciu miesiąca)', 'gem', 'Aplikacja sprawdzi sygnał i powiadomi, jeśli trzeba zmienić ETF.');
+    push(addDays(lastSessionOfMonth(month), 1), 'Nowy sygnał GEM (po zamknięciu miesiąca)', 'gem', 'Aplikacja sprawdzi sygnał i powiadomi, jeśli trzeba zmienić ETF.');
   }
   events.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const warning = (calendar?.fed ?? []).some((d) => d >= today) ? null : 'W config/kalendarz.js brakuje przyszłych terminów decyzji Fed – uzupełnij kalendarz (terminy publikują Fed, EBC i NBP).';

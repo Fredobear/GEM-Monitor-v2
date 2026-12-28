@@ -1,22 +1,42 @@
 // Powiadomienia na telefon: Telegram (bot) i/lub ntfy (aplikacja push, bez zakładania konta).
 import { fetchWithRetry } from './lib/http.js';
-import { monthNamePL, datePL } from './lib/dates.js';
+import { daysBetween, monthNamePL, datePL } from './lib/dates.js';
 import { fmtPct } from './explain.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const stripTags = (s) => s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const DISCLAIMER = 'Narzędzie mechanicznie realizuje strategię GEM. To nie jest porada inwestycyjna.';
 
+/**
+ * Co nowego w sygnale względem ostatniej wiadomości: 'nowy' (kolejny miesiąc), 'korekta' (ten sam miesiąc, ale po
+ * poprawieniu danych inny rynek), 'opoznienie' (drugi dzień bez kursów z ostatniej sesji miesiąca), 'podglad' (zmiana
+ * wstępnego sygnału) albo null.
+ */
+export function signalNews({ state, signals, today, previewFlip = true }) {
+  const { official, preview, pending } = signals;
+  const sent = state.official;
+  if (!sent || official.forMonth > sent.forMonth) return 'nowy';
+  if (official.forMonth < sent.forMonth) return null; // źródło cofnęło dane: sygnał na ten miesiąc już był
+  // Poprzedni miesiąc już się skończył, więc nie ma sensu poprawiać jego sygnału: zaraz będzie nowy.
+  if (pending) return daysBetween(pending.lastSession, today) > 1 && state.pendingNotified !== pending.forMonth ? 'opoznienie' : null;
+  if (official.decision.asset !== sent.asset) return 'korekta';
+  const known = state.previewNotified?.forMonth === official.forMonth ? state.previewNotified.asset : official.decision.asset;
+  return previewFlip && preview && preview.decision.asset !== known ? 'podglad' : null;
+}
+
 function momentumLine(returns, config, keys) {
   return keys.filter((k) => Number.isFinite(returns[k])).map((k) => `${config.assets[k].name} ${fmtPct(returns[k])}`).join(' | ');
 }
 
-export function signalMessage({ signals, explanation, macro, ai, config, dashboardUrl, firstRun = false }) {
+// corrected – rynek z poprzedniej wiadomości, jeśli po poprawieniu danych sygnał na ten sam miesiąc jest inny.
+export function signalMessage({ signals, explanation, macro, ai, config, dashboardUrl, firstRun = false, corrected = null }) {
   const { official, rules } = signals;
   const t = explanation.target;
+  const before = corrected ? config.assets[corrected].xtb.ticker : null;
   const icon = explanation.action.type === 'zmiana' ? '🔄' : explanation.action.type === 'kup' ? '🟢' : '✅';
   const parts = [
-    `📊 <b>GEM – sygnał na ${esc(monthNamePL(official.forMonth))}</b>`,
+    `📊 <b>GEM – ${before ? 'poprawiony ' : ''}sygnał na ${esc(monthNamePL(official.forMonth))}</b>`,
+    ...(before ? [`Poprzednia wiadomość wskazywała ${esc(before)}. Od tego czasu dane z końca miesiąca się zmieniły i właściwy jest ${esc(t.ticker)}. Jeśli ${esc(before)} jest już kupiony, zamień go na ${esc(t.ticker)}.`] : []),
     `${icon} <b>${esc(explanation.action.text)}</b>`,
     ...(firstRun ? [`Pierwsze uruchomienie narzędzia: jeśli nie masz jeszcze pozycji w strategii, obecny sygnał oznacza zakup ${esc(t.ticker)}.`] : []),
     `${esc(t.name)}\nISIN ${esc(t.isin)} · ${esc(t.exchange)} · ${esc(t.currency)}`,
@@ -35,11 +55,26 @@ export function signalMessage({ signals, explanation, macro, ai, config, dashboa
   if (dashboardUrl) parts.push(`🔗 ${esc(dashboardUrl)}`);
   parts.push(`<i>${DISCLAIMER}</i>`);
   return {
-    title: `GEM ${monthNamePL(official.forMonth)}: ${explanation.action.text}`,
+    title: `GEM ${monthNamePL(official.forMonth)}${before ? ' – poprawiony sygnał' : ''}: ${explanation.action.text}`,
     html: parts.join('\n\n'),
-    priority: explanation.action.type === 'trzymaj' ? 3 : 5,
+    priority: explanation.action.type === 'trzymaj' && !before ? 3 : 5,
     tags: [explanation.action.type === 'zmiana' ? 'rotating_light' : 'chart_with_upwards_trend'],
   };
+}
+
+const pendingText = (pending, config) =>
+  `Brakuje kursów z ostatniej sesji miesiąca (${datePL(pending.lastSession)}): ${pending.missing.map((k) => config.assets[k].name).join(', ')}.`;
+
+export function delayMessage({ pending, config, dashboardUrl }) {
+  const html = [
+    `⏳ <b>Sygnał na ${esc(monthNamePL(pending.forMonth))} się opóźnia</b>`,
+    esc(pendingText(pending, config)),
+    'Do czasu nowego sygnału nie zmieniaj ETF-u. Aplikacja sprawdza dane kilka razy dziennie, a sygnał przyjdzie w osobnej wiadomości.',
+    dashboardUrl ? `🔗 ${esc(dashboardUrl)}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+  return { title: `GEM: sygnał na ${monthNamePL(pending.forMonth)} się opóźnia`, html, priority: 4, tags: ['hourglass'] };
 }
 
 export function previewFlipMessage({ signals, config, dashboardUrl }) {
@@ -67,12 +102,13 @@ export function previewFlipMessage({ signals, config, dashboardUrl }) {
   return { title: 'GEM: zmiana wstępnego sygnału', html, priority: 4, tags: ['warning'] };
 }
 
-export function digestMessage({ signals, explanation, macro, news, ai, dashboardUrl }) {
+export function digestMessage({ signals, explanation, macro, news, ai, config, dashboardUrl }) {
   const lines = [
     '🗞️ <b>GEM – podsumowanie tygodnia</b>',
     `Obowiązuje: <b>${esc(explanation.target.ticker)}</b> (${esc(explanation.target.marketName)}). ${esc(explanation.stabilityText)}`,
   ];
-  if (explanation.previewNote) lines.push(esc(explanation.previewNote));
+  if (signals.pending) lines.push(`Sygnał na ${esc(monthNamePL(signals.pending.forMonth))} jeszcze nie powstał. ${esc(pendingText(signals.pending, config))}`);
+  else if (explanation.previewNote) lines.push(esc(explanation.previewNote));
   if (macro?.indicators?.length) lines.push(`<b>Ryzyko:</b>\n${macro.indicators.map((i) => `• ${esc(i.name)}: ${esc(i.value)} – ${esc(i.comment)}`).join('\n')}`);
   if (news?.items?.length) lines.push(`<b>Najważniejsze wiadomości:</b>\n${news.items.slice(0, 5).map((n) => `• ${esc(n.title)} <i>(${esc(n.source)})</i>`).join('\n')}`);
   if (ai?.text) lines.push(`<b>Kontekst (AI):</b>\n${esc(ai.text.replace(/\*\*/g, '').slice(0, 1200))}`);
