@@ -190,6 +190,7 @@ ol.plan li::before{content:counter(s);position:absolute;left:0;top:10px;width:28
 dialog{border:0;border-radius:22px;padding:0;width:min(560px,calc(100% - 24px));max-height:92vh;background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(2,6,23,.35)}
 dialog::backdrop{background:rgba(2,6,23,.55)}
 @media (max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:22px 22px 0 0}}
+.kb dialog{top:calc(var(--kb-top) + var(--kb-height));bottom:auto;margin:0 auto;transform:translateY(-100%);max-height:calc(var(--kb-height) - 12px)}
 dialog form{padding:18px;display:flex;flex-direction:column;gap:12px}
 dialog h3{margin:0;font-size:19px}
 .typesel{display:flex;flex-wrap:wrap;gap:6px}
@@ -197,9 +198,11 @@ dialog h3{margin:0;font-size:19px}
 .typesel input{position:absolute;opacity:0;pointer-events:none}
 .typesel span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
 .typesel input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dlg-actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:4px}
-.errors{color:var(--neg);font-size:13.5px;min-height:1em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>*{min-width:0}
+.dlg-actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;position:sticky;bottom:0;z-index:3;margin:2px -18px -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line)}
+.kb .dlg-actions{padding-bottom:12px}
+.errors{color:var(--neg);font-size:13.5px}.errors:empty{display:none}.dlg-actions .errors{flex:0 0 100%;max-height:26vh;overflow-y:auto}
+#xtb-fields,#xtb-gaps{display:flex;flex-direction:column;gap:12px}#xtb-gaps .banner,#xtb-result .banner{margin:0}#xtb-gaps .field{margin-top:8px;color:var(--ink)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(2,6,23,.3)}
 @media (min-width:761px){.toast{bottom:28px}}
 .inst-picker{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
@@ -261,7 +264,7 @@ label.check{display:flex}
 .inv-sum>div{display:flex;flex-direction:column;min-width:0}.inv-sum span{font-size:11.5px;color:var(--muted)}.inv-sum b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inv-pos{align-items:flex-start}.inv-pos>span{display:flex;flex-direction:column;white-space:normal!important}.inv-pos small{color:var(--muted);font-size:11.5px;white-space:normal}
 .inv-sum small{font-size:11.5px;font-variant-numeric:tabular-nums}
-@media (max-width:420px){.inv-sum b{font-size:12.5px}}
+@media (max-width:560px){.inv-sum{grid-template-columns:1fr;gap:4px}.inv-sum>div{flex-direction:row;align-items:baseline;gap:8px}.inv-sum span{flex:1;font-size:12.5px}.inv-sum b{order:2}}
 .lot-row .full{grid-column:1/-1}.lot-foot{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .doc-row{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .doc-ico{font-size:22px;line-height:1}.doc-main b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.doc-main small{color:var(--muted);font-size:12.5px}
@@ -361,7 +364,7 @@ dialog{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 .acc-item{border-top:1px solid var(--line);padding:12px 0}.acc-item:first-child{border-top:0;padding-top:2px}
 .acc-line{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center}
 .acc-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;line-height:1;background:color-mix(in srgb,var(--c,var(--accent)) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--c,var(--accent)) 28%,var(--line))}
-.acc-main{min-width:0}.acc-main b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acc-main small{color:var(--muted);font-size:12.5px}
+.acc-main{min-width:0}.acc-main b{display:block;overflow-wrap:anywhere;line-height:1.3}.acc-main small{color:var(--muted);font-size:12.5px}
 .acc-bal{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .acc-more{margin-left:56px}.acc-more .meter{margin:10px 0 4px}
 .acc-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -525,8 +528,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <label class="field" id="fd-repeat">Powtarzaj<select name="repeat"><option value="">Nie powtarzaj</option><option value="tydzien">Co tydzień</option><option value="2tyg">Co 2 tygodnie</option><option value="4tyg">Co 4 tygodnie</option><option value="miesiac">Co miesiąc</option><option value="2mies">Co 2 miesiące</option><option value="kwartal">Co kwartał</option><option value="rok">Co rok</option></select></label>
 <div id="fd-docs-wrap"><div class="small muted" id="fd-docs-title">Dokumenty</div><div id="fd-docs"></div><button type="button" class="btn small" id="fd-doc-add">📎 Dodaj dokument</button><input type="file" id="fd-doc-file" accept="application/pdf,image/*" hidden></div>
 <label class="check small" id="fd-remember"><input type="checkbox" name="remember"> Zapamiętaj kategorię dla tego sprzedawcy</label>
-<div class="errors" id="fd-errors" role="alert"></div>
-<div class="dlg-actions"><button type="button" class="btn danger" id="fd-delete" hidden>Usuń…</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+<div class="dlg-actions"><div class="errors" id="fd-errors" role="alert"></div><button type="button" class="btn danger" id="fd-delete" hidden>Usuń…</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
 </form></dialog><dialog id="acc-dialog"><form method="dialog" novalidate>
 <h3 id="ad-title">Nowe konto</h3>
 <label class="field">Nazwa<input name="name" maxlength="60" placeholder="np. mBank – konto osobiste" autocomplete="off"></label>
@@ -574,8 +576,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 </div>
 <label class="field">Karty w Apple Pay (nazwy z Portfela, po przecinku)<input name="cards" placeholder="np. mBank Visa"></label>
 <label class="check small"><input type="checkbox" name="excludeFromTotal"> Nie wliczaj do salda łącznego</label>
-<div class="errors" id="ad-errors" role="alert"></div>
-<div class="dlg-actions"><button type="button" class="btn danger" id="ad-delete" hidden>Usuń…</button><button type="button" class="btn ghost" id="ad-archive" hidden>Ukryj</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+<div class="dlg-actions"><div class="errors" id="ad-errors" role="alert"></div><button type="button" class="btn danger" id="ad-delete" hidden>Usuń…</button><button type="button" class="btn ghost" id="ad-archive" hidden>Ukryj</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
 </form></dialog><dialog id="rec-dialog"><form method="dialog" novalidate>
 <h3 id="rd-title">Nowa stała pozycja</h3>
 <div class="type3" role="radiogroup" aria-label="Typ"><label><input type="radio" name="type" value="wydatek"><span>Wydatek</span></label><label><input type="radio" name="type" value="przychod"><span>Przychód</span></label><label><input type="radio" name="type" value="przelew"><span>Przelew</span></label></div>
@@ -589,8 +590,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <label class="check small"><input type="checkbox" name="auto"> Zapisuj automatycznie w dniu terminu</label>
 <p class="dlg-hint" id="rd-hint"></p>
 <label class="check small" id="rd-paused-wrap"><input type="checkbox" name="paused"> Wstrzymaj (bez kolejnych terminów)</label>
-<div class="errors" id="rd-errors" role="alert"></div>
-<div class="dlg-actions"><button type="button" class="btn danger" id="rd-delete" hidden>Usuń…</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+<div class="dlg-actions"><div class="errors" id="rd-errors" role="alert"></div><button type="button" class="btn danger" id="rd-delete" hidden>Usuń…</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
 </form></dialog><dialog id="repay-dialog"><form method="dialog" novalidate>
 <h3 id="rp-title">Spłata karty</h3>
 <p class="small" id="rp-debt"></p>
@@ -598,8 +598,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <div class="chips"><button type="button" class="chip-btn" id="rp-full">Całe zadłużenie</button></div>
 <div class="two"><label class="field">Z konta<select name="fromId"></select></label><label class="field">Data<input type="date" name="date"></label></div>
 <p class="dlg-hint" id="rp-after"></p>
-<div class="errors" id="rp-errors" role="alert"></div>
-<div class="dlg-actions"><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Spłać kartę</button></div>
+<div class="dlg-actions"><div class="errors" id="rp-errors" role="alert"></div><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Spłać kartę</button></div>
 </form></dialog><dialog id="lots-dialog"><form method="dialog" novalidate>
 <h3 id="ld-title">Aktywa na koncie</h3>
 <p class="small muted" id="ld-info"></p>
@@ -621,19 +620,16 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <label class="check small"><input type="checkbox" name="settle"> <span>Rozlicz zmianę z wolną gotówką na koncie (kupno ją zmniejsza, sprzedaż zwiększa)</span></label>
 <label class="field">Wolna gotówka na rachunku teraz (opcjonalnie)<input name="cash" inputmode="decimal" placeholder="np. 0,00" autocomplete="off"><small>Kwota „Wolne środki” z XTB. Wpisz ją, jeśli saldo konta zawierało dotąd też wartość ETF-ów (np. po imporcie albo wpisaniu średnich cen) – wtedy różnica nie jest gotówką, tylko zyskiem pokazanym przy aktywach.</small></label>
 <p class="dlg-hint" id="ld-sum"></p>
-<div class="errors" id="ld-errors" role="alert"></div>
-<div class="dlg-actions"><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+<div class="dlg-actions"><div class="errors" id="ld-errors" role="alert"></div><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
 </form></dialog><dialog id="plan-dialog"><form method="dialog" novalidate>
 <h3 id="pl-title">Plan inwestycyjny</h3>
 <div id="pl-body"></div>
 <div id="pl-picker" hidden></div>
-<div class="errors" id="pl-errors" role="alert"></div>
-<div class="dlg-actions"><button type="button" class="btn danger" id="pl-delete" hidden>Usuń plan…</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary" id="pl-ok">Zapisz</button></div>
+<div class="dlg-actions"><div class="errors" id="pl-errors" role="alert"></div><button type="button" class="btn danger" id="pl-delete" hidden>Usuń plan…</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary" id="pl-ok">Zapisz</button></div>
 </form></dialog><dialog id="loan-dialog"><form method="dialog" novalidate>
 <h3 id="lv-title">Kredyt</h3>
 <div id="lv-body"></div>
-<div class="errors" id="lv-errors" role="alert"></div>
-<div class="dlg-actions"><button type="button" class="btn ghost" id="lv-edit">Edytuj parametry</button><span style="flex:1"></span><button type="button" class="btn" data-close>Zamknij</button></div>
+<div class="dlg-actions"><div class="errors" id="lv-errors" role="alert"></div><button type="button" class="btn ghost" id="lv-edit">Edytuj parametry</button><span style="flex:1"></span><button type="button" class="btn" data-close>Zamknij</button></div>
 </form></dialog><dialog id="goal-dialog"><form method="dialog" novalidate>
 <h3 id="gd-title">Nowy cel</h3>
 <label class="field">Na co oszczędzasz<input name="name" maxlength="60" placeholder="np. Samochód" autocomplete="off"></label>
@@ -642,8 +638,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <label class="check small"><input type="checkbox" name="inflate"> <span>Ceny rosną – licz kwotę na dzień zakupu z inflacją (jak w prognozie)</span></label>
 <label class="field">Gdzie odkładasz<select name="accountId"></select><small>Osobne konto na ten cel (np. oszczędnościowe) – postęp liczy się wtedy z jego salda. Bez osobnego konta wpisz, ile już masz.</small></label>
 <label class="field" id="gd-saved-wrap">Już odłożone (zł)<input name="saved" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
-<div class="errors" id="gd-errors" role="alert"></div>
-<div class="dlg-actions"><button type="button" class="btn danger" id="gd-delete" hidden>Usuń cel</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+<div class="dlg-actions"><div class="errors" id="gd-errors" role="alert"></div><button type="button" class="btn danger" id="gd-delete" hidden>Usuń cel</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
 </form></dialog><dialog id="confirm-dialog"><form method="dialog" novalidate>
 <h3 id="cf-title"></h3>
 <div id="cf-body" class="small"></div>
@@ -656,7 +651,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <div class="dlg-actions"><span style="flex:1"></span><button type="button" class="btn" id="dv-share">Udostępnij / zapisz</button><button type="button" class="btn primary" data-close>Zamknij</button></div>
 </form></dialog>
 <noscript><p>Dziennik wymaga włączonej obsługi JavaScript.</p></noscript>
-<script type="application/json" id="fin-market">{"generatedAt":"2026-12-26T22:16:22.241Z","limits":{"2026":{"ike":28260,"ikze":11304,"ikzeFirma":16956,"status":"oficjalne"},"2027":{"ike":30099,"ikze":12039.6,"ikzeFirma":18059.4,"status":"oficjalne"}}}</script>
+<script type="application/json" id="fin-market">{"generatedAt":"2026-12-28T14:38:11.622Z","limits":{"2026":{"ike":28260,"ikze":11304,"ikzeFirma":16956,"status":"oficjalne"},"2027":{"ike":30099,"ikze":12039.6,"ikzeFirma":18059.4,"status":"oficjalne"}}}</script>
 <script defer src="data/ceny.js"></script>
 <script type="module">// Rdzeń obliczeń aplikacji: portfel, stopy zwrotu, podatki, plan wpłat, koszty brokerów.
 // Bez DOM i bez importów – plik jest wklejany do strony i testowany w Node.
@@ -724,6 +719,21 @@ function cashPLN(tx, fx) {
   return rate ? tx.quantity * tx.price * rate : null;
 }
 
+// Rachunki prowadzone tylko w złotych: zakup funduszu w innej walucie kosztuje w XTB 0,5% przewalutowania.
+const PLN_ONLY = new Set(['IKE', 'IKZE', 'OKI']);
+const FX_FEE = 0.005;
+
+/**
+ * Ile zakup zabrał z rachunku albo ile przyniosła sprzedaż (w zł): z prowizją i kosztem przewalutowania.
+ * Kwota przepisana z XTB już go zawiera, więc wtedy nic nie doliczamy.
+ */
+function tradeTotal(t, fx) {
+  const gross = cashPLN(t, fx);
+  if (gross === null) return null;
+  const exchange = PLN_ONLY.has(t.account) && t.currency !== 'PLN' && !(t.amountPLN > 0) ? FX_FEE : 0;
+  return t.type === 'kupno' ? gross * (1 + exchange) + (t.feePLN || 0) : gross * (1 - exchange) - (t.feePLN || 0);
+}
+
 // Cena instrumentu w jego walucie w dniu iso: notowanie (jeśli świeże), a w przeciwnym razie najnowsza znana cena –
 // notowanie albo cena z transakcji lub ręcznej wyceny – przesunięta o zmianę indeksu-proxy.
 function makePricer(prices, txs) {
@@ -770,6 +780,8 @@ function buildTimeline(txs, prices, { account = 'ALL', today = null } = {}) {
   for (const t of trades) currency[t.ticker] = t.currency;
   const byDate = new Map();
   for (const t of trades) (byDate.get(t.date) ?? byDate.set(t.date, []).get(t.date)).push(t);
+  // Weekend bez wpisów pomijamy, ale cena wpisana w sobotę albo niedzielę („Wycena”) liczy się od razu.
+  const valued = new Set(activeTx(txs).filter((t) => t.type === 'wycena').map((t) => t.date));
 
   const start = trades[0].date;
   const dataEnd = lastDataDate(prices);
@@ -785,22 +797,21 @@ function buildTimeline(txs, prices, { account = 'ALL', today = null } = {}) {
   for (let d = start; d <= end; d = isoAddDays(d, 1)) {
     const todays = byDate.get(d) ?? [];
     const dow = new Date(`${d}T00:00:00Z`).getUTCDay();
-    if ((dow === 0 || dow === 6) && !todays.length) continue;
+    if ((dow === 0 || dow === 6) && !todays.length && !valued.has(d)) continue;
     let inflow = 0;
     let outflow = 0;
     for (const t of todays) {
-      const cash = cashPLN(t, fx);
-      if (cash === null) {
+      const total = tradeTotal(t, fx);
+      if (total === null) {
         issues.add(`Brak kursu ${t.currency} z ${t.date} – wpisz kwotę w PLN dla tej transakcji.`);
         continue;
       }
-      const fee = t.feePLN || 0;
       if (t.type === 'kupno') {
         units[t.ticker] = (units[t.ticker] ?? 0) + t.quantity;
-        inflow += cash + fee;
+        inflow += total;
       } else {
         units[t.ticker] = (units[t.ticker] ?? 0) - t.quantity;
-        outflow += cash - fee;
+        outflow += total;
         if (units[t.ticker] < -EPS) issues.add(`Sprzedaż ${t.ticker} z ${t.date} przekracza posiadaną liczbę jednostek.`);
       }
     }
@@ -826,9 +837,6 @@ function buildTimeline(txs, prices, { account = 'ALL', today = null } = {}) {
 }
 
 // ---------- Stan rachunku: wolna gotówka + ETF-y ----------
-// Rachunki prowadzone tylko w złotych: zakup funduszu w innej walucie kosztuje w XTB 0,5% przewalutowania.
-const PLN_ONLY = new Set(['IKE', 'IKZE', 'OKI']);
-const FX_FEE = 0.005;
 const LATE_DEPOSIT_DAYS = 5;
 const grosze = (x) => Math.round(x * 100) / 100;
 
@@ -838,16 +846,18 @@ const grosze = (x) => Math.round(x * 100) / 100;
  * wpłatę, której nie ma w dzienniku: trafia do missing i liczy się jako wpłacona (inaczej wynik byłby sztucznie wysoki).
  * Wpis „Wolne środki” (gotowka) ustawia kwotę z aplikacji XTB. Gdy gotówki jest mniej, niż wynika z wpisów, najpierw
  * znikają brakujące wpłaty – zakup opłaciła widocznie wpłata zapisana później; reszta różnicy to koszty albo odsetki.
- * paid – wpłacone minus wypłacone; days – [[data, gotówka, wpłacone], …].
+ * paid – wpłacone minus wypłacone; adjusted – suma tych różnic, drift – suma ich wielkości bez znaku;
+ * late – ile zakupów opłaciła dopiero późniejsza wpłata; days – [[data, gotówka, wpłacone], …].
  */
 function accountCash(txs, fx, account) {
   const first = cashFlow(txs, fx, account, new Map());
-  return first.covered.size ? cashFlow(txs, fx, account, first.covered) : first;
+  if (!first.covered.size) return { ...first, late: 0 };
+  return { ...cashFlow(txs, fx, account, first.covered), late: [...first.covered.values()].reduce((s, x) => s + x, 0) };
 }
 
 // covered – zakupy (id → kwota) opłacone wpłatą zapisaną później: do czasu tej wpłaty gotówka jest o tyle na minusie.
 function cashFlow(txs, fx, account, covered) {
-  const out = { cash: 0, paid: 0, income: 0, adjusted: 0, missing: [], checked: null, days: [], issues: [], covered: new Map() };
+  const out = { cash: 0, paid: 0, income: 0, adjusted: 0, drift: 0, missing: [], checked: null, days: [], issues: [], covered: new Map() };
   let floor = 0;
   for (const t of sortTx(activeTx(txs))) {
     if (t.account !== account) continue;
@@ -878,22 +888,22 @@ function cashFlow(txs, fx, account, covered) {
         m.amount = grosze(m.amount - used);
         out.cash -= used;
         out.paid -= used;
-        out.covered.set(m.id, used);
+        out.covered.set(m.id, grosze((out.covered.get(m.id) ?? 0) + used));
       }
       out.missing = out.missing.filter((m) => m.amount > 0);
       out.adjusted += amount - out.cash;
+      out.drift += Math.abs(amount - out.cash);
       out.cash = amount;
       floor = 0;
       out.checked = { date: t.date, amount };
     } else if (t.type === 'kupno' || t.type === 'sprzedaz') {
-      const gross = cashPLN(t, fx);
-      if (gross === null) {
+      const total = tradeTotal(t, fx);
+      if (total === null) {
         out.issues.push(`Brak kursu ${t.currency} z ${t.date} – wpisz kwotę w PLN dla tej transakcji.`);
         continue;
       }
-      const exchange = PLN_ONLY.has(account) && t.currency !== 'PLN' && !(amount > 0) ? FX_FEE : 0;
-      size = gross;
-      out.cash += t.type === 'kupno' ? -(gross * (1 + exchange) + (t.feePLN || 0)) : gross * (1 - exchange) - (t.feePLN || 0);
+      size = cashPLN(t, fx);
+      out.cash += t.type === 'kupno' ? -total : total;
       floor -= covered.get(t.id) ?? 0;
     } else continue;
     if (out.cash < floor) {
@@ -903,7 +913,10 @@ function cashFlow(txs, fx, account, covered) {
       if (lack > Math.max(2, 0.01 * size)) {
         out.missing.push({ id: t.id, date: t.date, amount: lack, type: t.type, ticker: t.ticker });
         out.paid += lack;
-      } else out.adjusted += lack;
+      } else {
+        out.adjusted += lack;
+        out.drift += lack;
+      }
     }
     for (const k of ['cash', 'paid', 'income', 'adjusted']) out[k] = grosze(out[k]);
     if (out.days.at(-1)?.[0] === t.date) out.days.pop();
@@ -954,7 +967,96 @@ function accountState(txs, prices, { account = 'ALL', today = null } = {}) {
   };
 }
 
-/** Skrót stanu rachunku dla Finansów; historia: [data, razem, wpłacone, gotówka] z końca miesięcy albo z każdego dnia. */
+const XTB_UNITS_EPS = 5e-5; // XTB pokazuje liczbę jednostek z czterema miejscami po przecinku
+
+/**
+ * „Zgraj z XTB”: porównuje liczby przepisane z aplikacji XTB z wpisami i wylicza, czego w nich brakuje.
+ * xtb – { cash: wolne środki, limitLeft: pozostały limit wpłat, units: { fundusz: jednostki }, values: { fundusz: zł } };
+ * czego nie podano, to pomijamy. limit – roczny limit wpłat rachunku.
+ * fill – { deposit: data wpłaty, buys: { fundusz: { date, price } } }, jeśli użytkownik je poprawił. Domyślnie bierzemy
+ * dni, przy których gotówka z wpisów najlepiej zgadza się z każdą kwotą przepisaną z XTB, i cenę z tego dnia.
+ * Wynik: held – fundusze na rachunku, rows – porównanie każdej liczby, txs – wpisy do zapisania (z id istniejącego wpisu, jeśli tylko go poprawiają),
+ * before i after – stan rachunku bez nich i z nimi, rest – ile gotówki nie tłumaczą wpisy (liczy się do wyniku).
+ */
+function xtbCheck({ txs, prices, account, today, limit = null, xtb, fill = {} }) {
+  const fx = prices?.fx ?? {};
+  const live = activeTx(txs).filter((t) => t.date <= today);
+  const before = accountState(live, prices, { account, today });
+  const held = holdings(live, prices, today).filter((h) => h.account === account);
+  const price = makePricer(prices, live);
+  const rows = [];
+  let deposit = 0;
+  const buys = [];
+  if (limit && Number.isFinite(xtb.limitLeft)) {
+    const app = grosze(contributions(live, today.slice(0, 4))[account]);
+    const real = grosze(limit - xtb.limitLeft);
+    rows.push({ key: 'limit', app, xtb: real, diff: grosze(real - app) });
+    deposit = Math.max(0, grosze(real - app));
+  }
+  for (const h of held) {
+    const units = xtb.units?.[h.ticker];
+    if (!Number.isFinite(units)) continue;
+    const gap = Math.round((units - h.quantity) * 1e6) / 1e6;
+    const diff = Math.abs(gap) < XTB_UNITS_EPS ? 0 : gap;
+    rows.push({ key: 'units', ticker: h.ticker, app: h.quantity, xtb: units, diff });
+    if (diff > 0) buys.push({ ticker: h.ticker, currency: h.currency, quantity: diff });
+  }
+  const hasCash = Number.isFinite(xtb.cash);
+  if (hasCash) rows.push({ key: 'cash', app: grosze(before.cash), xtb: xtb.cash, diff: grosze(xtb.cash - before.cash) });
+
+  // Drugie zgrywanie tego samego dnia poprawia wpisy z pierwszego, zamiast dodawać kolejne.
+  const todays = (type, ticker) => live.find((t) => t.type === type && t.account === account && t.date === today && t.ticker === ticker);
+  const entries = (depositDay, buyDay) => {
+    const list = [];
+    const add = (o) => list.push({ id: todays(o.type, o.ticker)?.id ?? `xtb-${list.length}`, account, createdAt: list.length, ...o });
+    if (deposit) list.push({ id: 'xtb-wplata', account, createdAt: 0, type: 'wplata', date: fill.deposit || depositDay, amountPLN: deposit });
+    for (const b of buys) {
+      const own = fill.buys?.[b.ticker] ?? {};
+      const date = own.date || buyDay;
+      list.push({ id: `xtb-kupno-${b.ticker}`, account, createdAt: 0, type: 'kupno', date, ...b, price: own.price > 0 ? own.price : grosze(price(b.ticker, date) ?? 0), feePLN: 0 });
+    }
+    if (hasCash) add({ type: 'gotowka', date: today, amountPLN: xtb.cash });
+    return list;
+  };
+  const merged = (list) => [...live.filter((t) => !list.some((x) => x.id === t.id)), ...list];
+  const lackDay = before.missing.find((m) => m.type === 'kupno')?.date;
+  const checkDay = before.checked?.date;
+  const thisYear = (d) => d && d.startsWith(today.slice(0, 4));
+  let best = null;
+  for (const d of [lackDay, today, checkDay].filter(thisYear)) {
+    for (const b of [today, checkDay].filter(Boolean)) {
+      const list = entries(d, b);
+      const c = accountCash(merged(list), fx, account);
+      const unexplained = c.drift + c.late + c.missing.reduce((s, m) => s + m.amount, 0);
+      if (!best || unexplained < best.unexplained - 0.005) best = { list, unexplained };
+    }
+  }
+  const list = best.list;
+
+  for (const h of held) {
+    const value = xtb.values?.[h.ticker];
+    const quote = prices?.instruments?.[h.ticker]?.quotes?.at(-1);
+    const rate = fxAt(fx, h.currency, today);
+    // Fundusz ze świeżym kursem z giełdy (GPW) wyceniamy według niego, więc przepisywanie wartości nic by nie dało.
+    if (!(value > 0) || !rate || (quote && dayDiff(quote[0], today) <= 7)) continue;
+    const units = rows.find((r) => r.key === 'units' && r.ticker === h.ticker)?.xtb ?? h.quantity;
+    rows.push({ key: 'value', ticker: h.ticker, app: grosze(h.value ?? 0), xtb: value, diff: grosze(value - (h.value ?? 0)) });
+    if (units > 0) list.push({ id: todays('wycena', h.ticker)?.id ?? `xtb-wycena-${h.ticker}`, account, createdAt: 0, type: 'wycena', date: today, ticker: h.ticker, currency: h.currency, price: Math.round((value / units / rate) * 1e6) / 1e6 });
+  }
+  const after = accountState(merged(list), prices, { account, today });
+  return { held, rows, txs: list, before, after, rest: grosze(after.adjusted) };
+}
+
+/**
+ * Czy sygnał na stronie jest jeszcze aktualny. Po ostatniej sesji miesiąca (nextDecision) powinien zastąpić go nowy.
+ * null – aktualny; inaczej { forMonth: miesiąc brakującego sygnału, missing: rynki bez kursu z tej sesji albo null,
+ * gdy strona nie była jeszcze od tego czasu zaktualizowana }.
+ */
+function signalStatus({ signal, nextDecision, pending = null }, today) {
+  if (!signal || !nextDecision || today <= nextDecision) return null;
+  return { forMonth: isoAddMonths(`${nextDecision.slice(0, 7)}-01`, 1).slice(0, 7), missing: pending?.missing ?? null };
+}
+
 /**
  * Zakup tuż przed decyzją: ile dni do niej zostało, gdy podgląd wskazuje inny rynek niż obecny sygnał. Fundusz kupiony
  * teraz trzeba by wtedy zaraz zamienić, a każda zamiana kosztuje. null – nie ma o czym uprzedzać.
@@ -965,6 +1067,7 @@ function switchRisk(signalAsset, previewAsset, today, nextDecision, maxDays = 10
   return days >= 0 && days <= maxDays ? days : null;
 }
 
+/** Skrót stanu rachunku dla Finansów; historia: [data, razem, wpłacone, gotówka] z końca miesięcy albo z każdego dnia. */
 function accountSummary(state, { daily = false } = {}) {
   const rows = state.points
     .filter((p, i, all) => daily || i === all.length - 1 || all[i + 1].date.slice(0, 7) !== p.date.slice(0, 7))
@@ -1086,10 +1189,9 @@ function holdings(txs, prices, today) {
     if (t.type !== 'kupno' && t.type !== 'sprzedaz') continue;
     const key = `${t.ticker}|${t.account}`;
     const h = map.get(key) ?? { ticker: t.ticker, account: t.account, currency: t.currency, quantity: 0, cost: 0 };
-    const cash = (cashPLN(t, fx) ?? 0) + (t.type === 'kupno' ? t.feePLN || 0 : -(t.feePLN || 0));
     if (t.type === 'kupno') {
       h.quantity += t.quantity;
-      h.cost += cash;
+      h.cost += tradeTotal(t, fx) ?? 0;
     } else if (h.quantity > EPS) {
       h.cost -= h.cost * Math.min(1, t.quantity / h.quantity); // średni koszt jednostki
       h.quantity -= t.quantity;
@@ -1246,6 +1348,54 @@ function validateTx(t) {
   return errors;
 }
 
+// Okna aplikacji (dialog) – wspólne dla obu stron. Na telefonie okno stoi przy dolnej krawędzi, a klawiatura iPhone'a
+// zasłania dół strony, zamiast ją zmniejszyć. Dlatego przy otwartej klawiaturze okno kończy się nad nią (klasa „kb”
+// i style w src/dashboard.js): „Zapisz” widać także podczas pisania.
+
+/** Widoczny obszar strony nad klawiaturą ({ top, height } w pikselach) albo null, gdy klawiatura jest zamknięta. */
+function dialogArea(vv, pageHeight) {
+  // Mała różnica to pasek adresu przeglądarki, a skala inna niż 1 – strona powiększona palcami.
+  if (!vv || Math.abs(vv.scale - 1) > 0.01 || pageHeight - vv.height < 120) return null;
+  return { top: Math.round(vv.offsetTop), height: Math.floor(vv.height) };
+}
+
+/** O ile przewinąć okno, żeby pole (top i bottom względem okna) było w całości nad stopką, która zaczyna się na visible. */
+function dialogShift({ top, bottom }, visible, gap = 12) {
+  if (top < gap) return top - gap;
+  return Math.max(0, Math.min(bottom + gap - visible, top - gap));
+}
+
+/** Otwiera okno od góry. field – pole, w którym od razu ma stanąć kursor (na telefonie otworzy się klawiatura). */
+function dialogOpen(dlg, field = null) {
+  if (dlg.showModal) dlg.showModal();
+  else dlg.setAttribute('open', '');
+  dlg.scrollTop = 0;
+  field?.focus();
+}
+
+/** Pilnuje, żeby otwarte okno mieściło się nad klawiaturą, a pole z kursorem było widoczne. */
+function dialogKeyboard() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const root = document.documentElement;
+  const fit = () => {
+    const area = dialogArea(vv, Math.max(window.innerHeight, root.clientHeight));
+    root.classList.toggle('kb', Boolean(area));
+    if (!area) return;
+    root.style.setProperty('--kb-top', `${area.top}px`);
+    root.style.setProperty('--kb-height', `${area.height}px`);
+    const field = document.activeElement;
+    const dlg = field?.closest?.('dialog[open]');
+    if (!dlg) return;
+    const box = dlg.getBoundingClientRect();
+    const r = field.getBoundingClientRect();
+    const foot = dlg.querySelector('.dlg-actions')?.offsetHeight ?? 0;
+    dlg.scrollTop += dialogShift({ top: r.top - box.top, bottom: r.bottom - box.top }, box.height - foot);
+  };
+  vv.addEventListener('resize', fit);
+  vv.addEventListener('scroll', fit);
+}
+
 // Kryptowaluty, złoto i obligacje skarbowe: wspólne definicje i wycena (strona GEM i dziennik finansowy).
 // Ceny publikuje GitHub Actions w plikach data/krypto.js, data/zloto.js i data/obligacje.js – to zwykłe skrypty z tej
 // samej domeny, a ich wczytanie niczego nie wysyła (adres jest stały, bez danych użytkownika).
@@ -1391,8 +1541,8 @@ function bondPeriods(type, date) {
 }
 const bondMaturity = (lot) => (BOND_TYPES[lot?.bond?.type] && lot.date ? bondShift(lot.date, BOND_TYPES[lot.bond.type].months) : null);
 
-// Święta ustawowe w Polsce (do dni roboczych w regule stopy referencyjnej dla ROR i DOR). Wigilia – od 2025 r.
-function bondEaster(y) {
+// Niedziela wielkanocna: święta ustawowe w Polsce (niżej) i Wielki Piątek bez sesji w USA (src/lib/dates.js).
+function easterSunday(y) {
   const a = y % 19;
   const b = Math.floor(y / 100);
   const c = y % 100;
@@ -1404,9 +1554,10 @@ function bondEaster(y) {
   return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 const bondHolidayCache = new Map();
+// Święta ustawowe w Polsce (do dni roboczych w regule stopy referencyjnej dla ROR i DOR). Wigilia – od 2025 r.
 function bondHolidays(y) {
   if (bondHolidayCache.has(y)) return bondHolidayCache.get(y);
-  const e = bondUTC(bondEaster(y));
+  const e = bondUTC(easterSunday(y));
   const set = new Set(['01-01', '01-06', '05-01', '05-03', '08-15', '11-01', '11-11', '12-25', '12-26'].map((d) => `${y}-${d}`));
   if (y >= 2025) set.add(`${y}-12-24`);
   for (const n of [0, 1, 49, 60]) set.add(bondIso(e + n * 86400000));
@@ -2138,23 +2289,30 @@ function flowStart(fin) {
   return { start, firstFull: whole ? month : shiftMonth(month, 1), partial: whole ? null : month };
 }
 
-// Porównanie kategorii z poprzednim miesiącem i średnią z (do) 3 poprzednich pełnych miesięcy (avg3 = null, gdy
-// pełnych miesięcy przed tym miesiącem jeszcze nie ma). avgFrom – pierwszy miesiąc średniej, avgMonths – ich liczba.
-function compareMonth(fin, month) {
-  const cur = summarize(fin, monthBounds(month).from, monthBounds(month).to);
-  const prev = summarize(fin, monthBounds(shiftMonth(month, -1)).from, monthBounds(shiftMonth(month, -1)).to);
+// Porównanie kategorii z poprzednim miesiącem i średnią z (do) 3 poprzednich pełnych miesięcy (avg3 i avgExpense = null,
+// gdy pełnych miesięcy przed tym miesiącem jeszcze nie ma). avgFrom – pierwszy miesiąc średniej, avgMonths – ich liczba.
+// Miesiąc, który jeszcze trwa (date to dziś), porównujemy z tymi samymi dniami poprzedniego – do dnia previousTo.
+function compareMonth(fin, month, date = localToday()) {
+  const { from, to } = monthBounds(month);
+  const before = monthBounds(shiftMonth(month, -1));
+  const sameDay = `${before.to.slice(0, 8)}${date.slice(8, 10)}`;
+  const previousTo = date >= from && date < to && sameDay < before.to ? sameDay : before.to;
+  const cur = summarize(fin, from, to);
+  const prev = summarize(fin, before.from, previousTo);
   const { firstFull } = flowStart(fin);
   const avgTo = shiftMonth(month, -1);
   const avgFrom = firstFull && firstFull > shiftMonth(month, -3) ? firstFull : shiftMonth(month, -3);
   const n3 = firstFull && avgFrom <= avgTo ? monthDiff(avgFrom, avgTo) + 1 : 0;
   const last3 = n3 ? summarize(fin, monthBounds(avgFrom).from, monthBounds(avgTo).to) : null;
-  const ids = new Set([...cur.expenseByCategory, ...prev.expenseByCategory].map((c) => c.id));
+  // Także kategorie, na które w tym miesiącu nic jeszcze nie poszło – wtedy wiersze sumują się do „Razem”.
+  const all = [...cur.expenseByCategory, ...prev.expenseByCategory, ...(last3?.expenseByCategory ?? [])];
   const find = (list, id) => list.find((c) => c.id === id)?.amount ?? 0;
-  const rows = [...ids].map((id) => {
-    const c = cur.expenseByCategory.find((x) => x.id === id) ?? prev.expenseByCategory.find((x) => x.id === id);
+  const rows = [...new Set(all.map((c) => c.id))].map((id) => {
+    const c = all.find((x) => x.id === id);
     return { id, name: c.name, emoji: c.emoji, color: c.color, current: find(cur.expenseByCategory, id), previous: find(prev.expenseByCategory, id), avg3: n3 ? find(last3.expenseByCategory, id) / n3 : null };
   });
-  return { current: cur, previous: prev, avgMonths: n3, avgFrom: n3 ? avgFrom : null, rows: rows.sort((a, b) => b.current - a.current) };
+  rows.sort((a, b) => b.current - a.current || b.previous - a.previous || (b.avg3 ?? 0) - (a.avg3 ?? 0));
+  return { current: cur, previous: prev, previousTo, avgMonths: n3, avgFrom: n3 ? avgFrom : null, avgExpense: n3 ? last3.expense / n3 : null, rows };
 }
 
 // ---------- Karty kredytowe ----------
@@ -2961,6 +3119,42 @@ function recurringMonthly(fin, market = null, today = localToday(), { worthOnly 
   return out;
 }
 
+const SALARY_NAME = /wynagr|pensj|wypłat|wyplat/i;
+
+/**
+ * Wypłata, której brakuje w „Stałych”: przychód wpływający co miesiąc (najpierw taki, który tak się nazywa, potem
+ * największy), z ostatnią kwotą i następnym terminem. Liczą się bieżący miesiąc i 3 poprzednie, a wpływ musi być
+ * w co najmniej dwóch z nich. null, gdy dziennik nie ma takiego przychodu.
+ */
+function salaryFromHistory(fin, today = localToday()) {
+  const from = monthBounds(shiftMonth(today.slice(0, 7), -3)).from;
+  const categoryName = (id) => fin.categories.find((c) => c.id === id)?.name ?? '';
+  const groups = new Map(); // konto i kategoria → największy wpływ w każdym miesiącu
+  for (const t of liveTx(fin)) {
+    if (t.type !== 'przychod' || t.date < from || t.date > today) continue;
+    const a = (fin.accounts ?? []).find((x) => x.id === t.accountId);
+    if (!a || !inWorth(a) || isInvAccount(a)) continue;
+    const key = `${a.id}|${t.categoryId ?? ''}`;
+    if (!groups.has(key)) groups.set(key, new Map());
+    const months = groups.get(key);
+    const month = t.date.slice(0, 7);
+    if (!(months.get(month)?.amount >= t.amount)) months.set(month, t);
+  }
+  const candidates = [...groups.values()]
+    .filter((months) => months.size >= 2)
+    .map((months) => {
+      const list = [...months.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
+      const last = list[list.length - 1];
+      return { last, named: SALARY_NAME.test(`${categoryName(last.categoryId)} ${last.merchant ?? ''}`), avg: list.reduce((s, t) => s + t.amount, 0) / list.length };
+    })
+    .sort((a, b) => b.named - a.named || b.avg - a.avg);
+  if (!candidates.length) return null;
+  const t = candidates[0].last;
+  let nextDate = t.date;
+  while (nextDate <= today) nextDate = nextRecurringDate(nextDate, 'miesiac', Number(t.date.slice(8, 10)));
+  return { title: t.merchant || categoryName(t.categoryId) || 'Wypłata', amount: t.accountAmount ?? t.amount, date: t.date, accountId: t.accountId, categoryId: t.categoryId ?? null, nextDate };
+}
+
 // ---------- Kredyty i pożyczki ----------
 // Konto „Kredyt / pożyczka” ma saldo ujemne (zadłużenie – jak karta kredytowa), a parametry umowy w polu loan:
 //   kind, amount (kwota z umowy), principal (kapitał na początku harmonogramu), start (uruchomienie albo ostatnia rata
@@ -3400,18 +3594,23 @@ function shortcutCategoriesText(fin) {
   return [...fin.categories.filter((c) => c.kind === 'wydatek' && !c.archived).map((c) => c.name), 'Pomiń'].join('\n');
 }
 
-/** Ile razy w ostatnich 90 dniach użyto przy wydatkach kategorii albo konta (pole field): Map id → liczba. */
-function recentUse(fin, field, date = localToday()) {
+/** Ile razy w ostatnich 90 dniach użyto przy wydatkach (albo przychodach: type) kategorii lub konta (pole field): Map id → liczba. */
+function recentUse(fin, field, date = localToday(), type = 'wydatek') {
   const n = new Map();
-  for (const t of liveTx(fin)) if (t.type === 'wydatek' && t[field] && t.date <= date && daysBetween(t.date, date) <= 90) n.set(t[field], (n.get(t[field]) ?? 0) + 1);
+  for (const t of liveTx(fin)) if (t.type === type && t[field] && t.date <= date && daysBetween(t.date, date) <= 90) n.set(t[field], (n.get(t[field]) ?? 0) + 1);
   return n;
+}
+
+/** Kategorie do wyboru (kind: wydatek albo przychod): najczęściej używane na początku, reszta w kolejności z ustawień. */
+function pickCategories(fin, kind, selected = null, date = localToday()) {
+  const used = recentUse(fin, 'categoryId', date, kind);
+  const list = fin.categories.filter((c) => c.kind === kind && (!c.archived || c.id === selected));
+  return list.sort((a, b) => (used.get(b.id) ?? 0) - (used.get(a.id) ?? 0));
 }
 
 /** Kategorie wydatków do listy w widżecie, po jednej w wierszu – najczęściej używane na początku. */
 function widgetCategoriesText(fin, date = localToday()) {
-  const used = recentUse(fin, 'categoryId', date);
-  const list = fin.categories.filter((c) => c.kind === 'wydatek' && !c.archived);
-  return list.sort((a, b) => (used.get(b.id) ?? 0) - (used.get(a.id) ?? 0)).map((c) => fileField(c.name)).join('\n');
+  return pickCategories(fin, 'wydatek', null, date).map((c) => fileField(c.name)).join('\n');
 }
 
 // ---------- Majątek: historia, struktura, skąd przyrost i prognoza ----------
@@ -3450,16 +3649,31 @@ function wealthAt(fin, market, date, bal = balances(fin, date)) {
 }
 
 /**
- * Przepływy w każdym miesiącu (w złotych): przychody, wydatki, pieniądze przeniesione na konta inwestycyjne
+ * Korekty sald, które zastępują zapomniane operacje: ujemna to najpewniej niezapisany wydatek, dodatnia – przychód.
+ * Tylko zwykłe konta w majątku, bo na inwestycyjnym korekta to zmiana wyceny albo zakup aktywów. Pierwszy tydzień
+ * konta się nie liczy: wtedy ustawia się saldo początkowe.
+ */
+function forgottenTx(fin) {
+  const daily = new Set(fin.accounts.filter((a) => !a.excludeFromTotal && !isInvAccount(a) && !isLoan(a) && !isLent(a)).map((a) => a.id));
+  const live = liveTx(fin).filter((t) => t.date);
+  const first = new Map();
+  for (const t of live) for (const id of [t.accountId, t.toAccountId]) if (id && !(first.get(id) <= t.date)) first.set(id, t.date);
+  return new Set(live.filter((t) => t.type === 'korekta' && daily.has(t.accountId) && daysBetween(first.get(t.accountId), t.date) >= 7));
+}
+
+/**
+ * Przepływy w każdym miesiącu (w złotych): przychody, wydatki, zapomniane operacje, które widać po korektach sald
+ * (corrections, zwykle ze znakiem minus), pieniądze przeniesione na konta inwestycyjne
  * (invTransfers), przychody i wydatki zapisane na kontach inwestycyjnych (invFlows), wpłaty spoza budżetu (external),
  * koszty kredytów zapisane z harmonogramu (loanCost) i spłacony kapitał (loanPrincipal).
  * Konta poza majątkiem (np. PPE, którego nie wliczasz): ich przychodów i wydatków tu nie ma, bo nie zmieniają majątku,
  * a przelew na takie konto zmniejsza majątek jak wydatek (outside; przelew z powrotem – ze znakiem minus).
  */
 function monthFlows(fin, market = null, upTo = '9999-12-31') {
+  const forgotten = forgottenTx(fin);
   const kind = new Map(fin.accounts.map((a) => [a.id, { inv: isInvAccount(a) && inWorth(a), loan: isLoan(a), out: Boolean(a.excludeFromTotal) }]));
   const flows = new Map();
-  const at = (month) => flows.get(month) ?? flows.set(month, { month, income: 0, expense: 0, outside: 0, invTransfers: 0, invFlows: 0, external: 0, loanCost: 0, loanPrincipal: 0 }).get(month);
+  const at = (month) => flows.get(month) ?? flows.set(month, { month, income: 0, expense: 0, corrections: 0, outside: 0, invTransfers: 0, invFlows: 0, external: 0, loanCost: 0, loanPrincipal: 0 }).get(month);
   for (const t of liveTx(fin)) {
     if (!t.date || t.date > upTo) continue;
     const f = at(t.date.slice(0, 7));
@@ -3477,7 +3691,7 @@ function monthFlows(fin, market = null, upTo = '9999-12-31') {
       if (from?.inv && !to?.inv) f.invTransfers -= t.amount;
       if (Boolean(from?.out) !== Boolean(to?.out)) f.outside += to?.out ? t.amount : -t.amount;
       if (to?.loan) f.loanPrincipal += t.amount;
-    }
+    } else if (forgotten.has(t)) f.corrections += t.amount;
   }
   // Pieniądze spoza budżetu: wpłaty do planów „spoza aplikacji” (np. składka pracodawcy do PPE) oraz pozycje dopisane
   // bez rozliczenia z gotówką (np. kupione, zanim powstał dziennik) – w dniu zakupu, po cenie zakupu.
@@ -3499,6 +3713,11 @@ function monthFlows(fin, market = null, upTo = '9999-12-31') {
   return flows;
 }
 
+/** Wydatki w zwykłym miesiącu (razem z niezapisanymi): z historii, a gdy jej nie ma – ze stałych pozycji. */
+function monthlySpending(fin, market, today, stats) {
+  return stats.n ? stats.avgSpending : recurringMonthly(fin, market, today).wydatek;
+}
+
 /**
  * Historia majątku miesiąc po miesiącu (ostatni punkt to dziś): wartość, gotówka, inwestycje, długi oraz przepływy
  * miesiąca. invIn – pieniądze, które trafiły na konta inwestycyjne (przelewy, wpłaty spoza budżetu, przychody
@@ -3518,7 +3737,7 @@ function worthSeries(fin, market, { today, months = 0 } = {}) {
     const end = monthBounds(m).to;
     const date = end < today ? end : today;
     const w = wealthAt(fin, market, date);
-    const f = flows.get(m) ?? { income: 0, expense: 0, outside: 0, invTransfers: 0, invFlows: 0, external: 0, loanCost: 0 };
+    const f = flows.get(m) ?? { income: 0, expense: 0, corrections: 0, outside: 0, invTransfers: 0, invFlows: 0, external: 0, loanCost: 0 };
     points.push({
       month: m,
       date,
@@ -3530,8 +3749,9 @@ function worthSeries(fin, market, { today, months = 0 } = {}) {
       invTotal: w.invTotal,
       income: f.income,
       expense: f.expense,
+      corrections: f.corrections,
       outside: f.outside,
-      saved: f.income - f.expense - f.outside,
+      saved: f.income - f.expense + f.corrections - f.outside,
       external: f.external,
       invested: f.invTransfers,
       invIn: f.invTransfers + f.invFlows + f.external,
@@ -3542,9 +3762,9 @@ function worthSeries(fin, market, { today, months = 0 } = {}) {
 }
 
 /**
- * Skąd wzięła się zmiana majątku między pierwszym a ostatnim punktem: odłożone z dochodów (przychody − wydatki
- * − przelewy na konta poza majątkiem),
- * wpłaty spoza budżetu (np. pracodawca do PPE), wynik inwestycji i pozostałe (korekty sald, kursy walut).
+ * Skąd wzięła się zmiana majątku między pierwszym a ostatnim punktem: odłożone z dochodów (przychody − wydatki,
+ * także te niezapisane, które widać po korektach sald, − przelewy na konta poza majątkiem), wpłaty spoza budżetu
+ * (np. pracodawca do PPE), wynik inwestycji i pozostałe (korekty na kontach inwestycyjnych, kursy walut).
  */
 function wealthChange(points, { gainAt = null } = {}) {
   if (!points || points.length < 2) return null;
@@ -3555,10 +3775,11 @@ function wealthChange(points, { gainAt = null } = {}) {
   const change = last.worth - first.worth;
   const saved = sum('saved');
   const external = sum('external');
+  const corrections = sum('corrections');
   // gainAt(data) – zysk z pozycji w dniu (z dailyWealth): wynik inwestycji to jego zmiana, a korekty sald na kontach
   // inwestycyjnych trafiają do „pozostałych”. Bez niego: zmiana wartości kont inwestycyjnych poza wpłatami.
   const invGain = gainAt ? gainAt(last.date) - gainAt(first.date) : last.invTotal - first.invTotal - sum('invIn');
-  return { from: first.date, to: last.date, months: later.length, change, saved, external, invGain, other: change - saved - external - invGain, income: sum('income'), expense: sum('expense'), outside: sum('outside') };
+  return { from: first.date, to: last.date, months: later.length, change, saved, corrections, external, invGain, other: change - saved - external - invGain, income: sum('income'), expense: sum('expense'), outside: sum('outside') };
 }
 
 // Wolna gotówka z punktu historii. Ujemna (zakup przed zapisaną wpłatą) to nie dług – pomniejsza wartość ETF-ów.
@@ -3764,8 +3985,9 @@ function wealthStructure(fin, market, date, bal = balances(fin, date)) {
 }
 
 /**
- * Nawyki z ostatnich pełnych miesięcy: średnie przychody, wydatki, odkładana kwota, stopa oszczędności, ile co miesiąc
- * trafia na inwestycje (invested – z własnych pieniędzy, external – spoza budżetu), średni koszt kredytów i rozrzut
+ * Nawyki z ostatnich pełnych miesięcy: średnie przychody, wydatki, odkładana kwota, stopa oszczędności, korekty sald
+ * (corrections – zwykle niezapisane wydatki, więc zmniejszają odkładaną kwotę), wydatki razem z nimi (avgSpending),
+ * ile co miesiąc trafia na inwestycje (invested – z własnych pieniędzy, external – spoza budżetu), średni koszt kredytów i rozrzut
  * odkładanej kwoty (sd). Bez bieżącego miesiąca (jeszcze trwa – np. wypłata może dopiero wpłynąć) i bez miesiąca,
  * w którym dziennik się zaczyna, jeśli nie od 1. dnia (partial – wtedy, gdy wypadłby w liczonym okresie).
  */
@@ -3776,9 +3998,9 @@ function savingsStats(fin, market, { today, months = 12 } = {}) {
   const list = [];
   if (firstFull) {
     for (let m = shiftMonth(cur, -1), i = 0; m >= firstFull && i < months; m = shiftMonth(m, -1), i++) {
-      const f = flows.get(m) ?? { income: 0, expense: 0, outside: 0, invTransfers: 0, external: 0, loanCost: 0 };
-      const saved = f.income - f.expense - f.outside;
-      list.unshift({ month: m, income: f.income, expense: f.expense, outside: f.outside, saved, rate: f.income > 0 ? saved / f.income : null, invested: f.invTransfers, external: f.external, loanCost: f.loanCost });
+      const f = flows.get(m) ?? { income: 0, expense: 0, corrections: 0, outside: 0, invTransfers: 0, external: 0, loanCost: 0 };
+      const saved = f.income - f.expense + f.corrections - f.outside;
+      list.unshift({ month: m, income: f.income, expense: f.expense, corrections: f.corrections, outside: f.outside, saved, rate: f.income > 0 ? saved / f.income : null, invested: f.invTransfers, external: f.external, loanCost: f.loanCost });
     }
   }
   const n = list.length;
@@ -3787,7 +4009,9 @@ function savingsStats(fin, market, { today, months = 12 } = {}) {
   const income = list.reduce((s, x) => s + x.income, 0);
   const sd = n > 1 ? Math.sqrt(list.reduce((s, x) => s + (x.saved - avgSaved) ** 2, 0) / (n - 1)) : 0;
   const skipped = partial && partial < cur && n < months ? partial : null;
-  return { months: list, n, avgIncome: avg('income'), avgExpense: avg('expense'), avgSaved, rate: income > 0 ? (avgSaved * n) / income : null, sd, avgOutside: avg('outside'), avgInvested: avg('invested'), avgExternal: avg('external'), avgLoanCost: avg('loanCost'), start, partial: skipped, current: cur };
+  const avgExpense = avg('expense');
+  const avgCorrections = avg('corrections');
+  return { months: list, n, avgIncome: avg('income'), avgExpense, avgCorrections, avgSpending: avgExpense + Math.max(0, -avgCorrections), avgSaved, rate: income > 0 ? (avgSaved * n) / income : null, sd, avgOutside: avg('outside'), avgInvested: avg('invested'), avgExternal: avg('external'), avgLoanCost: avg('loanCost'), start, partial: skipped, current: cur };
 }
 
 // Długoterminowe założenia: oczekiwany zysk roczny (%, nominalnie) i typowy rozrzut wyniku (punkty procentowe).
@@ -3870,8 +4094,8 @@ function loanOutlook(fin, market, today, months) {
 /**
  * Założenia prognozy wyprowadzone z historii i nawyków: ile co miesiąc zostaje (saved), ile z tego trafia na
  * inwestycje (invested), wpłaty spoza budżetu (external), koszt kredytów zawarty w historii (loanCost), oczekiwany
- * zysk inwestycji według składu portfela i rozrzut. basis: 'historia' (≥ 3 pełne miesiące), 'krotka', 'stale'
- * (ze stałych pozycji i planów) albo 'brak'.
+ * zysk inwestycji według składu portfela i rozrzut. basis: 'historia' (≥ 3 pełne miesiące), 'krotka' (1–2), 'stale'
+ * (bez pełnego miesiąca: ze stałych pozycji i planów, które nie obejmują codziennych wydatków) albo 'brak'.
  */
 function forecastDefaults(fin, market, { today, inflationPct = DEFAULT_INFLATION } = {}) {
   const s = savingsStats(fin, market, { today, months: 12 });
@@ -3881,12 +4105,9 @@ function forecastDefaults(fin, market, { today, inflationPct = DEFAULT_INFLATION
   let invested = Math.max(0, s.avgInvested);
   let external = Math.max(0, s.avgExternal);
   let loanCost = s.avgLoanCost;
-  if (s.n < 3) {
+  if (!s.n) {
     const rec = recurringMonthly(fin, market, today, { worthOnly: true });
-    // Stałe pozycje zamiast krótkiej historii tylko wtedy, gdy obejmują większość dochodów (np. wynagrodzenie) –
-    // bez pensji wśród stałych pozycji wychodziłoby, że nic nie zostaje, choć z historii widać nadwyżkę.
-    const complete = s.n ? rec.przychod > 0 && rec.przychod >= 0.5 * s.avgIncome : rec.przychod > 0 || rec.wydatek > 0;
-    if (complete) {
+    if (rec.przychod > 0 || rec.wydatek > 0) {
       const next = loanOutlook(fin, market, today, 1)[1] ?? { cost: 0 };
       basis = 'stale';
       loanCost = next.cost;
@@ -3912,10 +4133,11 @@ function forecastDefaults(fin, market, { today, inflationPct = DEFAULT_INFLATION
 /**
  * Symulacja miesiąc po miesiącu (kwoty nominalne). Co miesiąc: inwestycje rosną o oczekiwany zysk, do gotówki trafia
  * odłożona kwota (bez kosztu kredytu z harmonogramu) minus kapitał raty, a zaplanowana część idzie na inwestycje –
- * nigdy więcej, niż jest gotówki. Gdy pieniędzy brakuje, różnica jest pokrywana z inwestycji. Odkładane kwoty rosną
+ * tylko z gotówki ponad poduszkę finansową (reserve). put – ile zainwestowano, cut – czy mniej, niż zaplanowano.
+ * Gdy pieniędzy brakuje, różnica jest pokrywana z inwestycji. Odkładane kwoty rosną
  * z inflacją (realnie się nie zmieniają). Dług maleje zgodnie z harmonogramami kredytów.
  */
-function simulateWealth({ cash, investments, debt, months, saved, invested = 0, external = 0, loanCost = 0, loans = [], returnPct = 0, inflationPct = 0, indexed = true, month0 = null, spends = [] }) {
+function simulateWealth({ cash, investments, debt, months, saved, invested = 0, external = 0, loanCost = 0, loans = [], returnPct = 0, inflationPct = 0, indexed = true, month0 = null, spends = [], reserve = 0 }) {
   const rm = (1 + returnPct / 100) ** (1 / 12) - 1;
   const out = [];
   let c = cash;
@@ -3929,16 +4151,18 @@ function simulateWealth({ cash, investments, debt, months, saved, invested = 0, 
     i += fromOutside;
     c += cashIn - (d > 0.005 ? loan?.cost ?? 0 : 0) - principal - (spends[m] ?? 0);
     d = Math.max(0, d - principal);
+    const planned = Math.max(0, toInvest);
+    let put = 0;
     if (c < 0) {
       const take = Math.min(i, -c);
       i -= take;
       c += take;
     } else {
-      const put = Math.min(Math.max(0, toInvest), c);
+      put = Math.min(planned, Math.max(0, c - reserve));
       i += put;
       c -= put;
     }
-    out.push({ m, cash: c, investments: i, debt: d, worth: c + i - d, gain });
+    out.push({ m, cash: c, investments: i, debt: d, worth: c + i - d, gain, put, cut: planned - put > 0.5 });
   };
   // Krok 0: do końca bieżącego miesiąca – to, co zwykle jeszcze wpływa i wypływa po tym dniu miesiąca.
   step(0, month0?.cashIn ?? 0, loans[0], month0?.invested ?? 0, month0?.external ?? 0);
@@ -3977,8 +4201,10 @@ function monthRemainder(fin, market, today, months = 12) {
   const late = (date) => date.slice(0, 7) >= from && date.slice(0, 7) < cur && date.slice(8, 10) > day;
   const kind = new Map(fin.accounts.map((a) => [a.id, isInvAccount(a) && inWorth(a)]));
   const outside = new Set(fin.accounts.filter((a) => a.excludeFromTotal).map((a) => a.id));
+  const forgotten = forgottenTx(fin);
   for (const t of liveTx(fin)) {
     if (!t.date || !late(t.date)) continue;
+    if (forgotten.has(t)) out.cashIn += t.amount;
     if (isFlow(t)) {
       if (outside.has(t.accountId)) continue;
       if (!(t.type === 'wydatek' && t.source === 'kredyt')) out.cashIn += t.type === 'przychod' ? t.amount : -t.amount;
@@ -4001,7 +4227,10 @@ function monthRemainder(fin, market, today, months = 12) {
 /**
  * Prognoza majątku: wariant bazowy oraz ostrożny i optymistyczny (mniej/więcej odkładanych pieniędzy i niższy/wyższy
  * zysk z inwestycji). Parametry z `overrides` zastępują założenia wyprowadzone z historii.
- * Zwraca też punkt startowy i miesiące prognozy (koniec każdego miesiąca).
+ * Zwraca też punkt startowy i miesiące prognozy (koniec każdego miesiąca), poduszkę, która zostaje w gotówce
+ * (cushion – 3 miesiące wydatków; liquid – pieniądze pod ręką: konta, oszczędności i gotówka, bez wolnych środków
+ * na rachunkach inwestycyjnych; reserve – mniejsza z tych kwot), ile co miesiąc zostaje po racie kredytu (free) i od
+ * którego miesiąca nie starcza na zaplanowane inwestowanie (cutAt; −1, gdy starcza).
  */
 function wealthForecast(fin, market, { today, months = 120, overrides = {} } = {}) {
   const num = (v, fallback) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : fallback);
@@ -4016,6 +4245,10 @@ function wealthForecast(fin, market, { today, months = 120, overrides = {} } = {
   // proporcjonalnie do tego, ile miesiąca zostało.
   const rest = defaults.basis === 'historia' || defaults.basis === 'krotka' ? monthRemainder(fin, market, today) : null;
   const spends = overrides.goals === false ? [] : goalSpends(fin, today, months, inflationPct);
+  const cushion = 3 * monthlySpending(fin, market, today, defaults.stats);
+  const { liquid } = wealthStructure(fin, market, today);
+  const reserve = Math.max(0, Math.min(start.cash, liquid, cushion));
+  const free = params.saved + (start.debt > 0.005 ? defaults.loanCost - (loans[1]?.cost ?? 0) - (loans[1]?.principal ?? 0) : 0);
   const left = 1 - Number(today.slice(8, 10)) / Number(monthBounds(cur).to.slice(8, 10));
   const run = (k) => {
     const saved = params.saved + k * Math.abs(params.saved) * defaults.savedSpread;
@@ -4031,11 +4264,14 @@ function wealthForecast(fin, market, { today, months = 120, overrides = {} } = {
       returnPct: params.returnPct + k * defaults.spread,
       month0: rest?.n ? { cashIn: rest.cashIn + (saved - defaults.saved) * left, invested: Math.min(rest.invested, params.invested), external: rest.external } : null,
       spends,
+      reserve,
     });
   };
+  const base = run(0);
+  const cutAt = params.invested > free + 0.5 ? base.findIndex((p) => p.m > 0 && p.cut) : -1;
   // Pozycja 0 – koniec bieżącego miesiąca, potem koniec każdego kolejnego (pozycja 12 to „za rok”).
   const dates = Array.from({ length: months + 1 }, (_, i) => monthBounds(shiftMonth(cur, i)).to);
-  return { today, now, start, params, defaults, rest, dates, spends, base: run(0), low: run(-1), high: run(1) };
+  return { today, now, start, params, defaults, rest, dates, spends, cushion, liquid, reserve, free, cutAt, base, low: run(-1), high: run(1) };
 }
 
 // ---------- Cele finansowe: ile odkładać, gdzie trzymać pieniądze i ile dalej inwestować ----------
@@ -4125,7 +4361,7 @@ function goalPlan(fin, market, { today, inflationPct = DEFAULT_INFLATION } = {})
   const d = forecastDefaults(fin, market, { today, inflationPct });
   const s = d.stats;
   const surplus = Math.max(0, d.saved);
-  const monthlyExpense = s.n ? s.avgExpense : recurringMonthly(fin, market, today).wydatek;
+  const monthlyExpense = monthlySpending(fin, market, today, s);
   const bal = balances(fin, today);
   const st = wealthStructure(fin, market, today, bal);
   const liquidTypes = ['bank', 'oszczednosci', 'gotowka'];
@@ -5878,7 +6114,7 @@ function download(name, content, type) {
 }
 
 // ---------- Okna dialogowe ----------
-const openDialog = (dlg) => (dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''));
+dialogKeyboard();
 const closeDialog = (dlg) => (dlg.open ? (dlg.close ? dlg.close() : dlg.removeAttribute('open')) : null);
 for (const dlg of $$('dialog')) dlg.addEventListener('click', (ev) => (ev.target === dlg || ev.target.closest('[data-close]')) && closeDialog(dlg));
 
@@ -5907,7 +6143,7 @@ function confirmAction({ title, body = '', extra = '', ack = '', ok = 'Usuń', d
       closeDialog(dlg);
     };
     dlg.onclose = () => resolve(null);
-    openDialog(dlg);
+    dialogOpen(dlg);
   });
 }
 
@@ -5991,7 +6227,7 @@ async function openDoc(id) {
     $('#dv-body').innerHTML = `<img src="${url}" alt="${esc(d.meta.name)}">`;
     $('#dv-share').onclick = () => shareDoc(id);
     $('#doc-dialog').onclose = () => URL.revokeObjectURL(url);
-    return openDialog($('#doc-dialog'));
+    return dialogOpen($('#doc-dialog'));
   }
   // PDF: w aplikacji z ekranu początkowego iPhone'a najpewniej działa arkusz „Udostępnij” (podgląd, zapis w Plikach).
   if (navigator.standalone && navigator.canShare?.({ files: [d.file] })) return shareDoc(id);
@@ -6320,20 +6556,31 @@ function categoryRows(list, from, to) {
     .join('')}</ul>`;
 }
 
+// Poprzedni miesiąc w porównaniu: cały albo – gdy bieżący jeszcze trwa – tylko te same dni (np. „1–28 lis”).
+function previousDays(cmp, month) {
+  const prev = shiftMonth(month, -1);
+  const day = Number(cmp.previousTo.slice(8, 10));
+  const same = cmp.previousTo < monthBounds(prev).to;
+  const days = day === 1 ? '1' : `1–${day}`;
+  return { from: monthBounds(prev).from, to: cmp.previousTo, same, head: same ? `${days} ${MONTHS_SHORT[Number(prev.slice(5, 7)) - 1]}` : 'Poprz.', label: same ? `${days} ${monthGen(prev)}` : monthLabel(prev) };
+}
+
 function reportCards(s) {
   const out = [];
   const series = [{ key: 'przychody', name: 'Przychody', color: 'var(--pos)' }, { key: 'wydatki', name: 'Wydatki', color: 'var(--neg)' }];
   if (ui.period === 'miesiac') {
     const month = ui.anchor.slice(0, 7);
-    const cmp = compareMonth(fin, month);
+    const cmp = compareMonth(fin, month, today());
+    const before = previousDays(cmp, month);
     // Każda kwota otwiera dymek z wydatkami, z których się składa (kategoria × okres).
     const amt = (id, col, value, cls = '') => `<button type="button" class="amt-pop ${cls}" data-cmp="${esc(id ?? '_none')}|${col}" aria-haspopup="dialog">${zl0(value)}</button>`;
     // Średnia tylko z pełnych miesięcy (bez miesiąca, w którym dziennik zaczyna się później niż 1. dnia).
+    const runningNote = before.same ? ` Miesiąc jeszcze trwa, więc z poprzedniego liczą się te same dni (${before.label})${cmp.avgMonths ? ', a średnia jest z całych miesięcy' : ''}.` : '';
     const avgNote = cmp.avgMonths === 3 ? '' : cmp.avgMonths ? ` Średnia z ${cmp.avgMonths} ${plural(cmp.avgMonths, 'pełnego miesiąca', 'pełnych miesięcy', 'pełnych miesięcy')} – tyle jest ich przed tym miesiącem w dzienniku.` : ' Średnia pojawi się, gdy przed tym miesiącem będzie choć jeden pełny miesiąc w dzienniku.';
     if (cmp.rows.length)
-      out.push(`<section class="card"><h2>Kategorie w porównaniu z poprzednim miesiącem</h2><div class="tbl-wrap"><table class="cmp-table"><thead><tr><th>Kategoria</th><th class="num">${esc(MONTHS_SHORT[Number(month.slice(5, 7)) - 1])}</th><th class="num">Poprz.</th><th class="num">Śr. ${cmp.avgMonths || 3} mies.</th></tr></thead><tbody>${cmp.rows
+      out.push(`<section class="card"><h2>Kategorie w porównaniu z poprzednim miesiącem</h2><div class="tbl-wrap"><table class="cmp-table"><thead><tr><th>Kategoria</th><th class="num">${esc(MONTHS_SHORT[Number(month.slice(5, 7)) - 1])}</th><th class="num">${esc(before.head)}</th><th class="num">Śr. ${cmp.avgMonths || 3} mies.</th></tr></thead><tbody>${cmp.rows
         .map((r) => `<tr><td>${esc(r.emoji)} ${esc(r.name)}</td><td class="num">${amt(r.id, 'cur', r.current, 'strong')}</td><td class="num ${r.current > r.previous ? 'neg' : 'pos'}">${amt(r.id, 'prev', r.previous)}</td><td class="num muted">${r.avg3 === null ? '–' : amt(r.id, 'avg', r.avg3)}</td></tr>`)
-        .join('')}</tbody><tfoot><tr><td><b>Razem</b></td><td class="num">${amt('_all', 'cur', cmp.current.expense, 'strong')}</td><td class="num">${amt('_all', 'prev', cmp.previous.expense)}</td><td></td></tr></tfoot></table></div><p class="small muted">Dotknij kwoty, aby zobaczyć wydatki, z których się składa.${avgNote}</p></section>`);
+        .join('')}</tbody><tfoot><tr><td><b>Razem</b></td><td class="num">${amt('_all', 'cur', cmp.current.expense, 'strong')}</td><td class="num ${cmp.current.expense > cmp.previous.expense ? 'neg' : 'pos'}">${amt('_all', 'prev', cmp.previous.expense)}</td><td class="num muted">${cmp.avgExpense === null ? '–' : amt('_all', 'avg', cmp.avgExpense)}</td></tr></tfoot></table></div><p class="small muted">Dotknij kwoty, aby zobaczyć wydatki, z których się składa.${runningNote}${avgNote}</p></section>`);
   }
   if (ui.period === 'rok') {
     const y = ui.anchor.slice(0, 4);
@@ -6637,7 +6884,7 @@ function gemInfo(a) {
     out.push(`${s.value > 0 ? `<div class="split" role="img" aria-label="ETF-y ${part(s.units)}%, wolne środki ${part(cash)}%">${s.units > 0 ? `<span class="s-inv" style="flex:${s.units}"></span>` : ''}${cash > 0 ? `<span class="s-cash" style="flex:${cash}"></span>` : ''}</div>` : ''}
     <div class="split-key"><div><span><i class="key s-inv"></i>W ETF-ach</span><b>${esc(zl(s.units))}</b><small>${part(s.units)}% konta</small></div><div><span><i class="key s-cash"></i>Wolne środki</span><b>${esc(zl(cash))}</b><small>${s.checked ? `zgrane z XTB ${esc(shortDate(s.checked.date))}` : 'policzone z wpisów'}</small></div></div>
     <div class="money-rows">${units.map((h) => `<div><span>${esc(h.ticker)} · ${esc(fmtQty(h.quantity, 4))} szt.</span><b>${h.value === null ? 'brak ceny' : `${esc(zl(h.value))} <small class="${gainClass(h.gain)}">${esc(signed(h.gain))}</small>`}</b></div>`).join('')}${row('Wpłacono', zl(s.paid))}${Math.abs(s.income) >= 0.005 ? row('Dywidendy i odsetki', zl(s.income)) : ''}${row('Wynik', gainText(s.gain, s.gainPct), gainClass(s.gain))}</div>`);
-    for (const m of s.missing.slice(0, 2)) out.push(`<div class="lv-box small">${m.type === 'wyplata' ? 'Wypłata' : `Zakup ${esc(m.ticker ?? '')}`} z ${esc(shortDate(m.date, true))} – o <b>${esc(zl(m.amount))}</b> więcej, niż według wpisów było wtedy na rachunku. Pewnie brakuje wpłaty. <a href="index.html#portfel">Uzupełnij w portfelu GEM</a></div>`);
+    for (const m of s.missing.slice(0, 2)) out.push(`<div class="lv-box small">${m.type === 'wyplata' ? 'Wypłata' : `Zakup ${esc(m.ticker ?? '')}`} z ${esc(shortDate(m.date, true))} – o <b>${esc(zl(m.amount))}</b> więcej, niż według wpisów było wtedy na rachunku. Brakuje wpłaty albo innego zakupu. <a href="index.html#portfel/zgraj/${esc(a.gemAccount)}">Zgraj z XTB</a></div>`);
   } else if (a.gemValuation) out.push('<div class="ike-line muted">W portfelu GEM nie ma jeszcze wpisów z tego rachunku, więc konto pokazuje sumę przelewów.</div>');
   if (limit) {
     const share = Math.min(1, dep / limit);
@@ -6722,7 +6969,7 @@ function accountItem(a, b) {
     lent && b > 0.004 ? `<button class="btn small primary" data-lend-back="${esc(a.id)}">Zwrot</button>` : '',
     lent ? `<button class="btn small" data-lend-more="${esc(a.id)}">Pożycz więcej</button>` : '',
     a.gemAccount ? `<button class="btn small primary" data-gem-pay="${esc(a.id)}">Wpłać na ${esc(a.gemAccount === 'ZWYKLE' ? 'konto' : a.gemAccount)}</button>` : '',
-    gemVal ? `<a class="btn small" href="index.html#portfel/kupno/${esc(a.gemAccount)}">+ Zakup ETF-u</a><a class="btn small" href="index.html#portfel/gotowka/${esc(a.gemAccount)}">Popraw wolne środki</a>` : '',
+    gemVal ? `<a class="btn small" href="index.html#portfel/kupno/${esc(a.gemAccount)}">+ Zakup ETF-u</a><a class="btn small" href="index.html#portfel/zgraj/${esc(a.gemAccount)}">Zgraj z XTB</a>` : '',
     inv && !gemVal ? `<button class="btn small ${a.gemAccount ? '' : 'primary'}" data-lots="${esc(a.id)}">Aktywa</button>` : '',
     `<button class="btn small" data-history="${esc(a.id)}">Historia</button>`,
     `<button class="btn small ghost" data-edit-acc="${esc(a.id)}">Edytuj</button>`,
@@ -6884,7 +7131,7 @@ function savedChart(stats) {
   const ya = P.y(stats.avgSaved);
   parts.push(`<line x1="${P.x0}" x2="${P.x1}" y1="${ya.toFixed(1)}" y2="${ya.toFixed(1)}" class="cx-avg"/><text x="${P.x1}" y="${(ya - 5).toFixed(1)}" text-anchor="end" class="cx-note">średnio ${esc(zl0(stats.avgSaved))}</text>${cross(P)}`);
   const svg = `<svg viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="Kwota odłożona w każdym miesiącu">${parts.join('')}</svg>`;
-  const tips = list.map((m, i) => [Math.round(cx(i) * 10) / 10, cap(monthLabel(m.month)), [['Odłożone', signed(m.saved), m.saved >= 0 ? 'cash' : 'debt'], ['Przychody', zl0(m.income), ''], ['Wydatki', zl0(m.expense), ''], ['Stopa oszczędności', m.rate === null ? '–' : pct(m.rate), '']]]);
+  const tips = list.map((m, i) => [Math.round(cx(i) * 10) / 10, cap(monthLabel(m.month)), [['Odłożone', signed(m.saved), m.saved >= 0 ? 'cash' : 'debt'], ['Przychody', zl0(m.income), ''], ['Wydatki', zl0(m.expense), ''], ...(Math.abs(m.corrections) >= 1 ? [['Korekty sald', signed(m.corrections), '']] : []), ['Stopa oszczędności', m.rate === null ? '–' : pct(m.rate), '']]]);
   return chartBox(svg, tips, P.W);
 }
 
@@ -7115,7 +7362,7 @@ function openGoal(id) {
   $('#gd-saved-wrap').hidden = Boolean(g?.accountId);
   $('#gd-delete').hidden = !g;
   $('#gd-errors').textContent = '';
-  openDialog(GOAL_DLG);
+  dialogOpen(GOAL_DLG);
 }
 goalForm.addEventListener('change', (ev) => {
   if (ev.target.name === 'accountId') $('#gd-saved-wrap').hidden = Boolean(ev.target.value);
@@ -7189,16 +7436,17 @@ function outsideNote() {
 
 function wealthChangeCard(all) {
   const points = ui.worthRange ? all.slice(-ui.worthRange) : all;
-  // Wynik inwestycji z tej samej serii co wykres „Majątek dzień po dniu” (zysk z pozycji), korekty sald – w „Pozostałych”.
+  // Wynik inwestycji z tej samej serii co wykres „Majątek dzień po dniu” (zysk z pozycji). Korekty sald na zwykłych
+  // kontach są w odłożonych (niezapisane wydatki), a na inwestycyjnych – w „Pozostałych”.
   const days = dailyCached(today());
   const gainAt = days.length ? (date) => (date < days[0].date ? days[0] : days[daysBetween(days[0].date, date)] ?? days[days.length - 1]).gain : null;
   const ch = wealthChange(points, { gainAt });
   if (!ch) return '';
   const items = [
-    ['Odłożone z dochodów', ch.saved, `przychody ${zl0(ch.income)} − wydatki ${zl0(ch.expense)}${Math.abs(ch.outside) >= 1 ? ` ${ch.outside > 0 ? '−' : '+'} przelewy ${ch.outside > 0 ? 'na konta' : 'z kont'} poza majątkiem ${zl0(Math.abs(ch.outside))}` : ''}`],
+    ['Odłożone z dochodów', ch.saved, `przychody ${zl0(ch.income)} − wydatki ${zl0(ch.expense)}${Math.abs(ch.corrections) >= 1 ? ` ${ch.corrections < 0 ? '− niezapisane wydatki' : '+ niezapisane przychody'} ${zl0(Math.abs(ch.corrections))} (korekty sald)` : ''}${Math.abs(ch.outside) >= 1 ? ` ${ch.outside > 0 ? '−' : '+'} przelewy ${ch.outside > 0 ? 'na konta' : 'z kont'} poza majątkiem ${zl0(Math.abs(ch.outside))}` : ''}`],
     ['Wpłaty spoza budżetu', ch.external, 'np. składki pracodawcy do PPE i aktywa dopisane do dziennika'],
     ['Wynik inwestycji', ch.invGain, 'zmiana zysku z pozycji: ich wartość minus koszt zakupu, z odsetkami i zyskiem ze sprzedanych'],
-    ['Pozostałe', ch.other, 'korekty sald (także na kontach inwestycyjnych) i zmiany kursów walut na kontach'],
+    ['Pozostałe', ch.other, 'korekty na kontach inwestycyjnych i zmiany kursów walut na kontach'],
   ].filter(([, v], i) => i === 0 || Math.abs(v) >= 1);
   const max = Math.max(1, ...items.map(([, v]) => Math.abs(v)));
   return `<section class="card"><h2>Skąd ta zmiana</h2>
@@ -7222,16 +7470,26 @@ function monthsRange(list) {
   return a === b ? monthLabel(a) : `od ${gen(a)}${a.slice(0, 4) === b.slice(0, 4) ? '' : ` ${a.slice(0, 4)}`} do ${gen(b)} ${b.slice(0, 4)}`;
 }
 
+// Korekty sald na zwykłych kontach: pieniądze, których brakowało przy poprawianiu salda.
+function correctionsNote(stats) {
+  const v = stats.avgCorrections;
+  if (Math.abs(v) < 1) return '';
+  return v < 0
+    ? `<p class="small"><b>Korekty sald: ${esc(signed(v))} miesięcznie.</b> Tyle brakowało przy poprawianiu sald, więc to najpewniej wydatki, których nie ma w dzienniku. Są już odjęte od odkładanej kwoty.</p>`
+    : `<p class="small"><b>Korekty sald: ${esc(signed(v))} miesięcznie.</b> To najpewniej przychody, których nie ma w dzienniku. Są już doliczone do odkładanej kwoty.</p>`;
+}
+
 function savingsCard(stats, liquid) {
   const skipped = skippedMonthsText(stats.partial, stats.start, stats.current);
   if (!stats.n) return stats.start ? `<section class="card"><h2>Ile odkładasz</h2><p class="muted small">Średnie pojawią się po pierwszym pełnym miesiącu w dzienniku – liczą się tylko miesiące zapisane od pierwszego do ostatniego dnia. ${esc(skipped)}</p></section>` : '';
-  const cushion = stats.avgExpense > 1 ? liquid / stats.avgExpense : null;
+  const cushion = stats.avgSpending > 1 ? liquid / stats.avgSpending : null;
   const cushionNote = cushion === null ? '' : cushion >= 6 ? 'bezpieczny zapas (zwykle zaleca się 3–6 miesięcy)' : cushion >= 3 ? 'w zalecanym przedziale 3–6 miesięcy' : 'poniżej zalecanych 3–6 miesięcy';
   return `<section class="card"><h2>Ile odkładasz</h2>
   <div class="kpis">${kpiTile('Średnio miesięcznie', zl0(stats.avgSaved), `z ${stats.n} ${plural(stats.n, 'pełnego miesiąca', 'pełnych miesięcy', 'pełnych miesięcy')}`, gainClass(stats.avgSaved))}${kpiTile('Stopa oszczędności', stats.rate === null ? '–' : pct(stats.rate), 'tyle przychodów zostaje')}${cushion === null ? '' : kpiTile('Poduszka finansowa', `${NF1.format(cushion)} mies.`, esc(cushionNote))}</div>
   ${stats.n >= 2 ? savedChart(stats) : ''}
+  ${correctionsNote(stats)}
   <p class="small muted">Liczone są tylko pełne miesiące: ${esc(monthsRange(stats.months))}. ${esc(skipped)}</p>
-  <p class="small muted">Średnio w miesiącu: przychody ${esc(zl0(stats.avgIncome))}, wydatki ${esc(zl0(stats.avgExpense))}${stats.avgInvested > 1 ? `, na inwestycje trafia ${esc(zl0(stats.avgInvested))}` : ''}${stats.avgExternal > 1 ? `, spoza budżetu (np. PPE) ${esc(zl0(stats.avgExternal))}` : ''}${stats.avgOutside > 1 ? `, na konta poza majątkiem ${esc(zl0(stats.avgOutside))}` : ''}.${esc(outsideNote())} Poduszka finansowa: pieniądze na kontach, oszczędnościach i w gotówce (${esc(zl0(liquid))}) podzielone przez średnie wydatki.</p></section>`;
+  <p class="small muted">Średnio w miesiącu: przychody ${esc(zl0(stats.avgIncome))}, wydatki ${esc(zl0(stats.avgExpense))}${stats.avgInvested > 1 ? `, na inwestycje trafia ${esc(zl0(stats.avgInvested))}` : ''}${stats.avgExternal > 1 ? `, spoza budżetu (np. PPE) ${esc(zl0(stats.avgExternal))}` : ''}${stats.avgOutside > 1 ? `, na konta poza majątkiem ${esc(zl0(stats.avgOutside))}` : ''}.${esc(outsideNote())} Poduszka finansowa: pieniądze na kontach, oszczędnościach i w gotówce (${esc(zl0(liquid))}) podzielone przez średnie wydatki${stats.avgCorrections <= -1 ? ` razem z niezapisanymi (${esc(zl0(stats.avgSpending))})` : ''}.</p></section>`;
 }
 
 function structureCard(st) {
@@ -7258,6 +7516,18 @@ function goalsNote(fc, o) {
   const on = o.goals !== false;
   const list = goals.map((g) => `${g.name} – ${monthLabel(g.date.slice(0, 7))}`).join(', ');
   return `<label class="check small"><input type="checkbox" data-fc-goals ${on ? 'checked' : ''}> <span>Uwzględnij cele finansowe – zakupy w ich terminach (${esc(list)})</span></label>`;
+}
+
+// Inwestowanie ponad to, co zostaje: od kiedy nie starcza na nie gotówki, bo zostaje z niej tylko poduszka finansowa.
+function reserveNote(fc) {
+  if (fc.cutAt < 0) return '';
+  const plan = `Planujesz inwestować <b>${esc(zl0(fc.params.invested))}</b> miesięcznie, a ${Math.abs(fc.free - fc.params.saved) >= 1 ? 'po racie kredytu zostaje' : 'odkładasz'} <b>${esc(zl0(fc.free))}</b>.`;
+  const short = fc.reserve < fc.cushion - 1;
+  const cash = fc.cutAt > 1
+    ? `Różnica schodzi z gotówki. Około <b>${esc(monthGen(fc.dates[fc.cutAt].slice(0, 7)))}</b> zostanie z niej tylko poduszka finansowa (${esc(zl0(fc.reserve))}) i od tego czasu prognoza zakłada, że inwestujesz tyle, ile zostaje.`
+    : `Na różnicę nie ma z czego dokładać bez naruszania poduszki finansowej (${esc(zl0(fc.reserve))}), więc prognoza zakłada, że inwestujesz tyle, ile zostaje.`;
+  const size = short ? ` Ta poduszka to mniej niż 3 miesiące Twoich wydatków (${esc(zl0(fc.cushion))}).` : '';
+  return `<div class="banner warn small">${plan} ${cash}${size}</div>`;
 }
 
 function forecastCard(all, stats, fc) {
@@ -7288,7 +7558,7 @@ function forecastCard(all, stats, fc) {
     const m = firstM((p) => value(p.worth, p.m) >= target);
     if (m > 0) miles.push([target === 0 ? '⚖️' : '🎯', target === 0 ? 'Majątek netto na plusie' : `Majątek ${zl0(target)}`, fcDate(fc.dates[m])]);
   }
-  const yearly = stats.avgExpense * 12;
+  const yearly = stats.avgSpending * 12;
   if (yearly > 1000) {
     const m = firstM((p) => p.worth / (1 + infl / 100) ** (p.m / 12) >= 25 * yearly);
     if (m > 0) miles.push(['🌴', `Niezależność finansowa (${zl0(25 * yearly)} w dzisiejszych pieniądzach)`, fcDate(fc.dates[m])]);
@@ -7310,8 +7580,9 @@ function forecastCard(all, stats, fc) {
   <div class="banner info small">Każde dodatkowe <b>100 zł</b> odkładane co miesiąc (i podnoszone o inflację) to po ${esc(afterYears(years))} około <b>${esc(zl0(extra(true)))}</b> więcej, jeśli je inwestujesz, albo ${esc(zl0(extra(false)))}, jeśli zostają w gotówce.${cashShare > 0.4 && years >= 10 ? ` Przy obecnych nawykach ${esc(pct(cashShare))} aktywów będzie wtedy w gotówce, która nie zarabia.` : ''}</div>
   <h3 class="sub-h">Założenia <span class="muted">– ${esc(basis)}</span></h3>
   ${forecastInputs(fc, o)}
+  ${reserveNote(fc)}
   <details class="cx-table"><summary>Jak powstaje prognoza</summary><div class="small muted">
-  <p>Punkt wyjścia to dzisiejszy majątek: gotówka i konta ${esc(zl0(fc.start.cash))}, inwestycje ${esc(zl0(fc.start.investments))}${fc.start.debt > 0.5 ? `, kredyty ${esc(zl0(fc.start.debt))}` : ''}. Co miesiąc dodaję kwotę, która zwykle zostaje z dochodów, zaplanowaną część przenoszę na inwestycje, a inwestycje rosną o założony zysk. Odkładane kwoty rosną razem z inflacją (realnie się nie zmieniają).</p>
+  <p>Punkt wyjścia to dzisiejszy majątek: gotówka i konta ${esc(zl0(fc.start.cash))}, inwestycje ${esc(zl0(fc.start.investments))}${fc.start.debt > 0.5 ? `, kredyty ${esc(zl0(fc.start.debt))}` : ''}. Co miesiąc dodaję kwotę, która zwykle zostaje z dochodów, zaplanowaną część przenoszę na inwestycje, a inwestycje rosną o założony zysk. Odkładane kwoty rosną razem z inflacją (realnie się nie zmieniają).${fc.reserve > 1 ? ` Inwestowanie nie zużywa poduszki finansowej: na kontach i w gotówce zostaje ${esc(zl0(fc.reserve))}${fc.reserve < fc.cushion - 1 ? ', czyli tyle, ile masz tam teraz' : ' na 3 miesiące wydatków'}.` : ''}</p>
   ${fc.start.debt > 0.5 ? '<p>Kredyty spłacają się według harmonogramów: kapitał raty zmniejsza gotówkę i dług jednocześnie, a odsetki maleją z każdą ratą – po spłacie kredytu co miesiąc zostaje więcej.</p>' : ''}
   ${d.external > 1 ? `<p>Do inwestycji doliczam też wpłaty spoza budżetu (np. składki pracodawcy do PPE): ${esc(zl0(d.external))} miesięcznie.</p>` : ''}
   <p>Zysk z inwestycji (${esc(pc1(d.returnPct))}% rocznie) wynika ze składu Twojego portfela: ${d.mix.items.length ? esc(d.mix.items.map((i) => `${i.label.toLowerCase()} ${pct(i.share)} → ${pc1(i.ret)}%`).join(', ')) : 'nie masz jeszcze inwestycji, więc przyjmuję 6% jak dla szerokiego portfela akcji i obligacji'}. To założenia długoterminowe (akcje ok. 7% rocznie, obligacje indeksowane: inflacja + marża, złoto: inflacja + 1,5 pkt proc.), a nie wynik z ostatnich miesięcy – krótka historia własnego portfela niczego nie przesądza.</p>
@@ -7416,6 +7687,13 @@ function recRow(r) {
   return `<button class="ftx" data-edit-rec="${esc(r.id)}"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="ftx-main"><b>${esc(r.title)}</b><small>${esc(status)} · ${esc((FREQS[r.freq] ?? '').toLowerCase())}${r.auto ? '' : ' · z potwierdzeniem'}</small></span><span class="ftx-amt ${r.paused || ended ? 'muted' : TYPE_CLASS[r.type]}">${TYPE_SIGN[r.type]}${esc(money(r.amount, accountCurrency(fin, r.accountId)))}</span></button>`;
 }
 
+// Bez wypłaty „Zostaje” byłoby samą sumą stałych wydatków z minusem – podpowiadamy ją z dziennika.
+function salaryPrompt() {
+  const s = salaryFromHistory(fin, today());
+  const last = s ? ` W dzienniku ostatnia to <b>${esc(money(s.amount, accountCurrency(fin, s.accountId)))}</b> z ${esc(shortDate(s.date, true))} („${esc(s.title)}”).` : '';
+  return `<p class="small">Nie ma tu Twojej wypłaty, więc nie widać, ile zostaje po stałych wydatkach.${last}</p><div class="row-btns"><button class="btn small primary" data-act="add-salary">Dodaj wypłatę</button></div>`;
+}
+
 function viewRecurring() {
   const recs = fin.recurring;
   const m = recurringMonthly(fin, MARKET);
@@ -7426,6 +7704,8 @@ function viewRecurring() {
     return list.length ? `<div class="day-sep"><span>${title}</span></div>${list.map(recRow).join('')}` : '';
   };
   const out = m.wydatek + m.kredyty;
+  const noIncome = m.przychod < 0.005;
+  const left = noIncome ? '<b class="muted">–</b><small>brak wypłaty</small>' : `<b class="${m.przychod - out >= 0 ? 'pos' : 'neg'}">${esc(signed(m.przychod - out))}</b><small>miesięcznie</small>`;
   const loans = fin.accounts.filter((a) => isLoan(a) && !a.archived);
   const loanRows = loans
     .map((a) => {
@@ -7433,7 +7713,7 @@ function viewRecurring() {
       return `<button class="ftx" data-loan="${esc(a.id)}"><span class="cat-ico" style="${colorVar(a.color ?? LOAN_CATEGORY.color)}">${esc(accIcon(a))}</span><span class="ftx-main"><b>${esc(a.name)}</b><small>${s.next ? `${esc(shortDate(s.next.date))} · co miesiąc · ${s.left} ${plural(s.left, 'rata', 'raty', 'rat')} do końca${a.loan.autoPost ? '' : ' · zapis ręczny'}` : 'spłacony'}</small></span><span class="ftx-amt neg">${s.next ? `−${esc(money(s.next.payment + (Number(a.loan.insurance) || 0), a.currency))}` : ''}</span></button>`;
     })
     .join('');
-  return `<section class="card"><div class="sum3"><div><span>Stałe przychody</span><b class="pos">+${esc(zl(m.przychod))}</b><small>miesięcznie</small></div><div><span>Stałe wydatki</span><b class="neg">−${esc(zl(out))}</b><small>${m.kredyty ? `w tym raty ${esc(zl(m.kredyty))}` : 'miesięcznie'}</small></div><div><span>Zostaje</span><b class="${m.przychod - out >= 0 ? 'pos' : 'neg'}">${esc(signed(m.przychod - out))}</b><small>miesięcznie</small></div></div></section>
+  return `<section class="card"><div class="sum3"><div><span>Stałe przychody</span><b class="${noIncome ? 'muted' : 'pos'}">${noIncome ? '' : '+'}${esc(zl(m.przychod))}</b><small>miesięcznie</small></div><div><span>Stałe wydatki</span><b class="neg">−${esc(zl(out))}</b><small>${m.kredyty ? `w tym raty ${esc(zl(m.kredyty))}` : 'miesięcznie'}</small></div><div><span>Zostaje</span>${left}</div></div>${noIncome ? salaryPrompt() : ''}</section>
   ${due.length ? `<section class="card pend"><h2>Do zatwierdzenia</h2>${due.map(pendRow).join('')}</section>` : ''}
   <section class="card"><div class="card-head"><h2>Stałe przelewy i dochody</h2><button class="btn small primary" data-act="add-rec">+ Dodaj</button></div>
   ${recs.length ? `${group('przychod', 'Dochody')}${group('wydatek', 'Płatności')}${group('przelew', 'Przelewy między kontami')}` : '<p class="muted">Dodaj pensję, czynsz, rachunki, subskrypcje albo stały przelew na oszczędności. W dniu terminu operacja zapisze się sama albo poprosi o zatwierdzenie (gdy kwota co miesiąc jest inna).</p>'}
@@ -7693,22 +7973,23 @@ function hideCmpPop() {
 // Wydatki kategorii (albo wszystkie) w miesiącu z tabeli, w poprzednim albo w pełnych miesiącach średniej (do 3).
 function cmpExpenses(key, month) {
   const [catKey, col] = key.split('|');
-  const avgFrom = compareMonth(fin, month).avgFrom ?? shiftMonth(month, -1);
-  const range = col === 'cur' ? monthBounds(month) : col === 'prev' ? monthBounds(shiftMonth(month, -1)) : { from: monthBounds(avgFrom).from, to: monthBounds(shiftMonth(month, -1)).to };
-  const label = col === 'cur' ? monthLabel(month) : col === 'prev' || avgFrom === shiftMonth(month, -1) ? monthLabel(shiftMonth(month, -1)) : `${MONTHS[Number(avgFrom.slice(5, 7)) - 1]} – ${monthLabel(shiftMonth(month, -1))}`;
+  const cmp = compareMonth(fin, month, today());
+  const before = previousDays(cmp, month);
+  const avgFrom = cmp.avgFrom ?? shiftMonth(month, -1);
+  const range = col === 'cur' ? monthBounds(month) : col === 'prev' ? before : { from: monthBounds(avgFrom).from, to: monthBounds(shiftMonth(month, -1)).to };
+  const label = col === 'cur' ? monthLabel(month) : col === 'prev' ? before.label : avgFrom === shiftMonth(month, -1) ? monthLabel(avgFrom) : `${MONTHS[Number(avgFrom.slice(5, 7)) - 1]} – ${monthLabel(shiftMonth(month, -1))}`;
   const list = liveTx(fin)
     .filter((t) => t.type === 'wydatek' && t.date >= range.from && t.date <= range.to && (catKey === '_all' || (catKey === '_none' ? !t.categoryId : t.categoryId === catKey)))
     .sort(byNewest);
   const c = catKey === '_all' ? { emoji: '🧾', name: 'Wszystkie wydatki' } : catKey === '_none' ? NONE_CAT : cat(catKey) ?? NONE_CAT;
-  return { list, label, col, c, total: list.reduce((s, t) => s + t.amount, 0) };
+  return { list, label, col, c, total: list.reduce((s, t) => s + t.amount, 0), avgMonths: cmp.avgMonths || 1 };
 }
 
 function toggleCmpPop(btn, key) {
   if (cmpAnchor === btn && !cmpPop.hidden) return hideCmpPop();
   hideCmpPop();
-  const { list, label, col, c, total } = cmpExpenses(key, ui.anchor.slice(0, 7));
-  const avgN = compareMonth(fin, ui.anchor.slice(0, 7)).avgMonths || 1;
-  const avg = col === 'avg' ? ` · średnio ${zl(total / avgN)} / mies.` : '';
+  const { list, label, col, c, total, avgMonths } = cmpExpenses(key, ui.anchor.slice(0, 7));
+  const avg = col === 'avg' ? ` · średnio ${zl(total / avgMonths)} / mies.` : '';
   const shown = list.slice(0, 40);
   cmpPop.innerHTML = `<div class="pop-head"><div><b>${esc(c.emoji)} ${esc(c.name)}</b><small>${esc(label)} · ${list.length} ${plural(list.length, 'wydatek', 'wydatki', 'wydatków')} · ${esc(zl(total))}${esc(avg)}</small></div><button type="button" class="pop-x" aria-label="Zamknij">×</button></div>
   <div class="pop-list">${shown.length ? shown.map(txRowDated).join('') : '<p class="muted small">Brak wydatków w tym okresie.</p>'}${list.length > shown.length ? `<p class="muted small">…i ${list.length - shown.length} więcej. Pełną listę zobaczysz w Operacjach.</p>` : ''}</div>`;
@@ -8116,6 +8397,8 @@ $('#fin-root').addEventListener('click', async (ev) => {
       return openAccount(null);
     case 'add-rec':
       return openRecurring(null);
+    case 'add-salary':
+      return openRecurring(null, { ...salaryFromHistory(fin, today()), type: 'przychod', auto: false }); // z potwierdzeniem: kwota i dzień wypłaty bywają różne
     case 'period-today':
       ui.anchor = today();
       return render();
@@ -8437,8 +8720,7 @@ function importShortcutText(text, source) {
 
 // ---------- Okna: kategorie i konta ----------
 function catGrid(kind, selected) {
-  return fin.categories
-    .filter((c) => c.kind === kind && (!c.archived || c.id === selected))
+  return pickCategories(fin, kind, selected)
     .map((c) => `<button type="button" class="cat-pick ${c.id === selected ? 'on' : ''}" style="--c:${esc(c.color)}" data-pick="${esc(c.id)}">${esc(c.emoji)} ${esc(c.name)}</button>`)
     .join('');
 }
@@ -8478,7 +8760,7 @@ function openTx(t, prefill = {}, { recId = '' } = {}) {
   $('#fd-errors').textContent = '';
   txDocs = { pending: [], existing: t ? (fin.docs ?? []).filter((d) => d.txId === t.id) : [] };
   syncTxForm();
-  openDialog(TX);
+  dialogOpen(TX, !t && !f.elements.amount.value ? f.elements.amount : null); // nowa operacja: kursor od razu w kwocie
 }
 
 function syncTxForm() {
@@ -8519,7 +8801,7 @@ function syncTxForm() {
     if (linked) f.elements.gem.checked = true;
     else if (f.dataset.gemTouched !== '1') f.elements.gem.checked = true;
   }
-  const salary = type === 'przychod' && /wynagr|pensj|wypłat|wyplat/i.test(`${cat(f.dataset.cat)?.name ?? ''} ${f.elements.merchant.value}`);
+  const salary = type === 'przychod' && SALARY_NAME.test(`${cat(f.dataset.cat)?.name ?? ''} ${f.elements.merchant.value}`);
   $('#fd-docs-title').textContent = salary ? 'Dokumenty – dołącz pasek płacowy' : type === 'wydatek' ? 'Dokumenty (np. paragon, faktura)' : 'Dokumenty';
   syncTxAmounts();
   renderTxDocs();
@@ -8571,6 +8853,9 @@ $('#fd-cats').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-pick]');
   if (!b) return;
   txForm.dataset.cat = txForm.dataset.cat === b.dataset.pick ? '' : b.dataset.pick;
+  // Kwota wpisana, kategoria wybrana: klawiatura telefonu nie jest już potrzebna i zasłania resztę okna.
+  const amount = txForm.elements.amount;
+  if (document.activeElement === amount && amount.value.trim()) amount.blur();
   syncTxForm();
 });
 $('#fd-docs').addEventListener('click', (ev) => {
@@ -8753,7 +9038,7 @@ function openAccount(id) {
   $('#ad-errors').textContent = '';
   f.dataset.type = f.elements.type.value;
   syncAccForm();
-  openDialog(ACC);
+  dialogOpen(ACC);
 }
 
 // Komu pożyczono – nazwa konta bez słowa „Pożyczka” na początku (np. „Pożyczka – Kuba” → „Kuba”), do opisów przelewów.
@@ -9063,7 +9348,7 @@ function openLots(accountId) {
   lotsForm.elements.cash.value = '';
   $('#ld-errors').textContent = '';
   renderLots();
-  openDialog(LOTS);
+  dialogOpen(LOTS);
   const mine = () => lotsState?.accountId === accountId;
   const refresh = () => {
     if (!mine()) return;
@@ -9701,7 +9986,7 @@ function openPlan(accountId, planId) {
   $('#pl-picker').hidden = true;
   $('#pl-errors').textContent = '';
   renderPlanEdit();
-  openDialog(PLAN);
+  dialogOpen(PLAN);
 }
 
 function planSumText() {
@@ -9774,7 +10059,7 @@ async function openPlanPay(accountId, planId, due = null, prefill = null) {
   $('#pl-picker').hidden = true;
   $('#pl-errors').textContent = '';
   renderPlanPay();
-  openDialog(PLAN);
+  dialogOpen(PLAN);
 }
 
 function renderPlanPay() {
@@ -10009,7 +10294,7 @@ function openLoan(id) {
   loanView = { id, full: false };
   $('#lv-errors').textContent = '';
   renderLoanView();
-  openDialog(LOAN);
+  dialogOpen(LOAN);
 }
 
 function loanSchedRow(r, L, cur, t, next) {
@@ -10205,9 +10490,9 @@ function linkGemTxs(accountId) {
 const REC = $('#rec-dialog');
 const recForm = $('form', REC);
 
-function openRecurring(id) {
+function openRecurring(id, prefill = {}) {
   const f = recForm;
-  const r = id ? fin.recurring.find((x) => x.id === id) : { type: 'wydatek', freq: 'miesiac', nextDate: today(), auto: true, accountId: defaultAccount('wydatek') };
+  const r = id ? fin.recurring.find((x) => x.id === id) : { type: 'wydatek', freq: 'miesiac', nextDate: today(), auto: true, accountId: defaultAccount(prefill.type ?? 'wydatek'), ...prefill };
   if (!r) return;
   f.dataset.id = id ?? '';
   f.dataset.cat = r.categoryId ?? '';
@@ -10226,7 +10511,7 @@ function openRecurring(id) {
   $('#rd-delete').hidden = !id;
   $('#rd-errors').textContent = '';
   syncRecForm();
-  openDialog(REC);
+  dialogOpen(REC);
 }
 
 function syncRecForm() {
@@ -10323,7 +10608,7 @@ function openRepay(cardId) {
   f.elements.date.value = today();
   $('#rp-errors').textContent = sources.length ? '' : 'Najpierw dodaj konto, z którego spłacasz kartę (np. konto w banku).';
   syncRepay();
-  openDialog(REPAY);
+  dialogOpen(REPAY);
 }
 
 function syncRepay() {

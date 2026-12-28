@@ -1,6 +1,6 @@
 {
  "signals": {
-  "generatedAt": "2026-12-26T22:16:22.241Z",
+  "generatedAt": "2026-12-28T14:38:11.622Z",
   "rules": {
    "variant": "klasyczny",
    "equities": [
@@ -76,6 +76,7 @@
    },
    "differsFromOfficial": true
   },
+  "pending": null,
   "history": [
    {
     "month": "2023-12",
@@ -765,10 +766,10 @@
    {
     "id": "VIXCLS",
     "name": "VIX – „indeks strachu”",
-    "date": "2026-12-23",
-    "value": "15,7",
-    "tier": 1,
-    "comment": "umiarkowana nerwowość"
+    "date": "2026-12-24",
+    "value": "14,8",
+    "tier": 0,
+    "comment": "spokój na rynku"
    },
    {
     "id": "BAMLH0A0HYM2",
@@ -789,8 +790,8 @@
    {
     "id": "USEPUINDXD",
     "name": "Niepewność polityki gospodarczej USA (EPU)",
-    "date": "2026-12-24",
-    "value": "451",
+    "date": "2026-12-27",
+    "value": "454",
     "tier": 2,
     "comment": "wysoka (percentyl 95 z 5 lat, średnia 30 dni)"
    },
@@ -812,208 +813,157 @@
    }
   ],
   "usdpln": {
-   "date": "2026-12-23",
-   "rate": 4.1542,
-   "change12m": 0.15583873570574003
+   "date": "2026-12-28",
+   "rate": 4.1433,
+   "change12m": 0.1539939839572193
   },
   "stress": 1,
   "summary": "Jeden wskaźnik ryzyka podwyższony – warto obserwować.",
   "errors": []
  },
  "news": {
-  "fetched": 376,
+  "fetched": 412,
   "items": [
    {
-    "title": "China warns of global economic chaos over US chip law",
-    "link": "https://www.bbc.co.uk/news/articles/c9x22ny8pjpno?at_medium=RSS&at_campaign=rss",
-    "date": "2026-12-25T14:01:20.000Z",
-    "summary": "Trump has acknowledged that the legislation would \"likely cause a large-scale trade war, and worse\".",
-    "source": "BBC World",
+    "title": "TEMPORARY DEAL – US Eases Russia Oil Sanctions to Tame Price Surge, Riling European Allies - EnergyNow.com",
+    "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQejE2ckRVdEhMTlM1dExrQlhHTjIwdk11M24waFF4VV9oSTNxRVBFMGNwYW9fTVhLcXVsd21VaUR0QVFackNpWVluc1I0MWZSdmZpTWpTM0JWTFNSZVh0d3pZYTNRMWRGeEQ4amlsM29kb01KZC01WHJnYW0waTlPbHZ3TDdnV21od0k5QVB0Q1hWSGZvbXc1YUtlNl8xZXJQandFS2otQ3dzMDdsUzRvTGZ3MzJVYUxwRFE?oc=5",
+    "date": "2026-12-27T19:03:51.000Z",
+    "summary": "TEMPORARY DEAL – US Eases Russia Oil Sanctions to Tame Price Surge, Riling European Allies EnergyNow.com",
+    "source": "Google News",
     "regions": [
      "USA",
-     "Azja"
+     "Europa",
+     "Rosja/Ukraina"
     ],
     "themes": [
-     "Konflikty i wojny",
-     "Sankcje i cła"
+     "Sankcje i cła",
+     "Energia i surowce"
     ],
     "relevant": true,
     "score": 10
    },
    {
-    "title": "Why are tensions high between the US and Cuba right now?",
-    "link": "https://www.bbc.co.uk/news/articles/c6vggln8l99do?at_medium=RSS&at_campaign=rss",
-    "date": "2026-12-26T17:10:46.000Z",
-    "summary": "A series of economic sanctions and Trump's escalating threats of military action have pushed tensions with Cuba to a new high.",
-    "source": "BBC World",
+    "title": "Surowce w 2027 roku: złoto wróci powyżej 4000 USD, ropa zaleje rynek",
+    "link": "https://www.pb.pl/surowce-w-2027-roku-zloto-wroci-powyzej-4000-usd-ropa-zaleje-rynek-1272783",
+    "date": "2026-12-28T15:07:00.000Z",
+    "summary": "Wojna na Bliskim Wschodzie stanowi poważne ryzyko dla cen gazu i ropy, podczas gdy niepewność geopolityczna skłania banki centralne do zwiększania zakupów złota, uważają analitycy z UniCredit Investment Institute, jednostki badawczej włoskiego banku UniCredit.",
+    "source": "Puls Biznesu",
+    "regions": [
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "Donald Trump uderza w Fed. Nazywa bank centralny największym wrogiem USA",
+    "link": "https://www.parkiet.com/gospodarka-swiatowa/art45688871-donald-trump-uderza-w-fed-nazywa-bank-centralny-najwiekszym-wrogiem-usa",
+    "date": "2026-12-28T13:11:00.000Z",
+    "summary": "Donald Trump zaostrza konflikt z amerykańską Rezerwą Federalną. Spór o koszt pieniądza nabiera znaczenia dla osób inwestujących w akcje, obligacje i kryptowaluty, zwłaszcza że Fed niedawno ponownie podniósł stopy procentowe.",
+    "source": "Parkiet",
     "regions": [
      "USA"
     ],
     "themes": [
      "Konflikty i wojny",
-     "Sankcje i cła"
+     "Banki centralne i stopy"
     ],
     "relevant": true,
-    "score": 9
+    "score": 8
    },
    {
-    "title": "Chip export restrictions could trigger trade war and rattle stocks, Trump warns - KATU",
-    "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNM2RGdjNjdmFKYlJHSDlKY0ZQZUpWZW0tcVY3OVVDWkdGME5VZHcwN0JuZUVySDdRZUVkYWlCVzBnOFNwUUs2R0ZjSHZYZDMydThIMlRtNDBPY2gtd1lUVFVaNjhKUG9CN2hfWHpiUTFNUk9FNWNRNy1pRnZxUEpWaTJJX08tWVowRTVLVFRNUHZfYS1uVl9Wb01LMV9YcXV6Q0ppQWxPQ0wwc293YWU2M1d5V3NsRlNtc2JzZmgxbTdZUk9wcWVoUnFsU2toUm82Vlc4Njh3VGwwZjBoZDBYcHZR?oc=5",
-    "date": "2026-12-24T20:37:55.000Z",
-    "summary": "Chip export restrictions could trigger trade war and rattle stocks, Trump warns KATU",
-    "source": "Google News",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 9
-   },
-   {
-    "title": "US-Iran war triggers profound shift in energy markets, IEA chief tells FT - Reuters",
-    "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQLUxfckhMUmFiMDFVNmNaN05OWXdiWmlCSGdLQW0zT19kQjJwckNuNFo3YjFocTMwc3JwTFRpaEgwZm9heU9QUm41b0pzY3VUNUVlUTlISU5MTXN4YkNheDVfQTFIWjk4QlVRMHpGWWRsSVQyYk1HS3ZpMEY2VGxOQ1d3eURScW50YS1pMWNBekFob05qUVVFZDlnaWk2ZHJGVGdqN0d1QjlLcjFsREdPSHdNLUhfbXVVeGdEQTFB?oc=5",
-    "date": "2026-12-24T11:50:32.000Z",
-    "summary": "US-Iran war triggers profound shift in energy markets, IEA chief tells FT Reuters",
-    "source": "Google News",
-    "regions": [
-     "USA",
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 9
-   },
-   {
-    "title": "US-Iran war triggers profound shift in energy markets - نورنیوز",
-    "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNN0xhMkhnaG9jbXgtdnVBX09nT2w3MXJCTUdUMXV0SU4wSklaNnFKNDlQT0NnbHduMmtRWUZRQ2tmVlA0YXd3cVo1RURyVmJjVkFMM0NFVGVmS0lVWXdNY094V3o1QmlNaFhtX08xVGZtQWtHbjFsV3Q5ZVpESnNhTVBhYjg5S1h5ejdCVlp5eTQwdw?oc=5",
-    "date": "2026-12-24T08:27:13.000Z",
-    "summary": "US-Iran war triggers profound shift in energy markets نورنیوز",
-    "source": "Google News",
-    "regions": [
-     "USA",
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 9
-   },
-   {
-    "title": "US-Iran war triggers profound shift in energy markets: IEA - Business Recorder",
-    "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxQanFhWXZRSTJRZUNPM3k0d1g0NVNMbmlxdU1lbDBJNDgxRDBBMGpJZGNhUG1kUXE2OENacEw4RXhEZTFVTG83eUtMWjdVTU1JbTVvcndqa1hEWVRtaHZHcUZPYmV2S0lzblh1cUtVZFlIcEIwRjBHNFpqa3hhblhOX1RGdmFiWU1rS2o5TGlyR1NzaF9yQXNwNGZ1YVJoZ9IBVkFVX3lxTE5zV0tfWHFPRmJfeGVrd3U4NnRjRnRSZTZLZ0JrcHkzX1daNnhCR0lOeUtPMXFjNzdEQTMwa3VVdlZFalBLd21HbHBOTTdxbzhjZlZ0cm1n?oc=5",
-    "date": "2026-12-23T23:40:49.000Z",
-    "summary": "US-Iran war triggers profound shift in energy markets: IEA Business Recorder",
-    "source": "Google News",
-    "regions": [
-     "USA",
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 9
-   },
-   {
-    "title": "45 tys. żołnierzy USA w Korei Płd. pod znakiem zapytania. Trump stawia warunki",
-    "link": "https://www.bankier.pl/wiadomosc/sojusz-z-korea-pld-pod-presja-transakcyjnej-polityki-trumpa-handel-koszty-obrony-i-cien-pjongjangu-9244068.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
-    "date": "2026-12-26T17:00:00.000Z",
-    "summary": "Prezydent USA Donald Trump zagroził wycofaniem amerykańskich wojsk w Korei Płd., jeśli nie uda się osiągnąć porozumienia w sprawie kosztów ich stacjonowania w tym kraju oraz handlu. Ogłosił też, że w przyszłym roku może spotkać się z przywódcą Korei Płn. Kim Dzong Unem.",
+    "title": "Eurodolar ubija dno? Złoty się trzyma, a dolar pozostaje mocny",
+    "link": "https://www.bankier.pl/wiadomosc/eurodolar-ubija-dno-zloty-sie-trzyma-a-dolar-pozostaje-mocny-9244165.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
+    "date": "2026-12-28T09:11:00.000Z",
+    "summary": "W otoczeniu mocnego dolara kurs euro do złotego pozostał bez większych zmian, wchodząc w końcówkę roku na poziomach zbliżonych do trzyletnich maksimów. Na rynkach walutowych nie było widać reakcji ani na kolejnego rosyjskiego drona w Polsce, ani na atak USA na Kubę.",
     "source": "Bankier.pl",
     "regions": [
+     "USA",
+     "Polska",
+     "Rosja/Ukraina"
+    ],
+    "themes": [
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "Rynek ropy, Bitcoin i złota reaguje na atak Trumpa na Kubę - BeInCrypto",
+    "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1GeTdpYWFMRm8waTFOMldrZG40UWFUQTBodHdnVmJkYy0xanJYeDNGenFpRnNwakhBZFNTZ2NaVF9QTGtlWjBBMS1Sc29wY1JxZnFCZzUzSkdSeS1RRHgzU1NEMFRUMGtySDlacEh6dw?oc=5",
+    "date": "2026-12-28T08:02:00.000Z",
+    "summary": "Rynek ropy, Bitcoin i złota reaguje na atak Trumpa na Kubę BeInCrypto",
+    "source": "Google News PL",
+    "regions": [
      "USA"
     ],
     "themes": [
      "Konflikty i wojny",
-     "Wybory i polityka"
-    ],
-    "relevant": true,
-    "score": 8
-   },
-   {
-    "title": "Wojna o chipy AI nabiera tempa. Trump zapowiada podpisanie ustawy",
-    "link": "https://www.parkiet.com/gospodarka-swiatowa/art45682571-wojna-o-chipy-ai-nabiera-tempa-trump-zapowiada-podpisanie-ustawy",
-    "date": "2026-12-25T12:12:00.000Z",
-    "summary": "Prezydent Donald Trump zasygnalizował w czwartek, że podpisze ustawę zaostrzającą kontrolę eksportu zaawansowanych chipów wykorzystywanych w sztucznej inteligencji. Informacja ta odbiła się na notowaniach chińskich spółek technologicznych. W piątek kursy największych z nich spadały",
-    "source": "Parkiet",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Wybory i polityka"
-    ],
-    "relevant": true,
-    "score": 8
-   },
-   {
-    "title": "Złoto droższe pod choinkę. Także platyna, pallad i srebro zyskują w Wigilię",
-    "link": "https://www.parkiet.com/gospodarka-swiatowa/art45681781-zloto-drozsze-pod-choinke-takze-platyna-pallad-i-srebro-zyskuja-w-wigilie",
-    "date": "2026-12-24T11:58:00.000Z",
-    "summary": "Ceny złota i innych metali szlachetnych rosną w czwartek w obliczu słabszego dolara. Inwestorzy zachowują jednak ostrożność ze względu na obawy o inflację w USA i możliwość dalszych podwyżek stóp procentowych przez Fed w przyszłym roku.",
-    "source": "Parkiet",
-    "regions": [
-     "USA",
-     "Polska"
-    ],
-    "themes": [
-     "Banki centralne i stopy",
-     "Inflacja i recesja"
-    ],
-    "relevant": true,
-    "score": 8
-   },
-   {
-    "title": "Ropa potaniała po słowach Trumpa. W tym roku surowiec zyskał ponad 40 procent",
-    "link": "https://www.bankier.pl/wiadomosc/ropa-potaniala-po-slowach-trumpa-w-tym-roku-surowiec-zyskal-ponad-40-procent-9243887.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Gielda",
-    "date": "2026-12-24T06:41:00.000Z",
-    "summary": "Ceny ropy na świecie spadają drugą sesję z rzędu w reakcji na deklaracje prezydenta USA Donalda Trumpa dotyczące Iranu i solidne dostawy ropy z Zatoki Perskiej przez cieśninę Ormuz - podają maklerzy.",
-    "source": "Bankier.pl Giełda",
-    "regions": [
-     "USA",
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Wybory i polityka",
      "Energia i surowce"
     ],
     "relevant": true,
     "score": 8
    },
    {
-    "title": "Can the US block China’s access to AI chips?",
-    "link": "https://www.aljazeera.com/video/inside-story/2026/12/26/can-the-us-block-chinas-access-to-ai-chips?traffic_source=rss",
-    "date": "2026-12-26T19:04:00.000Z",
-    "summary": "Trump says he will sign a bill tightening export controls.",
-    "source": "Al Jazeera",
+    "title": "COMMENTARY: Oil Markets Survived the Iran War Sprint. Now Comes the Marathon: Bousso - EnergyNow.com",
+    "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPaGRxVzJMUGFPeTZJb19RSzdxcEdiTjZPMGhleXFLZ3R6eTRzSkd4eTlvSVJ4NHhHTmhTX0tCR2ZDb1o5QUVnOHg2TG5vc0N0dUZTZ3ZzZ0Jvc2V6MFJUZFlpYUZyU051NUEtLW1LcG9mcXZvYUhBejBmbzJPMTZTWjRXUkkwZ2F2RDM2bG81SEdqMWljQjRDM3Q1Uy1jLVJraVo2QzZZR3pLT3BlOUk4YUFn?oc=5",
+    "date": "2026-12-27T19:13:00.000Z",
+    "summary": "COMMENTARY: Oil Markets Survived the Iran War Sprint. Now Comes the Marathon: Bousso EnergyNow.com",
+    "source": "Google News",
     "regions": [
-     "USA",
-     "Azja"
+     "Bliski Wschód"
     ],
     "themes": [
-     "Sankcje i cła"
+     "Konflikty i wojny",
+     "Energia i surowce"
     ],
     "relevant": true,
-    "score": 7
+    "score": 8
    },
    {
-    "title": "Ukraine accuses Russia of firing North Korean missiles at Kyiv power plant",
-    "link": "https://www.aljazeera.com/news/2026/12/26/ukraine-accuses-russia-of-firing-north-korean-missiles-at-kyiv-power-plant?traffic_source=rss",
-    "date": "2026-12-26T18:44:12.000Z",
-    "summary": "Zelenskyy warns that Moscow is stockpiling missiles for a new 'massive' strike before the end of the year.",
-    "source": "Al Jazeera",
+    "title": "Iraq Secures U.S. Agreement to Resume Oil Exports Through Strait of Hormuz as War Losses Reach $60 Billion - EnergyNow.com",
+    "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOdS1Ea1puUkR4MDZodjZmbVhxVktINGk0c0M1WURZZ3UwMDlhOUZvZHpOaXFfQVBzQlZGR2Z5YVlpbjNCWEtfSS1MWHVxRUJBU0RnejEzaVZMbkhpWlNObzJwdE9SOFQwVHZaajVXX01QWTh6Y0tfa29ucG5xOXlvcFEwWDNfVzBEdHYxc0J1SmJPdnJzVzNkaEhKdVhqeTR3YWpEQkI4UlR3eHA4a2s3MUljRTdHd1BZeU9ZUEFtTnd1aURocEZiaU9EeFB5Q1dJ?oc=5",
+    "date": "2026-12-27T18:41:34.000Z",
+    "summary": "Iraq Secures U.S. Agreement to Resume Oil Exports Through Strait of Hormuz as War Losses Reach $60 Billion EnergyNow.com",
+    "source": "Google News",
     "regions": [
-     "Azja",
-     "Rosja/Ukraina"
+     "USA"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "Czy atak USA na Kubę podniósłby ceny ropy naftowej? Wszystko, co trzeba wiedzieć - BeInCrypto",
+    "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE96d3N4Q01mTm9BeHgtZ25oZDh2TzNoX05GOTNSXzEtTEYxcHR2SDZUZTBkekN4aUxFaXF6Zmh2OVZZc24tbjRJVWJIaFN2dFJPUG9GQkZGUnNrNEl3OHlBMFg0QQ?oc=5",
+    "date": "2026-12-27T13:01:00.000Z",
+    "summary": "Czy atak USA na Kubę podniósłby ceny ropy naftowej? Wszystko, co trzeba wiedzieć BeInCrypto",
+    "source": "Google News PL",
+    "regions": [
+     "USA"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "Futures w USA spadają po amerykańskim ataku na Kubę",
+    "link": "https://www.bankier.pl/wiadomosc/futures-w-usa-spadaja-po-amerykanskim-ataku-na-kube-9244244.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
+    "date": "2026-12-28T13:34:00.000Z",
+    "summary": "Kontrakty w USA zniżkują, a indeksy w Europie są na plusach. Inwestorzy oceniają doniesienia o ataku wojsk USA na Kubę, a także informacje dot. ustawy o kontroli eksportu chipów USA. Dolar umacnia się.",
+    "source": "Bankier.pl",
+    "regions": [
+     "USA",
+     "Europa"
     ],
     "themes": [
      "Konflikty i wojny"
@@ -1022,25 +972,141 @@
     "score": 7
    },
    {
-    "title": "An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027",
-    "link": "https://www.cnbc.com/2026/12/26/syz-group-2027-market-surprises.html",
-    "date": "2026-12-26T06:00:01.000Z",
-    "summary": "Syz Group’s 10 market scenarios for 2027 include a central bank cyberattack, a UBS move to Miami and weight-loss pills cutting packaged-food demand",
-    "source": "CNBC",
-    "regions": [],
+    "title": "Przed sesją na Wall Street: rynek pod presją geopolityki i obaw o sektor AI",
+    "link": "https://www.pb.pl/przed-sesja-na-wall-street-rynek-pod-presja-geopolityki-i-obaw-o-sektor-ai-1272771",
+    "date": "2026-12-28T13:32:00.000Z",
+    "summary": "Amerykańskie kontrakty terminowe wyraźnie tracą przed poniedziałkową sesją na Wall Street. Nastroje inwestorów pogorszyły się po amerykańskim ataku na Kubę, a dodatkowym źródłem niepewności pozostają napięcia handlowe z Chinami i perspektywa zaostrzenia ograniczeń eksportowych dotyczących zaawansowa",
+    "source": "Puls Biznesu",
+    "regions": [
+     "USA",
+     "Azja"
+    ],
     "themes": [
-     "Konflikty i wojny",
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "Podwyżka stóp nie pomogła. Jen gwałtownie traci wobec dolara",
+    "link": "https://www.parkiet.com/gospodarka-swiatowa/art45688541-podwyzka-stop-nie-pomogla-jen-gwaltownie-traci-wobec-dolara",
+    "date": "2026-12-28T12:04:04.000Z",
+    "summary": "Japoński jen osłabił się do najniższego poziomu od lipca, kiedy władze Japonii interweniowały na rynku walutowym, aby wesprzeć krajową walutę. Inwestorzy pozostają wyczuleni na możliwość ponownej interwencji japońskiego rządu.",
+    "source": "Parkiet",
+    "regions": [
+     "Azja"
+    ],
+    "themes": [
+     "Banki centralne i stopy",
+     "Wybory i polityka"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "Kurs dolara reaguje na atak USA na Kubę. Polski złoty zaskakuje - CrypS.pl",
+    "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNaUdrTGMzM09KTEZ6bnNEaVhzR2dkbi1iSUx4SGVpZFpDc2RNbWlDRHZEb0puYkpwNTYzcktFWlNWY1pPYzVnc01yYnVaWlpLTW80Z0hjYkNzekxJSU9IaVhVRnZJejIyNVVJUm1QeHoxU0VxNDBIczBoTlRLeXFSRnNUN0I5VGc?oc=5",
+    "date": "2026-12-28T11:15:26.000Z",
+    "summary": "Kurs dolara reaguje na atak USA na Kubę. Polski złoty zaskakuje CrypS.pl",
+    "source": "Google News PL",
+    "regions": [
+     "USA",
+     "Polska"
+    ],
+    "themes": [
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "How have markets revised their perception of the war in Iran? - Banque de France",
+    "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOdnpJOUVoaFlWQkpqbHpzaXRnUGpqMF8zMlE2cmZNdGktWFJ1akZCTGR6YmpTaTl0QS1DcEF0U2g0OUllcTZBYlFjMVY0VGlmZGJ5THVQSGNkZ0pOVUJPVVI1bGxLR0tqdkgxRDE5TE1HX29LMkNfeTZFM0J3ZFhQdHBON251dWdtanFWdFFDWG0?oc=5",
+    "date": "2026-12-28T10:40:38.000Z",
+    "summary": "How have markets revised their perception of the war in Iran? Banque de France",
+    "source": "Google News",
+    "regions": [
+     "Europa",
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "Dolar zyskuje, a akcje spółek technologicznych tracą. Kuba i ograniczenia eksportu chipów psują nastroje",
+    "link": "https://www.pb.pl/dolar-zyskuje-a-akcje-spolek-technologicznych-traca-kuba-i-ograniczenia-eksportu-chipow-psuja-nastroje-1272755",
+    "date": "2026-12-28T09:27:00.000Z",
+    "summary": "Rynki finansowe rozpoczęły ostatni tydzień handlowy roku od pogorszenia nastrojów. Amerykański atak na Kubę zwiększył niepewność geopolityczną, a zapowiedź zaostrzenia kontroli eksportu półprzewodników do Chin uderzyła w notowania spółek technologicznych. Inwestorzy ograniczali ekspozycję na ryzykow",
+    "source": "Puls Biznesu",
+    "regions": [
+     "USA",
+     "Azja"
+    ],
+    "themes": [
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "To może być najgorszy rok dla euro od 2015 r. Jen blisko granicy interwencji",
+    "link": "https://www.pb.pl/to-moze-byc-najgorszy-rok-dla-euro-od-2015-r-jen-blisko-granicy-interwencji-1272751",
+    "date": "2026-12-28T08:57:00.000Z",
+    "summary": "Euro pozostaje pod presją dolara i zmierza do największego rocznego spadku od 2015 r. Rozbieżności w polityce pieniężnej Fed i Europejskiego Banku Centralnego sprzyjają amerykańskiej walucie, podczas gdy słabość jena ponownie zwiększa ryzyko interwencji władz Japonii.",
+    "source": "Puls Biznesu",
+    "regions": [
+     "USA",
+     "Europa",
+     "Azja"
+    ],
+    "themes": [
      "Banki centralne i stopy"
     ],
     "relevant": true,
     "score": 7
    },
    {
-    "title": "Dlaczego w 2027 r. ceny ropy staną przed próbą: podaż kontra wojna - Invezz",
-    "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQY3F3V0xWcFdYRWdtYUY2TVJ0OG54WjBDQ1VGZGpjNV9hNktRdTFFWS1BQUR6cGhWOHp6ZFh1eTgzbkZlLVNUeFdid0RyeUtaVUJ6cTlMRWNRNzdMREtXVGhFSVo5dVoxbWdPVHFqMlNSMFZnVXpWMkhCWFVxZkIyY2s2WHF2SzBHWkZQLTVVMm5tNlNlTWJSNkZJa1l0dnRLVjZFRFJfSTg1cHdxa3c?oc=5",
-    "date": "2026-12-25T05:01:00.000Z",
-    "summary": "Dlaczego w 2027 r. ceny ropy staną przed próbą: podaż kontra wojna Invezz",
+    "title": "USA zablokują Chinom dostęp do czipów. Trump ostrzega przed wojną handlową [HIRSCH O GOSPODARCE] - wnp.pl",
+    "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNbUFpRVpoT24ycXlwT19IOUhUbGIzUzhkYTZlTWtvemtyUjNOQi1WWmFVMHVyNlZ4NGIwN1dDQUVKdGVxUHFtTUJlZGlhSmVadFpwTWo4RjV0bXdpcURRTy1yOXB5ekxkU0xYUWlUN0hmb01kTGpXMXNoWjVHX0pWbk5RamZDLXV6VGMzbklNVkNlTDBHWFBoWkhuOGtYcEREOVVJcGZQZ0dOSUdTVnh4Z2szQlp2ajVnVDA0bEdEeWJwZUFuQWtnY2xCdw?oc=5",
+    "date": "2026-12-28T06:49:00.000Z",
+    "summary": "USA zablokują Chinom dostęp do czipów. Trump ostrzega przed wojną handlową [HIRSCH O GOSPODARCE] wnp.pl",
     "source": "Google News PL",
+    "regions": [
+     "USA",
+     "Azja"
+    ],
+    "themes": [
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "Dobry, choć niełatwy czas za PZU",
+    "link": "https://www.parkiet.com/finanse/art45678531-dobry-choc-nielatwy-czas-za-pzu",
+    "date": "2026-12-28T05:00:00.000Z",
+    "summary": "Wojna cenowa w segmencie komunikacyjnym, niższe stopy procentowe i wyższy CIT dla banków – z tym zderzał się w mijającym roku największy polski ubezpieczyciel. Mimo to raczej nie rozczarował wynikami, wypłacił solidną dywidendę. Jaki dla PZU będzie 2027 r.?",
+    "source": "Parkiet",
+    "regions": [
+     "Polska"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Banki centralne i stopy",
+     "Spółki i wyniki"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "2026 Oil Markets: From Expectation To Intractable Conflict - Seeking Alpha",
+    "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQWm5nUE9XdDg0UVB5aFJOcnk4eFZfdjlQTXZnR1YtLXlqMDItaVBCV3ZQZWg2dF82SVhQeGRPbGF5Y0dGcXpiTmJ0Skw2TGtJamo2TFdDWEF0ejJ6clc1aXdaaWJMTUIzUE54NnA2bC10NkhtTVBsZy00ZnE2LVpEcGN2UnF0bEIzSHpiNDFMZ3g2Smt3MFZuN2VJbHVENWc?oc=5",
+    "date": "2026-12-28T04:30:00.000Z",
+    "summary": "2026 Oil Markets: From Expectation To Intractable Conflict Seeking Alpha",
+    "source": "Google News",
     "regions": [],
     "themes": [
      "Konflikty i wojny",
@@ -1050,115 +1116,56 @@
     "score": 7
    },
    {
-    "title": "Geopolityka Bożego Narodzenia. Od Kijowa przez Betlejem po Hawanę. PB BRIEF",
-    "link": "https://www.pb.pl/geopolityka-bozego-narodzenia-od-kijowa-przez-betlejem-po-hawane-pb-brief-1272694",
-    "date": "2026-12-26T09:00:00.000Z",
-    "summary": "Świąteczny rozejm na Ukrainie, wyznaniowy podział władzy w Libanie, narastający kryzys kubański i rywalizacja gospodarcza mocarstw. W specjalnym wydaniu PB Brief analizujemy współczesne konflikty międzynarodowe przez pryzmat religii, historii i gospodarki.",
-    "source": "Puls Biznesu",
-    "regions": [
-     "Rosja/Ukraina"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "DARK WINTER, WAR WHISPERS | Europe’s Christmas markets provide a season of solace - BusinessMirror",
-    "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxONzJGREJEcjRJN1hWd0FSRlVhZ29PU3E5SFJKa1d5bTQwMVYtLXdZa1FSVG9tbFktd1lZVnZjY24xOFNoeTVMbUZCMy1mcmdGT3dwMnQ2UGppaTdpN3dIUGJ3WTNBQUNLYTJ4eGpUMVItcjBpWFRxRWotb3hiQzVSNjZRbTlKZkMyX1VsYkZsQ29yaFJsTGN5b0YxVWVtMG4xZU1FTDNucWVyTTk1c1AwR3Z6Z3lrUmtiMWc?oc=5",
-    "date": "2026-12-25T18:40:57.000Z",
-    "summary": "DARK WINTER, WAR WHISPERS | Europe’s Christmas markets provide a season of solace BusinessMirror",
+    "title": "Trump Reportedly Warns China Chip Export Legislation Risks World War III as Crypto Bettors Wager on Bill’s Fate - Benzinga",
+    "link": "https://news.google.com/rss/articles/CBMihAJBVV95cUxNalhzN2xxeWFWOVU5T3pTSDN5eG5TRmlDVC1SQWtZc1FCVmY4bGRYdFNUNmtubVI1YS04OFMtV3l2TE9pVmYwdk9Lcm5Va1lKdHBFTmwyc3g4WUdHTU9VdnB2Y1lsOVAwaWxMVGtTS25jaUtWYk96QUNOZjJOMm5iX1JKWG5vY05QSlNpUjI1VzdqZ0FscXc3WjJWVnR3bFNwdkg5SnNBd0pWTmhUZkVjOGNwazRzNHU0ZDE0UklEcDJudmRiT2M0Ym1sbzhjM1RZaHk1R082cWtSNjRQRkhvN0t4Q0hEcWRiV0RtNWNTNGJDX3RrY21lWlFCdm45MXp5cXRINQ?oc=5",
+    "date": "2026-12-28T03:43:32.000Z",
+    "summary": "Trump Reportedly Warns China Chip Export Legislation Risks World War III as Crypto Bettors Wager on Bill’s Fate Benzinga",
     "source": "Google News",
-    "regions": [
-     "Europa"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "Merkel Legos: Europe’s Christmas Markets Take War Zone Security Measures to Deal With Diversity - Breitbart",
-    "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPOG9QNmxCa2dhNEpLR183ME5MQ205dlgxMi1BTEdzSFFhN3dBZUtFUmZJVTBVbE9mZHZya0dZbmJXdjFuRFBSQ1VSUkZQeWlvamNUaFN3anRqTGswQ1lvV2cxNjZCNWlHdzBrSlIxY1BFQWNWUjJuaC0zOTZ4MGVOWkMybUpGLURydHQ2MjRET3ZVREI0VTliWGIwNWJnMml0eEhZQ0p6MmtTaFo3WFROeEI4Mm5DWkowOGJBZ3FTOFhRci03cm9ZLUVSUk5YclFUa3JQcA?oc=5",
-    "date": "2026-12-25T17:26:33.000Z",
-    "summary": "Merkel Legos: Europe’s Christmas Markets Take War Zone Security Measures to Deal With Diversity Breitbart",
-    "source": "Google News",
-    "regions": [
-     "Europa"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "Trump zapowiedział podpisanie ustawy o kontroli eksportu czipów. Szykuje się nowe starcie z Chinami",
-    "link": "https://www.pb.pl/trump-zapowiedzial-podpisanie-ustawy-o-kontroli-eksportu-czipow-szykuje-sie-nowe-starcie-z-chinami-1272689",
-    "date": "2026-12-25T11:46:00.000Z",
-    "summary": "Prezydent Donald Trump zapowiedział, że planuje podpisać ustawę ograniczającą dostęp Chin do czipów wykorzystywanych w sztucznej inteligencji, ryzykując tym samym nowe starcie z Pekinem tuż po tym, jak oba kraje zgodziły się przedłużyć rozejm handlowy.",
-    "source": "Puls Biznesu",
     "regions": [
      "USA",
      "Azja"
     ],
     "themes": [
-     "Wybory i polityka"
+     "Konflikty i wojny"
     ],
     "relevant": true,
-    "score": 6
+    "score": 7
    },
    {
-    "title": "Micron, SanDisk and SK hynix Stocks Slide as China Chip War Threatens Memory Supply Chains - GuruFocus",
-    "link": "https://news.google.com/rss/articles/CBMi1AJBVV95cUxPUXFGczJQN3N2eV9OOE5WbUt6VmMwa1dRZ0tVLWJISFFJTDlpR0Fpc3Q0Y1A0VDcxdXE1MjNhNjJkRHpMdjJkUVdUd29NTWU1cXdYTHkyb2tVeS1yN3VIWGZIWV9UZ0JaVnphTm4zQWFEZjBWQXdGVUs5X3NyMm11LVIxUGJWXzhZbHRKc09jOFIyQi1uMXppajdhNG16SEljcEozNFo4VlVLTkdqV3paSHliRURKb1o3VW9lZnJwbGVJWms2dnh4NzJ1OTdZTmhTeXc0OUU5aVdmQmpCbGZiUElvdGIza0FidlFrM0lUX0lTQU56VFlPTHFXODF2UzhzODUxMUZuM3hqTzdibVRtS0Fya3VOdGpjOGo5Zi1wTmUzSWxxa2ROdUotMzBySU1iWEhXczJtTlhNdjZxWl91X0U5NjBHN2hTcVd5Z19OWUdWZmE5?oc=5",
-    "date": "2026-12-24T15:12:57.000Z",
-    "summary": "Micron, SanDisk and SK hynix Stocks Slide as China Chip War Threatens Memory Supply Chains GuruFocus",
+    "title": "US Needs Five to Ten Years to Refill Weapons Stocks Drained in Iran War, Study Says - upday News",
+    "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPTHJvZmpEbDdtWXViZjhhcEE3eHRnbjgzN2duOW9xMzBHNXlrWEhDMHVqcWttSWV1QVhfLVFOUUFQOGREekFlbk5ReDdYRThjd1JyeW9pdFVpdzRnZzVMNXlGcHNhNjJVblVPMjR4TTczVW1oa2xfOHJjMUxOWWVhZ3pFV0VyRmF2V0FuNldjZXRGaTRsd081cVdnYWFTMDVmd212VGhwbTl0WnlYNzRxUTAwWlJxZw?oc=5",
+    "date": "2026-12-27T20:14:18.000Z",
+    "summary": "US Needs Five to Ten Years to Refill Weapons Stocks Drained in Iran War, Study Says upday News",
     "source": "Google News",
     "regions": [
-     "Azja"
+     "USA",
+     "Bliski Wschód"
     ],
     "themes": [
      "Konflikty i wojny"
     ],
     "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "3 US Stocks to Watch as Tariffs Push Demand Toward Domestic Manufacturing - Yahoo Finance",
-    "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOaEhNdFNxNmZHTlBNM0xDS0ZDdGpOdFZ3TWYzaWdKd0VYeHFlX0ZSZWRwOW1kNUc3UWdzVHZLQmdFb0pPUkpxZTBRSU9UX2VTcFV2WnpHS2Y3Y0J4MGZGYXlPdk5Td1AtZ2FaLUpaODQxaEVzdGl6MkZ6M0JmN1VqNGNjZ1MyRUM1V3RYaDFNN1JtTXNJ?oc=5",
-    "date": "2026-12-24T15:11:41.000Z",
-    "summary": "3 US Stocks to Watch as Tariffs Push Demand Toward Domestic Manufacturing Yahoo Finance",
-    "source": "Google News",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 6
+    "score": 7
    }
   ],
   "themeCounts": {
-   "Konflikty i wojny": 16,
-   "Sankcje i cła": 8,
-   "Banki centralne i stopy": 3,
-   "Wybory i polityka": 8,
-   "Energia i surowce": 9,
-   "Inflacja i recesja": 3,
-   "Nastroje na giełdach": 2,
-   "Spółki i wyniki": 0
+   "Konflikty i wojny": 40,
+   "Sankcje i cła": 10,
+   "Banki centralne i stopy": 10,
+   "Wybory i polityka": 11,
+   "Energia i surowce": 25,
+   "Inflacja i recesja": 2,
+   "Nastroje na giełdach": 5,
+   "Spółki i wyniki": 2
   },
   "regionCounts": {
-   "USA": 16,
-   "Europa": 5,
-   "Azja": 6,
-   "Rynki wschodzące": 0,
-   "Polska": 2,
-   "Bliski Wschód": 5,
-   "Rosja/Ukraina": 3
+   "USA": 38,
+   "Europa": 12,
+   "Azja": 11,
+   "Rynki wschodzące": 1,
+   "Polska": 11,
+   "Bliski Wschód": 10,
+   "Rosja/Ukraina": 7
   },
   "errors": []
  },
@@ -1166,20 +1173,6 @@
  "taxMonitor": {
   "news": {
    "items": [
-    {
-     "title": "Konto OKI od 1 stycznia. Do 100 tys. zł bez podatku Belki. Limity IKE i IKZE też rosną - Comparic.pl",
-     "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPQ0RPSmVXYXJiXzdfbW51OWlxczZZYkFQaHJRRUQwZEV6VHNyYUdKbmdoalRsX2hZUzJoMmdjUllyZFplQTVlaXI3QzRVSFBKdkw0MzV6Sk1FUGhaLUs5S0FlaXdBNFpqRXphUGZncWNQb0h0MUFYc3hZc3BBdFNxc3pDV3ZBNHZSS05MNk50VXhRbTF5RlJXOG0wQUJ6b2x1WFVDYzdpUQ?oc=5",
-     "date": "2026-12-13T08:00:00.000Z",
-     "summary": "Konto OKI od 1 stycznia. Do 100 tys. zł bez podatku Belki. Limity IKE i IKZE też rosną Comparic.pl",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE",
-      "OKI",
-      "Podatek Belki"
-     ],
-     "important": true,
-     "score": 12
-    },
     {
      "title": "W 2027 roku 72 tys. zł oszczędności z preferencjami podatkowymi. Warto łączyć IKE, IKZE, OIPE i OKI [limity na 2027 r.] - Gazeta Prawna",
      "link": "https://news.google.com/rss/articles/CBMihgJBVV95cUxPTlJzaUdQZEpCcFlOeW00QXhrY2xubVF0WlZQTVdjbHB1U1JaTHZJUl8tdV9sczF3TG50Z2Jrb3BtNzdlMnJjSWFvZVc1RGlkci1RRU5jclFraUJ0aFdkXzRycXp5dHhPMnkzT29WMnIyNnVrbVNKMGNpQTFSVlowRDNGcHVzNmo2LTNKYWxNaHMxQnhnTkk3MlVVQkRKQnlmQVdkai1ZOENhOXRVekhrdDljTUdKX0NyQlVJRXlaSkNmc0YxX2pYSGp4S1VBWlNpcms0bG94MmhDTjV2cGNMT3dIUDdFNVRhNkY4NFpsbTFPZjVod2JNNG9uYi1tbTJmb0hSZnRB?oc=5",
@@ -1195,11 +1188,11 @@
      "score": 10
     },
     {
-     "title": "Chcesz inwestować na OKI? Uważaj na te 10 błędów i pułapek",
-     "link": "https://www.money.pl/finanse/michal-zulawinski/chcesz-inwestowac-na-oki-uwazaj-na-te-10-bledow-i-pulapek-7364770623580576a.html",
-     "date": "2026-12-25T11:00:48.000Z",
-     "summary": "OKI nie chroni przed stratami, limit 100 000 zł nie jest limitem wpłat na OKI, a brak podatku Belki nie oznacza, że na OKI bardziej się opłaca inwestować. Oto 10 kwestii, o których warto pamiętać, aby świadomie korzystać z Osobistych Kont Inwestycyjnych i unikać potencjalnie kosztownych błędów.",
-     "source": "Money.pl",
+     "title": "OKI w praktyce: sprawdź, kiedy zapłacisz podatek od aktywów",
+     "link": "https://www.bankier.pl/wiadomosc/oki-w-praktyce-sprawdz-kiedy-zaplacisz-podatek-od-aktywow-9244142.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Finanse",
+     "date": "2026-12-28T06:24:00.000Z",
+     "summary": "Zwolnienie z podatku Belki na Osobistym Koncie Inwestycyjnym obowiązuje tylko do 100 tys. zł i dotyczy wyłącznie wybranych polskich aktywów. Powyżej tego limitu inwestorzy zapłacą zryczałtowaną daninę od wartości zgromadzonego kapitału, co wymaga przemyślanej strategii – wyjaśnia w programie „OKI w ",
+     "source": "Bankier.pl Finanse",
      "topics": [
       "OKI",
       "Podatek Belki"
@@ -1208,23 +1201,25 @@
      "score": 9
     },
     {
+     "title": "Chcesz ulgi w PIT lub zwolnienia z podatku Belki? Sięgasz po IKE, IKZE, OIPE. Czasu jest mało - Parkiet.com",
+     "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNa1VyOV9YMHc0WmRoR1I0bFhkYzlNRU50WXR0aTQ0djJFZ0FlV1I1UVR2MzNLWlp2OFRhaWRYZzBqQmxFUXNvTlp2SFpLeU5qWkhpdDZEV3d5QXFTNEN2cHN5Q3VJX3prLTduUGJyWTVkeFlqN2RyUEJjUWlVS2xkVU45WDZzazhlMlhaSFVIcFVXM1psc0NseHJMTk85TDdiaVk4a0VYUDZOVTlfaVVnU1VGYUxRenk4YmVsdnJB?oc=5",
+     "date": "2026-12-27T08:16:11.000Z",
+     "summary": "Chcesz ulgi w PIT lub zwolnienia z podatku Belki? Sięgasz po IKE, IKZE, OIPE. Czasu jest mało Parkiet.com",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "Podatek Belki",
+      "PIT i rozliczenia",
+      "PPK i emerytury"
+     ],
+     "important": false,
+     "score": 9
+    },
+    {
      "title": "Nowe oprocentowanie obligacji. W tle rewolucja z OKI i wyższe limity IKE/IKZE - Bankier.pl",
      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQQlhYU2lHNjlpY1ZNUTh1Z0hnTUZ6dVN1WUdBM19vMUs0aXdFNEsxQ210d19NNTRKYnJJcWFWeDMzaks5UWhUeThBdFZYdUtPMmZCa1ctWlY3X19kTVY0SGxuZXRoVThqLVpzV2xCUzR1ZTFNNHUtNXFsU1VLOURCYVUxZ3dPVDR4SThNUzBMVlJlSENNdU8xbF9xTmt3NFA3a2JqVXI5QjZyUUg1MjE3V2NaNG1hUXYzQXg4TllB?oc=5",
      "date": "2026-12-23T14:26:00.000Z",
      "summary": "Nowe oprocentowanie obligacji. W tle rewolucja z OKI i wyższe limity IKE/IKZE Bankier.pl",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE",
-      "OKI"
-     ],
-     "important": true,
-     "score": 9
-    },
-    {
-     "title": "OKI, IKE i IKZE – porównanie, limity i podatki 2027 - Magazyn MANAGER+",
-     "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBPSlF1bmhjZ2FqVnBCQVJRb0U4NGtfRlRZZ1JZVFluTEJXTlpMMlZEUF9KNE56UW1laXk3QlZjaTV2X3BvRUd2S3NHVjNySmJEaGRVdXZjcGRRVlhaeHM0TzcwOHRQdTA?oc=5",
-     "date": "2026-12-21T11:08:00.000Z",
-     "summary": "OKI, IKE i IKZE – porównanie, limity i podatki 2027 Magazyn MANAGER+",
      "source": "Google News – podatki inwestora",
      "topics": [
       "IKE/IKZE",
@@ -1287,6 +1282,19 @@
      "score": 9
     },
     {
+     "title": "Nawet o 5426 zł mniejszy PIT do zapłaty za 2026 r. - do końca grudnia można wpłacać na IKZE. IKE daje korzyść przy wypłacie [limity 2026 - 2027] - INFOR.PL",
+     "link": "https://news.google.com/rss/articles/CBMipgJBVV95cUxOdkYyYURWNkpyYW9jdW4zZHdJUVk2MTBZQ1JqMUFRWml6OGlaV1NpR3pBY190bVFxNkE2UVlpLTJoVmxEb1ZoSWpMTmZ6UnU0cU9SZmNOVUw2VkFPS2VoTnAyMmpLRDgxX2JKSTlQYnJJdXVvcDQ2VXlhbi1GRUxBdkpzVnpRQldSZUtoRy1wOV9zUzEtbHQ2UkRxZ19pM0U5Sy1YWW1xWlZXOEFxQThVU19CQ0dUbXZnbm9BVDNRTzN4UUJ5RnlJeUc0TThIZXhENm82Umo4bjl6ZEFjSVNLRHhsa01sWFRlblNPWGdMWlhfdlpDSHFhSF83My0yLTBKdnlvYzE2cEpHdDR1T08xdlVvblFodWpZVUpaSGphTko0SHp1ZEE?oc=5",
+     "date": "2026-12-22T08:00:00.000Z",
+     "summary": "Nawet o 5426 zł mniejszy PIT do zapłaty za 2026 r. - do końca grudnia można wpłacać na IKZE. IKE daje korzyść przy wypłacie [limity 2026 - 2027] INFOR.PL",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "PIT i rozliczenia"
+     ],
+     "important": true,
+     "score": 8
+    },
+    {
      "title": "OKI w XTB od 2027: opłaty, podatek i instrumenty - Rankia Polska",
      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxObjBMVFZiSTYzQmZqaDhHX2wzc3ZrV0V2b20td2ZWZmhfQnFSczlzaEFGR3p1NDlOMTJhcTFneHFXX3pjcXd6WTB4WUlhZTgwTkJ6TXFCZWNwVXVQLUczNV9tNWhmaUhZa3lxdGROQlBIWVZ3bW5iS1h4ZWFDcWdlWEJXaWY?oc=5",
      "date": "2026-12-22T04:31:04.000Z",
@@ -1300,10 +1308,10 @@
      "score": 8
     },
     {
-     "title": "Koniec z podatkiem Belki i szukaniem funduszy? Nowa platforma DM BOŚ wchodzi do OKI - Bankier",
+     "title": "Koniec z podatkiem Belki i szukaniem funduszy? Nowa platforma DM BOŚ wchodzi do OKI - Bankier.pl",
      "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPMW92alE3dDgyN3NnY2JZTk5hVXBNaXkyQnFzRm9ZVzRNRkh1MFlxTkRYSXlNQlZ3cEVzVFpJUVpoaGlpZ3prQ0NPa2RDYndObUZ2cnlOU3FESkhPZDhvV05lcXEtTGI2RHJhbEwwdVZjRUlLay1OcWR2VFhseTNUTlRtUUV3T1Q4VzBWV24xNkRfV0JTM0tNWWRVeGlYRDNrV25DODZVSFUwWUtLTmtyR2I3SVBlN2VRQ1Nvb2NtZGJ3dmlqVTBn?oc=5",
-     "date": "2026-12-18T14:00:00.000Z",
-     "summary": "Koniec z podatkiem Belki i szukaniem funduszy? Nowa platforma DM BOŚ wchodzi do OKI Bankier",
+     "date": "2026-12-18T08:00:00.000Z",
+     "summary": "Koniec z podatkiem Belki i szukaniem funduszy? Nowa platforma DM BOŚ wchodzi do OKI Bankier.pl",
      "source": "Google News – brokerzy",
      "topics": [
       "OKI",
@@ -1314,10 +1322,10 @@
      "score": 8
     },
     {
-     "title": "Limity IKE i IKZE 2027 – nowe kwoty i ulga podatkowa - Magazyn MANAGER+",
-     "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE10NXBsUDhoM19tdHVsaWR5MW9PSWc1WXZDN2pnRXhEeW82a0NEUDY1T09IREstdjBKanBEcnF1aU9rY0pmZHdCa3lkT0xER0ZuR0doTnpR?oc=5",
-     "date": "2026-12-15T23:01:00.000Z",
-     "summary": "Limity IKE i IKZE 2027 – nowe kwoty i ulga podatkowa Magazyn MANAGER+",
+     "title": "Zobacz webinar „IKE i IKZE w praktyce: podatki, limity, PIT, wypłata i dziedziczenie” - mBank",
+     "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQbUVaZlJZU0hDOHY4OVlKaDBkcU5od0hxMnZTT0NVdHpWeG9RbXJCSzU5YkJJOFZCZ0JDUkJZMlNJeW1IUVZjY2VkMWF3a3JzN0dJTWI4S2pORnJMclg4V21VTGxsYVhHZ011MFJ3dG51S2dra1JQSmIwMWs1ZUNKeEhGVFhxSWJHcjhCcmEybTY1cGRDZnlfMWJRQUM3dVVT?oc=5",
+     "date": "2026-12-14T15:56:53.000Z",
+     "summary": "Zobacz webinar „IKE i IKZE w praktyce: podatki, limity, PIT, wypłata i dziedziczenie” mBank",
      "source": "Google News – podatki inwestora",
      "topics": [
       "IKE/IKZE",
@@ -1328,20 +1336,6 @@
     }
    ],
    "important": [
-    {
-     "title": "Konto OKI od 1 stycznia. Do 100 tys. zł bez podatku Belki. Limity IKE i IKZE też rosną - Comparic.pl",
-     "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPQ0RPSmVXYXJiXzdfbW51OWlxczZZYkFQaHJRRUQwZEV6VHNyYUdKbmdoalRsX2hZUzJoMmdjUllyZFplQTVlaXI3QzRVSFBKdkw0MzV6Sk1FUGhaLUs5S0FlaXdBNFpqRXphUGZncWNQb0h0MUFYc3hZc3BBdFNxc3pDV3ZBNHZSS05MNk50VXhRbTF5RlJXOG0wQUJ6b2x1WFVDYzdpUQ?oc=5",
-     "date": "2026-12-13T08:00:00.000Z",
-     "summary": "Konto OKI od 1 stycznia. Do 100 tys. zł bez podatku Belki. Limity IKE i IKZE też rosną Comparic.pl",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE",
-      "OKI",
-      "Podatek Belki"
-     ],
-     "important": true,
-     "score": 12
-    },
     {
      "title": "W 2027 roku 72 tys. zł oszczędności z preferencjami podatkowymi. Warto łączyć IKE, IKZE, OIPE i OKI [limity na 2027 r.] - Gazeta Prawna",
      "link": "https://news.google.com/rss/articles/CBMihgJBVV95cUxPTlJzaUdQZEpCcFlOeW00QXhrY2xubVF0WlZQTVdjbHB1U1JaTHZJUl8tdV9sczF3TG50Z2Jrb3BtNzdlMnJjSWFvZVc1RGlkci1RRU5jclFraUJ0aFdkXzRycXp5dHhPMnkzT29WMnIyNnVrbVNKMGNpQTFSVlowRDNGcHVzNmo2LTNKYWxNaHMxQnhnTkk3MlVVQkRKQnlmQVdkai1ZOENhOXRVekhrdDljTUdKX0NyQlVJRXlaSkNmc0YxX2pYSGp4S1VBWlNpcms0bG94MmhDTjV2cGNMT3dIUDdFNVRhNkY4NFpsbTFPZjVod2JNNG9uYi1tbTJmb0hSZnRB?oc=5",
@@ -1357,11 +1351,11 @@
      "score": 10
     },
     {
-     "title": "Chcesz inwestować na OKI? Uważaj na te 10 błędów i pułapek",
-     "link": "https://www.money.pl/finanse/michal-zulawinski/chcesz-inwestowac-na-oki-uwazaj-na-te-10-bledow-i-pulapek-7364770623580576a.html",
-     "date": "2026-12-25T11:00:48.000Z",
-     "summary": "OKI nie chroni przed stratami, limit 100 000 zł nie jest limitem wpłat na OKI, a brak podatku Belki nie oznacza, że na OKI bardziej się opłaca inwestować. Oto 10 kwestii, o których warto pamiętać, aby świadomie korzystać z Osobistych Kont Inwestycyjnych i unikać potencjalnie kosztownych błędów.",
-     "source": "Money.pl",
+     "title": "OKI w praktyce: sprawdź, kiedy zapłacisz podatek od aktywów",
+     "link": "https://www.bankier.pl/wiadomosc/oki-w-praktyce-sprawdz-kiedy-zaplacisz-podatek-od-aktywow-9244142.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Finanse",
+     "date": "2026-12-28T06:24:00.000Z",
+     "summary": "Zwolnienie z podatku Belki na Osobistym Koncie Inwestycyjnym obowiązuje tylko do 100 tys. zł i dotyczy wyłącznie wybranych polskich aktywów. Powyżej tego limitu inwestorzy zapłacą zryczałtowaną daninę od wartości zgromadzonego kapitału, co wymaga przemyślanej strategii – wyjaśnia w programie „OKI w ",
+     "source": "Bankier.pl Finanse",
      "topics": [
       "OKI",
       "Podatek Belki"
@@ -1383,10 +1377,23 @@
      "score": 9
     },
     {
-     "title": "OKI, IKE i IKZE – porównanie, limity i podatki 2027 - Magazyn MANAGER+",
-     "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBPSlF1bmhjZ2FqVnBCQVJRb0U4NGtfRlRZZ1JZVFluTEJXTlpMMlZEUF9KNE56UW1laXk3QlZjaTV2X3BvRUd2S3NHVjNySmJEaGRVdXZjcGRRVlhaeHM0TzcwOHRQdTA?oc=5",
-     "date": "2026-12-21T11:08:00.000Z",
-     "summary": "OKI, IKE i IKZE – porównanie, limity i podatki 2027 Magazyn MANAGER+",
+     "title": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI - Gazeta Prawna",
+     "link": "https://news.google.com/rss/articles/CBMisgJBVV95cUxPREpxellwVHFnSDlkU0FTeDRRdzBlZ3hvVjFZaW8wLWFVUG9QM3JOazhhQmVFbnBhZ2JYb3hfZTB6aG1zTDBkTXN4dVo0Y2lMMFJ4dkNnX1RQS1U3cGkxbFFEQlcyZ1BwMWFkZ0FIQ0Z5M2NpMzZyRF9qc01NeC03VkQta2JpczZJV3VBQWJYY2NXZXFQNnprY1dxUndtZXV5Y21ac0VPdkhyN1I4MjNXYndYeVpKaWZZenM1Ty1UWlZMMU9fQUFmMnBaZDNNaXdZYkRwRm1YTEVYVEJQUG5rMjdDV2k2dWcyRE8zdjV1NHpnRmFVU1hWZk1TbTVMOG1QOWM4UWxoWDJ6OEpKUjlDbWdnOEMxbU51MmhuakJBdEJlT2N3UTB0MjZqamI1YmwxdUE?oc=5",
+     "date": "2026-12-21T10:35:35.000Z",
+     "summary": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI Gazeta Prawna",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "OKI",
+      "Podatek Belki"
+     ],
+     "important": true,
+     "score": 9
+    },
+    {
+     "title": "OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze - Money.pl",
+     "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPWDhURmJZRWJOVWV4dlJuM21TcmJWVGxRMm1lalIyQUM2QjJGRnlMUEFyeGIyZFNGOUFrbHlDSDBzbjcyMlJaVGlfWHk3a095ckJvdnA2TTVnTUp6YTdYRXFNWGxYWGYtZ1RKUS1kVHBzYThWT1ZvNUhKeUVVcXpXSDJKQXFfMzZNOExWTDN5VlNpZF9tNUxmR3VKVHQwSEVfWlNOS3E2VUlBZ28?oc=5",
+     "date": "2026-12-20T16:59:16.000Z",
+     "summary": "OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze Money.pl",
      "source": "Google News – podatki inwestora",
      "topics": [
       "IKE/IKZE",
@@ -1396,9 +1403,7 @@
      "score": 9
     }
    ],
-   "errors": [
-    "RSS Bankier.pl Finanse: HTTP 503"
-   ]
+   "errors": []
   },
   "upcoming": [
    {
@@ -1435,13 +1440,14 @@
   "discrepancies": []
  },
  "meta": {
-  "generatedAt": "2026-12-26T22:16:22.241Z",
+  "generatedAt": "2026-12-28T14:38:11.622Z",
+  "updateUrl": "https://github.com/Fredobear/GEM-Monitor-v2/actions/workflows/gem.yml",
   "dataSource": "tiingo",
   "warnings": [],
   "crossCheck": null
  },
  "rynek": {
-  "asOf": "2026-12-24",
+  "asOf": "2026-12-28",
   "world": [
    {
     "key": "SPX",
@@ -1848,13 +1854,13 @@
     "src": "nbp",
     "id": "EUR",
     "bond": false,
-    "date": "2026-12-23",
-    "last": 4.4388,
-    "d1": 0.001625,
-    "w1": -0.006469,
-    "m1": -0.003771,
-    "ytd": 0.050181,
-    "y1": 0.050007,
+    "date": "2026-12-28",
+    "last": 4.4261,
+    "d1": -0.002861,
+    "w1": -0.000655,
+    "m1": -0.009223,
+    "ytd": 0.047176,
+    "y1": 0.047003,
     "high52": 4.4809,
     "low52": 4.2009,
     "fromHigh": null,
@@ -1870,13 +1876,13 @@
     "src": "nbp",
     "id": "USD",
     "bond": false,
-    "date": "2026-12-23",
-    "last": 4.1542,
-    "d1": 0.004619,
-    "w1": -0.003072,
-    "m1": 0.023177,
-    "ytd": 0.153432,
-    "y1": 0.158837,
+    "date": "2026-12-28",
+    "last": 4.1433,
+    "d1": -0.002624,
+    "w1": 0.000314,
+    "m1": 0.016661,
+    "ytd": 0.150405,
+    "y1": 0.155797,
     "high52": 4.167,
     "low52": 3.5045,
     "fromHigh": null,
@@ -1911,7 +1917,7 @@
    "label": "ostrożne",
    "tone": "warn",
    "text": "Ryzyko krótkoterminowe jest podwyższone: rośnie zmienność albo słabną trendy.",
-   "score": -2,
+   "score": -1,
    "factors": [
     {
      "label": "Trend S&P 500",
@@ -1930,8 +1936,8 @@
     },
     {
      "label": "Zmienność (VIX)",
-     "score": 0,
-     "detail": "15,7 – umiarkowana nerwowość"
+     "score": 1,
+     "detail": "14,8 – spokój na rynku"
     },
     {
      "label": "Stres kredytowy",
@@ -2049,10 +2055,17 @@
     "kind": "dane",
     "note": "Zwykle ostatni dzień roboczy miesiąca o 10:00 – termin orientacyjny.",
     "approx": true
+   },
+   {
+    "date": "2027-01-30",
+    "title": "Nowy sygnał GEM (po zamknięciu miesiąca)",
+    "kind": "gem",
+    "note": "Aplikacja sprawdzi sygnał i powiadomi, jeśli trzeba zmienić ETF.",
+    "approx": false
    }
   ],
   "note": {
-   "date": "2026-12-26",
+   "date": "2026-12-28",
    "stance": {
     "id": "ostrozne",
     "label": "ostrożne",
@@ -2061,15 +2074,15 @@
    "summary": [
     "Akcje w ostatnim tygodniu: S&P 500 +5,8%, Europa +3,9%, rynki wschodzące −0,7%, WIG20 +5,0% (S&P 500 od początku roku +7,8%).",
     "Rentowność 10-letnich obligacji USA 5,02% (+0,18 pp w tydzień), złoto −2,0%, ropa Brent 93,0 USD (+11,7%).",
-    "Złoty: EUR/PLN 4,4388 (−0,6% w tydzień), USD/PLN 4,1542 (−0,3% w tydzień)."
+    "Złoty: EUR/PLN 4,4261 (−0,1% w tydzień), USD/PLN 4,1433 (+0,0% w tydzień)."
    ],
    "sections": [
     {
      "title": "Co się dzieje na świecie",
      "items": [
-      "Konflikty i wojny (16 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „China warns of global economic chaos over US chip law” (BBC World).",
-      "Energia i surowce (9 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „US-Iran war triggers profound shift in energy markets, IEA chief tells FT - Reuters” (Google News).",
-      "Sankcje i cła (8 wiadomości): cła i sankcje uderzają w handel i marże firm; najbardziej wrażliwe są spółki eksportowe, rynki wschodzące i branże z długimi łańcuchami dostaw (technologie, motoryzacja). Przykład: „Why are tensions high between the US and Cuba right now?” (BBC World)."
+      "Konflikty i wojny (40 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „Surowce w 2027 roku: złoto wróci powyżej 4000 USD, ropa zaleje rynek” (Puls Biznesu).",
+      "Energia i surowce (25 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „TEMPORARY DEAL – US Eases Russia Oil Sanctions to Tame Price Surge, Riling European Allies - EnergyNow.com” (Google News).",
+      "Wybory i polityka (11 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Podwyżka stóp nie pomogła. Jen gwałtownie traci wobec dolara” (Parkiet)."
      ]
     },
     {
@@ -2099,7 +2112,9 @@
    ],
    "disclaimer": "Notatka powstaje automatycznie z danych rynkowych i nagłówków wiadomości. To materiał edukacyjny, a nie rekomendacja inwestycyjna – nikt nie przewiduje rynku w krótkim terminie."
   },
-  "warnings": [],
+  "warnings": [
+   "GPW: brak notowań indeksów z ostatnich dni."
+  ],
   "ai": null
  }
 }

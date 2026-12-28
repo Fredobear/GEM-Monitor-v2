@@ -191,6 +191,7 @@ ol.plan li::before{content:counter(s);position:absolute;left:0;top:10px;width:28
 dialog{border:0;border-radius:22px;padding:0;width:min(560px,calc(100% - 24px));max-height:92vh;background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(2,6,23,.35)}
 dialog::backdrop{background:rgba(2,6,23,.55)}
 @media (max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:22px 22px 0 0}}
+.kb dialog{top:calc(var(--kb-top) + var(--kb-height));bottom:auto;margin:0 auto;transform:translateY(-100%);max-height:calc(var(--kb-height) - 12px)}
 dialog form{padding:18px;display:flex;flex-direction:column;gap:12px}
 dialog h3{margin:0;font-size:19px}
 .typesel{display:flex;flex-wrap:wrap;gap:6px}
@@ -198,9 +199,11 @@ dialog h3{margin:0;font-size:19px}
 .typesel input{position:absolute;opacity:0;pointer-events:none}
 .typesel span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
 .typesel input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dlg-actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:4px}
-.errors{color:var(--neg);font-size:13.5px;min-height:1em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>*{min-width:0}
+.dlg-actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;position:sticky;bottom:0;z-index:3;margin:2px -18px -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line)}
+.kb .dlg-actions{padding-bottom:12px}
+.errors{color:var(--neg);font-size:13.5px}.errors:empty{display:none}.dlg-actions .errors{flex:0 0 100%;max-height:26vh;overflow-y:auto}
+#xtb-fields,#xtb-gaps{display:flex;flex-direction:column;gap:12px}#xtb-gaps .banner,#xtb-result .banner{margin:0}#xtb-gaps .field{margin-top:8px;color:var(--ink)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(2,6,23,.3)}
 @media (min-width:761px){.toast{bottom:28px}}
 .inst-picker{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
@@ -217,12 +220,13 @@ dialog h3{margin:0;font-size:19px}
 .inst-picked{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface-2);font-size:13px;margin:0 0 8px}
 .inst-picked b{font-size:14px}
 </style></head><body>
-<header class="topbar"><div class="brand"><img src="icon-192.png" alt="">GEM Monitor <span>· XTB</span></div><div class="updated"><span class="long">aktualizacja 26 grudnia 2026, 23:16<br><span class="upd-live">notowania do 24 grudnia 2026</span></span><span class="short upd-live">dane z 24.12.2026</span></div><button class="icon-btn" id="btn-settings" aria-label="Ustawienia"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header class="topbar"><div class="brand"><img src="icon-192.png" alt="">GEM Monitor <span>· XTB</span></div><div class="updated"><span class="long">aktualizacja 28 grudnia 2026, 15:38<br><span class="upd-live">notowania do 24 grudnia 2026</span></span><span class="short upd-live">dane z 24.12.2026</span></div><button class="icon-btn" id="btn-settings" aria-label="Ustawienia"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <nav class="tabs" aria-label="Sekcje"><a href="#sygnal" data-group="gem" data-tab="gem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>GEM</span></a><a href="finanse.html" data-page="finanse" ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><span>Finanse</span></a><a href="#rynki" data-group="rynki" data-tab="rynki"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>Rynki</span></a></nav>
 <main>
 
 <nav class="seg subnav" data-group="gem" aria-label="GEM" hidden><a href="#sygnal" data-sub="sygnal">Sygnał</a><a href="#portfel" data-sub="portfel">Mój portfel GEM</a></nav>
-<section id="tab-sygnal" class="tabpanel"><section class="card hero">
+<section id="tab-sygnal" class="tabpanel"><div id="signal-late"></div>
+<section class="card hero">
 <div class="chips"><span class="chip">Sygnał na grudzień 2026</span><span class="chip">oficjalny · koniec listopada 2026</span><span class="chip">wariant: klasyczny</span></div>
 <div class="ticker">VXUS.NL</div>
 <div class="name">Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc)</div>
@@ -231,7 +235,7 @@ dialog h3{margin:0;font-size:19px}
 
 <div class="action a-trzymaj">BEZ ZMIAN: trzymaj VXUS.NL lub EXUS.DE (co masz)</div>
 <div class="meter" title="margines do zmiany sygnału"><span style="width:17.156945652717415%;background:var(--warn)"></span></div>
-<div class="meta">Stabilność sygnału: słaba (do zmiany sygnału brakuje 1,7 pp). Następna decyzja: 31 grudnia 2026 (ostatnia sesja miesiąca).</div>
+<div class="meta">Stabilność sygnału: słaba (do zmiany sygnału brakuje 1,7 pp). <span id="next-decision">Następna decyzja: 31 grudnia 2026 (ostatnia sesja miesiąca).</span></div>
 <div id="signal-check"></div>
 </section>
 <section class="card"><h2>Dlaczego ten rynek</h2><ul class="plain"><li>Filtr trendu (momentum absolutne): S&amp;P 500 zarobił +8,4% w 12 mies., więcej niż bony skarbowe USA (+3,7%). Nadwyżka 4,7 pp oznacza trend wzrostowy na rynku akcji, więc GEM pozostaje w akcjach.</li><li>Siła względna (momentum względne): najsilniejszy jest rynek „Akcje poza USA” (MSCI ACWI ex USA: +10,1%), przed rynkiem „Akcje USA” (+8,4%). Przewaga wynosi 1,7 pp.</li><li>Dlaczego to działa: rynki, które rosły najmocniej przez ostatni rok, statystycznie częściej rosną dalej w kolejnych miesiącach. To efekt momentum, udokumentowany w danych z ponad 100 lat i z wielu klas aktywów.</li></ul></section>
@@ -246,23 +250,23 @@ dialog h3{margin:0;font-size:19px}
 <section class="card"><h2>Historia strategii (backtest)</h2><p class="meta">Cały okres (1991-08 – 2026-10)</p><div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th class="num">Średnio/rok</th><th class="num">Maks. spadek</th><th class="num">Najgorsze 12 mies.</th></tr></thead><tbody><tr><td>GEM klasyczny (oryginał)</td><td class="num">11,7%</td><td class="num">−24,3%</td><td class="num">−18,5%</td></tr><tr><td>GEM + wybór obligacje/bony</td><td class="num">11,7%</td><td class="num">−24,6%</td><td class="num">−15,9%</td></tr><tr><td>Kup i trzymaj: akcje USA</td><td class="num">11,0%</td><td class="num">−50,3%</td><td class="num">−42,6%</td></tr><tr><td>60/40: akcje USA / obligacje</td><td class="num">8,7%</td><td class="num">−29,2%</td><td class="num">−25,6%</td></tr></tbody></table></div><details><summary>Przed i po publikacji strategii (2014)</summary><p class="meta">Przed publikacją książki (1991-08 – 2013-12)</p><div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th class="num">Średnio/rok</th><th class="num">Maks. spadek</th><th class="num">Najgorsze 12 mies.</th></tr></thead><tbody><tr><td>GEM klasyczny (oryginał)</td><td class="num">14,4%</td><td class="num">−18,7%</td><td class="num">−15,9%</td></tr><tr><td>GEM + wybór obligacje/bony</td><td class="num">14,2%</td><td class="num">−18,7%</td><td class="num">−15,9%</td></tr><tr><td>Kup i trzymaj: akcje USA</td><td class="num">9,8%</td><td class="num">−50,3%</td><td class="num">−42,6%</td></tr><tr><td>60/40: akcje USA / obligacje</td><td class="num">8,7%</td><td class="num">−29,2%</td><td class="num">−25,6%</td></tr></tbody></table></div><p class="meta">Po publikacji (2014-01 – 2026-10)</p><div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th class="num">Średnio/rok</th><th class="num">Maks. spadek</th><th class="num">Najgorsze 12 mies.</th></tr></thead><tbody><tr><td>GEM klasyczny (oryginał)</td><td class="num">7,0%</td><td class="num">−24,3%</td><td class="num">−18,5%</td></tr><tr><td>GEM + wybór obligacje/bony</td><td class="num">7,5%</td><td class="num">−24,6%</td><td class="num">−15,9%</td></tr><tr><td>Kup i trzymaj: akcje USA</td><td class="num">13,2%</td><td class="num">−24,8%</td><td class="num">−19,9%</td></tr><tr><td>60/40: akcje USA / obligacje</td><td class="num">8,6%</td><td class="num">−20,3%</td><td class="num">−16,8%</td></tr></tbody></table></div></details><p class="meta">Dane: Ken French Data Library, FRED. Wyniki historyczne nie gwarantują przyszłych. Pełna analiza: ANALIZA_GEM.md.</p></section></section>
 <section id="tab-portfel" class="tabpanel"><div id="portfel-root"><p class="muted">Ładowanie portfela…</p></div><noscript><p>Portfel wymaga włączonej obsługi JavaScript.</p></noscript></section>
 <nav class="seg subnav" data-group="rynki" aria-label="Rynki" hidden><a href="#rynki" data-sub="rynki">Przegląd</a><a href="#instrumenty" data-sub="instrumenty">Instrumenty</a><a href="#podatki" data-sub="podatki">Podatki</a></nav>
-<section id="tab-rynki" class="tabpanel"><section class="card note"><div class="card-head"><h2>Notatka rynkowa</h2><span class="muted small">26 grudnia 2026</span></div>
-  <div class="stance"><span class="muted small">Nastawienie rynku</span><div class="gauge" role="img" aria-label="Nastawienie rynku: ostrożne"><span class="">defensywne</span><span class="on warn">ostrożne</span><span class="">neutralne</span><span class="">sprzyjające</span></div><p class="small">Ryzyko krótkoterminowe jest podwyższone: rośnie zmienność albo słabną trendy.</p><details><summary>Skąd ta ocena? (7 wskaźników, wynik −2)</summary><ul class="plain factors"><li><span class="fs neg">−1</span> <b>Trend S&amp;P 500</b> – poniżej średniej z 200 sesji</li><li><span class="fs neg">−1</span> <b>Szerokość rynku</b> – 3 z 11 rynków akcji w trendzie wzrostowym</li><li><span class="fs ">0</span> <b>Obsunięcie S&amp;P 500</b> – −5,6% od szczytu z 52 tygodni</li><li><span class="fs ">0</span> <b>Zmienność (VIX)</b> – 15,7 – umiarkowana nerwowość</li><li><span class="fs ">0</span> <b>Stres kredytowy</b> – 3,55 pp – umiarkowany stres</li><li><span class="fs neg">−1</span> <b>Niepewność polityczna USA</b> – wysoka (percentyl 95 z 5 lat, średnia 30 dni)</li><li><span class="fs pos">+1</span> <b>Momentum (sygnał GEM)</b> – akcje mają przewagę nad bonami (Akcje poza USA)</li></ul><p class="meta">Każdy wskaźnik daje od −2 do +1 punktu. Suma ≥ 3: sprzyjające, 0…2: neutralne, −3…−1: ostrożne, poniżej −3: defensywne.</p></details></div>
-  <p>Akcje w ostatnim tygodniu: S&amp;P 500 +5,8%, Europa +3,9%, rynki wschodzące −0,7%, WIG20 +5,0% (S&amp;P 500 od początku roku +7,8%).</p><p>Rentowność 10-letnich obligacji USA 5,02% (+0,18 pp w tydzień), złoto −2,0%, ropa Brent 93,0 USD (+11,7%).</p><p>Złoty: EUR/PLN 4,4388 (−0,6% w tydzień), USD/PLN 4,1542 (−0,3% w tydzień).</p><h4>Co się dzieje na świecie</h4><ul class="plain dots"><li>Konflikty i wojny (16 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „China warns of global economic chaos over US chip law” (BBC World).</li><li>Energia i surowce (9 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „US-Iran war triggers profound shift in energy markets, IEA chief tells FT - Reuters” (Google News).</li><li>Sankcje i cła (8 wiadomości): cła i sankcje uderzają w handel i marże firm; najbardziej wrażliwe są spółki eksportowe, rynki wschodzące i branże z długimi łańcuchami dostaw (technologie, motoryzacja). Przykład: „Why are tensions high between the US and Cuba right now?” (BBC World).</li></ul><h4>Największe zmiany w tygodniu</h4><ul class="plain dots"><li>Najmocniej: ropa Brent +11,7%, bitcoin +7,9%.</li><li>Najsłabiej: złoto −2,0%, rynki wschodzące −0,7%.</li></ul><h4>Najbliższe dni</h4><ul class="plain dots"><li>31.12 – Szybki szacunek inflacji w Polsce (GUS) (termin orientacyjny).</li><li>1.01 – Nowy sygnał GEM (po zamknięciu miesiąca).</li><li>8.01 – Raport z rynku pracy w USA (zatrudnienie, bezrobocie) (termin orientacyjny).</li><li>Statystyka: w podobnych warunkach jak dziś (trend spadkowy, umiarkowana zmienność) S&amp;P 500 rósł w ciągu kolejnego miesiąca w 49% przypadków od 1993 r. (mediana −0,1%). To historia, nie prognoza – szczegóły niżej.</li></ul><h4>Co z tym zrobić</h4><ul class="plain dots"><li>Strategia GEM – BEZ ZMIAN: trzymaj VXUS.NL lub EXUS.DE (co masz). Kolejną decyzję podejmie sygnał po zamknięciu miesiąca – wiadomości nie zmieniają sygnału.</li><li>Ryzyko krótkoterminowe jest podwyższone. Regularne wpłaty mają sens także teraz (kupujesz taniej, jeśli spadki się pogłębią), ale większą jednorazową kwotę możesz rozłożyć na 2–4 części w kolejnych tygodniach.</li><li>Poduszka finansowa (3–6 miesięcy wydatków) powinna być na koncie oszczędnościowym, a nie w akcjach – wtedy spadki na giełdzie nie zmuszą Cię do sprzedaży w złym momencie.</li></ul><p class="meta">Notatka z reguł aplikacji. Szerszy komentarz z wyszukiwaniem najnowszych wiadomości i scenariuszami na kolejne dni napisze AI, jeśli dodasz klucz ANTHROPIC_API_KEY (README → „Notatka rynkowa AI”).</p>
+<section id="tab-rynki" class="tabpanel"><section class="card note"><div class="card-head"><h2>Notatka rynkowa</h2><span class="muted small">28 grudnia 2026</span></div>
+  <div class="stance"><span class="muted small">Nastawienie rynku</span><div class="gauge" role="img" aria-label="Nastawienie rynku: ostrożne"><span class="">defensywne</span><span class="on warn">ostrożne</span><span class="">neutralne</span><span class="">sprzyjające</span></div><p class="small">Ryzyko krótkoterminowe jest podwyższone: rośnie zmienność albo słabną trendy.</p><details><summary>Skąd ta ocena? (7 wskaźników, wynik −1)</summary><ul class="plain factors"><li><span class="fs neg">−1</span> <b>Trend S&amp;P 500</b> – poniżej średniej z 200 sesji</li><li><span class="fs neg">−1</span> <b>Szerokość rynku</b> – 3 z 11 rynków akcji w trendzie wzrostowym</li><li><span class="fs ">0</span> <b>Obsunięcie S&amp;P 500</b> – −5,6% od szczytu z 52 tygodni</li><li><span class="fs pos">+1</span> <b>Zmienność (VIX)</b> – 14,8 – spokój na rynku</li><li><span class="fs ">0</span> <b>Stres kredytowy</b> – 3,55 pp – umiarkowany stres</li><li><span class="fs neg">−1</span> <b>Niepewność polityczna USA</b> – wysoka (percentyl 95 z 5 lat, średnia 30 dni)</li><li><span class="fs pos">+1</span> <b>Momentum (sygnał GEM)</b> – akcje mają przewagę nad bonami (Akcje poza USA)</li></ul><p class="meta">Każdy wskaźnik daje od −2 do +1 punktu. Suma ≥ 3: sprzyjające, 0…2: neutralne, −3…−1: ostrożne, poniżej −3: defensywne.</p></details></div>
+  <p>Akcje w ostatnim tygodniu: S&amp;P 500 +5,8%, Europa +3,9%, rynki wschodzące −0,7%, WIG20 +5,0% (S&amp;P 500 od początku roku +7,8%).</p><p>Rentowność 10-letnich obligacji USA 5,02% (+0,18 pp w tydzień), złoto −2,0%, ropa Brent 93,0 USD (+11,7%).</p><p>Złoty: EUR/PLN 4,4261 (−0,1% w tydzień), USD/PLN 4,1433 (+0,0% w tydzień).</p><h4>Co się dzieje na świecie</h4><ul class="plain dots"><li>Konflikty i wojny (40 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „Surowce w 2027 roku: złoto wróci powyżej 4000 USD, ropa zaleje rynek” (Puls Biznesu).</li><li>Energia i surowce (25 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „TEMPORARY DEAL – US Eases Russia Oil Sanctions to Tame Price Surge, Riling European Allies - EnergyNow.com” (Google News).</li><li>Wybory i polityka (11 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Podwyżka stóp nie pomogła. Jen gwałtownie traci wobec dolara” (Parkiet).</li></ul><h4>Największe zmiany w tygodniu</h4><ul class="plain dots"><li>Najmocniej: ropa Brent +11,7%, bitcoin +7,9%.</li><li>Najsłabiej: złoto −2,0%, rynki wschodzące −0,7%.</li></ul><h4>Najbliższe dni</h4><ul class="plain dots"><li>31.12 – Szybki szacunek inflacji w Polsce (GUS) (termin orientacyjny).</li><li>1.01 – Nowy sygnał GEM (po zamknięciu miesiąca).</li><li>8.01 – Raport z rynku pracy w USA (zatrudnienie, bezrobocie) (termin orientacyjny).</li><li>Statystyka: w podobnych warunkach jak dziś (trend spadkowy, umiarkowana zmienność) S&amp;P 500 rósł w ciągu kolejnego miesiąca w 49% przypadków od 1993 r. (mediana −0,1%). To historia, nie prognoza – szczegóły niżej.</li></ul><h4>Co z tym zrobić</h4><ul class="plain dots"><li>Strategia GEM – BEZ ZMIAN: trzymaj VXUS.NL lub EXUS.DE (co masz). Kolejną decyzję podejmie sygnał po zamknięciu miesiąca – wiadomości nie zmieniają sygnału.</li><li>Ryzyko krótkoterminowe jest podwyższone. Regularne wpłaty mają sens także teraz (kupujesz taniej, jeśli spadki się pogłębią), ale większą jednorazową kwotę możesz rozłożyć na 2–4 części w kolejnych tygodniach.</li><li>Poduszka finansowa (3–6 miesięcy wydatków) powinna być na koncie oszczędnościowym, a nie w akcjach – wtedy spadki na giełdzie nie zmuszą Cię do sprzedaży w złym momencie.</li></ul><p class="meta">Notatka z reguł aplikacji. Szerszy komentarz z wyszukiwaniem najnowszych wiadomości i scenariuszami na kolejne dni napisze AI, jeśli dodasz klucz ANTHROPIC_API_KEY (README → „Notatka rynkowa AI”).</p>
   <p class="meta disclaimer">Notatka powstaje automatycznie z danych rynkowych i nagłówków wiadomości. To materiał edukacyjny, a nie rekomendacja inwestycyjna – nikt nie przewiduje rynku w krótkim terminie.</p></section>
-<section class="card"><div class="card-head"><h2>Rynki świata</h2><span class="muted small">notowania do 24 grudnia 2026</span></div>
-  <div class="tbl-wrap"><table class="mkt"><thead><tr><th>Rynek</th><th class="num">Wartość</th><th class="num opt">1 dzień</th><th class="num">Tydzień</th><th class="num opt">Miesiąc</th><th class="num">Od 1.01</th></tr></thead><tbody><tr class="grp"><td colspan="6">Akcje USA</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> S&amp;P 500<div class="small muted">−5,6% od szczytu 52 tyg.</div></td><td class="num">7378</td><td class="num opt pos">+0,8%</td><td class="num pos">+5,8%</td><td class="num opt pos">+2,0%</td><td class="num pos">+7,8%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Nasdaq Composite<div class="small muted">−8,7% od szczytu 52 tyg.</div></td><td class="num">25 187</td><td class="num opt pos">+0,6%</td><td class="num pos">+3,1%</td><td class="num opt pos">+6,1%</td><td class="num pos">+8,4%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Małe spółki USA (Russell 2000, ETF IWM)<div class="small muted">−11,5% od szczytu 52 tyg.</div></td><td class="num">268,07 USD<div class="live-ch" data-live="IWM" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+0,5%</td><td class="num pos">+1,2%</td><td class="num opt pos">+0,8%</td><td class="num pos">+10,1%</td></tr><tr class="grp"><td colspan="6">Akcje świat</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Akcje świata (MSCI ACWI, ETF VT)<div class="small muted">−6,1% od szczytu 52 tyg.</div></td><td class="num">150,92 USD<div class="live-ch" data-live="VT" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+0,7%</td><td class="num pos">+2,7%</td><td class="num opt pos">+3,1%</td><td class="num pos">+8,8%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Europa (MSCI Europe, ETF IEUR)<div class="small muted">−6,7% od szczytu 52 tyg.</div></td><td class="num">73,05 USD<div class="live-ch" data-live="IEUR" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+1,2%</td><td class="num pos">+3,9%</td><td class="num opt pos">+2,2%</td><td class="num pos">+5,7%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Japonia (MSCI Japan, ETF EWJ)<div class="small muted">−9,1% od szczytu 52 tyg.</div></td><td class="num">89,87 USD<div class="live-ch" data-live="EWJ" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+0,0%</td><td class="num pos">+1,7%</td><td class="num opt pos">+4,2%</td><td class="num pos">+12,4%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Rynki wschodzące (MSCI EM, ETF EEM)<div class="small muted">−18,7% od szczytu 52 tyg.</div></td><td class="num">57,11 USD<div class="live-ch" data-live="EEM" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+0,3%</td><td class="num neg">−0,7%</td><td class="num opt pos">+2,2%</td><td class="num pos">+6,4%</td></tr><tr class="grp"><td colspan="6">Polska</td></tr><tr><td><span class="trend pos" title="Trend wzrostowy (średnia 10 miesięcy)" aria-label="trend wzrostowy">▲</span> WIG20</td><td class="num">4117</td><td class="num opt pos">+1,0%</td><td class="num pos">+5,0%</td><td class="num opt neg">−1,3%</td><td class="num pos">+29,3%</td></tr><tr><td><span class="trend pos" title="Trend wzrostowy (średnia 10 miesięcy)" aria-label="trend wzrostowy">▲</span> WIG (cały rynek)</td><td class="num">157 630</td><td class="num opt pos">+1,0%</td><td class="num pos">+4,7%</td><td class="num opt pos">+0,7%</td><td class="num pos">+34,5%</td></tr><tr><td><span class="trend pos" title="Trend wzrostowy (średnia 10 miesięcy)" aria-label="trend wzrostowy">▲</span> mWIG40 (średnie spółki)</td><td class="num">11 030</td><td class="num opt pos">+1,0%</td><td class="num pos">+4,2%</td><td class="num opt pos">+5,9%</td><td class="num pos">+34,8%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 10 miesięcy)" aria-label="trend spadkowy">▼</span> sWIG80 (małe spółki)</td><td class="num">30 224</td><td class="num opt pos">+1,2%</td><td class="num pos">+2,1%</td><td class="num opt pos">+6,9%</td><td class="num pos">+2,1%</td></tr><tr><td><span class="trend pos" title="Trend wzrostowy (średnia 10 miesięcy)" aria-label="trend wzrostowy">▲</span> Obligacje skarbowe PL (indeks TBSP)</td><td class="num">2276</td><td class="num opt neg">−0,1%</td><td class="num neg">−0,1%</td><td class="num opt pos">+1,0%</td><td class="num pos">+2,3%</td></tr><tr class="grp"><td colspan="6">Stopy i obligacje</td></tr><tr><td>Rentowność obligacji USA 10 lat</td><td class="num">5,02%</td><td class="num opt ">+0,00 pp</td><td class="num ">+0,18 pp</td><td class="num opt ">+0,10 pp</td><td class="num ">+0,84 pp</td></tr><tr><td>Rentowność obligacji USA 2 lata</td><td class="num">4,85%</td><td class="num opt ">−0,01 pp</td><td class="num ">+0,18 pp</td><td class="num opt ">+0,22 pp</td><td class="num ">+1,38 pp</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Obligacje USA 20+ lat (ETF TLT)<div class="small muted">−8,4% od szczytu 52 tyg.</div></td><td class="num">79,67 USD<div class="live-ch" data-live="TLT" data-base="2026-12-24" hidden></div></td><td class="num opt neg">−0,3%</td><td class="num neg">−0,7%</td><td class="num opt neg">−1,4%</td><td class="num neg">−4,2%</td></tr><tr class="grp"><td colspan="6">Surowce i krypto</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Złoto (ETF GLD)<div class="small muted">−33,0% od szczytu 52 tyg.</div></td><td class="num">332,44 USD<div class="live-ch" data-live="GLD" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+0,3%</td><td class="num neg">−2,0%</td><td class="num opt pos">+2,1%</td><td class="num neg">−16,1%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Ropa Brent (USD za baryłkę)<div class="small muted">−32,7% od szczytu 52 tyg.</div></td><td class="num">93,05</td><td class="num opt pos">+1,1%</td><td class="num pos">+11,7%</td><td class="num opt pos">+0,3%</td><td class="num pos">+51,7%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Bitcoin (ETF IBIT)<div class="small muted">−49,3% od szczytu 52 tyg.</div></td><td class="num">28,10 USD<div class="live-ch" data-live="IBIT" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+5,4%</td><td class="num pos">+7,9%</td><td class="num opt neg">−16,8%</td><td class="num neg">−43,4%</td></tr><tr class="grp"><td colspan="6">Waluty</td></tr><tr><td>EUR/PLN</td><td class="num">4,4388</td><td class="num opt ">+0,2%</td><td class="num ">−0,6%</td><td class="num opt ">−0,4%</td><td class="num ">+5,0%</td></tr><tr><td>USD/PLN</td><td class="num">4,1542</td><td class="num opt ">+0,5%</td><td class="num ">−0,3%</td><td class="num opt ">+2,3%</td><td class="num ">+15,3%</td></tr><tr><td>EUR/USD</td><td class="num">1,0693</td><td class="num opt ">−0,2%</td><td class="num ">−0,9%</td><td class="num opt ">−2,5%</td><td class="num ">−8,9%</td></tr></tbody></table></div>
+<section class="card"><div class="card-head"><h2>Rynki świata</h2><span class="muted small">notowania do 28 grudnia 2026</span></div>
+  <div class="tbl-wrap"><table class="mkt"><thead><tr><th>Rynek</th><th class="num">Wartość</th><th class="num opt">1 dzień</th><th class="num">Tydzień</th><th class="num opt">Miesiąc</th><th class="num">Od 1.01</th></tr></thead><tbody><tr class="grp"><td colspan="6">Akcje USA</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> S&amp;P 500<div class="small muted">−5,6% od szczytu 52 tyg.</div></td><td class="num">7378</td><td class="num opt pos">+0,8%</td><td class="num pos">+5,8%</td><td class="num opt pos">+2,0%</td><td class="num pos">+7,8%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Nasdaq Composite<div class="small muted">−8,7% od szczytu 52 tyg.</div></td><td class="num">25 187</td><td class="num opt pos">+0,6%</td><td class="num pos">+3,1%</td><td class="num opt pos">+6,1%</td><td class="num pos">+8,4%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Małe spółki USA (Russell 2000, ETF IWM)<div class="small muted">−11,5% od szczytu 52 tyg.</div></td><td class="num">268,07 USD<div class="live-ch" data-live="IWM" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+0,5%</td><td class="num pos">+1,2%</td><td class="num opt pos">+0,8%</td><td class="num pos">+10,1%</td></tr><tr class="grp"><td colspan="6">Akcje świat</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Akcje świata (MSCI ACWI, ETF VT)<div class="small muted">−6,1% od szczytu 52 tyg.</div></td><td class="num">150,92 USD<div class="live-ch" data-live="VT" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+0,7%</td><td class="num pos">+2,7%</td><td class="num opt pos">+3,1%</td><td class="num pos">+8,8%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Europa (MSCI Europe, ETF IEUR)<div class="small muted">−6,7% od szczytu 52 tyg.</div></td><td class="num">73,05 USD<div class="live-ch" data-live="IEUR" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+1,2%</td><td class="num pos">+3,9%</td><td class="num opt pos">+2,2%</td><td class="num pos">+5,7%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Japonia (MSCI Japan, ETF EWJ)<div class="small muted">−9,1% od szczytu 52 tyg.</div></td><td class="num">89,87 USD<div class="live-ch" data-live="EWJ" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+0,0%</td><td class="num pos">+1,7%</td><td class="num opt pos">+4,2%</td><td class="num pos">+12,4%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Rynki wschodzące (MSCI EM, ETF EEM)<div class="small muted">−18,7% od szczytu 52 tyg.</div></td><td class="num">57,11 USD<div class="live-ch" data-live="EEM" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+0,3%</td><td class="num neg">−0,7%</td><td class="num opt pos">+2,2%</td><td class="num pos">+6,4%</td></tr><tr class="grp"><td colspan="6">Polska</td></tr><tr><td><span class="trend pos" title="Trend wzrostowy (średnia 10 miesięcy)" aria-label="trend wzrostowy">▲</span> WIG20</td><td class="num">4117</td><td class="num opt pos">+1,0%</td><td class="num pos">+5,0%</td><td class="num opt neg">−1,3%</td><td class="num pos">+29,3%</td></tr><tr><td><span class="trend pos" title="Trend wzrostowy (średnia 10 miesięcy)" aria-label="trend wzrostowy">▲</span> WIG (cały rynek)</td><td class="num">157 630</td><td class="num opt pos">+1,0%</td><td class="num pos">+4,7%</td><td class="num opt pos">+0,7%</td><td class="num pos">+34,5%</td></tr><tr><td><span class="trend pos" title="Trend wzrostowy (średnia 10 miesięcy)" aria-label="trend wzrostowy">▲</span> mWIG40 (średnie spółki)</td><td class="num">11 030</td><td class="num opt pos">+1,0%</td><td class="num pos">+4,2%</td><td class="num opt pos">+5,9%</td><td class="num pos">+34,8%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 10 miesięcy)" aria-label="trend spadkowy">▼</span> sWIG80 (małe spółki)</td><td class="num">30 224</td><td class="num opt pos">+1,2%</td><td class="num pos">+2,1%</td><td class="num opt pos">+6,9%</td><td class="num pos">+2,1%</td></tr><tr><td><span class="trend pos" title="Trend wzrostowy (średnia 10 miesięcy)" aria-label="trend wzrostowy">▲</span> Obligacje skarbowe PL (indeks TBSP)</td><td class="num">2276</td><td class="num opt neg">−0,1%</td><td class="num neg">−0,1%</td><td class="num opt pos">+1,0%</td><td class="num pos">+2,3%</td></tr><tr class="grp"><td colspan="6">Stopy i obligacje</td></tr><tr><td>Rentowność obligacji USA 10 lat</td><td class="num">5,02%</td><td class="num opt ">+0,00 pp</td><td class="num ">+0,18 pp</td><td class="num opt ">+0,10 pp</td><td class="num ">+0,84 pp</td></tr><tr><td>Rentowność obligacji USA 2 lata</td><td class="num">4,85%</td><td class="num opt ">−0,01 pp</td><td class="num ">+0,18 pp</td><td class="num opt ">+0,22 pp</td><td class="num ">+1,38 pp</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Obligacje USA 20+ lat (ETF TLT)<div class="small muted">−8,4% od szczytu 52 tyg.</div></td><td class="num">79,67 USD<div class="live-ch" data-live="TLT" data-base="2026-12-24" hidden></div></td><td class="num opt neg">−0,3%</td><td class="num neg">−0,7%</td><td class="num opt neg">−1,4%</td><td class="num neg">−4,2%</td></tr><tr class="grp"><td colspan="6">Surowce i krypto</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Złoto (ETF GLD)<div class="small muted">−33,0% od szczytu 52 tyg.</div></td><td class="num">332,44 USD<div class="live-ch" data-live="GLD" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+0,3%</td><td class="num neg">−2,0%</td><td class="num opt pos">+2,1%</td><td class="num neg">−16,1%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Ropa Brent (USD za baryłkę)<div class="small muted">−32,7% od szczytu 52 tyg.</div></td><td class="num">93,05</td><td class="num opt pos">+1,1%</td><td class="num pos">+11,7%</td><td class="num opt pos">+0,3%</td><td class="num pos">+51,7%</td></tr><tr><td><span class="trend neg" title="Trend spadkowy (średnia 200 sesji)" aria-label="trend spadkowy">▼</span> Bitcoin (ETF IBIT)<div class="small muted">−49,3% od szczytu 52 tyg.</div></td><td class="num">28,10 USD<div class="live-ch" data-live="IBIT" data-base="2026-12-24" hidden></div></td><td class="num opt pos">+5,4%</td><td class="num pos">+7,9%</td><td class="num opt neg">−16,8%</td><td class="num neg">−43,4%</td></tr><tr class="grp"><td colspan="6">Waluty</td></tr><tr><td>EUR/PLN</td><td class="num">4,4261</td><td class="num opt ">−0,3%</td><td class="num ">−0,1%</td><td class="num opt ">−0,9%</td><td class="num ">+4,7%</td></tr><tr><td>USD/PLN</td><td class="num">4,1433</td><td class="num opt ">−0,3%</td><td class="num ">+0,0%</td><td class="num opt ">+1,7%</td><td class="num ">+15,0%</td></tr><tr><td>EUR/USD</td><td class="num">1,0693</td><td class="num opt ">−0,2%</td><td class="num ">−0,9%</td><td class="num opt ">−2,5%</td><td class="num ">−8,9%</td></tr></tbody></table></div>
   <p class="meta"><span class="pos">▲</span> trend wzrostowy, <span class="neg">▼</span> spadkowy: cena powyżej albo poniżej średniej z 200 sesji (dla indeksów GPW na początku: z 10 miesięcy). ETF-y z USA pokazują rynki w dolarach. Rentowności zmieniają się w punktach procentowych (pp); wzrost rentowności to spadek cen obligacji. Źródła: FRED, Tiingo, GPW, NBP.</p></section>
 <section class="card"><h2>Najbliższe wydarzenia</h2>
-  <ul class="plain events"><li class="ev-dane"><span class="ev-date">czw. 31 gru</span><span><b>Szybki szacunek inflacji w Polsce (GUS)</b><small>Zwykle ostatni dzień roboczy miesiąca o 10:00 – termin orientacyjny.</small></span></li><li class="ev-gem"><span class="ev-date">pt. 1 sty</span><span><b>Nowy sygnał GEM (po zamknięciu miesiąca)</b><small>Aplikacja sprawdzi sygnał i powiadomi, jeśli trzeba zmienić ETF.</small></span></li><li class="ev-dane"><span class="ev-date">pt. 8 sty</span><span><b>Raport z rynku pracy w USA (zatrudnienie, bezrobocie)</b><small>Zwykle pierwszy piątek miesiąca o 14:30 – termin orientacyjny.</small></span></li><li class="ev-bank"><span class="ev-date">śr. 13 sty</span><span><b>Decyzja RPP w sprawie stóp procentowych (Polska)</b><small>Komunikat po posiedzeniu; zwykle dzień później konferencja prezesa NBP.</small></span></li><li class="ev-bank"><span class="ev-date">śr. 27 sty</span><span><b>Decyzja Fed w sprawie stóp procentowych (USA)</b><small>Ogłoszenie ok. 20:00 czasu polskiego, potem konferencja prezesa Fed.</small></span></li><li class="ev-dane"><span class="ev-date">pt. 29 sty</span><span><b>Szybki szacunek inflacji w Polsce (GUS)</b><small>Zwykle ostatni dzień roboczy miesiąca o 10:00 – termin orientacyjny.</small></span></li></ul>
+  <ul class="plain events"><li class="ev-dane"><span class="ev-date">czw. 31 gru</span><span><b>Szybki szacunek inflacji w Polsce (GUS)</b><small>Zwykle ostatni dzień roboczy miesiąca o 10:00 – termin orientacyjny.</small></span></li><li class="ev-gem"><span class="ev-date">pt. 1 sty</span><span><b>Nowy sygnał GEM (po zamknięciu miesiąca)</b><small>Aplikacja sprawdzi sygnał i powiadomi, jeśli trzeba zmienić ETF.</small></span></li><li class="ev-dane"><span class="ev-date">pt. 8 sty</span><span><b>Raport z rynku pracy w USA (zatrudnienie, bezrobocie)</b><small>Zwykle pierwszy piątek miesiąca o 14:30 – termin orientacyjny.</small></span></li><li class="ev-bank"><span class="ev-date">śr. 13 sty</span><span><b>Decyzja RPP w sprawie stóp procentowych (Polska)</b><small>Komunikat po posiedzeniu; zwykle dzień później konferencja prezesa NBP.</small></span></li><li class="ev-bank"><span class="ev-date">śr. 27 sty</span><span><b>Decyzja Fed w sprawie stóp procentowych (USA)</b><small>Ogłoszenie ok. 20:00 czasu polskiego, potem konferencja prezesa Fed.</small></span></li><li class="ev-dane"><span class="ev-date">pt. 29 sty</span><span><b>Szybki szacunek inflacji w Polsce (GUS)</b><small>Zwykle ostatni dzień roboczy miesiąca o 10:00 – termin orientacyjny.</small></span></li><li class="ev-gem"><span class="ev-date">sob. 30 sty</span><span><b>Nowy sygnał GEM (po zamknięciu miesiąca)</b><small>Aplikacja sprawdzi sygnał i powiadomi, jeśli trzeba zmienić ETF.</small></span></li></ul>
   
   <p class="meta">Decyzje banków centralnych według oficjalnych terminarzy (plik config/kalendarz.js). Dane cykliczne – terminy orientacyjne.</p></section>
 <section class="card"><h2>Co zwykle działo się dalej</h2>
   <p>S&amp;P 500 jest teraz w reżimie: <b>trend spadkowy</b>, <b>umiarkowana zmienność</b> (zmienność 21% rocznie). Tak zachowywał się indeks w podobnych warunkach od 1993 r.:</p>
   <div class="tbl-wrap"><table><thead><tr><th>Horyzont</th><th class="num">Wzrost w</th><th class="num">Mediana</th><th class="num">Typowy zakres (80% przypadków)</th></tr></thead><tbody><tr><td>Tydzień</td><td class="num">53%<div class="small muted">zwykle 59%</div></td><td class="num pos">+0,2%</td><td class="num brk">−3,8% … +3,8%</td></tr><tr><td>Miesiąc</td><td class="num">49%<div class="small muted">zwykle 66%</div></td><td class="num neg">−0,1%</td><td class="num brk">−8,3% … +7,0%</td></tr><tr><td>3 miesiące</td><td class="num">49%<div class="small muted">zwykle 71%</div></td><td class="num neg">−0,3%</td><td class="num brk">−13,4% … +11,9%</td></tr></tbody></table></div>
   <p class="meta">To statystyka z przeszłości (ETF SPY z dywidendami), a nie prognoza. „Zwykle” – odsetek wzrostów we wszystkich dniach. Rynek w krótkim terminie jest w dużej mierze nieprzewidywalny – dlatego GEM podejmuje decyzje raz w miesiącu według reguł.</p></section>
-<section class="card"><h2>Wskaźniki ryzyka</h2><p>Jeden wskaźnik ryzyka podwyższony – warto obserwować.</p><div class="grid"><div class="ind t1"><div class="meta">VIX – „indeks strachu”</div><div class="v">15,7</div><div class="meta">umiarkowana nerwowość · 2026-12-23</div></div><div class="ind t1"><div class="meta">Spread obligacji śmieciowych (USA)</div><div class="v">3,55 pp</div><div class="meta">umiarkowany stres · 2026-12-23</div></div><div class="ind t0"><div class="meta">Krzywa rentowności USA (10L − 3M)</div><div class="v">0,58 pp</div><div class="meta">normalna · 2026-12-24</div></div><div class="ind t2"><div class="meta">Niepewność polityki gospodarczej USA (EPU)</div><div class="v">451</div><div class="meta">wysoka (percentyl 95 z 5 lat, średnia 30 dni) · 2026-12-24</div></div><div class="ind t1"><div class="meta">Dolar amerykański (indeks szeroki), zmiana 3M</div><div class="v">+5,3%</div><div class="meta">dolar się umacnia (zwykle sprzyja USA względem reszty świata) · 2026-12-18</div></div><div class="ind t0"><div class="meta">Ropa WTI, zmiana 1M</div><div class="v">−1,1%</div><div class="meta">stabilnie · 2026-12-22</div></div><div class="ind t0"><div class="meta">Kurs USD/PLN (NBP)</div><div class="v">4,1542</div><div class="meta">12 mies.: +15,6%. Słabszy złoty podnosi wynik w PLN.</div></div></div><p class="meta">Wskaźniki są kontekstem. Nie zmieniają mechanicznego sygnału GEM (por. ANALIZA_GEM.md, rozdz. 7).</p></section>
-<section class="card news"><h2>Wiadomości ze świata i z rynków</h2><ul class="plain"><li><a href="https://www.bbc.co.uk/news/articles/c9x22ny8pjpno?at_medium=RSS&amp;at_campaign=rss" rel="noopener" target="_blank">China warns of global economic chaos over US chip law</a><div class="src">BBC World · 2026-12-25 14:01 UTC</div><span class="ntag">USA</span><span class="ntag">Azja</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Sankcje i cła</span></li><li><a href="https://www.bbc.co.uk/news/articles/c6vggln8l99do?at_medium=RSS&amp;at_campaign=rss" rel="noopener" target="_blank">Why are tensions high between the US and Cuba right now?</a><div class="src">BBC World · 2026-12-26 17:10 UTC</div><span class="ntag">USA</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Sankcje i cła</span></li><li><a href="https://news.google.com/rss/articles/CBMi4gFBVV95cUxNM2RGdjNjdmFKYlJHSDlKY0ZQZUpWZW0tcVY3OVVDWkdGME5VZHcwN0JuZUVySDdRZUVkYWlCVzBnOFNwUUs2R0ZjSHZYZDMydThIMlRtNDBPY2gtd1lUVFVaNjhKUG9CN2hfWHpiUTFNUk9FNWNRNy1pRnZxUEpWaTJJX08tWVowRTVLVFRNUHZfYS1uVl9Wb01LMV9YcXV6Q0ppQWxPQ0wwc293YWU2M1d5V3NsRlNtc2JzZmgxbTdZUk9wcWVoUnFsU2toUm82Vlc4Njh3VGwwZjBoZDBYcHZR?oc=5" rel="noopener" target="_blank">Chip export restrictions could trigger trade war and rattle stocks, Trump warns - KATU</a><div class="src">Google News · 2026-12-24 20:37 UTC</div><span class="ntag">USA</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Sankcje i cła</span></li><li><a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxQLUxfckhMUmFiMDFVNmNaN05OWXdiWmlCSGdLQW0zT19kQjJwckNuNFo3YjFocTMwc3JwTFRpaEgwZm9heU9QUm41b0pzY3VUNUVlUTlISU5MTXN4YkNheDVfQTFIWjk4QlVRMHpGWWRsSVQyYk1HS3ZpMEY2VGxOQ1d3eURScW50YS1pMWNBekFob05qUVVFZDlnaWk2ZHJGVGdqN0d1QjlLcjFsREdPSHdNLUhfbXVVeGdEQTFB?oc=5" rel="noopener" target="_blank">US-Iran war triggers profound shift in energy markets, IEA chief tells FT - Reuters</a><div class="src">Google News · 2026-12-24 11:50 UTC</div><span class="ntag">USA</span><span class="ntag">Bliski Wschód</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Energia i surowce</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNN0xhMkhnaG9jbXgtdnVBX09nT2w3MXJCTUdUMXV0SU4wSklaNnFKNDlQT0NnbHduMmtRWUZRQ2tmVlA0YXd3cVo1RURyVmJjVkFMM0NFVGVmS0lVWXdNY094V3o1QmlNaFhtX08xVGZtQWtHbjFsV3Q5ZVpESnNhTVBhYjg5S1h5ejdCVlp5eTQwdw?oc=5" rel="noopener" target="_blank">US-Iran war triggers profound shift in energy markets - نورنیوز</a><div class="src">Google News · 2026-12-24 08:27 UTC</div><span class="ntag">USA</span><span class="ntag">Bliski Wschód</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Energia i surowce</span></li><li><a href="https://news.google.com/rss/articles/CBMingFBVV95cUxQanFhWXZRSTJRZUNPM3k0d1g0NVNMbmlxdU1lbDBJNDgxRDBBMGpJZGNhUG1kUXE2OENacEw4RXhEZTFVTG83eUtMWjdVTU1JbTVvcndqa1hEWVRtaHZHcUZPYmV2S0lzblh1cUtVZFlIcEIwRjBHNFpqa3hhblhOX1RGdmFiWU1rS2o5TGlyR1NzaF9yQXNwNGZ1YVJoZ9IBVkFVX3lxTE5zV0tfWHFPRmJfeGVrd3U4NnRjRnRSZTZLZ0JrcHkzX1daNnhCR0lOeUtPMXFjNzdEQTMwa3VVdlZFalBLd21HbHBOTTdxbzhjZlZ0cm1n?oc=5" rel="noopener" target="_blank">US-Iran war triggers profound shift in energy markets: IEA - Business Recorder</a><div class="src">Google News · 2026-12-23 23:40 UTC</div><span class="ntag">USA</span><span class="ntag">Bliski Wschód</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Energia i surowce</span></li><li><a href="https://www.bankier.pl/wiadomosc/sojusz-z-korea-pld-pod-presja-transakcyjnej-polityki-trumpa-handel-koszty-obrony-i-cien-pjongjangu-9244068.html?utm_source=RSS&amp;utm_medium=RSS&amp;utm_campaign=Wiadomosci" rel="noopener" target="_blank">45 tys. żołnierzy USA w Korei Płd. pod znakiem zapytania. Trump stawia warunki</a><div class="src">Bankier.pl · 2026-12-26 17:00 UTC</div><span class="ntag">USA</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Wybory i polityka</span></li><li><a href="https://www.parkiet.com/gospodarka-swiatowa/art45682571-wojna-o-chipy-ai-nabiera-tempa-trump-zapowiada-podpisanie-ustawy" rel="noopener" target="_blank">Wojna o chipy AI nabiera tempa. Trump zapowiada podpisanie ustawy</a><div class="src">Parkiet · 2026-12-25 12:12 UTC</div><span class="ntag">USA</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Wybory i polityka</span></li><li><a href="https://www.parkiet.com/gospodarka-swiatowa/art45681781-zloto-drozsze-pod-choinke-takze-platyna-pallad-i-srebro-zyskuja-w-wigilie" rel="noopener" target="_blank">Złoto droższe pod choinkę. Także platyna, pallad i srebro zyskują w Wigilię</a><div class="src">Parkiet · 2026-12-24 11:58 UTC</div><span class="ntag">USA</span><span class="ntag">Polska</span><span class="ntag">Banki centralne i stopy</span><span class="ntag">Inflacja i recesja</span></li><li><a href="https://www.bankier.pl/wiadomosc/ropa-potaniala-po-slowach-trumpa-w-tym-roku-surowiec-zyskal-ponad-40-procent-9243887.html?utm_source=RSS&amp;utm_medium=RSS&amp;utm_campaign=Gielda" rel="noopener" target="_blank">Ropa potaniała po słowach Trumpa. W tym roku surowiec zyskał ponad 40 procent</a><div class="src">Bankier.pl Giełda · 2026-12-24 06:41 UTC</div><span class="ntag">USA</span><span class="ntag">Bliski Wschód</span><span class="ntag">Wybory i polityka</span><span class="ntag">Energia i surowce</span></li><li><a href="https://www.aljazeera.com/video/inside-story/2026/12/26/can-the-us-block-chinas-access-to-ai-chips?traffic_source=rss" rel="noopener" target="_blank">Can the US block China’s access to AI chips?</a><div class="src">Al Jazeera · 2026-12-26 19:04 UTC</div><span class="ntag">USA</span><span class="ntag">Azja</span><span class="ntag">Sankcje i cła</span></li><li><a href="https://www.aljazeera.com/news/2026/12/26/ukraine-accuses-russia-of-firing-north-korean-missiles-at-kyiv-power-plant?traffic_source=rss" rel="noopener" target="_blank">Ukraine accuses Russia of firing North Korean missiles at Kyiv power plant</a><div class="src">Al Jazeera · 2026-12-26 18:44 UTC</div><span class="ntag">Azja</span><span class="ntag">Rosja/Ukraina</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://www.cnbc.com/2026/12/26/syz-group-2027-market-surprises.html" rel="noopener" target="_blank">An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027</a><div class="src">CNBC · 2026-12-26 06:00 UTC</div><span class="ntag">Konflikty i wojny</span><span class="ntag">Banki centralne i stopy</span></li><li><a href="https://news.google.com/rss/articles/CBMirgFBVV95cUxQY3F3V0xWcFdYRWdtYUY2TVJ0OG54WjBDQ1VGZGpjNV9hNktRdTFFWS1BQUR6cGhWOHp6ZFh1eTgzbkZlLVNUeFdid0RyeUtaVUJ6cTlMRWNRNzdMREtXVGhFSVo5dVoxbWdPVHFqMlNSMFZnVXpWMkhCWFVxZkIyY2s2WHF2SzBHWkZQLTVVMm5tNlNlTWJSNkZJa1l0dnRLVjZFRFJfSTg1cHdxa3c?oc=5" rel="noopener" target="_blank">Dlaczego w 2027 r. ceny ropy staną przed próbą: podaż kontra wojna - Invezz</a><div class="src">Google News PL · 2026-12-25 05:01 UTC</div><span class="ntag">Konflikty i wojny</span><span class="ntag">Energia i surowce</span></li><li><a href="https://www.pb.pl/geopolityka-bozego-narodzenia-od-kijowa-przez-betlejem-po-hawane-pb-brief-1272694" rel="noopener" target="_blank">Geopolityka Bożego Narodzenia. Od Kijowa przez Betlejem po Hawanę. PB BRIEF</a><div class="src">Puls Biznesu · 2026-12-26 09:00 UTC</div><span class="ntag">Rosja/Ukraina</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://news.google.com/rss/articles/CBMiugFBVV95cUxONzJGREJEcjRJN1hWd0FSRlVhZ29PU3E5SFJKa1d5bTQwMVYtLXdZa1FSVG9tbFktd1lZVnZjY24xOFNoeTVMbUZCMy1mcmdGT3dwMnQ2UGppaTdpN3dIUGJ3WTNBQUNLYTJ4eGpUMVItcjBpWFRxRWotb3hiQzVSNjZRbTlKZkMyX1VsYkZsQ29yaFJsTGN5b0YxVWVtMG4xZU1FTDNucWVyTTk1c1AwR3Z6Z3lrUmtiMWc?oc=5" rel="noopener" target="_blank">DARK WINTER, WAR WHISPERS | Europe’s Christmas markets provide a season of solace - BusinessMirror</a><div class="src">Google News · 2026-12-25 18:40 UTC</div><span class="ntag">Europa</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://news.google.com/rss/articles/CBMi1AFBVV95cUxPOG9QNmxCa2dhNEpLR183ME5MQ205dlgxMi1BTEdzSFFhN3dBZUtFUmZJVTBVbE9mZHZya0dZbmJXdjFuRFBSQ1VSUkZQeWlvamNUaFN3anRqTGswQ1lvV2cxNjZCNWlHdzBrSlIxY1BFQWNWUjJuaC0zOTZ4MGVOWkMybUpGLURydHQ2MjRET3ZVREI0VTliWGIwNWJnMml0eEhZQ0p6MmtTaFo3WFROeEI4Mm5DWkowOGJBZ3FTOFhRci03cm9ZLUVSUk5YclFUa3JQcA?oc=5" rel="noopener" target="_blank">Merkel Legos: Europe’s Christmas Markets Take War Zone Security Measures to Deal With Diversity - Breitbart</a><div class="src">Google News · 2026-12-25 17:26 UTC</div><span class="ntag">Europa</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://www.pb.pl/trump-zapowiedzial-podpisanie-ustawy-o-kontroli-eksportu-czipow-szykuje-sie-nowe-starcie-z-chinami-1272689" rel="noopener" target="_blank">Trump zapowiedział podpisanie ustawy o kontroli eksportu czipów. Szykuje się nowe starcie z Chinami</a><div class="src">Puls Biznesu · 2026-12-25 11:46 UTC</div><span class="ntag">USA</span><span class="ntag">Azja</span><span class="ntag">Wybory i polityka</span></li><li><a href="https://news.google.com/rss/articles/CBMi1AJBVV95cUxPUXFGczJQN3N2eV9OOE5WbUt6VmMwa1dRZ0tVLWJISFFJTDlpR0Fpc3Q0Y1A0VDcxdXE1MjNhNjJkRHpMdjJkUVdUd29NTWU1cXdYTHkyb2tVeS1yN3VIWGZIWV9UZ0JaVnphTm4zQWFEZjBWQXdGVUs5X3NyMm11LVIxUGJWXzhZbHRKc09jOFIyQi1uMXppajdhNG16SEljcEozNFo4VlVLTkdqV3paSHliRURKb1o3VW9lZnJwbGVJWms2dnh4NzJ1OTdZTmhTeXc0OUU5aVdmQmpCbGZiUElvdGIza0FidlFrM0lUX0lTQU56VFlPTHFXODF2UzhzODUxMUZuM3hqTzdibVRtS0Fya3VOdGpjOGo5Zi1wTmUzSWxxa2ROdUotMzBySU1iWEhXczJtTlhNdjZxWl91X0U5NjBHN2hTcVd5Z19OWUdWZmE5?oc=5" rel="noopener" target="_blank">Micron, SanDisk and SK hynix Stocks Slide as China Chip War Threatens Memory Supply Chains - GuruFocus</a><div class="src">Google News · 2026-12-24 15:12 UTC</div><span class="ntag">Azja</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://news.google.com/rss/articles/CBMilAFBVV95cUxOaEhNdFNxNmZHTlBNM0xDS0ZDdGpOdFZ3TWYzaWdKd0VYeHFlX0ZSZWRwOW1kNUc3UWdzVHZLQmdFb0pPUkpxZTBRSU9UX2VTcFV2WnpHS2Y3Y0J4MGZGYXlPdk5Td1AtZ2FaLUpaODQxaEVzdGl6MkZ6M0JmN1VqNGNjZ1MyRUM1V3RYaDFNN1JtTXNJ?oc=5" rel="noopener" target="_blank">3 US Stocks to Watch as Tariffs Push Demand Toward Domestic Manufacturing - Yahoo Finance</a><div class="src">Google News · 2026-12-24 15:11 UTC</div><span class="ntag">USA</span><span class="ntag">Sankcje i cła</span></li></ul><p class="meta">Wybrane automatycznie z 376 nagłówków (RSS) według tematów: konflikty, sankcje i cła, banki centralne, wybory, energia, inflacja, nastroje na giełdach i wyniki spółek.</p></section></section>
+<section class="card"><h2>Wskaźniki ryzyka</h2><p>Jeden wskaźnik ryzyka podwyższony – warto obserwować.</p><div class="grid"><div class="ind t0"><div class="meta">VIX – „indeks strachu”</div><div class="v">14,8</div><div class="meta">spokój na rynku · 2026-12-24</div></div><div class="ind t1"><div class="meta">Spread obligacji śmieciowych (USA)</div><div class="v">3,55 pp</div><div class="meta">umiarkowany stres · 2026-12-23</div></div><div class="ind t0"><div class="meta">Krzywa rentowności USA (10L − 3M)</div><div class="v">0,58 pp</div><div class="meta">normalna · 2026-12-24</div></div><div class="ind t2"><div class="meta">Niepewność polityki gospodarczej USA (EPU)</div><div class="v">454</div><div class="meta">wysoka (percentyl 95 z 5 lat, średnia 30 dni) · 2026-12-27</div></div><div class="ind t1"><div class="meta">Dolar amerykański (indeks szeroki), zmiana 3M</div><div class="v">+5,3%</div><div class="meta">dolar się umacnia (zwykle sprzyja USA względem reszty świata) · 2026-12-18</div></div><div class="ind t0"><div class="meta">Ropa WTI, zmiana 1M</div><div class="v">−1,1%</div><div class="meta">stabilnie · 2026-12-22</div></div><div class="ind t0"><div class="meta">Kurs USD/PLN (NBP)</div><div class="v">4,1433</div><div class="meta">12 mies.: +15,4%. Słabszy złoty podnosi wynik w PLN.</div></div></div><p class="meta">Wskaźniki są kontekstem. Nie zmieniają mechanicznego sygnału GEM (por. ANALIZA_GEM.md, rozdz. 7).</p></section>
+<section class="card news"><h2>Wiadomości ze świata i z rynków</h2><ul class="plain"><li><a href="https://news.google.com/rss/articles/CBMiugFBVV95cUxQejE2ckRVdEhMTlM1dExrQlhHTjIwdk11M24waFF4VV9oSTNxRVBFMGNwYW9fTVhLcXVsd21VaUR0QVFackNpWVluc1I0MWZSdmZpTWpTM0JWTFNSZVh0d3pZYTNRMWRGeEQ4amlsM29kb01KZC01WHJnYW0waTlPbHZ3TDdnV21od0k5QVB0Q1hWSGZvbXc1YUtlNl8xZXJQandFS2otQ3dzMDdsUzRvTGZ3MzJVYUxwRFE?oc=5" rel="noopener" target="_blank">TEMPORARY DEAL – US Eases Russia Oil Sanctions to Tame Price Surge, Riling European Allies - EnergyNow.com</a><div class="src">Google News · 2026-12-27 19:03 UTC</div><span class="ntag">USA</span><span class="ntag">Europa</span><span class="ntag">Rosja/Ukraina</span><span class="ntag">Sankcje i cła</span><span class="ntag">Energia i surowce</span></li><li><a href="https://www.pb.pl/surowce-w-2027-roku-zloto-wroci-powyzej-4000-usd-ropa-zaleje-rynek-1272783" rel="noopener" target="_blank">Surowce w 2027 roku: złoto wróci powyżej 4000 USD, ropa zaleje rynek</a><div class="src">Puls Biznesu · 2026-12-28 15:07 UTC</div><span class="ntag">Bliski Wschód</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Energia i surowce</span></li><li><a href="https://www.parkiet.com/gospodarka-swiatowa/art45688871-donald-trump-uderza-w-fed-nazywa-bank-centralny-najwiekszym-wrogiem-usa" rel="noopener" target="_blank">Donald Trump uderza w Fed. Nazywa bank centralny największym wrogiem USA</a><div class="src">Parkiet · 2026-12-28 13:11 UTC</div><span class="ntag">USA</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Banki centralne i stopy</span></li><li><a href="https://www.bankier.pl/wiadomosc/eurodolar-ubija-dno-zloty-sie-trzyma-a-dolar-pozostaje-mocny-9244165.html?utm_source=RSS&amp;utm_medium=RSS&amp;utm_campaign=Wiadomosci" rel="noopener" target="_blank">Eurodolar ubija dno? Złoty się trzyma, a dolar pozostaje mocny</a><div class="src">Bankier.pl · 2026-12-28 09:11 UTC</div><span class="ntag">USA</span><span class="ntag">Polska</span><span class="ntag">Rosja/Ukraina</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTE1GeTdpYWFMRm8waTFOMldrZG40UWFUQTBodHdnVmJkYy0xanJYeDNGenFpRnNwakhBZFNTZ2NaVF9QTGtlWjBBMS1Sc29wY1JxZnFCZzUzSkdSeS1RRHgzU1NEMFRUMGtySDlacEh6dw?oc=5" rel="noopener" target="_blank">Rynek ropy, Bitcoin i złota reaguje na atak Trumpa na Kubę - BeInCrypto</a><div class="src">Google News PL · 2026-12-28 08:02 UTC</div><span class="ntag">USA</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Energia i surowce</span></li><li><a href="https://news.google.com/rss/articles/CBMisgFBVV95cUxPaGRxVzJMUGFPeTZJb19RSzdxcEdiTjZPMGhleXFLZ3R6eTRzSkd4eTlvSVJ4NHhHTmhTX0tCR2ZDb1o5QUVnOHg2TG5vc0N0dUZTZ3ZzZ0Jvc2V6MFJUZFlpYUZyU051NUEtLW1LcG9mcXZvYUhBejBmbzJPMTZTWjRXUkkwZ2F2RDM2bG81SEdqMWljQjRDM3Q1Uy1jLVJraVo2QzZZR3pLT3BlOUk4YUFn?oc=5" rel="noopener" target="_blank">COMMENTARY: Oil Markets Survived the Iran War Sprint. Now Comes the Marathon: Bousso - EnergyNow.com</a><div class="src">Google News · 2026-12-27 19:13 UTC</div><span class="ntag">Bliski Wschód</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Energia i surowce</span></li><li><a href="https://news.google.com/rss/articles/CBMi0AFBVV95cUxOdS1Ea1puUkR4MDZodjZmbVhxVktINGk0c0M1WURZZ3UwMDlhOUZvZHpOaXFfQVBzQlZGR2Z5YVlpbjNCWEtfSS1MWHVxRUJBU0RnejEzaVZMbkhpWlNObzJwdE9SOFQwVHZaajVXX01QWTh6Y0tfa29ucG5xOXlvcFEwWDNfVzBEdHYxc0J1SmJPdnJzVzNkaEhKdVhqeTR3YWpEQkI4UlR3eHA4a2s3MUljRTdHd1BZeU9ZUEFtTnd1aURocEZiaU9EeFB5Q1dJ?oc=5" rel="noopener" target="_blank">Iraq Secures U.S. Agreement to Resume Oil Exports Through Strait of Hormuz as War Losses Reach $60 Billion - EnergyNow.com</a><div class="src">Google News · 2026-12-27 18:41 UTC</div><span class="ntag">USA</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Energia i surowce</span></li><li><a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE96d3N4Q01mTm9BeHgtZ25oZDh2TzNoX05GOTNSXzEtTEYxcHR2SDZUZTBkekN4aUxFaXF6Zmh2OVZZc24tbjRJVWJIaFN2dFJPUG9GQkZGUnNrNEl3OHlBMFg0QQ?oc=5" rel="noopener" target="_blank">Czy atak USA na Kubę podniósłby ceny ropy naftowej? Wszystko, co trzeba wiedzieć - BeInCrypto</a><div class="src">Google News PL · 2026-12-27 13:01 UTC</div><span class="ntag">USA</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Energia i surowce</span></li><li><a href="https://www.bankier.pl/wiadomosc/futures-w-usa-spadaja-po-amerykanskim-ataku-na-kube-9244244.html?utm_source=RSS&amp;utm_medium=RSS&amp;utm_campaign=Wiadomosci" rel="noopener" target="_blank">Futures w USA spadają po amerykańskim ataku na Kubę</a><div class="src">Bankier.pl · 2026-12-28 13:34 UTC</div><span class="ntag">USA</span><span class="ntag">Europa</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://www.pb.pl/przed-sesja-na-wall-street-rynek-pod-presja-geopolityki-i-obaw-o-sektor-ai-1272771" rel="noopener" target="_blank">Przed sesją na Wall Street: rynek pod presją geopolityki i obaw o sektor AI</a><div class="src">Puls Biznesu · 2026-12-28 13:32 UTC</div><span class="ntag">USA</span><span class="ntag">Azja</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://www.parkiet.com/gospodarka-swiatowa/art45688541-podwyzka-stop-nie-pomogla-jen-gwaltownie-traci-wobec-dolara" rel="noopener" target="_blank">Podwyżka stóp nie pomogła. Jen gwałtownie traci wobec dolara</a><div class="src">Parkiet · 2026-12-28 12:04 UTC</div><span class="ntag">Azja</span><span class="ntag">Banki centralne i stopy</span><span class="ntag">Wybory i polityka</span></li><li><a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxNaUdrTGMzM09KTEZ6bnNEaVhzR2dkbi1iSUx4SGVpZFpDc2RNbWlDRHZEb0puYkpwNTYzcktFWlNWY1pPYzVnc01yYnVaWlpLTW80Z0hjYkNzekxJSU9IaVhVRnZJejIyNVVJUm1QeHoxU0VxNDBIczBoTlRLeXFSRnNUN0I5VGc?oc=5" rel="noopener" target="_blank">Kurs dolara reaguje na atak USA na Kubę. Polski złoty zaskakuje - CrypS.pl</a><div class="src">Google News PL · 2026-12-28 11:15 UTC</div><span class="ntag">USA</span><span class="ntag">Polska</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxOdnpJOUVoaFlWQkpqbHpzaXRnUGpqMF8zMlE2cmZNdGktWFJ1akZCTGR6YmpTaTl0QS1DcEF0U2g0OUllcTZBYlFjMVY0VGlmZGJ5THVQSGNkZ0pOVUJPVVI1bGxLR0tqdkgxRDE5TE1HX29LMkNfeTZFM0J3ZFhQdHBON251dWdtanFWdFFDWG0?oc=5" rel="noopener" target="_blank">How have markets revised their perception of the war in Iran? - Banque de France</a><div class="src">Google News · 2026-12-28 10:40 UTC</div><span class="ntag">Europa</span><span class="ntag">Bliski Wschód</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://www.pb.pl/dolar-zyskuje-a-akcje-spolek-technologicznych-traca-kuba-i-ograniczenia-eksportu-chipow-psuja-nastroje-1272755" rel="noopener" target="_blank">Dolar zyskuje, a akcje spółek technologicznych tracą. Kuba i ograniczenia eksportu chipów psują nastroje</a><div class="src">Puls Biznesu · 2026-12-28 09:27 UTC</div><span class="ntag">USA</span><span class="ntag">Azja</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://www.pb.pl/to-moze-byc-najgorszy-rok-dla-euro-od-2015-r-jen-blisko-granicy-interwencji-1272751" rel="noopener" target="_blank">To może być najgorszy rok dla euro od 2015 r. Jen blisko granicy interwencji</a><div class="src">Puls Biznesu · 2026-12-28 08:57 UTC</div><span class="ntag">USA</span><span class="ntag">Europa</span><span class="ntag">Azja</span><span class="ntag">Banki centralne i stopy</span></li><li><a href="https://news.google.com/rss/articles/CBMiywFBVV95cUxNbUFpRVpoT24ycXlwT19IOUhUbGIzUzhkYTZlTWtvemtyUjNOQi1WWmFVMHVyNlZ4NGIwN1dDQUVKdGVxUHFtTUJlZGlhSmVadFpwTWo4RjV0bXdpcURRTy1yOXB5ekxkU0xYUWlUN0hmb01kTGpXMXNoWjVHX0pWbk5RamZDLXV6VGMzbklNVkNlTDBHWFBoWkhuOGtYcEREOVVJcGZQZ0dOSUdTVnh4Z2szQlp2ajVnVDA0bEdEeWJwZUFuQWtnY2xCdw?oc=5" rel="noopener" target="_blank">USA zablokują Chinom dostęp do czipów. Trump ostrzega przed wojną handlową [HIRSCH O GOSPODARCE] - wnp.pl</a><div class="src">Google News PL · 2026-12-28 06:49 UTC</div><span class="ntag">USA</span><span class="ntag">Azja</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://www.parkiet.com/finanse/art45678531-dobry-choc-nielatwy-czas-za-pzu" rel="noopener" target="_blank">Dobry, choć niełatwy czas za PZU</a><div class="src">Parkiet · 2026-12-28 05:00 UTC</div><span class="ntag">Polska</span><span class="ntag">Konflikty i wojny</span><span class="ntag">Banki centralne i stopy</span><span class="ntag">Spółki i wyniki</span></li><li><a href="https://news.google.com/rss/articles/CBMinwFBVV95cUxQWm5nUE9XdDg0UVB5aFJOcnk4eFZfdjlQTXZnR1YtLXlqMDItaVBCV3ZQZWg2dF82SVhQeGRPbGF5Y0dGcXpiTmJ0Skw2TGtJamo2TFdDWEF0ejJ6clc1aXdaaWJMTUIzUE54NnA2bC10NkhtTVBsZy00ZnE2LVpEcGN2UnF0bEIzSHpiNDFMZ3g2Smt3MFZuN2VJbHVENWc?oc=5" rel="noopener" target="_blank">2026 Oil Markets: From Expectation To Intractable Conflict - Seeking Alpha</a><div class="src">Google News · 2026-12-28 04:30 UTC</div><span class="ntag">Konflikty i wojny</span><span class="ntag">Energia i surowce</span></li><li><a href="https://news.google.com/rss/articles/CBMihAJBVV95cUxNalhzN2xxeWFWOVU5T3pTSDN5eG5TRmlDVC1SQWtZc1FCVmY4bGRYdFNUNmtubVI1YS04OFMtV3l2TE9pVmYwdk9Lcm5Va1lKdHBFTmwyc3g4WUdHTU9VdnB2Y1lsOVAwaWxMVGtTS25jaUtWYk96QUNOZjJOMm5iX1JKWG5vY05QSlNpUjI1VzdqZ0FscXc3WjJWVnR3bFNwdkg5SnNBd0pWTmhUZkVjOGNwazRzNHU0ZDE0UklEcDJudmRiT2M0Ym1sbzhjM1RZaHk1R082cWtSNjRQRkhvN0t4Q0hEcWRiV0RtNWNTNGJDX3RrY21lWlFCdm45MXp5cXRINQ?oc=5" rel="noopener" target="_blank">Trump Reportedly Warns China Chip Export Legislation Risks World War III as Crypto Bettors Wager on Bill’s Fate - Benzinga</a><div class="src">Google News · 2026-12-28 03:43 UTC</div><span class="ntag">USA</span><span class="ntag">Azja</span><span class="ntag">Konflikty i wojny</span></li><li><a href="https://news.google.com/rss/articles/CBMitgFBVV95cUxPTHJvZmpEbDdtWXViZjhhcEE3eHRnbjgzN2duOW9xMzBHNXlrWEhDMHVqcWttSWV1QVhfLVFOUUFQOGREekFlbk5ReDdYRThjd1JyeW9pdFVpdzRnZzVMNXlGcHNhNjJVblVPMjR4TTczVW1oa2xfOHJjMUxOWWVhZ3pFV0VyRmF2V0FuNldjZXRGaTRsd081cVdnYWFTMDVmd212VGhwbTl0WnlYNzRxUTAwWlJxZw?oc=5" rel="noopener" target="_blank">US Needs Five to Ten Years to Refill Weapons Stocks Drained in Iran War, Study Says - upday News</a><div class="src">Google News · 2026-12-27 20:14 UTC</div><span class="ntag">USA</span><span class="ntag">Bliski Wschód</span><span class="ntag">Konflikty i wojny</span></li></ul><p class="meta">Wybrane automatycznie z 412 nagłówków (RSS) według tematów: konflikty, sankcje i cła, banki centralne, wybory, energia, inflacja, nastroje na giełdach i wyniki spółek.</p></section></section>
 <section id="tab-instrumenty" class="tabpanel"><div id="instrumenty-root"><p class="muted">Ładowanie…</p></div><noscript><p>Wyszukiwarka wymaga włączonej obsługi JavaScript.</p></noscript></section>
 <section id="tab-podatki" class="tabpanel"><section class="card"><h2>Strategia podatkowa dla GEM</h2>
   <p>GEM zmienia pozycję średnio 1,5 razy w roku. Na koncie zwykłym każda zmiana oznacza 19% podatku od zysku, a na IKE, IKZE i OKI nie. Dlatego <b>kolejność kont ma większe znaczenie niż wybór wariantu strategii</b>.</p>
@@ -288,9 +292,9 @@ dialog h3{margin:0;font-size:19px}
 <section class="card"><h2>Kalendarz</h2><ul class="cal"><li><span class="when">2 stycznia 2027</span><span><b>Nowe limity IKE/IKZE</b><br><span class="small muted">Ruszył nowy rok wpłat na IKE i IKZE. Wpłata na początku roku wydłuża czas pracy kapitału bez podatku.</span></span></li><li><span class="when">28 lutego 2027</span><span><b>PIT-8C i zestawienia</b><br><span class="small muted">Do końca lutego brokerzy przesyłają PIT-8C (konto zwykłe) i informacje o wpłatach na IKZE.</span></span></li><li><span class="when">20 kwietnia 2027</span><span><b>Termin PIT-38 i odliczenia IKZE</b><br><span class="small muted">Do 30 kwietnia złóż PIT-38 (zyski z konta zwykłego) i odlicz wpłaty na IKZE w rocznym PIT.</span></span></li><li><span class="when">30 listopada 2027</span><span><b>Stawka podatku OKI</b><br><span class="small muted">Do 30 listopada Minister Finansów ogłasza stawkę podatku od wartości aktywów OKI na kolejny rok.</span></span></li></ul></section>
 <section class="card"><h2>Monitor zmian w Polsce</h2>
   
-  <div class="banner info"><b>Ważne w ostatnich dniach:</b><ul class="plain"><li><a href="https://news.google.com/rss/articles/CBMipwFBVV95cUxPQ0RPSmVXYXJiXzdfbW51OWlxczZZYkFQaHJRRUQwZEV6VHNyYUdKbmdoalRsX2hZUzJoMmdjUllyZFplQTVlaXI3QzRVSFBKdkw0MzV6Sk1FUGhaLUs5S0FlaXdBNFpqRXphUGZncWNQb0h0MUFYc3hZc3BBdFNxc3pDV3ZBNHZSS05MNk50VXhRbTF5RlJXOG0wQUJ6b2x1WFVDYzdpUQ?oc=5" rel="noopener" target="_blank">Konto OKI od 1 stycznia. Do 100 tys. zł bez podatku Belki. Limity IKE i IKZE też rosną - Comparic.pl</a></li><li><a href="https://news.google.com/rss/articles/CBMihgJBVV95cUxPTlJzaUdQZEpCcFlOeW00QXhrY2xubVF0WlZQTVdjbHB1U1JaTHZJUl8tdV9sczF3TG50Z2Jrb3BtNzdlMnJjSWFvZVc1RGlkci1RRU5jclFraUJ0aFdkXzRycXp5dHhPMnkzT29WMnIyNnVrbVNKMGNpQTFSVlowRDNGcHVzNmo2LTNKYWxNaHMxQnhnTkk3MlVVQkRKQnlmQVdkai1ZOENhOXRVekhrdDljTUdKX0NyQlVJRXlaSkNmc0YxX2pYSGp4S1VBWlNpcms0bG94MmhDTjV2cGNMT3dIUDdFNVRhNkY4NFpsbTFPZjVod2JNNG9uYi1tbTJmb0hSZnRB?oc=5" rel="noopener" target="_blank">W 2027 roku 72 tys. zł oszczędności z preferencjami podatkowymi. Warto łączyć IKE, IKZE, OIPE i OKI [limity na 2027 r.] - Gazeta Prawna</a></li><li><a href="https://www.money.pl/finanse/michal-zulawinski/chcesz-inwestowac-na-oki-uwazaj-na-te-10-bledow-i-pulapek-7364770623580576a.html" rel="noopener" target="_blank">Chcesz inwestować na OKI? Uważaj na te 10 błędów i pułapek</a></li><li><a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxQQlhYU2lHNjlpY1ZNUTh1Z0hnTUZ6dVN1WUdBM19vMUs0aXdFNEsxQ210d19NNTRKYnJJcWFWeDMzaks5UWhUeThBdFZYdUtPMmZCa1ctWlY3X19kTVY0SGxuZXRoVThqLVpzV2xCUzR1ZTFNNHUtNXFsU1VLOURCYVUxZ3dPVDR4SThNUzBMVlJlSENNdU8xbF9xTmt3NFA3a2JqVXI5QjZyUUg1MjE3V2NaNG1hUXYzQXg4TllB?oc=5" rel="noopener" target="_blank">Nowe oprocentowanie obligacji. W tle rewolucja z OKI i wyższe limity IKE/IKZE - Bankier.pl</a></li><li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBPSlF1bmhjZ2FqVnBCQVJRb0U4NGtfRlRZZ1JZVFluTEJXTlpMMlZEUF9KNE56UW1laXk3QlZjaTV2X3BvRUd2S3NHVjNySmJEaGRVdXZjcGRRVlhaeHM0TzcwOHRQdTA?oc=5" rel="noopener" target="_blank">OKI, IKE i IKZE – porównanie, limity i podatki 2027 - Magazyn MANAGER+</a></li></ul></div>
+  <div class="banner info"><b>Ważne w ostatnich dniach:</b><ul class="plain"><li><a href="https://news.google.com/rss/articles/CBMihgJBVV95cUxPTlJzaUdQZEpCcFlOeW00QXhrY2xubVF0WlZQTVdjbHB1U1JaTHZJUl8tdV9sczF3TG50Z2Jrb3BtNzdlMnJjSWFvZVc1RGlkci1RRU5jclFraUJ0aFdkXzRycXp5dHhPMnkzT29WMnIyNnVrbVNKMGNpQTFSVlowRDNGcHVzNmo2LTNKYWxNaHMxQnhnTkk3MlVVQkRKQnlmQVdkai1ZOENhOXRVekhrdDljTUdKX0NyQlVJRXlaSkNmc0YxX2pYSGp4S1VBWlNpcms0bG94MmhDTjV2cGNMT3dIUDdFNVRhNkY4NFpsbTFPZjVod2JNNG9uYi1tbTJmb0hSZnRB?oc=5" rel="noopener" target="_blank">W 2027 roku 72 tys. zł oszczędności z preferencjami podatkowymi. Warto łączyć IKE, IKZE, OIPE i OKI [limity na 2027 r.] - Gazeta Prawna</a></li><li><a href="https://www.bankier.pl/wiadomosc/oki-w-praktyce-sprawdz-kiedy-zaplacisz-podatek-od-aktywow-9244142.html?utm_source=RSS&amp;utm_medium=RSS&amp;utm_campaign=Finanse" rel="noopener" target="_blank">OKI w praktyce: sprawdź, kiedy zapłacisz podatek od aktywów</a></li><li><a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxQQlhYU2lHNjlpY1ZNUTh1Z0hnTUZ6dVN1WUdBM19vMUs0aXdFNEsxQ210d19NNTRKYnJJcWFWeDMzaks5UWhUeThBdFZYdUtPMmZCa1ctWlY3X19kTVY0SGxuZXRoVThqLVpzV2xCUzR1ZTFNNHUtNXFsU1VLOURCYVUxZ3dPVDR4SThNUzBMVlJlSENNdU8xbF9xTmt3NFA3a2JqVXI5QjZyUUg1MjE3V2NaNG1hUXYzQXg4TllB?oc=5" rel="noopener" target="_blank">Nowe oprocentowanie obligacji. W tle rewolucja z OKI i wyższe limity IKE/IKZE - Bankier.pl</a></li><li><a href="https://news.google.com/rss/articles/CBMisgJBVV95cUxPREpxellwVHFnSDlkU0FTeDRRdzBlZ3hvVjFZaW8wLWFVUG9QM3JOazhhQmVFbnBhZ2JYb3hfZTB6aG1zTDBkTXN4dVo0Y2lMMFJ4dkNnX1RQS1U3cGkxbFFEQlcyZ1BwMWFkZ0FIQ0Z5M2NpMzZyRF9qc01NeC03VkQta2JpczZJV3VBQWJYY2NXZXFQNnprY1dxUndtZXV5Y21ac0VPdkhyN1I4MjNXYndYeVpKaWZZenM1Ty1UWlZMMU9fQUFmMnBaZDNNaXdZYkRwRm1YTEVYVEJQUG5rMjdDV2k2dWcyRE8zdjV1NHpnRmFVU1hWZk1TbTVMOG1QOWM4UWxoWDJ6OEpKUjlDbWdnOEMxbU51MmhuakJBdEJlT2N3UTB0MjZqamI1YmwxdUE?oc=5" rel="noopener" target="_blank">Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI - Gazeta Prawna</a></li><li><a href="https://news.google.com/rss/articles/CBMiqwFBVV95cUxPWDhURmJZRWJOVWV4dlJuM21TcmJWVGxRMm1lalIyQUM2QjJGRnlMUEFyeGIyZFNGOUFrbHlDSDBzbjcyMlJaVGlfWHk3a095ckJvdnA2TTVnTUp6YTdYRXFNWGxYWGYtZ1RKUS1kVHBzYThWT1ZvNUhKeUVVcXpXSDJKQXFfMzZNOExWTDN5VlNpZF9tNUxmR3VKVHQwSEVfWlNOS3E2VUlBZ28?oc=5" rel="noopener" target="_blank">OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze - Money.pl</a></li></ul></div>
   <p class="small muted">Comiesięczny raport AI pojawi się po dodaniu klucza ANTHROPIC_API_KEY. Bez niego narzędzie śledzi wiadomości poniżej.</p>
-  <ul class="plain news"><li><a href="https://news.google.com/rss/articles/CBMipwFBVV95cUxPQ0RPSmVXYXJiXzdfbW51OWlxczZZYkFQaHJRRUQwZEV6VHNyYUdKbmdoalRsX2hZUzJoMmdjUllyZFplQTVlaXI3QzRVSFBKdkw0MzV6Sk1FUGhaLUs5S0FlaXdBNFpqRXphUGZncWNQb0h0MUFYc3hZc3BBdFNxc3pDV3ZBNHZSS05MNk50VXhRbTF5RlJXOG0wQUJ6b2x1WFVDYzdpUQ?oc=5" rel="noopener" target="_blank">Konto OKI od 1 stycznia. Do 100 tys. zł bez podatku Belki. Limity IKE i IKZE też rosną - Comparic.pl</a><div class="src">Google News – podatki inwestora · 2026-12-13</div><span class="ntag">IKE/IKZE</span><span class="ntag">OKI</span><span class="ntag">Podatek Belki</span></li><li><a href="https://news.google.com/rss/articles/CBMihgJBVV95cUxPTlJzaUdQZEpCcFlOeW00QXhrY2xubVF0WlZQTVdjbHB1U1JaTHZJUl8tdV9sczF3TG50Z2Jrb3BtNzdlMnJjSWFvZVc1RGlkci1RRU5jclFraUJ0aFdkXzRycXp5dHhPMnkzT29WMnIyNnVrbVNKMGNpQTFSVlowRDNGcHVzNmo2LTNKYWxNaHMxQnhnTkk3MlVVQkRKQnlmQVdkai1ZOENhOXRVekhrdDljTUdKX0NyQlVJRXlaSkNmc0YxX2pYSGp4S1VBWlNpcms0bG94MmhDTjV2cGNMT3dIUDdFNVRhNkY4NFpsbTFPZjVod2JNNG9uYi1tbTJmb0hSZnRB?oc=5" rel="noopener" target="_blank">W 2027 roku 72 tys. zł oszczędności z preferencjami podatkowymi. Warto łączyć IKE, IKZE, OIPE i OKI [limity na 2027 r.] - Gazeta Prawna</a><div class="src">Google News – podatki inwestora · 2026-12-21</div><span class="ntag">IKE/IKZE</span><span class="ntag">OKI</span><span class="ntag">PPK i emerytury</span></li><li><a href="https://www.money.pl/finanse/michal-zulawinski/chcesz-inwestowac-na-oki-uwazaj-na-te-10-bledow-i-pulapek-7364770623580576a.html" rel="noopener" target="_blank">Chcesz inwestować na OKI? Uważaj na te 10 błędów i pułapek</a><div class="src">Money.pl · 2026-12-25</div><span class="ntag">OKI</span><span class="ntag">Podatek Belki</span></li><li><a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxQQlhYU2lHNjlpY1ZNUTh1Z0hnTUZ6dVN1WUdBM19vMUs0aXdFNEsxQ210d19NNTRKYnJJcWFWeDMzaks5UWhUeThBdFZYdUtPMmZCa1ctWlY3X19kTVY0SGxuZXRoVThqLVpzV2xCUzR1ZTFNNHUtNXFsU1VLOURCYVUxZ3dPVDR4SThNUzBMVlJlSENNdU8xbF9xTmt3NFA3a2JqVXI5QjZyUUg1MjE3V2NaNG1hUXYzQXg4TllB?oc=5" rel="noopener" target="_blank">Nowe oprocentowanie obligacji. W tle rewolucja z OKI i wyższe limity IKE/IKZE - Bankier.pl</a><div class="src">Google News – podatki inwestora · 2026-12-23</div><span class="ntag">IKE/IKZE</span><span class="ntag">OKI</span></li><li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBPSlF1bmhjZ2FqVnBCQVJRb0U4NGtfRlRZZ1JZVFluTEJXTlpMMlZEUF9KNE56UW1laXk3QlZjaTV2X3BvRUd2S3NHVjNySmJEaGRVdXZjcGRRVlhaeHM0TzcwOHRQdTA?oc=5" rel="noopener" target="_blank">OKI, IKE i IKZE – porównanie, limity i podatki 2027 - Magazyn MANAGER+</a><div class="src">Google News – podatki inwestora · 2026-12-21</div><span class="ntag">IKE/IKZE</span><span class="ntag">OKI</span></li><li><a href="https://news.google.com/rss/articles/CBMisgJBVV95cUxPREpxellwVHFnSDlkU0FTeDRRdzBlZ3hvVjFZaW8wLWFVUG9QM3JOazhhQmVFbnBhZ2JYb3hfZTB6aG1zTDBkTXN4dVo0Y2lMMFJ4dkNnX1RQS1U3cGkxbFFEQlcyZ1BwMWFkZ0FIQ0Z5M2NpMzZyRF9qc01NeC03VkQta2JpczZJV3VBQWJYY2NXZXFQNnprY1dxUndtZXV5Y21ac0VPdkhyN1I4MjNXYndYeVpKaWZZenM1Ty1UWlZMMU9fQUFmMnBaZDNNaXdZYkRwRm1YTEVYVEJQUG5rMjdDV2k2dWcyRE8zdjV1NHpnRmFVU1hWZk1TbTVMOG1QOWM4UWxoWDJ6OEpKUjlDbWdnOEMxbU51MmhuakJBdEJlT2N3UTB0MjZqamI1YmwxdUE?oc=5" rel="noopener" target="_blank">Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI - Gazeta Prawna</a><div class="src">Google News – podatki inwestora · 2026-12-21</div><span class="ntag">OKI</span><span class="ntag">Podatek Belki</span></li><li><a href="https://news.google.com/rss/articles/CBMipAFBVV95cUxNLWdqQlhBcUhRaWphWFd5WmlkT2JlZ0pCaFN4QU1kM3FCWkt4ZTJsYTZYSWNCZ1RsdGhCaHpZMnNzbGxJU2JpU1VaRE4xOWZEck1EVjRpaWtPajFua2I0QXl3aklkTW5mdTZfT3psS3Q1dm1sNWVOa2ZZQk1MVENocG1QbG9xWDdMRW5VUmhoU1gtTE1VWlo0SHJfSFVWNlRmc2ZZcA?oc=5" rel="noopener" target="_blank">OKI, IKE czy IKZE? Porównanie kont bez podatku Belki - Money.pl</a><div class="src">Google News – podatki inwestora · 2026-12-20</div><span class="ntag">IKE/IKZE</span><span class="ntag">OKI</span><span class="ntag">Podatek Belki</span></li><li><a href="https://news.google.com/rss/articles/CBMiqwFBVV95cUxPWDhURmJZRWJOVWV4dlJuM21TcmJWVGxRMm1lalIyQUM2QjJGRnlMUEFyeGIyZFNGOUFrbHlDSDBzbjcyMlJaVGlfWHk3a095ckJvdnA2TTVnTUp6YTdYRXFNWGxYWGYtZ1RKUS1kVHBzYThWT1ZvNUhKeUVVcXpXSDJKQXFfMzZNOExWTDN5VlNpZF9tNUxmR3VKVHQwSEVfWlNOS3E2VUlBZ28?oc=5" rel="noopener" target="_blank">OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze - Money.pl</a><div class="src">Google News – podatki inwestora · 2026-12-20</div><span class="ntag">IKE/IKZE</span><span class="ntag">OKI</span></li><li><a href="https://news.google.com/rss/articles/CBMiswFBVV95cUxOUW0xekQzVGk2eGlHZTdsVFBwYi1POWcxZWRZSTJmSk5acUJtdFhPYWZXVFNfMFJvcVJ0NEQ1ei1QM2FxQ2dydGluZU92akk2N09KVlRjb1hUTEpGNEVSdmNGQjB1WE1XM0xnaW9RYm9KeVFkOVJZYlV2WXdQTUpCV0RrOE1ROUNYRG5TNU85bjlrNGpuU2ZZZm5OYXRBZmJNVGFYVHl5WExLOFh1SHI0aWRjbw?oc=5" rel="noopener" target="_blank">Limit IKE i IKZE 2026 przepada 31 grudnia Co zmieni OKI? - StockWatch.pl</a><div class="src">Google News – podatki inwestora · 2026-12-17</div><span class="ntag">IKE/IKZE</span><span class="ntag">OKI</span></li><li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxObjBMVFZiSTYzQmZqaDhHX2wzc3ZrV0V2b20td2ZWZmhfQnFSczlzaEFGR3p1NDlOMTJhcTFneHFXX3pjcXd6WTB4WUlhZTgwTkJ6TXFCZWNwVXVQLUczNV9tNWhmaUhZa3lxdGROQlBIWVZ3bW5iS1h4ZWFDcWdlWEJXaWY?oc=5" rel="noopener" target="_blank">OKI w XTB od 2027: opłaty, podatek i instrumenty - Rankia Polska</a><div class="src">Google News – brokerzy · 2026-12-22</div><span class="ntag">OKI</span><span class="ntag">Brokerzy i opłaty</span></li><li><a href="https://news.google.com/rss/articles/CBMixwFBVV95cUxPMW92alE3dDgyN3NnY2JZTk5hVXBNaXkyQnFzRm9ZVzRNRkh1MFlxTkRYSXlNQlZ3cEVzVFpJUVpoaGlpZ3prQ0NPa2RDYndObUZ2cnlOU3FESkhPZDhvV05lcXEtTGI2RHJhbEwwdVZjRUlLay1OcWR2VFhseTNUTlRtUUV3T1Q4VzBWV24xNkRfV0JTM0tNWWRVeGlYRDNrV25DODZVSFUwWUtLTmtyR2I3SVBlN2VRQ1Nvb2NtZGJ3dmlqVTBn?oc=5" rel="noopener" target="_blank">Koniec z podatkiem Belki i szukaniem funduszy? Nowa platforma DM BOŚ wchodzi do OKI - Bankier</a><div class="src">Google News – brokerzy · 2026-12-18</div><span class="ntag">OKI</span><span class="ntag">Podatek Belki</span><span class="ntag">Brokerzy i opłaty</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE10NXBsUDhoM19tdHVsaWR5MW9PSWc1WXZDN2pnRXhEeW82a0NEUDY1T09IREstdjBKanBEcnF1aU9rY0pmZHdCa3lkT0xER0ZuR0doTnpR?oc=5" rel="noopener" target="_blank">Limity IKE i IKZE 2027 – nowe kwoty i ulga podatkowa - Magazyn MANAGER+</a><div class="src">Google News – podatki inwestora · 2026-12-15</div><span class="ntag">IKE/IKZE</span><span class="ntag">PIT i rozliczenia</span></li></ul>
+  <ul class="plain news"><li><a href="https://news.google.com/rss/articles/CBMihgJBVV95cUxPTlJzaUdQZEpCcFlOeW00QXhrY2xubVF0WlZQTVdjbHB1U1JaTHZJUl8tdV9sczF3TG50Z2Jrb3BtNzdlMnJjSWFvZVc1RGlkci1RRU5jclFraUJ0aFdkXzRycXp5dHhPMnkzT29WMnIyNnVrbVNKMGNpQTFSVlowRDNGcHVzNmo2LTNKYWxNaHMxQnhnTkk3MlVVQkRKQnlmQVdkai1ZOENhOXRVekhrdDljTUdKX0NyQlVJRXlaSkNmc0YxX2pYSGp4S1VBWlNpcms0bG94MmhDTjV2cGNMT3dIUDdFNVRhNkY4NFpsbTFPZjVod2JNNG9uYi1tbTJmb0hSZnRB?oc=5" rel="noopener" target="_blank">W 2027 roku 72 tys. zł oszczędności z preferencjami podatkowymi. Warto łączyć IKE, IKZE, OIPE i OKI [limity na 2027 r.] - Gazeta Prawna</a><div class="src">Google News – podatki inwestora · 2026-12-21</div><span class="ntag">IKE/IKZE</span><span class="ntag">OKI</span><span class="ntag">PPK i emerytury</span></li><li><a href="https://www.bankier.pl/wiadomosc/oki-w-praktyce-sprawdz-kiedy-zaplacisz-podatek-od-aktywow-9244142.html?utm_source=RSS&amp;utm_medium=RSS&amp;utm_campaign=Finanse" rel="noopener" target="_blank">OKI w praktyce: sprawdź, kiedy zapłacisz podatek od aktywów</a><div class="src">Bankier.pl Finanse · 2026-12-28</div><span class="ntag">OKI</span><span class="ntag">Podatek Belki</span></li><li><a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxNa1VyOV9YMHc0WmRoR1I0bFhkYzlNRU50WXR0aTQ0djJFZ0FlV1I1UVR2MzNLWlp2OFRhaWRYZzBqQmxFUXNvTlp2SFpLeU5qWkhpdDZEV3d5QXFTNEN2cHN5Q3VJX3prLTduUGJyWTVkeFlqN2RyUEJjUWlVS2xkVU45WDZzazhlMlhaSFVIcFVXM1psc0NseHJMTk85TDdiaVk4a0VYUDZOVTlfaVVnU1VGYUxRenk4YmVsdnJB?oc=5" rel="noopener" target="_blank">Chcesz ulgi w PIT lub zwolnienia z podatku Belki? Sięgasz po IKE, IKZE, OIPE. Czasu jest mało - Parkiet.com</a><div class="src">Google News – podatki inwestora · 2026-12-27</div><span class="ntag">IKE/IKZE</span><span class="ntag">Podatek Belki</span><span class="ntag">PIT i rozliczenia</span><span class="ntag">PPK i emerytury</span></li><li><a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxQQlhYU2lHNjlpY1ZNUTh1Z0hnTUZ6dVN1WUdBM19vMUs0aXdFNEsxQ210d19NNTRKYnJJcWFWeDMzaks5UWhUeThBdFZYdUtPMmZCa1ctWlY3X19kTVY0SGxuZXRoVThqLVpzV2xCUzR1ZTFNNHUtNXFsU1VLOURCYVUxZ3dPVDR4SThNUzBMVlJlSENNdU8xbF9xTmt3NFA3a2JqVXI5QjZyUUg1MjE3V2NaNG1hUXYzQXg4TllB?oc=5" rel="noopener" target="_blank">Nowe oprocentowanie obligacji. W tle rewolucja z OKI i wyższe limity IKE/IKZE - Bankier.pl</a><div class="src">Google News – podatki inwestora · 2026-12-23</div><span class="ntag">IKE/IKZE</span><span class="ntag">OKI</span></li><li><a href="https://news.google.com/rss/articles/CBMisgJBVV95cUxPREpxellwVHFnSDlkU0FTeDRRdzBlZ3hvVjFZaW8wLWFVUG9QM3JOazhhQmVFbnBhZ2JYb3hfZTB6aG1zTDBkTXN4dVo0Y2lMMFJ4dkNnX1RQS1U3cGkxbFFEQlcyZ1BwMWFkZ0FIQ0Z5M2NpMzZyRF9qc01NeC03VkQta2JpczZJV3VBQWJYY2NXZXFQNnprY1dxUndtZXV5Y21ac0VPdkhyN1I4MjNXYndYeVpKaWZZenM1Ty1UWlZMMU9fQUFmMnBaZDNNaXdZYkRwRm1YTEVYVEJQUG5rMjdDV2k2dWcyRE8zdjV1NHpnRmFVU1hWZk1TbTVMOG1QOWM4UWxoWDJ6OEpKUjlDbWdnOEMxbU51MmhuakJBdEJlT2N3UTB0MjZqamI1YmwxdUE?oc=5" rel="noopener" target="_blank">Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI - Gazeta Prawna</a><div class="src">Google News – podatki inwestora · 2026-12-21</div><span class="ntag">OKI</span><span class="ntag">Podatek Belki</span></li><li><a href="https://news.google.com/rss/articles/CBMipAFBVV95cUxNLWdqQlhBcUhRaWphWFd5WmlkT2JlZ0pCaFN4QU1kM3FCWkt4ZTJsYTZYSWNCZ1RsdGhCaHpZMnNzbGxJU2JpU1VaRE4xOWZEck1EVjRpaWtPajFua2I0QXl3aklkTW5mdTZfT3psS3Q1dm1sNWVOa2ZZQk1MVENocG1QbG9xWDdMRW5VUmhoU1gtTE1VWlo0SHJfSFVWNlRmc2ZZcA?oc=5" rel="noopener" target="_blank">OKI, IKE czy IKZE? Porównanie kont bez podatku Belki - Money.pl</a><div class="src">Google News – podatki inwestora · 2026-12-20</div><span class="ntag">IKE/IKZE</span><span class="ntag">OKI</span><span class="ntag">Podatek Belki</span></li><li><a href="https://news.google.com/rss/articles/CBMiqwFBVV95cUxPWDhURmJZRWJOVWV4dlJuM21TcmJWVGxRMm1lalIyQUM2QjJGRnlMUEFyeGIyZFNGOUFrbHlDSDBzbjcyMlJaVGlfWHk3a095ckJvdnA2TTVnTUp6YTdYRXFNWGxYWGYtZ1RKUS1kVHBzYThWT1ZvNUhKeUVVcXpXSDJKQXFfMzZNOExWTDN5VlNpZF9tNUxmR3VKVHQwSEVfWlNOS3E2VUlBZ28?oc=5" rel="noopener" target="_blank">OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze - Money.pl</a><div class="src">Google News – podatki inwestora · 2026-12-20</div><span class="ntag">IKE/IKZE</span><span class="ntag">OKI</span></li><li><a href="https://news.google.com/rss/articles/CBMiswFBVV95cUxOUW0xekQzVGk2eGlHZTdsVFBwYi1POWcxZWRZSTJmSk5acUJtdFhPYWZXVFNfMFJvcVJ0NEQ1ei1QM2FxQ2dydGluZU92akk2N09KVlRjb1hUTEpGNEVSdmNGQjB1WE1XM0xnaW9RYm9KeVFkOVJZYlV2WXdQTUpCV0RrOE1ROUNYRG5TNU85bjlrNGpuU2ZZZm5OYXRBZmJNVGFYVHl5WExLOFh1SHI0aWRjbw?oc=5" rel="noopener" target="_blank">Limit IKE i IKZE 2026 przepada 31 grudnia Co zmieni OKI? - StockWatch.pl</a><div class="src">Google News – podatki inwestora · 2026-12-17</div><span class="ntag">IKE/IKZE</span><span class="ntag">OKI</span></li><li><a href="https://news.google.com/rss/articles/CBMipgJBVV95cUxOdkYyYURWNkpyYW9jdW4zZHdJUVk2MTBZQ1JqMUFRWml6OGlaV1NpR3pBY190bVFxNkE2UVlpLTJoVmxEb1ZoSWpMTmZ6UnU0cU9SZmNOVUw2VkFPS2VoTnAyMmpLRDgxX2JKSTlQYnJJdXVvcDQ2VXlhbi1GRUxBdkpzVnpRQldSZUtoRy1wOV9zUzEtbHQ2UkRxZ19pM0U5Sy1YWW1xWlZXOEFxQThVU19CQ0dUbXZnbm9BVDNRTzN4UUJ5RnlJeUc0TThIZXhENm82Umo4bjl6ZEFjSVNLRHhsa01sWFRlblNPWGdMWlhfdlpDSHFhSF83My0yLTBKdnlvYzE2cEpHdDR1T08xdlVvblFodWpZVUpaSGphTko0SHp1ZEE?oc=5" rel="noopener" target="_blank">Nawet o 5426 zł mniejszy PIT do zapłaty za 2026 r. - do końca grudnia można wpłacać na IKZE. IKE daje korzyść przy wypłacie [limity 2026 - 2027] - INFOR.PL</a><div class="src">Google News – podatki inwestora · 2026-12-22</div><span class="ntag">IKE/IKZE</span><span class="ntag">PIT i rozliczenia</span></li><li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxObjBMVFZiSTYzQmZqaDhHX2wzc3ZrV0V2b20td2ZWZmhfQnFSczlzaEFGR3p1NDlOMTJhcTFneHFXX3pjcXd6WTB4WUlhZTgwTkJ6TXFCZWNwVXVQLUczNV9tNWhmaUhZa3lxdGROQlBIWVZ3bW5iS1h4ZWFDcWdlWEJXaWY?oc=5" rel="noopener" target="_blank">OKI w XTB od 2027: opłaty, podatek i instrumenty - Rankia Polska</a><div class="src">Google News – brokerzy · 2026-12-22</div><span class="ntag">OKI</span><span class="ntag">Brokerzy i opłaty</span></li><li><a href="https://news.google.com/rss/articles/CBMixwFBVV95cUxPMW92alE3dDgyN3NnY2JZTk5hVXBNaXkyQnFzRm9ZVzRNRkh1MFlxTkRYSXlNQlZ3cEVzVFpJUVpoaGlpZ3prQ0NPa2RDYndObUZ2cnlOU3FESkhPZDhvV05lcXEtTGI2RHJhbEwwdVZjRUlLay1OcWR2VFhseTNUTlRtUUV3T1Q4VzBWV24xNkRfV0JTM0tNWWRVeGlYRDNrV25DODZVSFUwWUtLTmtyR2I3SVBlN2VRQ1Nvb2NtZGJ3dmlqVTBn?oc=5" rel="noopener" target="_blank">Koniec z podatkiem Belki i szukaniem funduszy? Nowa platforma DM BOŚ wchodzi do OKI - Bankier.pl</a><div class="src">Google News – brokerzy · 2026-12-18</div><span class="ntag">OKI</span><span class="ntag">Podatek Belki</span><span class="ntag">Brokerzy i opłaty</span></li><li><a href="https://news.google.com/rss/articles/CBMioAFBVV95cUxQbUVaZlJZU0hDOHY4OVlKaDBkcU5od0hxMnZTT0NVdHpWeG9RbXJCSzU5YkJJOFZCZ0JDUkJZMlNJeW1IUVZjY2VkMWF3a3JzN0dJTWI4S2pORnJMclg4V21VTGxsYVhHZ011MFJ3dG51S2dra1JQSmIwMWs1ZUNKeEhGVFhxSWJHcjhCcmEybTY1cGRDZnlfMWJRQUM3dVVT?oc=5" rel="noopener" target="_blank">Zobacz webinar „IKE i IKZE w praktyce: podatki, limity, PIT, wypłata i dziedziczenie” - mBank</a><div class="src">Google News – podatki inwestora · 2026-12-14</div><span class="ntag">IKE/IKZE</span><span class="ntag">PIT i rozliczenia</span></li></ul>
   <p class="muted small">Pełna strategia podatkowa: PODATKI_STRATEGIA.md. To opis przepisów, nie porada podatkowa – w nietypowej sytuacji skonsultuj się z doradcą podatkowym.</p></section></section>
 <footer><p><b>To nie jest porada inwestycyjna ani podatkowa.</b> Narzędzie mechanicznie realizuje opublikowaną strategię GEM (G. Antonacci, „Dual Momentum Investing”, 2014), opisuje rynki i obowiązujące przepisy. Notatki i statystyki rynkowe mają charakter edukacyjny i nie są rekomendacją inwestycyjną. Decyzje i ich skutki należą do Ciebie.</p><p>Źródła danych: tiingo; FRED; NBP; GPW; ING TFI; kanały RSS. Instrumenty sprawdzone w ofercie XTB (xtb.com/pl) w grudniu 2026 r.</p></footer>
 </main>
@@ -311,8 +315,16 @@ dialog h3{margin:0;font-size:19px}
 <p class="small muted" id="amount-hint" data-show="trade"></p>
 <label class="field" data-show="trade">Prowizja / opłaty w PLN (opcjonalnie)<input name="feePLN" inputmode="decimal" placeholder="0"></label>
 <label class="field">Notatka<input name="note" maxlength="120"></label>
-<div class="errors" id="tx-errors" role="alert"></div>
-<div class="dlg-actions"><button type="button" class="btn danger" id="tx-delete" hidden>Usuń</button><span style="flex:1"></span><button type="button" class="btn ghost" id="tx-cancel">Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+<div class="dlg-actions"><div class="errors" id="tx-errors" role="alert"></div><button type="button" class="btn danger" id="tx-delete" hidden>Usuń</button><span style="flex:1"></span><button type="button" class="btn ghost" id="tx-cancel">Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+</form></dialog>
+<dialog id="xtb-dialog"><form method="dialog" novalidate>
+<h3>Zgraj z XTB</h3>
+<p class="small muted">Otwórz ten rachunek w aplikacji XTB i przepisz liczby. Puste pola pomijam.</p>
+<label class="field" id="xtb-account">Rachunek<select name="account"></select></label>
+<div id="xtb-fields"></div>
+<div id="xtb-gaps"></div>
+<div id="xtb-result"></div>
+<div class="dlg-actions"><div class="errors" id="xtb-errors" role="alert"></div><span style="flex:1"></span><button type="button" class="btn ghost" id="xtb-cancel">Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
 </form></dialog>
 <dialog id="settings-dialog"><form method="dialog" novalidate>
 <h3>Ustawienia</h3>
@@ -330,7 +342,7 @@ dialog h3{margin:0;font-size:19px}
 </details>
 <div class="dlg-actions"><span></span><span><button type="button" class="btn ghost" id="settings-cancel">Anuluj</button> <button type="submit" class="btn primary">Zapisz</button></span></div>
 </form></dialog>
-<script id="gem-data" type="application/json">{"signal":{"ticker":"VXUS.NL","asset":"EXUS","name":"Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc)","market":"Akcje poza USA","accepted":["VXUS.NL","AWEX.DE","EXUS.DE","XMWX.UK"],"forMonth":"2026-12"},"assetsLite":{"US":{"name":"Akcje USA","proxy":"SPY","listings":[{"ticker":"LYPS.PL","currency":"PLN","exchange":"GPW","accounts":["IKE","IKZE","OKI"]},{"ticker":"CSPX.UK","currency":"USD","exchange":"LSE"},{"ticker":"SXR8.DE","currency":"EUR","exchange":"Xetra"}],"xtb":{"ticker":"LYPS.PL","currency":"PLN","exchange":"GPW (Warszawa)"}},"EXUS":{"name":"Akcje poza USA","proxy":"ACWX","listings":[{"ticker":"VXUS.NL","currency":"EUR","exchange":"Amsterdam"},{"ticker":"AWEX.DE","currency":"EUR","exchange":"Xetra"}],"xtb":{"ticker":"VXUS.NL","currency":"EUR","exchange":"Euronext Amsterdam"}},"DEVX":{"name":"Rynki rozwinięte bez USA","proxy":"EFA","listings":[{"ticker":"EXUS.DE","currency":"EUR","exchange":"Xetra"},{"ticker":"XMWX.UK","currency":"GBP","exchange":"LSE"}],"xtb":{"ticker":"EXUS.DE","currency":"EUR","exchange":"Xetra (Frankfurt)"}},"EM":{"name":"Rynki wschodzące","proxy":"IEMG","listings":[{"ticker":"EIMI.UK","currency":"USD","exchange":"LSE"},{"ticker":"IS3N.DE","currency":"EUR","exchange":"Xetra"},{"ticker":"EMIM.UK","currency":"GBP","exchange":"LSE"}],"xtb":{"ticker":"EIMI.UK","currency":"USD","exchange":"LSE (Londyn)"}},"BONDS":{"name":"Obligacje USA (zagregowane)","proxy":"AGG","listings":[{"ticker":"IUAA.UK","currency":"USD","exchange":"LSE"}],"xtb":{"ticker":"IUAA.UK","currency":"USD","exchange":"LSE (Londyn)"}},"TBILLS":{"name":"Bony skarbowe USA (odpowiednik gotówki)","proxy":"BIL","listings":[{"ticker":"ZPR1.DE","currency":"USD","exchange":"Xetra"}],"xtb":{"ticker":"ZPR1.DE","currency":"USD","exchange":"Xetra (Frankfurt)"}}},"accountCurrencies":{"IKE":["PLN"],"IKZE":["PLN"],"OKI":["PLN"],"ZWYKLE":["PLN","USD","EUR"]},"transitions":{"US":{"EXUS":0.6086956521739131,"BONDS":0.391304347826087},"EXUS":{"BONDS":0.25,"US":0.75},"BONDS":{"EXUS":0.23076923076923078,"US":0.7692307692307693}},"signalHistory":[{"forMonth":"2024-01","ticker":"LYPS.PL"},{"forMonth":"2024-02","ticker":"LYPS.PL"},{"forMonth":"2024-03","ticker":"LYPS.PL"},{"forMonth":"2024-04","ticker":"LYPS.PL"},{"forMonth":"2024-05","ticker":"LYPS.PL"},{"forMonth":"2024-06","ticker":"LYPS.PL"},{"forMonth":"2024-07","ticker":"LYPS.PL"},{"forMonth":"2024-08","ticker":"LYPS.PL"},{"forMonth":"2024-09","ticker":"LYPS.PL"},{"forMonth":"2024-10","ticker":"LYPS.PL"},{"forMonth":"2024-11","ticker":"LYPS.PL"},{"forMonth":"2024-12","ticker":"LYPS.PL"},{"forMonth":"2025-01","ticker":"LYPS.PL"},{"forMonth":"2025-02","ticker":"LYPS.PL"},{"forMonth":"2025-03","ticker":"LYPS.PL"},{"forMonth":"2025-04","ticker":"LYPS.PL"},{"forMonth":"2025-05","ticker":"VXUS.NL"},{"forMonth":"2025-06","ticker":"LYPS.PL"},{"forMonth":"2025-07","ticker":"VXUS.NL"},{"forMonth":"2025-08","ticker":"LYPS.PL"},{"forMonth":"2025-09","ticker":"LYPS.PL"},{"forMonth":"2025-10","ticker":"LYPS.PL"},{"forMonth":"2025-11","ticker":"VXUS.NL"},{"forMonth":"2025-12","ticker":"VXUS.NL"},{"forMonth":"2026-01","ticker":"VXUS.NL"},{"forMonth":"2026-02","ticker":"VXUS.NL"},{"forMonth":"2026-03","ticker":"VXUS.NL"},{"forMonth":"2026-04","ticker":"VXUS.NL"},{"forMonth":"2026-05","ticker":"VXUS.NL"},{"forMonth":"2026-06","ticker":"VXUS.NL"},{"forMonth":"2026-07","ticker":"VXUS.NL"},{"forMonth":"2026-08","ticker":"VXUS.NL"},{"forMonth":"2026-09","ticker":"VXUS.NL"},{"forMonth":"2026-10","ticker":"VXUS.NL"},{"forMonth":"2026-11","ticker":"VXUS.NL"},{"forMonth":"2026-12","ticker":"VXUS.NL"},{"forMonth":"2026-12","ticker":"VXUS.NL"}],"preview":{"asOf":"2026-12-24","returns":{"US":0.084062213536227,"EXUS":0.06900884566022714,"TBILLS":0.03691237005325276,"BONDS":-0.006187660291298913,"DEVX":0.06672022543665723,"EM":0.06620969663509091}},"rules":{"variant":"klasyczny","equities":["US","EXUS"],"absoluteRef":"US","hurdle":"TBILLS","safe":["BONDS","TBILLS"],"lookbackMonths":12,"skipMonths":0,"safeAssetRule":"obligacje","switchBufferPct":0,"nearTiePct":1},"previous":"EXUS","nextDecision":"2026-12-31","generatedAt":"2026-12-26T22:16:22.241Z","instruments":{"LYPS.PL":{"name":"Amundi Core S&P 500 Swap UCITS ETF (Dist) – PLN","currency":"PLN"},"CSPX.UK":{"name":"iShares Core S&P 500 UCITS ETF (Acc)","currency":"USD"},"SXR8.DE":{"name":"iShares Core S&P 500 UCITS ETF (Acc) – EUR","currency":"EUR"},"VXUS.NL":{"name":"Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc)","currency":"EUR"},"AWEX.DE":{"name":"Xtrackers FTSE All-World ex US UCITS ETF (Acc)","currency":"EUR"},"EXUS.DE":{"name":"Xtrackers MSCI World ex USA UCITS ETF 1C","currency":"EUR"},"XMWX.UK":{"name":"Xtrackers MSCI World ex USA UCITS ETF 1C – GBP","currency":"GBP"},"EIMI.UK":{"name":"iShares Core MSCI EM IMI UCITS ETF (Acc)","currency":"USD"},"IS3N.DE":{"name":"iShares Core MSCI EM IMI UCITS ETF (Acc) – EUR","currency":"EUR"},"IUAA.UK":{"name":"iShares US Aggregate Bond UCITS ETF (Acc)","currency":"USD"},"ZPR1.DE":{"name":"SPDR Bloomberg 1-3 Month T-Bill UCITS ETF (Acc)","currency":"USD"},"IB01.UK":{"name":"iShares $ Treasury Bond 0-1yr UCITS ETF (Acc)","currency":"USD"}},"podatki":{"limits":{"2026":{"ike":28260,"ikze":11304,"ikzeFirma":16956,"status":"oficjalne","source":"https://www.xtb.com/pl/ike"},"2027":{"ike":30099,"ikze":12039.6,"ikzeFirma":18059.4,"status":"oficjalne","source":"https://monitorpolski.gov.pl/MP/2026/1081","sourceIkze":"https://monitorpolski.gov.pl/MP/2026/1062"}},"oki":{"start":"2027-01-01","law":"Ustawa z 3 lipca 2026 r. o osobistych kontach inwestycyjnych (Dz.U. 2026 poz. 1098)","exemption":100000,"savingsSubLimit":25000,"rates":{"2027":0.0085},"rateRule":"Od 2028 r.: 19% stopy referencyjnej NBP z 31 października roku poprzedniego, nie mniej niż 0,1%. Stawkę ogłasza Minister Finansów do 30 listopada.","foreignEtfExempt":false,"status":"oficjalne (ustawa), szczegóły u brokerów do weryfikacji","sources":["https://finwire.pl/konta/oki","https://inwestomat.eu/jak-ma-dzialac-osobiste-konto-inwestycyjne-oki/"]},"ike":{"exitAge":60,"earlyExitTax":0.19},"ikze":{"exitAge":65,"exitTax":0.1},"belka":0.19,"taxForms":{"skala12":{"label":"Skala podatkowa – próg 12%","rate":0.12},"skala32":{"label":"Skala podatkowa – próg 32%","rate":0.32},"liniowy":{"label":"Podatek liniowy 19%","rate":0.19},"ryczalt":{"label":"Ryczałt (wpisz swoją stawkę)","rate":null}},"brokers":[{"id":"xtb","name":"XTB","accounts":{"zwykle":"tak","ike":"tak","ikze":"tak","oki":"od stycznia 2027 r."},"ikeCurrencies":"tylko PLN","ikeUsd":false,"regularUsd":true,"fx":0.005,"commission":0,"commissionNote":"0% do 100 000 EUR obrotu miesięcznie, potem 0,2% (min. 10 EUR)","status":{"fx":"oficjalne","commission":"oficjalne","ikeUsd":"oficjalne"},"pros":["0% prowizji","ułamkowe ETF-y","bardzo duża oferta ETF-ów","subkonta USD/EUR na koncie zwykłym","PIT-8C"],"cons":["IKE, IKZE i OKI prowadzone w PLN: ETF w innej walucie kosztuje 0,5% przy zakupie i 0,5% przy sprzedaży (S&P 500 kupisz bez tego na GPW)"],"sources":["https://www.xtb.com/pl/ike","https://www.xtb.com/pl/konto-i-oplaty","https://www.xtb.com/pl/oki"]},{"id":"mbank","name":"mBank eMakler","accounts":{"zwykle":"tak","ike":"tak","ikze":"tak","oki":"brak informacji"},"ikeCurrencies":"tylko PLN","ikeUsd":false,"regularUsd":true,"fx":0.0015,"commission":0,"commissionNote":"0 zł za ponad 550 ETF-ów na IKE/IKZE (lista ISIN na mdm.pl); poza listą 0,29% (min. 14–19 zł)","status":{"fx":"do weryfikacji","commission":"oficjalne","ikeUsd":"do weryfikacji"},"pros":["0 zł prowizji za ETF-y z listy na IKE/IKZE","niższa marża walutowa niż w XTB (do weryfikacji)"],"cons":["brak ułamkowych ETF-ów","mniejsza oferta ETF-ów"],"sources":["https://www.mbank.pl/indywidualny/inwestycje-i-oszczednosci/emerytura/ike-emakler","https://etfkalkulator.pl/blog/gdzie-otworzyc-ike-2026-porownanie-brokerow.html"]},{"id":"bossa","name":"DM BOŚ (bossa)","accounts":{"zwykle":"tak","ike":"tak","ikze":"tak","oki":"brak informacji"},"ikeCurrencies":"PLN, USD, EUR (do weryfikacji)","ikeUsd":true,"regularUsd":true,"fx":0.001,"commission":0,"commissionAfterPromo":0.0029,"commissionNote":"0% na ETF-y na IKE/IKZE do 28.02.2027 (od października 2026 z miesięcznymi limitami), potem 0,29%","status":{"fx":"do weryfikacji","commission":"do weryfikacji","ikeUsd":"do weryfikacji"},"pros":["subkonta walutowe także na IKE/IKZE (wg porównań, do potwierdzenia)","niska marża walutowa (do weryfikacji)"],"cons":["promocja na ETF-y kończy się w lutym 2027","150 zł za zerwanie umowy IKE/IKZE w ciągu 12 miesięcy"],"sources":["https://etfkalkulator.pl/blog/gdzie-otworzyc-ike-2026-porownanie-brokerow.html","https://www.analizy.pl/puls-rynku/39381/dm-bos-przedluza-zerowe-prowizje-na-etf-y-ike-ikze"]},{"id":"ibkr","name":"Interactive Brokers","accounts":{"zwykle":"tak","ike":"nie","ikze":"nie","oki":"nie"},"ikeCurrencies":"–","ikeUsd":null,"regularUsd":true,"fx":0.0001,"commission":0.0005,"commissionNote":"ok. 0,05% z minimum na giełdach europejskich (taryfa zależna od rynku)","status":{"fx":"do weryfikacji","commission":"do weryfikacji","ikeUsd":"–"},"pros":["bardzo tanie przewalutowanie","dostęp do niemal wszystkich giełd"],"cons":["brak IKE, IKZE i OKI","brak PIT-8C – zysk rozliczasz sam (portfel GEM w aplikacji liczy go wg kursów NBP z dnia poprzedniego)"],"sources":["https://www.interactivebrokers.com/pl/pricing/commissions-home.php"]}]},"switchStats":{"perYear":1.475177304964539,"eurShare":0.6346153846153846,"usShare":0.8653846153846154},"library":{"editUrl":"https://github.com/Fredobear/GEM-Monitor-v2/edit/main/config/obserwowane.txt"}}</script>
+<script id="gem-data" type="application/json">{"signal":{"ticker":"VXUS.NL","asset":"EXUS","name":"Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc)","market":"Akcje poza USA","accepted":["VXUS.NL","AWEX.DE","EXUS.DE","XMWX.UK"],"forMonth":"2026-12"},"assetsLite":{"US":{"name":"Akcje USA","proxy":"SPY","listings":[{"ticker":"LYPS.PL","currency":"PLN","exchange":"GPW","accounts":["IKE","IKZE","OKI"]},{"ticker":"CSPX.UK","currency":"USD","exchange":"LSE"},{"ticker":"SXR8.DE","currency":"EUR","exchange":"Xetra"}],"xtb":{"ticker":"LYPS.PL","currency":"PLN","exchange":"GPW (Warszawa)"}},"EXUS":{"name":"Akcje poza USA","proxy":"ACWX","listings":[{"ticker":"VXUS.NL","currency":"EUR","exchange":"Amsterdam"},{"ticker":"AWEX.DE","currency":"EUR","exchange":"Xetra"}],"xtb":{"ticker":"VXUS.NL","currency":"EUR","exchange":"Euronext Amsterdam"}},"DEVX":{"name":"Rynki rozwinięte bez USA","proxy":"EFA","listings":[{"ticker":"EXUS.DE","currency":"EUR","exchange":"Xetra"},{"ticker":"XMWX.UK","currency":"GBP","exchange":"LSE"}],"xtb":{"ticker":"EXUS.DE","currency":"EUR","exchange":"Xetra (Frankfurt)"}},"EM":{"name":"Rynki wschodzące","proxy":"IEMG","listings":[{"ticker":"EIMI.UK","currency":"USD","exchange":"LSE"},{"ticker":"IS3N.DE","currency":"EUR","exchange":"Xetra"},{"ticker":"EMIM.UK","currency":"GBP","exchange":"LSE"}],"xtb":{"ticker":"EIMI.UK","currency":"USD","exchange":"LSE (Londyn)"}},"BONDS":{"name":"Obligacje USA (zagregowane)","proxy":"AGG","listings":[{"ticker":"IUAA.UK","currency":"USD","exchange":"LSE"}],"xtb":{"ticker":"IUAA.UK","currency":"USD","exchange":"LSE (Londyn)"}},"TBILLS":{"name":"Bony skarbowe USA (odpowiednik gotówki)","proxy":"BIL","listings":[{"ticker":"ZPR1.DE","currency":"USD","exchange":"Xetra"}],"xtb":{"ticker":"ZPR1.DE","currency":"USD","exchange":"Xetra (Frankfurt)"}}},"accountCurrencies":{"IKE":["PLN"],"IKZE":["PLN"],"OKI":["PLN"],"ZWYKLE":["PLN","USD","EUR"]},"transitions":{"US":{"EXUS":0.6086956521739131,"BONDS":0.391304347826087},"EXUS":{"BONDS":0.25,"US":0.75},"BONDS":{"EXUS":0.23076923076923078,"US":0.7692307692307693}},"signalHistory":[{"forMonth":"2024-01","ticker":"LYPS.PL"},{"forMonth":"2024-02","ticker":"LYPS.PL"},{"forMonth":"2024-03","ticker":"LYPS.PL"},{"forMonth":"2024-04","ticker":"LYPS.PL"},{"forMonth":"2024-05","ticker":"LYPS.PL"},{"forMonth":"2024-06","ticker":"LYPS.PL"},{"forMonth":"2024-07","ticker":"LYPS.PL"},{"forMonth":"2024-08","ticker":"LYPS.PL"},{"forMonth":"2024-09","ticker":"LYPS.PL"},{"forMonth":"2024-10","ticker":"LYPS.PL"},{"forMonth":"2024-11","ticker":"LYPS.PL"},{"forMonth":"2024-12","ticker":"LYPS.PL"},{"forMonth":"2025-01","ticker":"LYPS.PL"},{"forMonth":"2025-02","ticker":"LYPS.PL"},{"forMonth":"2025-03","ticker":"LYPS.PL"},{"forMonth":"2025-04","ticker":"LYPS.PL"},{"forMonth":"2025-05","ticker":"VXUS.NL"},{"forMonth":"2025-06","ticker":"LYPS.PL"},{"forMonth":"2025-07","ticker":"VXUS.NL"},{"forMonth":"2025-08","ticker":"LYPS.PL"},{"forMonth":"2025-09","ticker":"LYPS.PL"},{"forMonth":"2025-10","ticker":"LYPS.PL"},{"forMonth":"2025-11","ticker":"VXUS.NL"},{"forMonth":"2025-12","ticker":"VXUS.NL"},{"forMonth":"2026-01","ticker":"VXUS.NL"},{"forMonth":"2026-02","ticker":"VXUS.NL"},{"forMonth":"2026-03","ticker":"VXUS.NL"},{"forMonth":"2026-04","ticker":"VXUS.NL"},{"forMonth":"2026-05","ticker":"VXUS.NL"},{"forMonth":"2026-06","ticker":"VXUS.NL"},{"forMonth":"2026-07","ticker":"VXUS.NL"},{"forMonth":"2026-08","ticker":"VXUS.NL"},{"forMonth":"2026-09","ticker":"VXUS.NL"},{"forMonth":"2026-10","ticker":"VXUS.NL"},{"forMonth":"2026-11","ticker":"VXUS.NL"},{"forMonth":"2026-12","ticker":"VXUS.NL"},{"forMonth":"2026-12","ticker":"VXUS.NL"}],"preview":{"asOf":"2026-12-24","returns":{"US":0.084062213536227,"EXUS":0.06900884566022714,"TBILLS":0.03691237005325276,"BONDS":-0.006187660291298913,"DEVX":0.06672022543665723,"EM":0.06620969663509091}},"rules":{"variant":"klasyczny","equities":["US","EXUS"],"absoluteRef":"US","hurdle":"TBILLS","safe":["BONDS","TBILLS"],"lookbackMonths":12,"skipMonths":0,"safeAssetRule":"obligacje","switchBufferPct":0,"nearTiePct":1},"previous":"EXUS","nextDecision":"2026-12-31","pending":null,"updateUrl":"https://github.com/Fredobear/GEM-Monitor-v2/actions/workflows/gem.yml","generatedAt":"2026-12-28T14:38:11.622Z","instruments":{"LYPS.PL":{"name":"Amundi Core S&P 500 Swap UCITS ETF (Dist) – PLN","currency":"PLN"},"CSPX.UK":{"name":"iShares Core S&P 500 UCITS ETF (Acc)","currency":"USD"},"SXR8.DE":{"name":"iShares Core S&P 500 UCITS ETF (Acc) – EUR","currency":"EUR"},"VXUS.NL":{"name":"Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc)","currency":"EUR"},"AWEX.DE":{"name":"Xtrackers FTSE All-World ex US UCITS ETF (Acc)","currency":"EUR"},"EXUS.DE":{"name":"Xtrackers MSCI World ex USA UCITS ETF 1C","currency":"EUR"},"XMWX.UK":{"name":"Xtrackers MSCI World ex USA UCITS ETF 1C – GBP","currency":"GBP"},"EIMI.UK":{"name":"iShares Core MSCI EM IMI UCITS ETF (Acc)","currency":"USD"},"IS3N.DE":{"name":"iShares Core MSCI EM IMI UCITS ETF (Acc) – EUR","currency":"EUR"},"IUAA.UK":{"name":"iShares US Aggregate Bond UCITS ETF (Acc)","currency":"USD"},"ZPR1.DE":{"name":"SPDR Bloomberg 1-3 Month T-Bill UCITS ETF (Acc)","currency":"USD"},"IB01.UK":{"name":"iShares $ Treasury Bond 0-1yr UCITS ETF (Acc)","currency":"USD"}},"podatki":{"limits":{"2026":{"ike":28260,"ikze":11304,"ikzeFirma":16956,"status":"oficjalne","source":"https://www.xtb.com/pl/ike"},"2027":{"ike":30099,"ikze":12039.6,"ikzeFirma":18059.4,"status":"oficjalne","source":"https://monitorpolski.gov.pl/MP/2026/1081","sourceIkze":"https://monitorpolski.gov.pl/MP/2026/1062"}},"oki":{"start":"2027-01-01","law":"Ustawa z 3 lipca 2026 r. o osobistych kontach inwestycyjnych (Dz.U. 2026 poz. 1098)","exemption":100000,"savingsSubLimit":25000,"rates":{"2027":0.0085},"rateRule":"Od 2028 r.: 19% stopy referencyjnej NBP z 31 października roku poprzedniego, nie mniej niż 0,1%. Stawkę ogłasza Minister Finansów do 30 listopada.","foreignEtfExempt":false,"status":"oficjalne (ustawa), szczegóły u brokerów do weryfikacji","sources":["https://finwire.pl/konta/oki","https://inwestomat.eu/jak-ma-dzialac-osobiste-konto-inwestycyjne-oki/"]},"ike":{"exitAge":60,"earlyExitTax":0.19},"ikze":{"exitAge":65,"exitTax":0.1},"belka":0.19,"taxForms":{"skala12":{"label":"Skala podatkowa – próg 12%","rate":0.12},"skala32":{"label":"Skala podatkowa – próg 32%","rate":0.32},"liniowy":{"label":"Podatek liniowy 19%","rate":0.19},"ryczalt":{"label":"Ryczałt (wpisz swoją stawkę)","rate":null}},"brokers":[{"id":"xtb","name":"XTB","accounts":{"zwykle":"tak","ike":"tak","ikze":"tak","oki":"od stycznia 2027 r."},"ikeCurrencies":"tylko PLN","ikeUsd":false,"regularUsd":true,"fx":0.005,"commission":0,"commissionNote":"0% do 100 000 EUR obrotu miesięcznie, potem 0,2% (min. 10 EUR)","status":{"fx":"oficjalne","commission":"oficjalne","ikeUsd":"oficjalne"},"pros":["0% prowizji","ułamkowe ETF-y","bardzo duża oferta ETF-ów","subkonta USD/EUR na koncie zwykłym","PIT-8C"],"cons":["IKE, IKZE i OKI prowadzone w PLN: ETF w innej walucie kosztuje 0,5% przy zakupie i 0,5% przy sprzedaży (S&P 500 kupisz bez tego na GPW)"],"sources":["https://www.xtb.com/pl/ike","https://www.xtb.com/pl/konto-i-oplaty","https://www.xtb.com/pl/oki"]},{"id":"mbank","name":"mBank eMakler","accounts":{"zwykle":"tak","ike":"tak","ikze":"tak","oki":"brak informacji"},"ikeCurrencies":"tylko PLN","ikeUsd":false,"regularUsd":true,"fx":0.0015,"commission":0,"commissionNote":"0 zł za ponad 550 ETF-ów na IKE/IKZE (lista ISIN na mdm.pl); poza listą 0,29% (min. 14–19 zł)","status":{"fx":"do weryfikacji","commission":"oficjalne","ikeUsd":"do weryfikacji"},"pros":["0 zł prowizji za ETF-y z listy na IKE/IKZE","niższa marża walutowa niż w XTB (do weryfikacji)"],"cons":["brak ułamkowych ETF-ów","mniejsza oferta ETF-ów"],"sources":["https://www.mbank.pl/indywidualny/inwestycje-i-oszczednosci/emerytura/ike-emakler","https://etfkalkulator.pl/blog/gdzie-otworzyc-ike-2026-porownanie-brokerow.html"]},{"id":"bossa","name":"DM BOŚ (bossa)","accounts":{"zwykle":"tak","ike":"tak","ikze":"tak","oki":"brak informacji"},"ikeCurrencies":"PLN, USD, EUR (do weryfikacji)","ikeUsd":true,"regularUsd":true,"fx":0.001,"commission":0,"commissionAfterPromo":0.0029,"commissionNote":"0% na ETF-y na IKE/IKZE do 28.02.2027 (od października 2026 z miesięcznymi limitami), potem 0,29%","status":{"fx":"do weryfikacji","commission":"do weryfikacji","ikeUsd":"do weryfikacji"},"pros":["subkonta walutowe także na IKE/IKZE (wg porównań, do potwierdzenia)","niska marża walutowa (do weryfikacji)"],"cons":["promocja na ETF-y kończy się w lutym 2027","150 zł za zerwanie umowy IKE/IKZE w ciągu 12 miesięcy"],"sources":["https://etfkalkulator.pl/blog/gdzie-otworzyc-ike-2026-porownanie-brokerow.html","https://www.analizy.pl/puls-rynku/39381/dm-bos-przedluza-zerowe-prowizje-na-etf-y-ike-ikze"]},{"id":"ibkr","name":"Interactive Brokers","accounts":{"zwykle":"tak","ike":"nie","ikze":"nie","oki":"nie"},"ikeCurrencies":"–","ikeUsd":null,"regularUsd":true,"fx":0.0001,"commission":0.0005,"commissionNote":"ok. 0,05% z minimum na giełdach europejskich (taryfa zależna od rynku)","status":{"fx":"do weryfikacji","commission":"do weryfikacji","ikeUsd":"–"},"pros":["bardzo tanie przewalutowanie","dostęp do niemal wszystkich giełd"],"cons":["brak IKE, IKZE i OKI","brak PIT-8C – zysk rozliczasz sam (portfel GEM w aplikacji liczy go wg kursów NBP z dnia poprzedniego)"],"sources":["https://www.interactivebrokers.com/pl/pricing/commissions-home.php"]}]},"switchStats":{"perYear":1.475177304964539,"eurShare":0.6346153846153846,"usShare":0.8653846153846154},"library":{"editUrl":"https://github.com/Fredobear/GEM-Monitor-v2/edit/main/config/obserwowane.txt"}}</script>
 <script defer src="data/ceny.js"></script>
 <script type="module">// Rdzeń obliczeń aplikacji: portfel, stopy zwrotu, podatki, plan wpłat, koszty brokerów.
 // Bez DOM i bez importów – plik jest wklejany do strony i testowany w Node.
@@ -398,6 +410,21 @@ function cashPLN(tx, fx) {
   return rate ? tx.quantity * tx.price * rate : null;
 }
 
+// Rachunki prowadzone tylko w złotych: zakup funduszu w innej walucie kosztuje w XTB 0,5% przewalutowania.
+const PLN_ONLY = new Set(['IKE', 'IKZE', 'OKI']);
+const FX_FEE = 0.005;
+
+/**
+ * Ile zakup zabrał z rachunku albo ile przyniosła sprzedaż (w zł): z prowizją i kosztem przewalutowania.
+ * Kwota przepisana z XTB już go zawiera, więc wtedy nic nie doliczamy.
+ */
+function tradeTotal(t, fx) {
+  const gross = cashPLN(t, fx);
+  if (gross === null) return null;
+  const exchange = PLN_ONLY.has(t.account) && t.currency !== 'PLN' && !(t.amountPLN > 0) ? FX_FEE : 0;
+  return t.type === 'kupno' ? gross * (1 + exchange) + (t.feePLN || 0) : gross * (1 - exchange) - (t.feePLN || 0);
+}
+
 // Cena instrumentu w jego walucie w dniu iso: notowanie (jeśli świeże), a w przeciwnym razie najnowsza znana cena –
 // notowanie albo cena z transakcji lub ręcznej wyceny – przesunięta o zmianę indeksu-proxy.
 function makePricer(prices, txs) {
@@ -444,6 +471,8 @@ function buildTimeline(txs, prices, { account = 'ALL', today = null } = {}) {
   for (const t of trades) currency[t.ticker] = t.currency;
   const byDate = new Map();
   for (const t of trades) (byDate.get(t.date) ?? byDate.set(t.date, []).get(t.date)).push(t);
+  // Weekend bez wpisów pomijamy, ale cena wpisana w sobotę albo niedzielę („Wycena”) liczy się od razu.
+  const valued = new Set(activeTx(txs).filter((t) => t.type === 'wycena').map((t) => t.date));
 
   const start = trades[0].date;
   const dataEnd = lastDataDate(prices);
@@ -459,22 +488,21 @@ function buildTimeline(txs, prices, { account = 'ALL', today = null } = {}) {
   for (let d = start; d <= end; d = isoAddDays(d, 1)) {
     const todays = byDate.get(d) ?? [];
     const dow = new Date(`${d}T00:00:00Z`).getUTCDay();
-    if ((dow === 0 || dow === 6) && !todays.length) continue;
+    if ((dow === 0 || dow === 6) && !todays.length && !valued.has(d)) continue;
     let inflow = 0;
     let outflow = 0;
     for (const t of todays) {
-      const cash = cashPLN(t, fx);
-      if (cash === null) {
+      const total = tradeTotal(t, fx);
+      if (total === null) {
         issues.add(`Brak kursu ${t.currency} z ${t.date} – wpisz kwotę w PLN dla tej transakcji.`);
         continue;
       }
-      const fee = t.feePLN || 0;
       if (t.type === 'kupno') {
         units[t.ticker] = (units[t.ticker] ?? 0) + t.quantity;
-        inflow += cash + fee;
+        inflow += total;
       } else {
         units[t.ticker] = (units[t.ticker] ?? 0) - t.quantity;
-        outflow += cash - fee;
+        outflow += total;
         if (units[t.ticker] < -EPS) issues.add(`Sprzedaż ${t.ticker} z ${t.date} przekracza posiadaną liczbę jednostek.`);
       }
     }
@@ -500,9 +528,6 @@ function buildTimeline(txs, prices, { account = 'ALL', today = null } = {}) {
 }
 
 // ---------- Stan rachunku: wolna gotówka + ETF-y ----------
-// Rachunki prowadzone tylko w złotych: zakup funduszu w innej walucie kosztuje w XTB 0,5% przewalutowania.
-const PLN_ONLY = new Set(['IKE', 'IKZE', 'OKI']);
-const FX_FEE = 0.005;
 const LATE_DEPOSIT_DAYS = 5;
 const grosze = (x) => Math.round(x * 100) / 100;
 
@@ -512,16 +537,18 @@ const grosze = (x) => Math.round(x * 100) / 100;
  * wpłatę, której nie ma w dzienniku: trafia do missing i liczy się jako wpłacona (inaczej wynik byłby sztucznie wysoki).
  * Wpis „Wolne środki” (gotowka) ustawia kwotę z aplikacji XTB. Gdy gotówki jest mniej, niż wynika z wpisów, najpierw
  * znikają brakujące wpłaty – zakup opłaciła widocznie wpłata zapisana później; reszta różnicy to koszty albo odsetki.
- * paid – wpłacone minus wypłacone; days – [[data, gotówka, wpłacone], …].
+ * paid – wpłacone minus wypłacone; adjusted – suma tych różnic, drift – suma ich wielkości bez znaku;
+ * late – ile zakupów opłaciła dopiero późniejsza wpłata; days – [[data, gotówka, wpłacone], …].
  */
 function accountCash(txs, fx, account) {
   const first = cashFlow(txs, fx, account, new Map());
-  return first.covered.size ? cashFlow(txs, fx, account, first.covered) : first;
+  if (!first.covered.size) return { ...first, late: 0 };
+  return { ...cashFlow(txs, fx, account, first.covered), late: [...first.covered.values()].reduce((s, x) => s + x, 0) };
 }
 
 // covered – zakupy (id → kwota) opłacone wpłatą zapisaną później: do czasu tej wpłaty gotówka jest o tyle na minusie.
 function cashFlow(txs, fx, account, covered) {
-  const out = { cash: 0, paid: 0, income: 0, adjusted: 0, missing: [], checked: null, days: [], issues: [], covered: new Map() };
+  const out = { cash: 0, paid: 0, income: 0, adjusted: 0, drift: 0, missing: [], checked: null, days: [], issues: [], covered: new Map() };
   let floor = 0;
   for (const t of sortTx(activeTx(txs))) {
     if (t.account !== account) continue;
@@ -552,22 +579,22 @@ function cashFlow(txs, fx, account, covered) {
         m.amount = grosze(m.amount - used);
         out.cash -= used;
         out.paid -= used;
-        out.covered.set(m.id, used);
+        out.covered.set(m.id, grosze((out.covered.get(m.id) ?? 0) + used));
       }
       out.missing = out.missing.filter((m) => m.amount > 0);
       out.adjusted += amount - out.cash;
+      out.drift += Math.abs(amount - out.cash);
       out.cash = amount;
       floor = 0;
       out.checked = { date: t.date, amount };
     } else if (t.type === 'kupno' || t.type === 'sprzedaz') {
-      const gross = cashPLN(t, fx);
-      if (gross === null) {
+      const total = tradeTotal(t, fx);
+      if (total === null) {
         out.issues.push(`Brak kursu ${t.currency} z ${t.date} – wpisz kwotę w PLN dla tej transakcji.`);
         continue;
       }
-      const exchange = PLN_ONLY.has(account) && t.currency !== 'PLN' && !(amount > 0) ? FX_FEE : 0;
-      size = gross;
-      out.cash += t.type === 'kupno' ? -(gross * (1 + exchange) + (t.feePLN || 0)) : gross * (1 - exchange) - (t.feePLN || 0);
+      size = cashPLN(t, fx);
+      out.cash += t.type === 'kupno' ? -total : total;
       floor -= covered.get(t.id) ?? 0;
     } else continue;
     if (out.cash < floor) {
@@ -577,7 +604,10 @@ function cashFlow(txs, fx, account, covered) {
       if (lack > Math.max(2, 0.01 * size)) {
         out.missing.push({ id: t.id, date: t.date, amount: lack, type: t.type, ticker: t.ticker });
         out.paid += lack;
-      } else out.adjusted += lack;
+      } else {
+        out.adjusted += lack;
+        out.drift += lack;
+      }
     }
     for (const k of ['cash', 'paid', 'income', 'adjusted']) out[k] = grosze(out[k]);
     if (out.days.at(-1)?.[0] === t.date) out.days.pop();
@@ -628,7 +658,96 @@ function accountState(txs, prices, { account = 'ALL', today = null } = {}) {
   };
 }
 
-/** Skrót stanu rachunku dla Finansów; historia: [data, razem, wpłacone, gotówka] z końca miesięcy albo z każdego dnia. */
+const XTB_UNITS_EPS = 5e-5; // XTB pokazuje liczbę jednostek z czterema miejscami po przecinku
+
+/**
+ * „Zgraj z XTB”: porównuje liczby przepisane z aplikacji XTB z wpisami i wylicza, czego w nich brakuje.
+ * xtb – { cash: wolne środki, limitLeft: pozostały limit wpłat, units: { fundusz: jednostki }, values: { fundusz: zł } };
+ * czego nie podano, to pomijamy. limit – roczny limit wpłat rachunku.
+ * fill – { deposit: data wpłaty, buys: { fundusz: { date, price } } }, jeśli użytkownik je poprawił. Domyślnie bierzemy
+ * dni, przy których gotówka z wpisów najlepiej zgadza się z każdą kwotą przepisaną z XTB, i cenę z tego dnia.
+ * Wynik: held – fundusze na rachunku, rows – porównanie każdej liczby, txs – wpisy do zapisania (z id istniejącego wpisu, jeśli tylko go poprawiają),
+ * before i after – stan rachunku bez nich i z nimi, rest – ile gotówki nie tłumaczą wpisy (liczy się do wyniku).
+ */
+function xtbCheck({ txs, prices, account, today, limit = null, xtb, fill = {} }) {
+  const fx = prices?.fx ?? {};
+  const live = activeTx(txs).filter((t) => t.date <= today);
+  const before = accountState(live, prices, { account, today });
+  const held = holdings(live, prices, today).filter((h) => h.account === account);
+  const price = makePricer(prices, live);
+  const rows = [];
+  let deposit = 0;
+  const buys = [];
+  if (limit && Number.isFinite(xtb.limitLeft)) {
+    const app = grosze(contributions(live, today.slice(0, 4))[account]);
+    const real = grosze(limit - xtb.limitLeft);
+    rows.push({ key: 'limit', app, xtb: real, diff: grosze(real - app) });
+    deposit = Math.max(0, grosze(real - app));
+  }
+  for (const h of held) {
+    const units = xtb.units?.[h.ticker];
+    if (!Number.isFinite(units)) continue;
+    const gap = Math.round((units - h.quantity) * 1e6) / 1e6;
+    const diff = Math.abs(gap) < XTB_UNITS_EPS ? 0 : gap;
+    rows.push({ key: 'units', ticker: h.ticker, app: h.quantity, xtb: units, diff });
+    if (diff > 0) buys.push({ ticker: h.ticker, currency: h.currency, quantity: diff });
+  }
+  const hasCash = Number.isFinite(xtb.cash);
+  if (hasCash) rows.push({ key: 'cash', app: grosze(before.cash), xtb: xtb.cash, diff: grosze(xtb.cash - before.cash) });
+
+  // Drugie zgrywanie tego samego dnia poprawia wpisy z pierwszego, zamiast dodawać kolejne.
+  const todays = (type, ticker) => live.find((t) => t.type === type && t.account === account && t.date === today && t.ticker === ticker);
+  const entries = (depositDay, buyDay) => {
+    const list = [];
+    const add = (o) => list.push({ id: todays(o.type, o.ticker)?.id ?? `xtb-${list.length}`, account, createdAt: list.length, ...o });
+    if (deposit) list.push({ id: 'xtb-wplata', account, createdAt: 0, type: 'wplata', date: fill.deposit || depositDay, amountPLN: deposit });
+    for (const b of buys) {
+      const own = fill.buys?.[b.ticker] ?? {};
+      const date = own.date || buyDay;
+      list.push({ id: `xtb-kupno-${b.ticker}`, account, createdAt: 0, type: 'kupno', date, ...b, price: own.price > 0 ? own.price : grosze(price(b.ticker, date) ?? 0), feePLN: 0 });
+    }
+    if (hasCash) add({ type: 'gotowka', date: today, amountPLN: xtb.cash });
+    return list;
+  };
+  const merged = (list) => [...live.filter((t) => !list.some((x) => x.id === t.id)), ...list];
+  const lackDay = before.missing.find((m) => m.type === 'kupno')?.date;
+  const checkDay = before.checked?.date;
+  const thisYear = (d) => d && d.startsWith(today.slice(0, 4));
+  let best = null;
+  for (const d of [lackDay, today, checkDay].filter(thisYear)) {
+    for (const b of [today, checkDay].filter(Boolean)) {
+      const list = entries(d, b);
+      const c = accountCash(merged(list), fx, account);
+      const unexplained = c.drift + c.late + c.missing.reduce((s, m) => s + m.amount, 0);
+      if (!best || unexplained < best.unexplained - 0.005) best = { list, unexplained };
+    }
+  }
+  const list = best.list;
+
+  for (const h of held) {
+    const value = xtb.values?.[h.ticker];
+    const quote = prices?.instruments?.[h.ticker]?.quotes?.at(-1);
+    const rate = fxAt(fx, h.currency, today);
+    // Fundusz ze świeżym kursem z giełdy (GPW) wyceniamy według niego, więc przepisywanie wartości nic by nie dało.
+    if (!(value > 0) || !rate || (quote && dayDiff(quote[0], today) <= 7)) continue;
+    const units = rows.find((r) => r.key === 'units' && r.ticker === h.ticker)?.xtb ?? h.quantity;
+    rows.push({ key: 'value', ticker: h.ticker, app: grosze(h.value ?? 0), xtb: value, diff: grosze(value - (h.value ?? 0)) });
+    if (units > 0) list.push({ id: todays('wycena', h.ticker)?.id ?? `xtb-wycena-${h.ticker}`, account, createdAt: 0, type: 'wycena', date: today, ticker: h.ticker, currency: h.currency, price: Math.round((value / units / rate) * 1e6) / 1e6 });
+  }
+  const after = accountState(merged(list), prices, { account, today });
+  return { held, rows, txs: list, before, after, rest: grosze(after.adjusted) };
+}
+
+/**
+ * Czy sygnał na stronie jest jeszcze aktualny. Po ostatniej sesji miesiąca (nextDecision) powinien zastąpić go nowy.
+ * null – aktualny; inaczej { forMonth: miesiąc brakującego sygnału, missing: rynki bez kursu z tej sesji albo null,
+ * gdy strona nie była jeszcze od tego czasu zaktualizowana }.
+ */
+function signalStatus({ signal, nextDecision, pending = null }, today) {
+  if (!signal || !nextDecision || today <= nextDecision) return null;
+  return { forMonth: isoAddMonths(`${nextDecision.slice(0, 7)}-01`, 1).slice(0, 7), missing: pending?.missing ?? null };
+}
+
 /**
  * Zakup tuż przed decyzją: ile dni do niej zostało, gdy podgląd wskazuje inny rynek niż obecny sygnał. Fundusz kupiony
  * teraz trzeba by wtedy zaraz zamienić, a każda zamiana kosztuje. null – nie ma o czym uprzedzać.
@@ -639,6 +758,7 @@ function switchRisk(signalAsset, previewAsset, today, nextDecision, maxDays = 10
   return days >= 0 && days <= maxDays ? days : null;
 }
 
+/** Skrót stanu rachunku dla Finansów; historia: [data, razem, wpłacone, gotówka] z końca miesięcy albo z każdego dnia. */
 function accountSummary(state, { daily = false } = {}) {
   const rows = state.points
     .filter((p, i, all) => daily || i === all.length - 1 || all[i + 1].date.slice(0, 7) !== p.date.slice(0, 7))
@@ -760,10 +880,9 @@ function holdings(txs, prices, today) {
     if (t.type !== 'kupno' && t.type !== 'sprzedaz') continue;
     const key = `${t.ticker}|${t.account}`;
     const h = map.get(key) ?? { ticker: t.ticker, account: t.account, currency: t.currency, quantity: 0, cost: 0 };
-    const cash = (cashPLN(t, fx) ?? 0) + (t.type === 'kupno' ? t.feePLN || 0 : -(t.feePLN || 0));
     if (t.type === 'kupno') {
       h.quantity += t.quantity;
-      h.cost += cash;
+      h.cost += tradeTotal(t, fx) ?? 0;
     } else if (h.quantity > EPS) {
       h.cost -= h.cost * Math.min(1, t.quantity / h.quantity); // średni koszt jednostki
       h.quantity -= t.quantity;
@@ -918,6 +1037,54 @@ function validateTx(t) {
   if (['wplata', 'wyplata', 'dywidenda'].includes(t.type) && !(t.amountPLN > 0)) errors.push('Podaj kwotę w PLN.');
   if (t.type === 'gotowka' && !(t.amountPLN >= 0)) errors.push('Podaj kwotę wolnych środków z XTB (może być 0).');
   return errors;
+}
+
+// Okna aplikacji (dialog) – wspólne dla obu stron. Na telefonie okno stoi przy dolnej krawędzi, a klawiatura iPhone'a
+// zasłania dół strony, zamiast ją zmniejszyć. Dlatego przy otwartej klawiaturze okno kończy się nad nią (klasa „kb”
+// i style w src/dashboard.js): „Zapisz” widać także podczas pisania.
+
+/** Widoczny obszar strony nad klawiaturą ({ top, height } w pikselach) albo null, gdy klawiatura jest zamknięta. */
+function dialogArea(vv, pageHeight) {
+  // Mała różnica to pasek adresu przeglądarki, a skala inna niż 1 – strona powiększona palcami.
+  if (!vv || Math.abs(vv.scale - 1) > 0.01 || pageHeight - vv.height < 120) return null;
+  return { top: Math.round(vv.offsetTop), height: Math.floor(vv.height) };
+}
+
+/** O ile przewinąć okno, żeby pole (top i bottom względem okna) było w całości nad stopką, która zaczyna się na visible. */
+function dialogShift({ top, bottom }, visible, gap = 12) {
+  if (top < gap) return top - gap;
+  return Math.max(0, Math.min(bottom + gap - visible, top - gap));
+}
+
+/** Otwiera okno od góry. field – pole, w którym od razu ma stanąć kursor (na telefonie otworzy się klawiatura). */
+function dialogOpen(dlg, field = null) {
+  if (dlg.showModal) dlg.showModal();
+  else dlg.setAttribute('open', '');
+  dlg.scrollTop = 0;
+  field?.focus();
+}
+
+/** Pilnuje, żeby otwarte okno mieściło się nad klawiaturą, a pole z kursorem było widoczne. */
+function dialogKeyboard() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const root = document.documentElement;
+  const fit = () => {
+    const area = dialogArea(vv, Math.max(window.innerHeight, root.clientHeight));
+    root.classList.toggle('kb', Boolean(area));
+    if (!area) return;
+    root.style.setProperty('--kb-top', `${area.top}px`);
+    root.style.setProperty('--kb-height', `${area.height}px`);
+    const field = document.activeElement;
+    const dlg = field?.closest?.('dialog[open]');
+    if (!dlg) return;
+    const box = dlg.getBoundingClientRect();
+    const r = field.getBoundingClientRect();
+    const foot = dlg.querySelector('.dlg-actions')?.offsetHeight ?? 0;
+    dlg.scrollTop += dialogShift({ top: r.top - box.top, bottom: r.bottom - box.top }, box.height - foot);
+  };
+  vv.addEventListener('resize', fit);
+  vv.addEventListener('scroll', fit);
 }
 
 // Biblioteka instrumentów XTB w przeglądarce: wyszukiwarka w katalogu (data/katalog.js) i wycena z notowań
@@ -1553,8 +1720,8 @@ function bondPeriods(type, date) {
 }
 const bondMaturity = (lot) => (BOND_TYPES[lot?.bond?.type] && lot.date ? bondShift(lot.date, BOND_TYPES[lot.bond.type].months) : null);
 
-// Święta ustawowe w Polsce (do dni roboczych w regule stopy referencyjnej dla ROR i DOR). Wigilia – od 2025 r.
-function bondEaster(y) {
+// Niedziela wielkanocna: święta ustawowe w Polsce (niżej) i Wielki Piątek bez sesji w USA (src/lib/dates.js).
+function easterSunday(y) {
   const a = y % 19;
   const b = Math.floor(y / 100);
   const c = y % 100;
@@ -1566,9 +1733,10 @@ function bondEaster(y) {
   return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 const bondHolidayCache = new Map();
+// Święta ustawowe w Polsce (do dni roboczych w regule stopy referencyjnej dla ROR i DOR). Wigilia – od 2025 r.
 function bondHolidays(y) {
   if (bondHolidayCache.has(y)) return bondHolidayCache.get(y);
-  const e = bondUTC(bondEaster(y));
+  const e = bondUTC(easterSunday(y));
   const set = new Set(['01-01', '01-06', '05-01', '05-03', '08-15', '11-01', '11-11', '12-25', '12-26'].map((d) => `${y}-${d}`));
   if (y >= 2025) set.add(`${y}-12-24`);
   for (const n of [0, 1, 49, 60]) set.add(bondIso(e + n * 86400000));
@@ -1949,6 +2117,7 @@ function redrawPrices() {
   const root = $('#portfel-root');
   const typing = root.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName);
   if (!$('#tab-portfel').hidden && !typing) renderPortfolio();
+  if ($('#xtb-dialog').open) updateXtb();
   renderSignalCheck();
   for (const draw of redraws) draw();
 }
@@ -2043,12 +2212,13 @@ function showTab(id, scroll = true) {
   if (id === 'podatki') renderTaxTools();
   if (scroll) window.scrollTo({ top: 0 });
 }
-// Adres może też otworzyć okno wpisu, np. #portfel/gotowka/IKE (link z konta IKE w Finansach).
+// Adres może też otworzyć okno, np. #portfel/kupno/IKE albo #portfel/zgraj/IKE (linki z konta IKE w Finansach).
 function route(fallback, scroll = true) {
   const [tab, type, account] = (location.hash.slice(1) || fallback).split('/');
   showTab(tab, scroll);
-  if (tab !== 'portfel' || !TX_LABELS[type]) return;
+  if (tab !== 'portfel' || !(TX_LABELS[type] || type === 'zgraj')) return;
   history.replaceState(null, '', '#portfel');
+  if (type === 'zgraj') return openXtbDialog(account);
   openTxDialog(null, { type, account: ACCOUNTS.includes(account) ? account : state.settings.defaultAccount });
 }
 window.addEventListener('hashchange', () => route('sygnal'));
@@ -2295,6 +2465,7 @@ function renderPortfolio() {
 
   root.innerHTML = `
   ${active.some((t) => t.demo) ? '<div class="banner info">Widzisz przykładowe dane – ceny i liczby jednostek są orientacyjne. <button class="link" data-act="clear-demo">Usuń przykładowe dane</button></div>' : ''}
+  ${signalLate()}
   ${st.issues.length ? `<div class="banner warn">${st.issues.slice(0, 3).map(esc).join('<br>')}</div>` : ''}
   ${accounts.length > 1 ? `<div class="seg-scroll"><div class="seg" role="tablist">${accounts.map((a) => `<button data-acc="${a}" class="${a === acc ? 'on' : ''}">${ACCOUNT_LABELS[a]}</button>`).join('')}</div></div>` : ''}
   ${moneyCard(st, acc)}
@@ -2341,13 +2512,18 @@ function beforeDecision(acc, fund) {
   return `<p class="small warn"><b>Zanim kupisz:</b> podgląd z ${dShort(view.date)} wskazuje ${esc((D.assetsLite[view.asset]?.name ?? view.asset).replace(/^./, (c) => c.toLowerCase()))}, a decyzja zapadnie ${when}. Jeśli sygnał się zmieni, fundusz kupiony teraz trzeba będzie od razu zamienić.${cost}</p>`;
 }
 
+// Roczny limit wpłat na rachunek (IKE, IKZE); pozostałe rachunki go nie mają.
+function yearLimit(acc, year) {
+  const lim = limitsFor(D.podatki, year);
+  return acc === 'IKE' ? lim.ike : acc === 'IKZE' ? (state.settings.selfEmployed ? lim.ikzeFirma : lim.ikze) : null;
+}
+
 function moneyCard(st, acc) {
   const total = st.value;
   const cash = Math.max(0, st.cash);
   const part = (x) => (total > 0 ? Math.round((x / total) * 100) : 0);
   const year = Number(todayIso().slice(0, 4));
-  const lim = limitsFor(D.podatki, year);
-  const limit = acc === 'IKE' ? lim.ike : acc === 'IKZE' ? (state.settings.selfEmployed ? lim.ikzeFirma : lim.ikze) : null;
+  const limit = yearLimit(acc, year);
   const paidIn = contributions(state.txs, year)[acc] ?? 0;
   const rows = [`<div><span>Wpłacono</span><b>${zl2(st.paid)}</b></div>`];
   if (Math.abs(st.income) >= 0.005) rows.push(`<div><span>Dywidendy i odsetki</span><b>${zl2(st.income)}</b></div>`);
@@ -2372,22 +2548,17 @@ function moneyCard(st, acc) {
   <div class="split-key"><div><span><i class="key s-inv"></i>W ETF-ach</span><b>${zl2(st.units)}</b><small>${part(st.units)}% ${acc === 'ALL' ? 'całości' : 'konta'}</small></div><div><span><i class="key s-cash"></i>Wolne środki</span><b>${zl2(cash)}</b><small>${st.checked ? `zgrane z XTB ${dShort(st.checked.date)}` : 'policzone z Twoich wpisów'}</small></div></div>
   <div class="money-rows">${rows.join('')}</div>
   ${each}
-  <div class="row-btns"><button class="btn primary" data-new="wplata">+ Wpłata</button><button class="btn" data-new="kupno">+ Zakup</button><button class="btn" data-new="gotowka">Popraw wolne środki</button></div>
-  ${idle ? `<p class="small muted">Strategia trzyma wszystkie pieniądze w funduszu z sygnału – teraz to ${esc(market)}${fund ? `: ${esc(fund)}${own ? ` albo Twój ${esc(own)}` : ''}` : ''}.${D.nextDecision ? ` Następna decyzja: ${dShort(D.nextDecision)}.` : ''}</p>${beforeDecision(acc, fund)}` : ''}
+  <div class="row-btns"><button class="btn primary" data-new="wplata">+ Wpłata</button><button class="btn" data-new="kupno">+ Zakup</button><button class="btn" data-xtb="${acc}">Zgraj z XTB</button></div>
+  ${idle ? `<p class="small muted">Strategia trzyma wszystkie pieniądze w funduszu z sygnału – teraz to ${esc(market)}${fund ? `: ${esc(fund)}${own ? ` albo Twój ${esc(own)}` : ''}` : ''}.${D.nextDecision && !signalStatus(D, todayIso()) ? ` Następna decyzja: ${dShort(D.nextDecision)}.` : ''}</p>${beforeDecision(acc, fund)}` : ''}
   ${freshLine()}</section>`;
 }
 
-// Zakup, na który według wpisów nie było pieniędzy: albo brakuje wpłaty, albo opłaciła go wpłata zapisana później.
+// Zakup, na który według wpisów nie było pieniędzy: brakuje wpłaty, innego zakupu albo jednego i drugiego.
 function missingBox(st) {
-  if (!st.missing.length) return '';
   return st.missing
     .slice(0, 3)
-    .map((m) => {
-      const where = ACCOUNT_WHERE[m.account];
-      const limited = ['IKE', 'IKZE'].includes(m.account);
-      return `<div class="banner warn"><b>Czegoś brakuje w historii.</b> ${m.type === 'wyplata' ? 'Wypłata' : `Zakup ${esc(m.ticker ?? '')}`} z ${dShort(m.date)} – o ${zl2(m.amount)} więcej, niż według wpisów było wtedy ${where}. Na razie doliczam tę kwotę do wpłat, żeby nie zawyżać zysku.
-      <ul class="plain"><li>Była taka wpłata? <button class="link" data-missing="${esc(`${m.account}|${m.date}|${m.amount}`)}">Dopisz wpłatę ${zl2(m.amount)}</button>${limited ? ` – liczy się do limitu ${m.account}` : ''}.</li><li>Nie było? <button class="link" data-cash="${m.account}">Przepisz „Wolne środki” z XTB</button>, a stan konta się wyrówna.</li></ul></div>`;
-    })
+    .map((m) => `<div class="banner warn"><b>Czegoś brakuje w historii.</b> ${m.type === 'wyplata' ? 'Wypłata' : `Zakup ${esc(m.ticker ?? '')}`} z ${dShort(m.date)} – o ${zl2(m.amount)} więcej, niż według wpisów było wtedy ${ACCOUNT_WHERE[m.account]}. Na razie doliczam tę kwotę do wpłat, żeby nie zawyżać zysku. Porównaj wpisy z XTB, a pokażę, czego dokładnie brakuje.
+      <div class="row-btns"><button class="btn small primary" data-xtb="${m.account}">Zgraj z XTB</button><button class="btn small" data-missing="${esc(`${m.account}|${m.date}|${m.amount}`)}">Dopisz wpłatę ${zl2(m.amount)}</button></div></div>`)
     .join('');
 }
 
@@ -2501,7 +2672,7 @@ function transactionsCard(acc) {
   const CHIP = { ...TX_LABELS, dywidenda: 'Dywidenda' };
   const item = (t) => {
     const trade = t.type === 'kupno' || t.type === 'sprzedaz';
-    const cash = trade ? cashPLN(t, fx) : t.amountPLN;
+    const cash = trade ? tradeTotal(t, fx) : t.amountPLN;
     // Z perspektywy gotówki na rachunku: kupno i wypłata zmniejszają ją, sprzedaż, wpłata i dywidenda zwiększają.
     const sign = t.type === 'gotowka' ? '' : t.type === 'kupno' || t.type === 'wyplata' ? '−' : '+';
     const detail = trade
@@ -2801,7 +2972,7 @@ function bindPortfolio(root) {
     if (b.dataset.edit) return openTxDialog(state.txs.find((t) => t.id === b.dataset.edit));
     const account = state.ui.account === 'ALL' || !ACCOUNTS.includes(state.ui.account) ? state.settings.defaultAccount : state.ui.account;
     if (b.dataset.new) return openTxDialog(null, { type: b.dataset.new, account });
-    if (b.dataset.cash) return openTxDialog(null, { type: 'gotowka', account: b.dataset.cash });
+    if (b.dataset.xtb) return openXtbDialog(b.dataset.xtb);
     if (b.dataset.missing) {
       const [acc, date, amount] = b.dataset.missing.split('|');
       return openTxDialog(null, { type: 'wplata', account: acc, date, amountPLN: Number(amount) });
@@ -2907,7 +3078,7 @@ function loadDemo() {
     const d = firstSession(h.forMonth);
     const year = d.slice(0, 4);
     const ticker = fundFor(h, d);
-    if (!priceOf(ticker, d) || (holding && !priceOf(holding, d))) continue;
+    if (d > todayIso() || !priceOf(ticker, d) || (holding && !priceOf(holding, d))) continue;
     if (!out.some((t) => t.type === 'wplata' && t.date.startsWith(year))) {
       const amount = Math.round(limitsFor(D.podatki, Number(year)).ike * 0.6);
       mk({ type: 'wplata', account: 'IKE', date: d, amountPLN: amount });
@@ -2976,22 +3147,23 @@ function openTxDialog(tx, prefill = null) {
   $('#tx-delete').hidden = !editing;
   $('#tx-errors').textContent = '';
   updateTxForm();
-  dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
+  dialogOpen(dlg);
 }
 
 // Wpisy z samą kwotą w złotych.
 const CASH_TYPES = ['wplata', 'wyplata', 'dywidenda', 'gotowka'];
+
+// Liczba z pola: może być wklejona z XTB razem ze spacjami i „zł”, np. „4 915,00 zł”. Puste pole → undefined.
+function num(v) {
+  const s = String(v).replace(/[\s\u00a0\u202f]|zł|PLN/gi, '').replace(',', '.');
+  return s === '' ? undefined : Number(s);
+}
 
 function readTxForm() {
   const f = $('#tx-dialog form');
   const type = f.elements.type.value;
   const tickerSel = f.elements.ticker.value;
   const ticker = tickerSel === '__other' ? f.elements.customTicker.value.trim().toUpperCase() : tickerSel;
-  // Kwota może być wklejona z XTB razem ze spacjami i „zł”, np. „4 915,00 zł”.
-  const num = (v) => {
-    const s = String(v).replace(/[\s\u00a0\u202f]|zł|PLN/gi, '').replace(',', '.');
-    return s === '' ? undefined : Number(s);
-  };
   const t = {
     id: f.elements.id.value || newId(),
     type,
@@ -3048,7 +3220,7 @@ function updateTxForm() {
   hint.textContent = '';
   if (trade && t.date) {
     const rate = t.quantity > 0 && t.price > 0 ? fxAt(D.prices.fx, t.currency, t.date) : null;
-    const cost = t.amountPLN > 0 ? t.amountPLN : rate ? t.quantity * t.price * rate : null;
+    const cost = t.amountPLN > 0 || rate ? tradeTotal(t, D.prices.fx) : null;
     const parts = [];
     if (rate && t.currency !== 'PLN') parts.push(`Według kursu NBP ${NF4.format(rate)} to ${zl2(t.quantity * t.price * rate)}. Jeśli znasz kwotę z potwierdzenia XTB (z przewalutowaniem), wpisz ją.`);
     if (type === 'kupno') {
@@ -3075,6 +3247,151 @@ function cashCheckText(t) {
     if (Math.abs(own.cash - t.amountPLN) < 0.005) lines.push('Zgadza się ✓');
   }
   return lines.join(' ');
+}
+
+// ---------- Zgraj z XTB ----------
+// Użytkownik przepisuje liczby z aplikacji XTB, a xtbCheck (core.js) mówi, czego brakuje we wpisach.
+let xtbHeld = []; // fundusze na wybranym rachunku
+
+function openXtbDialog(account) {
+  const used = ACCOUNTS.filter((a) => activeTx(state.txs).some((t) => t.account === a));
+  if (!used.length) return openTxDialog(null, { type: 'gotowka', account: ACCOUNTS.includes(account) ? account : state.settings.defaultAccount });
+  const dlg = $('#xtb-dialog');
+  const sel = $('form', dlg).elements.account;
+  sel.innerHTML = used.map((a) => `<option value="${a}">${ACCOUNT_LABELS[a]}</option>`).join('');
+  sel.value = used.includes(account) ? account : used[0];
+  $('#xtb-account').hidden = used.length < 2;
+  fillXtbForm();
+  dialogOpen(dlg);
+}
+
+function fillXtbForm() {
+  const today = todayIso();
+  const acc = $('#xtb-dialog form').elements.account.value;
+  xtbHeld = holdings(state.txs.filter((t) => t.date <= today), D.prices, today).filter((h) => h.account === acc);
+  const field = (name, label) => `<label class="field">${label}<input name="${esc(name)}" inputmode="decimal" autocomplete="off"><small data-note="${esc(name)}"></small></label>`;
+  $('#xtb-fields').innerHTML = [
+    field('cash', 'Wolne środki (zł)'),
+    yearLimit(acc, Number(today.slice(0, 4))) ? field('limitLeft', `Pozostały limit wpłat na ${today.slice(0, 4)} rok (zł)`) : '',
+    ...xtbHeld.map((h) => {
+      const units = field(`units:${h.ticker}`, `${esc(h.ticker)}: liczba jednostek`);
+      // Fundusz z kursem z GPW wyceniam według giełdy, więc wartości nie trzeba przepisywać.
+      return D.prices.instruments[h.ticker]?.quotes?.length ? units : `<div class="two">${units}${field(`value:${h.ticker}`, 'Wartość rynkowa (zł)')}</div>`;
+    }),
+  ].join('');
+  $('#xtb-gaps').innerHTML = [
+    `<div class="banner info" id="xtb-deposit" hidden><b></b> Kiedy wpłynęła?<label class="field">Data wpłaty<input type="date" name="depositDate" max="${today}"></label></div>`,
+    ...xtbHeld.map((h) => `<div class="banner info" data-buy="${esc(h.ticker)}" hidden><b></b> Datę i cenę znajdziesz w XTB, w historii operacji. Poniżej jest szacunek.<div class="two"><label class="field">Data zakupu<input type="date" name="buyDate:${esc(h.ticker)}" max="${today}"></label><label class="field">Cena jednostki (${esc(h.currency)})<input name="buyPrice:${esc(h.ticker)}" inputmode="decimal" autocomplete="off"></label></div></div>`),
+  ].join('');
+  $('#xtb-errors').textContent = '';
+  updateXtb();
+}
+
+// Pola dat i cen podpowiadam, dopóki użytkownik ich nie zmieni (data-own).
+function readXtb() {
+  const el = $('#xtb-dialog form').elements;
+  const own = (name) => (el[name]?.dataset.own ? el[name].value : '');
+  const account = el.account.value;
+  const today = todayIso();
+  const xtb = { cash: num(el.cash.value), limitLeft: num(el.limitLeft?.value ?? ''), units: {}, values: {} };
+  const fill = { deposit: own('depositDate'), buys: {} };
+  for (const { ticker } of xtbHeld) {
+    xtb.units[ticker] = num(el[`units:${ticker}`].value);
+    xtb.values[ticker] = num(el[`value:${ticker}`]?.value ?? '');
+    fill.buys[ticker] = { date: own(`buyDate:${ticker}`), price: num(own(`buyPrice:${ticker}`)) };
+  }
+  const limit = yearLimit(account, Number(today.slice(0, 4)));
+  return { limit, xtb, result: xtbCheck({ txs: state.txs, prices: D.prices, account, today, limit, xtb, fill }) };
+}
+
+function updateXtb() {
+  const f = $('#xtb-dialog form');
+  const { limit, xtb, result: r } = readXtb();
+  const acc = f.elements.account.value;
+  const row = (key, ticker) => r.rows.find((x) => x.key === key && x.ticker === ticker);
+  const note = (name, app, typed) => {
+    const el = $$('[data-note]', f).find((x) => x.dataset.note === name);
+    if (!el) return;
+    el.textContent = !typed ? `w aplikacji: ${app}` : typed.diff === 0 ? 'zgadza się ✓' : `w aplikacji: ${app}`;
+    el.className = !typed ? 'muted' : typed.diff === 0 ? 'pos' : 'warn';
+  };
+  note('cash', zl2(r.before.cash), row('cash'));
+  if (limit) note('limitLeft', zl2(Math.max(0, limit - contributions(state.txs.filter((t) => t.date <= todayIso()), todayIso().slice(0, 4))[acc])), row('limit'));
+  for (const h of r.held) {
+    note(`units:${h.ticker}`, NF4.format(h.quantity), row('units', h.ticker));
+    note(`value:${h.ticker}`, h.value === null ? 'brak ceny' : zl2(h.value), row('value', h.ticker));
+  }
+  // Brakujące wpisy: co dopiszę i z jaką datą.
+  const hintInput = (name, value) => {
+    const el = f.elements[name];
+    if (el && !el.dataset.own) el.value = value;
+  };
+  const deposit = r.txs.find((t) => t.type === 'wplata');
+  const box = $('#xtb-deposit');
+  box.hidden = !deposit;
+  if (deposit) {
+    $('b', box).textContent = `Brakuje wpłaty ${zl2(deposit.amountPLN)}.`;
+    hintInput('depositDate', deposit.date);
+  }
+  for (const el of $$('[data-buy]', f)) {
+    const buy = r.txs.find((t) => t.type === 'kupno' && t.ticker === el.dataset.buy);
+    el.hidden = !buy;
+    if (!buy) continue;
+    $('b', el).textContent = `Brakuje zakupu ${NF4.format(buy.quantity)} jedn. ${buy.ticker}.`;
+    hintInput(`buyDate:${buy.ticker}`, buy.date);
+    hintInput(`buyPrice:${buy.ticker}`, String(buy.price).replace('.', ','));
+  }
+  const lines = [];
+  for (const x of r.rows) {
+    if (x.key === 'limit' && x.diff < 0) lines.push(`W aplikacji masz o ${zl2(-x.diff)} więcej wpłat niż w XTB. Popraw je na liście „Historia transakcji”.`);
+    if (x.key === 'units' && x.diff < 0) lines.push(`W aplikacji masz o ${NF4.format(-x.diff)} jedn. ${esc(x.ticker)} więcej niż w XTB: brakuje sprzedaży albo zakup ma złą liczbę. Popraw to na liście „Historia transakcji”.`);
+  }
+  if (r.rows.length && !lines.length && r.rows.every((x) => x.diff === 0)) lines.push('<b>Wszystko się zgadza ✓</b>');
+  if (row('cash') && Math.abs(r.rest) >= 1) lines.push(`Wpisy nie tłumaczą ${zl2(Math.abs(r.rest))} wolnych środków (np. odsetki albo koszt wymiany waluty). Tę kwotę ${r.rest > 0 ? 'dodaję do wyniku' : 'odejmuję od wyniku'}.${r.rest >= 20 && !row('limit') ? ' Jeśli to Twój przelew, dodaj go jako „Wpłata”.' : ''}${r.rest <= -20 ? ' Jeśli to zakup funduszu, którego tu nie ma, dodaj go najpierw przyciskiem „+ Zakup”.' : ''}`);
+  if (r.rows.length) lines.push(`Zysk ${ACCOUNT_WHERE[acc]} po zapisaniu: <b class="${tone(r.after.gain)}">${zl2Signed(r.after.gain)}</b> (teraz ${zl2Signed(r.before.gain)}).`);
+  $('#xtb-result').innerHTML = lines.length ? `<div class="banner good" style="color:var(--ink)">${lines.join('<br>')}</div>` : '';
+  return { limit, xtb, result: r };
+}
+
+function bindXtbDialog() {
+  const dlg = $('#xtb-dialog');
+  const f = $('form', dlg);
+  const close = () => (dlg.close ? dlg.close() : dlg.removeAttribute('open'));
+  const onEdit = (ev) => {
+    if (ev.target.name === 'account') return fillXtbForm();
+    if (/^(depositDate|buy(Date|Price):)/.test(ev.target.name)) ev.target.dataset.own = ev.target.value ? '1' : '';
+    updateXtb();
+  };
+  f.addEventListener('input', onEdit);
+  f.addEventListener('change', onEdit);
+  $('#xtb-cancel').addEventListener('click', close);
+  dlg.addEventListener('click', (ev) => ev.target === dlg && close());
+  f.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const { limit, xtb, result: r } = updateXtb();
+    const typed = [xtb.cash, xtb.limitLeft, ...Object.values(xtb.units), ...Object.values(xtb.values)].filter((x) => x !== undefined);
+    const errors = [];
+    if (!typed.length) errors.push('Przepisz z XTB przynajmniej jedną liczbę.');
+    else if (typed.some((x) => !(x >= 0))) errors.push('Wpisz same liczby, np. 1234,56.');
+    if (limit && xtb.limitLeft > limit) errors.push(`Pozostały limit nie może być większy niż roczny limit: ${plnExact(limit)}.`);
+    if (r.txs.some((t) => t.type !== 'gotowka' && t.date > todayIso())) errors.push('Data nie może być z przyszłości.');
+    for (const t of r.txs) errors.push(...validateTx(t));
+    if (errors.length) {
+      $('#xtb-errors').textContent = [...new Set(errors)].join(' ');
+      return;
+    }
+    const now = Date.now();
+    const entries = r.txs.map((t, i) => {
+      const prev = state.txs.find((x) => x.id === t.id);
+      return { ...prev, ...t, id: prev ? t.id : newId(), createdAt: prev?.createdAt ?? now + i, updatedAt: now, ...(t.type === 'wplata' || t.type === 'kupno' ? { note: 'dopisane przy zgrywaniu z XTB' } : {}) };
+    });
+    saveTxs([...state.txs.filter((t) => !entries.some((e) => e.id === t.id)), ...entries]);
+    close();
+    renderPortfolio();
+    const added = entries.filter((t) => t.note).map((t) => (t.type === 'wplata' ? `wpłatę ${zl2(t.amountPLN)}` : `zakup ${NF4.format(t.quantity)} jedn. ${t.ticker}`));
+    toast(`Zgrane z XTB.${added.length ? ` Dopisano ${added.join(' i ')}.` : ''}`);
+    refreshLibraryPrices();
+  });
 }
 
 function bindTxDialog() {
@@ -3149,7 +3466,7 @@ function openSettings() {
   f.elements.token.value = state.sync?.token ?? '';
   $('#ryczalt-row').hidden = f.elements.taxForm.value !== 'ryczalt';
   $('#sync-status').textContent = state.sync?.lastSync ? `Ostatnia synchronizacja: ${new Date(state.sync.lastSync).toLocaleString('pl-PL')}` : '';
-  dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
+  dialogOpen(dlg);
 }
 
 function bindSettings() {
@@ -3324,7 +3641,24 @@ function signalTickerFor(account) {
   return asset ? listingsFor(asset, account)[0].ticker : D.signal?.ticker ?? null;
 }
 
+const monthFull = (m) => `${MONTHS_FULL[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+
+// Po ostatniej sesji miesiąca, zanim przyjdzie nowy sygnał, strona pokazuje jeszcze poprzedni – mówimy o tym wprost.
+function signalLate() {
+  const late = signalStatus(D, todayIso());
+  if (!late) return '';
+  const why = late.missing
+    ? `Brakuje kursów z ostatniej sesji miesiąca, ${dShort(D.nextDecision)} (${late.missing.map(esc).join(', ')}). Aplikacja sprawdza je kilka razy dziennie.`
+    : `Zwykle pojawia się dzień po ostatniej sesji miesiąca, czyli po ${dShort(D.nextDecision)}.${D.updateUrl ? ` Nie chcesz czekać? Uruchom aktualizację na <a href="${esc(D.updateUrl)}" target="_blank" rel="noopener">GitHubie</a> przyciskiem „Run workflow”.` : ''}`;
+  return `<div class="banner warn"><b>Nie ma jeszcze sygnału na ${monthFull(late.forMonth)}.</b> ${why} Na razie widzisz poprzedni, na ${monthFull(D.signal.forMonth)}. Do czasu nowego nie zmieniaj funduszu.</div>`;
+}
+
 function renderSignalCheck() {
+  const late = $('#signal-late');
+  if (late) {
+    late.innerHTML = signalLate();
+    $('#next-decision').hidden = Boolean(late.innerHTML);
+  }
   const el = $('#signal-check');
   if (!el || !D.signal) return;
   const list = holdings(state.txs, D.prices, valuationDay());
@@ -3336,7 +3670,7 @@ function renderSignalCheck() {
   const market = `${esc(D.signal.market ?? D.signal.ticker)}`;
   const older = [...new Set(list.filter((h) => matchesSignal(h.ticker) && !listingsFor(D.assetsLite[D.signal.asset]).some((l) => l.ticker === h.ticker)).map((h) => h.ticker))];
   el.innerHTML = wrong.length
-    ? `<div class="banner warn"><b>Twój portfel różni się od sygnału.</b> Masz ${wrong.map((h) => `${esc(h.ticker)} (${esc(ACCOUNT_LABELS[h.account])})`).join(', ')}, a sygnał na ten miesiąc to <b>${market}</b>: ${[...new Set(wrong.map((h) => signalTickerFor(h.account)))].map(esc).join(' lub ')}.</div>`
+    ? `<div class="banner warn"><b>Twój portfel różni się od sygnału.</b> Masz ${wrong.map((h) => `${esc(h.ticker)} (${esc(ACCOUNT_LABELS[h.account])})`).join(', ')}, a sygnał na ${monthFull(D.signal.forMonth)} to <b>${market}</b>: ${[...new Set(wrong.map((h) => signalTickerFor(h.account)))].map(esc).join(' lub ')}.</div>`
     : `<div class="banner good">✓ Twój portfel jest zgodny z sygnałem (${market}).${older.length ? ` Masz ${older.map(esc).join(', ')} – nie musisz zamieniać na ${esc(D.signal.ticker)}.` : ''}</div>`;
   renderCurrencyPersonal(list);
 }
@@ -3391,10 +3725,12 @@ function renderLivePreview() {
 // ---------- Start ----------
 applyTheme();
 bindTxDialog();
+bindXtbDialog();
 bindSettings();
 bindTaxTools();
 $('#btn-settings').addEventListener('click', openSettings);
 let resizeTimer = null;
+dialogKeyboard();
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => !$('#tab-portfel').hidden && renderPortfolio.onResize?.(), 150);
