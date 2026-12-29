@@ -1,7 +1,8 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="pl" class="cover-on covered"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#112040">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GEM">
+<script>try{if(localStorage.getItem('gem.cover')==='off')document.documentElement.className=''}catch(e){}</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Finanse · GEM</title>
 <style>
@@ -35,8 +36,12 @@ main{max-width:960px;margin:0 auto;padding:6px 16px 48px}
  .updated .long{display:none}
  .updated .short{display:inline}
 }
-@media (max-width:359px){
+@media (max-width:440px){
+ .topbar{gap:8px}
  .brand span{display:none}
+}
+@media (max-width:359px){
+ .brand img{display:none}
 }
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
 .card h2{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:700}
@@ -196,8 +201,17 @@ dialog{border:0;border-radius:22px;padding:0;width:min(560px,calc(100% - 24px));
 dialog::backdrop{background:rgba(2,6,23,.55)}
 @media (max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:22px 22px 0 0}}
 .kb dialog{top:calc(var(--kb-top) + var(--kb-height));bottom:auto;margin:0 auto;transform:translateY(-100%);max-height:calc(var(--kb-height) - 12px)}
-dialog form{padding:18px;display:flex;flex-direction:column;gap:12px}
+dialog form{position:relative;padding:18px;display:flex;flex-direction:column;gap:12px}
 dialog h3{margin:0;font-size:19px}
+/* Zakrywanie kwot (src/client/cover.js): oko pokazuje obecny stan, a pole z zakrytą kwotą ma pięć kropek */
+.covered [data-cover] .ic:last-child,html:not(.covered) [data-cover] .ic:first-child,html:not(.cover-on) [data-cover]{display:none}
+.covered [data-cover]{color:var(--accent)}
+.dlg-eye{position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--muted);cursor:pointer}
+.cover-on dialog h3{padding-right:40px}
+.away main,.away dialog>*{opacity:0}
+.covered input:is([inputmode=decimal],[data-amount]):not(:placeholder-shown,[data-seen],[data-open]){--dot:radial-gradient(circle,var(--ink) 44%,transparent 56%);-webkit-text-fill-color:transparent;background-image:var(--dot),var(--dot),var(--dot),var(--dot),var(--dot);background-repeat:no-repeat;background-size:7px 7px;background-position:11px 50%,20px 50%,29px 50%,38px 50%,47px 50%}
+.covered input:is([inputmode=decimal],[data-amount]):not(:placeholder-shown,[data-seen],[data-open])::selection{color:transparent;-webkit-text-fill-color:transparent;background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.covered input.amount-input:not(:placeholder-shown,[data-seen],[data-open]){background-size:12px 12px;background-position:calc(50% - 32px) 50%,calc(50% - 16px) 50%,50% 50%,calc(50% + 16px) 50%,calc(50% + 32px) 50%}
 .typesel{display:flex;flex-wrap:wrap;gap:6px}
 .typesel label{position:relative}
 .typesel input{position:absolute;opacity:0;pointer-events:none}
@@ -225,7 +239,7 @@ dialog h3{margin:0;font-size:19px}
 .inst-picked b{font-size:14px}
 
 .offline-badge{display:inline-block;background:var(--pos-soft);color:var(--pos);border-radius:999px;padding:3px 10px;font-weight:600;font-size:12px;white-space:nowrap}
-@media (max-width:374px){.topbar .brand span{display:none}.offline-badge{padding:3px 8px;font-size:11px}}
+@media (max-width:374px){.offline-badge{padding:3px 8px;font-size:11px}}
 .toast{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .toast-btn{background:transparent;border:1px solid currentColor;color:inherit;border-radius:9px;padding:4px 12px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 .btn.danger-solid{background:var(--neg);border-color:var(--neg);color:var(--surface)}
@@ -508,7 +522,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 .acc-group .acc-item:first-child{padding-top:12px}
 .acc-det{margin:6px 0 2px}.acc-det[open] summary{margin-bottom:2px}
 </style></head><body>
-<header class="topbar"><div class="brand"><img src="icon-192.png" alt="">Finanse <span>· offline</span></div><div class="updated"><span class="offline-badge">🔒 tylko na tym urządzeniu</span></div></header>
+<header class="topbar"><div class="brand"><img src="icon-192.png" alt="">Finanse <span>· offline</span></div><div class="updated"><span class="offline-badge">🔒 tylko na tym urządzeniu</span></div><button type="button" class="icon-btn" data-cover aria-label="Pokaż kwoty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.3A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.1-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button></header>
 <nav class="tabs" aria-label="Sekcje"><a href="index.html#sygnal" data-group="gem" ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>GEM</span></a><a href="finanse.html" data-page="finanse" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><span>Finanse</span></a><a href="index.html#rynki" data-group="rynki" ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>Rynki</span></a></nav>
 <main>
 <nav class="fin-tabs" id="fin-nav" aria-label="Dziennik"><button data-view="przeglad"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.6a8.5 8.5 0 1 0 9.4 9.4H11z"/><path d="M14 3.2a7.6 7.6 0 0 1 6.8 6.8H14z"/></svg><span>Przegląd</span></button><button data-view="operacje"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.8"/></svg><span>Operacje</span></button><button data-view="majatek"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M4.5 15.5l4.5-5 3.5 3 6.5-8"/><path d="M15 5.5h4v4"/></svg><span>Majątek</span></button><button data-view="konta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5v-.7a2.3 2.3 0 0 1 2.3-2.3H17"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M16 13.5h1.5"/></svg><span>Konta</span></button><button data-view="stale"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2.5l3 3-3 3"/><path d="M4 11v-1.5a4 4 0 0 1 4-4h12"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/></svg><span>Stałe</span></button><button data-view="ustawienia"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Więcej</span></button></nav>
@@ -534,6 +548,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <div id="fd-docs-wrap"><div class="small muted" id="fd-docs-title">Dokumenty</div><div id="fd-docs"></div><button type="button" class="btn small" id="fd-doc-add">📎 Dodaj dokument</button><input type="file" id="fd-doc-file" accept="application/pdf,image/*" hidden></div>
 <label class="check small" id="fd-remember"><input type="checkbox" name="remember"> Zapamiętaj kategorię dla tego sprzedawcy</label>
 <div class="dlg-actions"><div class="errors" id="fd-errors" role="alert"></div><button type="button" class="btn danger" id="fd-delete" hidden>Usuń…</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+<button type="button" class="dlg-eye" data-cover aria-label="Pokaż kwoty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.3A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.1-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </form></dialog><dialog id="acc-dialog"><form method="dialog" novalidate>
 <h3 id="ad-title">Nowe konto</h3>
 <label class="field">Nazwa<input name="name" maxlength="60" placeholder="np. mBank – konto osobiste" autocomplete="off"></label>
@@ -547,7 +562,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <div id="ad-card" hidden>
 <label class="field">Zadłużenie na karcie (zł)<input name="debt" inputmode="decimal" placeholder="0,00" autocomplete="off"><small>Kwota do spłaty, np. 1250. Saldo karty będzie ujemne, a każdy wydatek tą kartą je powiększy.</small></label>
 <div class="two"><label class="field">Limit karty (zł)<input name="limit" inputmode="decimal" placeholder="np. 5000" autocomplete="off"></label><label class="field">Dzień spłaty<input name="dueDay" inputmode="numeric" placeholder="np. 25" maxlength="2" autocomplete="off"></label></div>
-<div class="two"><label class="field">Oprocentowanie karty (% rocznie)<input name="cardRate" inputmode="decimal" placeholder="np. 18,5" autocomplete="off"></label><label class="field">Minimalna spłata (% zadłużenia)<input name="minPayPct" inputmode="decimal" placeholder="np. 3" autocomplete="off"></label></div>
+<div class="two"><label class="field">Oprocentowanie karty (% rocznie)<input name="cardRate" inputmode="decimal" data-open="1" placeholder="np. 18,5" autocomplete="off"></label><label class="field">Minimalna spłata (% zadłużenia)<input name="minPayPct" inputmode="decimal" data-open="1" placeholder="np. 3" autocomplete="off"></label></div>
 <label class="field">Spłacaj z konta<select name="payFromId"></select></label>
 </div>
 <div id="ad-loan" hidden>
@@ -560,9 +575,9 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <label class="field" id="ad-ln-first">Termin pierwszej raty<input type="date" name="lnFirstDue"><small>Zwykle miesiąc po uruchomieniu. Ten sam dzień miesiąca to dzień każdej kolejnej raty.</small></label>
 <div class="ln-sec">Oprocentowanie</div>
 <div class="typesel" role="radiogroup" aria-label="Oprocentowanie"><label><input type="radio" name="lnRateType" value="stale"><span>stałe</span></label><label><input type="radio" name="lnRateType" value="zmienne"><span>zmienne</span></label><label><input type="radio" name="lnRateType" value="zero"><span>0%</span></label></div>
-<label class="field" id="ad-ln-fixed">Oprocentowanie (% rocznie)<input name="lnRate" inputmode="decimal" placeholder="np. 7,35" autocomplete="off"><small>Oprocentowanie nominalne z umowy (nie RRSO).</small></label>
-<div id="ad-ln-var" hidden><div class="two"><label class="field">Stawka referencyjna<select name="lnRefName"><option>WIBOR 3M</option><option>WIBOR 6M</option><option>WIRON 1M</option><option>WIRON 3M</option><option>EURIBOR 3M</option><option>EURIBOR 6M</option><option>inna</option></select></label><label class="field">Wartość stawki (%)<input name="lnRef" inputmode="decimal" placeholder="np. 4,21" autocomplete="off"></label></div>
-<label class="field">Marża banku (%)<input name="lnMargin" inputmode="decimal" placeholder="np. 2,10" autocomplete="off"></label></div>
+<label class="field" id="ad-ln-fixed">Oprocentowanie (% rocznie)<input name="lnRate" inputmode="decimal" data-open="1" placeholder="np. 7,35" autocomplete="off"><small>Oprocentowanie nominalne z umowy (nie RRSO).</small></label>
+<div id="ad-ln-var" hidden><div class="two"><label class="field">Stawka referencyjna<select name="lnRefName"><option>WIBOR 3M</option><option>WIBOR 6M</option><option>WIRON 1M</option><option>WIRON 3M</option><option>EURIBOR 3M</option><option>EURIBOR 6M</option><option>inna</option></select></label><label class="field">Wartość stawki (%)<input name="lnRef" inputmode="decimal" data-open="1" placeholder="np. 4,21" autocomplete="off"></label></div>
+<label class="field">Marża banku (%)<input name="lnMargin" inputmode="decimal" data-open="1" placeholder="np. 2,10" autocomplete="off"></label></div>
 <label class="field" id="ad-ln-fixed-until">Stała stopa do (opcjonalnie)<input type="date" name="lnFixedUntil"><small>Przy okresowo stałej stopie (np. na 5 lat) przypomnę, kiedy się kończy.</small></label>
 <div class="ln-sec">Raty</div>
 <div class="two"><label class="field">Rodzaj rat<select name="lnInstallments"><option value="rowne">równe (annuitetowe)</option><option value="malejace">malejące</option></select></label><label class="field">Karencja (mies., opcjonalnie)<input name="lnGrace" inputmode="numeric" placeholder="0" autocomplete="off"></label></div>
@@ -582,6 +597,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <label class="field">Karty w Apple Pay (nazwy z Portfela, po przecinku)<input name="cards" placeholder="np. mBank Visa"></label>
 <label class="check small"><input type="checkbox" name="excludeFromTotal"> Nie wliczaj do salda łącznego</label>
 <div class="dlg-actions"><div class="errors" id="ad-errors" role="alert"></div><button type="button" class="btn danger" id="ad-delete" hidden>Usuń…</button><button type="button" class="btn ghost" id="ad-archive" hidden>Ukryj</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+<button type="button" class="dlg-eye" data-cover aria-label="Pokaż kwoty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.3A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.1-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </form></dialog><dialog id="rec-dialog"><form method="dialog" novalidate>
 <h3 id="rd-title">Nowa stała pozycja</h3>
 <div class="type3" role="radiogroup" aria-label="Typ"><label><input type="radio" name="type" value="wydatek"><span>Wydatek</span></label><label><input type="radio" name="type" value="przychod"><span>Przychód</span></label><label><input type="radio" name="type" value="przelew"><span>Przelew</span></label></div>
@@ -596,6 +612,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <p class="dlg-hint" id="rd-hint"></p>
 <label class="check small" id="rd-paused-wrap"><input type="checkbox" name="paused"> Wstrzymaj (bez kolejnych terminów)</label>
 <div class="dlg-actions"><div class="errors" id="rd-errors" role="alert"></div><button type="button" class="btn danger" id="rd-delete" hidden>Usuń…</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+<button type="button" class="dlg-eye" data-cover aria-label="Pokaż kwoty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.3A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.1-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </form></dialog><dialog id="repay-dialog"><form method="dialog" novalidate>
 <h3 id="rp-title">Spłata karty</h3>
 <p class="small" id="rp-debt"></p>
@@ -604,6 +621,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <div class="two"><label class="field">Z konta<select name="fromId"></select></label><label class="field">Data<input type="date" name="date"></label></div>
 <p class="dlg-hint" id="rp-after"></p>
 <div class="dlg-actions"><div class="errors" id="rp-errors" role="alert"></div><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Spłać kartę</button></div>
+<button type="button" class="dlg-eye" data-cover aria-label="Pokaż kwoty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.3A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.1-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </form></dialog><dialog id="lots-dialog"><form method="dialog" novalidate>
 <h3 id="ld-title">Aktywa na koncie</h3>
 <p class="small muted" id="ld-info"></p>
@@ -626,15 +644,18 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <label class="field">Wolna gotówka na rachunku teraz (opcjonalnie)<input name="cash" inputmode="decimal" placeholder="np. 0,00" autocomplete="off"><small>Kwota „Wolne środki” z XTB. Wpisz ją, jeśli saldo konta zawierało dotąd też wartość ETF-ów (np. po imporcie albo wpisaniu średnich cen) – wtedy różnica nie jest gotówką, tylko zyskiem pokazanym przy aktywach.</small></label>
 <p class="dlg-hint" id="ld-sum"></p>
 <div class="dlg-actions"><div class="errors" id="ld-errors" role="alert"></div><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+<button type="button" class="dlg-eye" data-cover aria-label="Pokaż kwoty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.3A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.1-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </form></dialog><dialog id="plan-dialog"><form method="dialog" novalidate>
 <h3 id="pl-title">Plan inwestycyjny</h3>
 <div id="pl-body"></div>
 <div id="pl-picker" hidden></div>
 <div class="dlg-actions"><div class="errors" id="pl-errors" role="alert"></div><button type="button" class="btn danger" id="pl-delete" hidden>Usuń plan…</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary" id="pl-ok">Zapisz</button></div>
+<button type="button" class="dlg-eye" data-cover aria-label="Pokaż kwoty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.3A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.1-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </form></dialog><dialog id="loan-dialog"><form method="dialog" novalidate>
 <h3 id="lv-title">Kredyt</h3>
 <div id="lv-body"></div>
 <div class="dlg-actions"><div class="errors" id="lv-errors" role="alert"></div><button type="button" class="btn ghost" id="lv-edit">Edytuj parametry</button><span style="flex:1"></span><button type="button" class="btn" data-close>Zamknij</button></div>
+<button type="button" class="dlg-eye" data-cover aria-label="Pokaż kwoty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.3A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.1-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </form></dialog><dialog id="goal-dialog"><form method="dialog" novalidate>
 <h3 id="gd-title">Nowy cel</h3>
 <label class="field">Na co oszczędzasz<input name="name" maxlength="60" placeholder="np. Samochód" autocomplete="off"></label>
@@ -644,19 +665,21 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <label class="field">Gdzie odkładasz<select name="accountId"></select><small>Osobne konto na ten cel (np. oszczędnościowe) – postęp liczy się wtedy z jego salda. Bez osobnego konta wpisz, ile już masz.</small></label>
 <label class="field" id="gd-saved-wrap">Już odłożone (zł)<input name="saved" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
 <div class="dlg-actions"><div class="errors" id="gd-errors" role="alert"></div><button type="button" class="btn danger" id="gd-delete" hidden>Usuń cel</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+<button type="button" class="dlg-eye" data-cover aria-label="Pokaż kwoty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.3A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.1-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </form></dialog><dialog id="confirm-dialog"><form method="dialog" novalidate>
 <h3 id="cf-title"></h3>
 <div id="cf-body" class="small"></div>
 <div id="cf-extra"></div>
 <label class="check small" id="cf-ack-wrap" hidden><input type="checkbox" id="cf-ack"> <span id="cf-ack-label"></span></label>
 <div class="dlg-actions"><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn danger-solid" id="cf-ok">Usuń</button></div>
+<button type="button" class="dlg-eye" data-cover aria-label="Pokaż kwoty"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.3A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.1-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </form></dialog><dialog id="doc-dialog"><form method="dialog" novalidate>
 <h3 id="dv-title"></h3>
 <div id="dv-body"></div>
 <div class="dlg-actions"><span style="flex:1"></span><button type="button" class="btn" id="dv-share">Udostępnij / zapisz</button><button type="button" class="btn primary" data-close>Zamknij</button></div>
 </form></dialog>
 <noscript><p>Dziennik wymaga włączonej obsługi JavaScript.</p></noscript>
-<script type="application/json" id="fin-market">{"generatedAt":"2026-12-29T12:53:25.604Z","limits":{"2026":{"ike":28260,"ikze":11304,"ikzeFirma":16956,"status":"oficjalne"},"2027":{"ike":30099,"ikze":12039.6,"ikzeFirma":18059.4,"status":"oficjalne"}}}</script>
+<script type="application/json" id="fin-market">{"generatedAt":"2026-12-29T15:06:30.717Z","limits":{"2026":{"ike":28260,"ikze":11304,"ikzeFirma":16956,"status":"oficjalne"},"2027":{"ike":30099,"ikze":12039.6,"ikzeFirma":18059.4,"status":"oficjalne"}}}</script>
 <script defer src="data/ceny.js"></script>
 <script type="module">// Rdzeń obliczeń aplikacji: portfel, stopy zwrotu, podatki, plan wpłat, koszty brokerów.
 // Bez DOM i bez importów – plik jest wklejany do strony i testowany w Node.
@@ -1824,6 +1847,157 @@ function dialogKeyboard() {
   };
   vv.addEventListener('resize', fit);
   vv.addEventListener('scroll', fit);
+}
+
+// Zakrywanie kwot. Po włączeniu aplikacji majątek, salda, przychody, inwestycje i długi pokazują się jako kropki, żeby
+// można było komuś pokazać ekran. Wydatki, kursy i procenty widać zawsze. Kwoty odkrywa i zakrywa ikona oka (na obu
+// stronach i w oknach), a całą opcję wyłącza się w ustawieniach.
+// Strony nie chowają gotowych kwot, tylko pytają covered() w funkcjach, które kwoty zapisują (zl, money, pln…). Nowa kwota
+// jest więc zakryta od razu, a to, co ma być widoczne zawsze, trzeba zapisać wprost wersją „Open”.
+
+const COVER_KEY = 'gem.cover'; // localStorage: „off” – opcja wyłączona
+const SHOWN_KEY = 'gem.shown'; // sessionStorage: kiedy ostatnio opuszczono stronę z odkrytymi kwotami
+const COVER_AFTER = 60 * 1000; // tyle można być poza aplikacją, zanim kwoty zakryją się same
+const DOTS = '•••••';
+
+const cover = { on: true, shown: false };
+
+/** Czy kwoty są teraz zakryte. */
+const covered = () => cover.on && !cover.shown;
+
+/**
+ * Stan zapisany w przeglądarce. Odkryte kwoty zostają odkryte przy przejściu między GEM a Finansami i po krótkim
+ * wyjściu z aplikacji. Nowe włączenie, dłuższa przerwa, cofnięty zegar i brak pamięci przeglądarki znaczą: zakryte.
+ */
+function coverRead(local, session, now = Date.now()) {
+  const get = (box, key) => {
+    try {
+      return box?.getItem(key) ?? null;
+    } catch {
+      return null;
+    }
+  };
+  const left = Number(get(session, SHOWN_KEY) ?? NaN);
+  return { on: get(local, COVER_KEY) !== 'off', shown: now >= left && now - left < COVER_AFTER };
+}
+
+const coverBox = (name) => {
+  try {
+    return window[name];
+  } catch {
+    return null; // przeglądarka blokuje pamięć strony
+  }
+};
+function coverKeep(name, key, value) {
+  try {
+    if (value === null) coverBox(name).removeItem(key);
+    else coverBox(name).setItem(key, value);
+  } catch {
+    // bez pamięci stan działa do zamknięcia strony, a następnym razem kwoty będą zakryte
+  }
+}
+
+// Pole, którego użytkownik dotknął albo w którym pisze, zostaje czytelne (data-seen). Pozostałe pola z kwotami mają kropki
+// (style w dashboard.js), także to, w którym kursor ustawiła przeglądarka przy otwarciu okna.
+const coverSeen = (ev) => ev.target.matches?.('input') && (ev.target.dataset.seen = '1');
+function coverForget(root) {
+  for (const el of root.querySelectorAll?.('[data-seen]') ?? []) delete el.dataset.seen;
+}
+
+// Powiadomienie sprzed chwili mogło podać kwotę. Znika, a jeśli da się w nim cofnąć zmianę – zostaje bez kwoty.
+function coverToast() {
+  const el = document.querySelector('#toast');
+  if (!el || el.hidden) return;
+  if (el.innerHTML.includes('<button')) el.querySelector('span').textContent = 'Zmiana zapisana.';
+  else el.hidden = true;
+}
+
+function coverSync() {
+  const root = document.documentElement;
+  root.classList.toggle('cover-on', cover.on);
+  root.classList.toggle('covered', covered());
+  for (const b of document.querySelectorAll('[data-cover]')) b.setAttribute('aria-label', covered() ? 'Pokaż kwoty' : 'Zakryj kwoty');
+}
+
+/** Rysuje fragment strony od nowa, a zostawia wpisany tekst, rozwinięte szczegóły i miejsce, na które się patrzy. */
+function redrawInPlace(root, draw) {
+  const list = (sel) => [...root.querySelectorAll(sel)];
+  const fields = () => list('input:not([type=file]),select,textarea');
+  const values = fields().map((el) => [el.value, el.checked]);
+  const open = list('details').map((el) => el.open);
+  const topOf = (el) => el.getBoundingClientRect().top;
+  const at = list('.card').findIndex((el) => el.getBoundingClientRect().bottom > 80); // pierwsza karta pod nagłówkiem
+  const top = at < 0 ? 0 : topOf(list('.card')[at]);
+  draw();
+  const now = fields();
+  if (now.length === values.length) now.forEach((el, i) => ([el.value, el.checked] = values[i]));
+  const details = list('details');
+  if (details.length === open.length) details.forEach((el, i) => (el.open = open[i]));
+  const card = at < 0 ? null : list('.card')[at];
+  if (card) window.scrollBy(0, topOf(card) - top);
+}
+
+let coverDraw = () => {};
+function coverApply(next) {
+  const before = covered();
+  Object.assign(cover, next);
+  coverSync();
+  if (covered() === before) return;
+  document.activeElement?.blur?.(); // zapisuje to, co właśnie wpisano, zanim ekran narysuje się od nowa
+  if (covered()) {
+    coverForget(document);
+    coverToast();
+  }
+  coverDraw();
+}
+
+/** Czy opcja jest włączona (do przełącznika w ustawieniach). */
+const coverOn = () => cover.on;
+
+/** Włącza opcję (kwoty zakrywają się od razu) albo wyłącza ją całkiem: kwoty widać zawsze i nie ma ikony oka. */
+function coverSwitch(on) {
+  coverKeep('localStorage', COVER_KEY, on ? null : 'off');
+  coverKeep('sessionStorage', SHOWN_KEY, null);
+  coverApply({ on, shown: false });
+}
+
+/**
+ * Uruchamia zakrywanie – przed pierwszym rysowaniem strony. draw() rysuje od nowa ekran i otwarte okna.
+ * Przy wyjściu z aplikacji odkryte kwoty znikają z ekranu (klasa „away”), więc nie widać ich w podglądzie otwartych
+ * aplikacji ani przez chwilę po powrocie. Po powrocie wracają albo – po dłuższej przerwie – zostają zakryte.
+ */
+function coverStart(draw) {
+  const root = document.documentElement;
+  const read = () => coverRead(coverBox('localStorage'), coverBox('sessionStorage'));
+  let left = false;
+  const leave = () => {
+    left = true;
+    if (!cover.on || !cover.shown) return;
+    coverKeep('sessionStorage', SHOWN_KEY, String(Date.now()));
+    root.classList.add('away');
+  };
+  const back = () => {
+    if (!left) return;
+    left = false;
+    coverApply(read());
+    root.classList.remove('away');
+  };
+  coverDraw = draw;
+  Object.assign(cover, read());
+  coverSync();
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest?.('[data-cover]')) return;
+    if (cover.shown) coverKeep('sessionStorage', SHOWN_KEY, null);
+    coverApply({ shown: !cover.shown });
+  });
+  for (const type of ['click', 'input']) document.addEventListener(type, coverSeen, true);
+  document.addEventListener('close', (ev) => coverForget(ev.target), true);
+  document.addEventListener('visibilitychange', () => (document.visibilityState === 'hidden' ? leave() : back()));
+  window.addEventListener('pagehide', leave);
+  // Gdyby przeglądarka nie zgłosiła powrotu, ekran wraca przy pierwszym dotknięciu.
+  window.addEventListener('pageshow', back);
+  window.addEventListener('focus', back);
+  document.addEventListener('pointerdown', back, true);
 }
 
 // Kryptowaluty, złoto i obligacje skarbowe: wspólne definicje i wycena (strona GEM i dziennik finansowy).
@@ -6246,10 +6420,21 @@ const NF1 = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFr
 const NF4 = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 const tidy = (x) => (Math.abs(x) < 0.005 ? 0 : x);
 const minus = (s) => s.replace(/^-/, '−');
-const zl = (x) => `${minus(NF2.format(tidy(x)))} zł`;
-const zl0 = (x) => `${minus(NF0.format(Math.round(tidy(x)) || 0))} zł`;
-const money = (x, cur) => (!cur || cur === 'PLN' ? zl(x) : `${minus(NF2.format(tidy(x)))} ${cur}`);
-const signed = (x) => `${x < -0.004 ? '−' : '+'}${zl(Math.abs(x))}`;
+// Kwoty: zl, zl0 i money zakrywają się razem z ekranem (cover.js), więc nowa kwota jest zakryta, dopóki nie wybierze się
+// świadomie wersji …Open. Ta jest dla wydatków, budżetów, limitów i cen, które widać zawsze.
+const zlOpen = (x) => `${minus(NF2.format(tidy(x)))} zł`;
+const zl0Open = (x) => `${minus(NF0.format(Math.round(tidy(x)) || 0))} zł`;
+const moneyOpen = (x, cur) => (!cur || cur === 'PLN' ? zlOpen(x) : `${minus(NF2.format(tidy(x)))} ${cur}`);
+const zl = (x) => (covered() ? `${DOTS} zł` : zlOpen(x));
+const zl0 = (x) => (covered() ? `${DOTS} zł` : zl0Open(x));
+const money = (x, cur) => (covered() ? `${DOTS} ${curLabel(cur)}` : moneyOpen(x, cur));
+const signed = (x) => (covered() ? zl(x) : `${x < -0.004 ? '−' : '+'}${zl(Math.abs(x))}`);
+// Kwota operacji albo stałej pozycji: wydatek widać zawsze, resztę zakrywam.
+const typeZl = (type, x) => (type === 'wydatek' ? zlOpen : zl)(x);
+const typeMoney = (type, x, cur) => (type === 'wydatek' ? moneyOpen : money)(x, cur);
+// Kolor, który zdradzałby znak zakrytej kwoty.
+const signCls = (cls) => (covered() ? '' : cls);
+const debtText = (x, text = zl) => `${covered() ? '' : '−'}${text(x)}`;
 const pct = (x) => (x === null || !Number.isFinite(x) ? '–' : `${Math.round(x * 100)}%`);
 const pct1 = (x) => `${NF1.format(Math.abs(x * 100))}%`;
 // Udział w sumie: bardzo mały, ale niezerowy, to „<1%”, a nie 0%.
@@ -6262,6 +6447,7 @@ const isFundLot = (l) => typeof l?.asset === 'string' && l.asset.startsWith(FUND
 const compact = (x) => NF0.format(Math.round(x));
 const fmtInput = (x) => (Number.isFinite(x) && Math.abs(x) >= 0.005 ? String(round2(x)).replace('.', ',') : '');
 const fmtQty = (q, dec = 6) => (Number.isFinite(q) && q ? String(Number(q.toFixed(dec))).replace('.', ',') : '');
+const qtyText = (q, dec) => (covered() ? DOTS : fmtQty(q, dec));
 const curLabel = (cur) => (!cur || cur === 'PLN' ? 'zł' : cur);
 const plural = (n, one, few, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
 const MONTHS = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
@@ -6576,7 +6762,7 @@ function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(fin));
   } catch {
-    toast('Nie udało się zapisać danych. Zrób kopię zapasową (Więcej → Kopia).');
+    toast('Nie udało się zapisać danych. Zrób kopię zapasową (Więcej → Kopia i opcje).');
   }
   if (!persisted && navigator.storage?.persist) {
     persisted = true;
@@ -6677,12 +6863,16 @@ dialogKeyboard();
 const closeDialog = (dlg) => (dlg.open ? (dlg.close ? dlg.close() : dlg.removeAttribute('open')) : null);
 for (const dlg of $$('dialog')) dlg.addEventListener('click', (ev) => (ev.target === dlg || ev.target.closest('[data-close]')) && closeDialog(dlg));
 
-// Okno potwierdzenia. Zwraca dane formularza (pola z „extra”) albo null, gdy anulowano.
+// Okno potwierdzenia. Zwraca dane formularza (pola z „extra”) albo null, gdy anulowano. Treść z kwotami podaje się jako
+// funkcję, żeby po dotknięciu oka narysowała się od nowa.
+let confirmBody = null;
 function confirmAction({ title, body = '', extra = '', ack = '', ok = 'Usuń', danger = true }) {
   const dlg = $('#confirm-dialog');
   const f = $('form', dlg);
   $('#cf-title').textContent = title;
-  $('#cf-body').innerHTML = body;
+  confirmBody = typeof body === 'function' ? body : null;
+  $('#cf-body').innerHTML = confirmBody ? confirmBody() : body;
+  $('[data-cover]', dlg).hidden = !confirmBody;
   $('#cf-extra').innerHTML = extra;
   const ackBox = $('#cf-ack');
   $('#cf-ack-wrap').hidden = !ack;
@@ -6826,9 +7016,21 @@ function accountOptions(selected, { none = true, filter = () => true } = {}) {
   const bal = balances(fin);
   const list = fin.accounts.filter((a) => (!a.archived || a.id === selected) && filter(a));
   return `${none ? '<option value="">— bez konta —</option>' : ''}${list
-    .map((a) => `<option value="${esc(a.id)}" ${a.id === selected ? 'selected' : ''}>${esc(accIcon(a))} ${esc(a.name)} (${esc(money(bal[a.id], a.currency))})</option>`)
+    .map((a) => `<option value="${esc(a.id)}" ${a.id === selected ? 'selected' : ''}>${esc(accIcon(a))} ${esc(a.name)}${covered() ? '' : ` (${esc(money(bal[a.id], a.currency))})`}</option>`)
     .join('')}`;
 }
+
+// Lista kont w oknie: po dotknięciu oka te same konta z saldami albo bez, a wybór się nie zmienia.
+function fillAccounts(select, selected, options) {
+  select.refill = () => {
+    const v = select.value;
+    select.innerHTML = options(v);
+    select.value = v;
+  };
+  select.innerHTML = options(selected);
+}
+// Pole z kwotą wydatku jest zawsze czytelne, pozostałe pola z kwotami mają przy zakrytym ekranie kropki.
+const openField = (input, on) => (on ? (input.dataset.open = '1') : delete input.dataset.open);
 
 // Operacja z importu na koncie w obcej walucie: kwota z pliku jest w walucie konta, do raportów przeliczamy na złote.
 function localizeTx(t) {
@@ -6840,7 +7042,7 @@ function localizeTx(t) {
 }
 
 // ---------- Wykresy (SVG) ----------
-function donut(items, total, label) {
+function donut(items, total, label, type) {
   const R = 66;
   const W = 20;
   const C = 2 * Math.PI * R;
@@ -6852,13 +7054,13 @@ function donut(items, total, label) {
           .map((i) => {
             const len = (i.amount / total) * C;
             const gap = parts.length > 1 ? Math.min(1.5, len / 3) : 0;
-            const s = `<circle r="${R}" cx="90" cy="90" fill="none" stroke="${esc(i.color)}" stroke-width="${W}" stroke-dasharray="${(len - gap).toFixed(2)} ${(C - len + gap).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 90 90)"><title>${esc(i.name)}: ${zl(i.amount)}</title></circle>`;
+            const s = `<circle r="${R}" cx="90" cy="90" fill="none" stroke="${esc(i.color)}" stroke-width="${W}" stroke-dasharray="${(len - gap).toFixed(2)} ${(C - len + gap).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 90 90)"><title>${esc(i.name)}: ${typeZl(type, i.amount)}</title></circle>`;
             offset += len;
             return s;
           })
           .join('')
       : '';
-  return `<svg class="donut" viewBox="0 0 180 180" role="img" aria-label="${esc(label)}: ${esc(zl(total))}"><circle r="${R}" cx="90" cy="90" fill="none" stroke="var(--line)" stroke-width="${W}"/>${segs}<text x="90" y="88" text-anchor="middle" class="donut-v">${esc(zl0(total))}</text><text x="90" y="107" text-anchor="middle" class="donut-l">${esc(label)}</text></svg>`;
+  return `<svg class="donut" viewBox="0 0 180 180" role="img" aria-label="${esc(label)}: ${esc(typeZl(type, total))}"><circle r="${R}" cx="90" cy="90" fill="none" stroke="var(--line)" stroke-width="${W}"/>${segs}<text x="90" y="88" text-anchor="middle" class="donut-v">${esc((type === 'wydatek' ? zl0Open : zl0)(total))}</text><text x="90" y="107" text-anchor="middle" class="donut-l">${esc(label)}</text></svg>`;
 }
 
 // Do 16 słupków wykres mieści się na szerokość ekranu; dłuższe przewijają się poziomo.
@@ -6876,7 +7078,7 @@ function bars(data, { height = 180, series }) {
     series.forEach((s, k) => {
       const v = d[s.key] ?? 0;
       const h = (v / max) * (H - M.t - M.b);
-      parts.push(`<rect x="${(x0 + k * bw).toFixed(1)}" y="${(H - M.b - h).toFixed(1)}" width="${(bw - 1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${s.color}"><title>${esc(d.label)} – ${esc(s.name)}: ${zl(v)}</title></rect>`);
+      parts.push(`<rect x="${(x0 + k * bw).toFixed(1)}" y="${(H - M.b - h).toFixed(1)}" width="${(bw - 1).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${s.color}"><title>${esc(d.label)} – ${esc(s.name)}: ${zlOpen(v)}</title></rect>`);
     });
     if (d.tick) parts.push(`<text x="${(M.l + i * slot + slot / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="axis">${esc(d.tick)}</text>`);
   });
@@ -6891,26 +7093,26 @@ function txRow(t, { dated = false } = {}) {
   if (t.type === 'korekta') {
     const cur = accountCurrency(fin, t.accountId);
     const v = t.accountAmount ?? t.amount;
-    return `<button class="ftx" data-edit="${esc(t.id)}"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="ftx-main"><b>${esc(t.merchant || 'Korekta salda')}</b><small>${esc(accName(t.accountId))} · korekta salda, poza wydatkami</small></span><span class="ftx-amt muted">${v < 0 ? '−' : '+'}${esc(money(Math.abs(v), cur))}${cur !== 'PLN' ? `<small>≈ ${esc(zl(Math.abs(t.amount)))}</small>` : ''}</span></button>`;
+    return `<button class="ftx" data-edit="${esc(t.id)}"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="ftx-main"><b>${esc(t.merchant || 'Korekta salda')}</b><small>${esc(accName(t.accountId))} · korekta salda, poza wydatkami</small></span><span class="ftx-amt muted">${covered() ? '' : v < 0 ? '−' : '+'}${esc(money(Math.abs(v), cur))}${cur !== 'PLN' ? `<small>≈ ${esc(zl(Math.abs(t.amount)))}</small>` : ''}</span></button>`;
   }
   const title = t.merchant || (t.type === 'przelew' ? 'Przelew' : c?.name ?? 'Bez opisu');
   const where = t.type === 'przelew' ? `${accName(t.accountId)} → ${accName(t.toAccountId)}` : [t.merchant || !c ? c?.name ?? NONE_CAT.name : '', t.accountId ? accName(t.accountId) : ''].filter(Boolean).join(' · ');
   const src = { applepay: 'Apple Pay', widzet: 'widżet', csv: 'import', stale: 'stała' }[t.source];
   const docs = (fin.docs ?? []).some((d) => d.txId === t.id) ? ' · 📎' : '';
-  const extra = t.accountAmount !== undefined ? `<small>${esc(money(t.accountAmount, accountCurrency(fin, t.accountId)))}</small>` : t.time ? `<small>${esc(t.time)}</small>` : '';
-  return `<button class="ftx" data-edit="${esc(t.id)}"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="ftx-main"><b>${esc(title)}</b><small>${esc([dated ? shortDate(t.date) : '', where, src].filter(Boolean).join(' · '))}${docs}</small></span><span class="ftx-amt ${TYPE_CLASS[t.type]}">${TYPE_SIGN[t.type]}${esc(zl(t.amount))}${extra}</span></button>`;
+  const extra = t.accountAmount !== undefined ? `<small>${esc(typeMoney(t.type, t.accountAmount, accountCurrency(fin, t.accountId)))}</small>` : t.time ? `<small>${esc(t.time)}</small>` : '';
+  return `<button class="ftx" data-edit="${esc(t.id)}"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="ftx-main"><b>${esc(title)}</b><small>${esc([dated ? shortDate(t.date) : '', where, src].filter(Boolean).join(' · '))}${docs}</small></span><span class="ftx-amt ${TYPE_CLASS[t.type]}">${TYPE_SIGN[t.type]}${esc(typeZl(t.type, t.amount))}${extra}</span></button>`;
 }
 
 const txRowDated = (t) => txRow(t, { dated: true });
 
 function planRow({ rec, date }) {
   const { icon, color } = look(rec, { recurring: true });
-  return `<button class="ftx plan" data-edit-rec="${esc(rec.id)}"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="ftx-main"><b>${esc(rec.title)}</b><small>${esc(shortDate(date))} · ${esc((FREQS[rec.freq] ?? '').toLowerCase())}${rec.auto ? '' : ' · z potwierdzeniem'}</small></span><span class="ftx-amt">${TYPE_SIGN[rec.type]}${esc(money(rec.amount, accountCurrency(fin, rec.accountId)))}</span></button>`;
+  return `<button class="ftx plan" data-edit-rec="${esc(rec.id)}"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="ftx-main"><b>${esc(rec.title)}</b><small>${esc(shortDate(date))} · ${esc((FREQS[rec.freq] ?? '').toLowerCase())}${rec.auto ? '' : ' · z potwierdzeniem'}</small></span><span class="ftx-amt">${TYPE_SIGN[rec.type]}${esc(typeMoney(rec.type, rec.amount, accountCurrency(fin, rec.accountId)))}</span></button>`;
 }
 
 function pendRow({ rec, date }) {
   const { icon, color } = look(rec, { recurring: true });
-  return `<div class="pend-row"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="pend-main"><b>${esc(rec.title)}</b><small>termin ${esc(shortDate(date))} · ${esc((FREQS[rec.freq] ?? '').toLowerCase())}</small></span><span class="pend-amt ${TYPE_CLASS[rec.type]}">${TYPE_SIGN[rec.type]}${esc(money(rec.amount, accountCurrency(fin, rec.accountId)))}</span><span class="pend-btns"><button class="btn small primary" data-settle="${esc(rec.id)}" data-post="1">Zapisz</button><button class="btn small ghost" data-settle="${esc(rec.id)}" data-post="0">Pomiń ten termin</button></span></div>`;
+  return `<div class="pend-row"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="pend-main"><b>${esc(rec.title)}</b><small>termin ${esc(shortDate(date))} · ${esc((FREQS[rec.freq] ?? '').toLowerCase())}</small></span><span class="pend-amt ${TYPE_CLASS[rec.type]}">${TYPE_SIGN[rec.type]}${esc(typeMoney(rec.type, rec.amount, accountCurrency(fin, rec.accountId)))}</span><span class="pend-btns"><button class="btn small primary" data-settle="${esc(rec.id)}" data-post="1">Zapisz</button><button class="btn small ghost" data-settle="${esc(rec.id)}" data-post="0">Pomiń ten termin</button></span></div>`;
 }
 
 // ---------- Apple Pay: karty bez przypisanego konta ----------
@@ -6998,8 +7200,8 @@ function heroBalance() {
   const older = liveTx(fin).some((x) => x.date <= prevEnd) || fin.accounts.some((a) => (a.lots ?? []).some((l) => l.date <= prevEnd));
   const delta = older ? now.worth - wealthAt(fin, MARKET, prevEnd).worth : null;
   const stat = (label, value, cls = '', note = '') => `<span><i>${esc(label)}</i><b class="${cls}">${esc(value)}</b>${note}</span>`;
-  return `<button class="card hero-bal" data-view="majatek" aria-label="Majątek netto – otwórz zakładkę Majątek"><span class="hb-main"><span class="hb-top"><span class="muted small">Majątek netto</span><span class="hb-chev" aria-hidden="true">›</span></span><span class="hb-val ${now.worth < -0.004 ? 'neg' : ''}">${esc(zl(now.worth))}</span>${delta === null ? '' : `<span class="small"><b class="${gainClass(delta)}">${esc(signed(delta))}</b> <span class="muted">w tym miesiącu</span></span>`}
-  <span class="hb-stats">${stat('Gotówka i konta', zl(now.cash - now.lent), '', idle > 0.5 ? `<small class="muted">w tym ${esc(zl(idle))} na kontach inwestycyjnych</small>` : '')}${now.lent > 0.004 ? stat('Pożyczone innym', zl(now.lent)) : ''}${stat('Inwestycje', zl(now.investments), '', inv.positions ? `<small class="${gainClass(inv.gain)}">${esc(gainText(inv.gain, inv.gainPct))}</small>` : '')}${stat('Długi', now.debt > 0.004 ? `−${zl(now.debt)}` : zl(0), now.debt > 0.004 ? 'neg' : '')}</span>${now.missing.length ? `<span class="small warn">Bez kursu waluty: ${esc(now.missing.join(', '))}</span>` : ''}</span></button>${freshLine()}`;
+  return `<button class="card hero-bal" data-view="majatek" aria-label="Majątek netto – otwórz zakładkę Majątek"><span class="hb-main"><span class="hb-top"><span class="muted small">Majątek netto</span><span class="hb-chev" aria-hidden="true">›</span></span><span class="hb-val ${signCls(now.worth < -0.004 ? 'neg' : '')}">${esc(zl(now.worth))}</span>${delta === null ? '' : `<span class="small"><b class="${signCls(gainClass(delta))}">${esc(signed(delta))}</b> <span class="muted">w tym miesiącu</span></span>`}
+  <span class="hb-stats">${stat('Gotówka i konta', zl(now.cash - now.lent), '', idle > 0.5 && !covered() ? `<small class="muted">w tym ${esc(zl(idle))} na kontach inwestycyjnych</small>` : '')}${now.lent > 0.004 ? stat('Pożyczone innym', zl(now.lent)) : ''}${stat('Inwestycje', zl(now.investments), '', inv.positions ? `<small class="${gainClass(inv.gain)}">${esc(gainText(inv.gain, inv.gainPct))}</small>` : '')}${stat('Długi', now.debt > 0.004 ? debtText(now.debt) : zl(0), signCls(now.debt > 0.004 ? 'neg' : ''))}</span>${now.missing.length ? `<span class="small warn">Bez kursu waluty: ${esc(now.missing.join(', '))}</span>` : ''}</span></button>${freshLine()}`;
 }
 
 function alerts() {
@@ -7082,9 +7284,9 @@ async function deletePlanEntryFlow(key) {
   const p = planOf(accountId, planId);
   const e = p?.log?.find((x) => x.id === entryId);
   if (!e) return;
-  const buys = (e.buys ?? []).map((b) => `${b.asset.startsWith(FUND_PREFIX) || b.asset.startsWith(CRYPTO_PREFIX) ? planItemLabel(p.items.find((i) => i.asset === b.asset) ?? b) : b.asset} ${fmtQty(Math.round(b.qty * 1e4) / 1e4)}`).join(', ');
+  const buys = () => (e.buys ?? []).map((b) => `${b.asset.startsWith(FUND_PREFIX) || b.asset.startsWith(CRYPTO_PREFIX) ? planItemLabel(p.items.find((i) => i.asset === b.asset) ?? b) : b.asset} ${qtyText(Math.round(b.qty * 1e4) / 1e4)}`).join(', ');
   const tr = liveTx(fin).find((t) => (e.txIds ?? []).includes(t.id) && t.type === 'przelew');
-  const body = `<p><b>${esc(shortDate(e.date, true))} · ${esc(money(e.amount, a.currency))}</b> · ${esc(planSourceText(a, e))}</p><p class="small muted">Znikną kupione w niej jednostki (${esc(buys)})${tr ? ` i przelew ${esc(money(tr.accountAmount ?? tr.amount, acc(tr.accountId)?.currency))} z konta ${esc(accName(tr.accountId))}` : ''}.</p>`;
+  const body = () => `<p><b>${esc(shortDate(e.date, true))} · ${esc(money(e.amount, a.currency))}</b> · ${esc(planSourceText(a, e))}</p><p class="small muted">Znikną kupione w niej jednostki (${esc(buys())})${tr ? ` i przelew ${esc(money(tr.accountAmount ?? tr.amount, acc(tr.accountId)?.currency))} z konta ${esc(accName(tr.accountId))}` : ''}.</p>`;
   if (!(await confirmAction({ title: 'Usunąć wpłatę do planu?', body, ok: 'Usuń wpłatę' }))) return;
   undoable('Usunięto wpłatę do planu.', () => {
     fin = removePlanEntry(fin, accountId, planId, entryId);
@@ -7102,7 +7304,7 @@ function categoryRows(list, from, to) {
       const budget = monthly && c.budget ? c.budget : null;
       const over = budget && c.amount > budget;
       const fill = budget ? Math.min(1, c.amount / budget) : c.share;
-      const note = budget ? `<small class="${over ? 'neg' : 'muted'}">${over ? `budżet ${zl0(budget)} przekroczony o ${zl0(c.amount - budget)}` : `budżet ${zl0(budget)} · zostało ${zl0(budget - c.amount)}`}</small>` : '';
+      const note = budget ? `<small class="${over ? 'neg' : 'muted'}">${over ? `budżet ${zl0Open(budget)} przekroczony o ${zl0Open(c.amount - budget)}` : `budżet ${zl0Open(budget)} · zostało ${zl0Open(budget - c.amount)}`}</small>` : '';
       let txs = '';
       if (open) {
         const rows = liveTx(fin)
@@ -7110,7 +7312,7 @@ function categoryRows(list, from, to) {
           .sort(byNewest);
         txs = `<div class="cat-tx">${rows.slice(0, 30).map(txRowDated).join('')}${rows.length > 30 ? `<button class="link small" data-cat-all="${esc(key)}">Pokaż wszystkie (${rows.length})</button>` : ''}</div>`;
       }
-      return `<li><button class="cat-line" data-open-cat="${esc(key)}" aria-expanded="${open}" style="${colorVar(c.color)}"><span class="cat-ico">${esc(c.emoji)}</span><span class="cat-name"><b>${esc(c.name)}</b><span class="cat-bar"><span style="width:${(fill * 100).toFixed(1)}%${over ? ';background:var(--neg)' : ''}"></span></span>${note}</span><span class="cat-amt"><b>${esc(zl(c.amount))}</b><small>${esc(pctPart(c.share))}</small></span></button>${txs}</li>`;
+      return `<li><button class="cat-line" data-open-cat="${esc(key)}" aria-expanded="${open}" style="${colorVar(c.color)}"><span class="cat-ico">${esc(c.emoji)}</span><span class="cat-name"><b>${esc(c.name)}</b><span class="cat-bar"><span style="width:${(fill * 100).toFixed(1)}%${over ? ';background:var(--neg)' : ''}"></span></span>${note}</span><span class="cat-amt"><b>${esc(typeZl(ui.kind, c.amount))}</b><small>${esc(pctPart(c.share))}</small></span></button>${txs}</li>`;
     })
     .join('')}</ul>`;
 }
@@ -7126,13 +7328,15 @@ function previousDays(cmp, month) {
 
 function reportCards(s) {
   const out = [];
-  const series = [{ key: 'przychody', name: 'Przychody', color: 'var(--pos)' }, { key: 'wydatki', name: 'Wydatki', color: 'var(--neg)' }];
+  // Słupki przychodów obok wydatków zdradzałyby zakrytą kwotę, więc wtedy zostają same wydatki.
+  const series = [...(covered() ? [] : [{ key: 'przychody', name: 'Przychody', color: 'var(--pos)' }]), { key: 'wydatki', name: 'Wydatki', color: 'var(--neg)' }];
+  const hiddenIncome = covered() ? '<p class="small muted">Słupki przychodów pokażą się po odkryciu kwot.</p>' : '';
   if (ui.period === 'miesiac') {
     const month = ui.anchor.slice(0, 7);
     const cmp = compareMonth(fin, month, today());
     const before = previousDays(cmp, month);
     // Każda kwota otwiera dymek z wydatkami, z których się składa (kategoria × okres).
-    const amt = (id, col, value, cls = '') => `<button type="button" class="amt-pop ${cls}" data-cmp="${esc(id ?? '_none')}|${col}" aria-haspopup="dialog">${zl0(value)}</button>`;
+    const amt = (id, col, value, cls = '') => `<button type="button" class="amt-pop ${cls}" data-cmp="${esc(id ?? '_none')}|${col}" aria-haspopup="dialog">${zl0Open(value)}</button>`;
     // Średnia tylko z pełnych miesięcy (bez miesiąca, w którym dziennik zaczyna się później niż 1. dnia).
     const runningNote = before.same ? ` Miesiąc jeszcze trwa, więc z poprzedniego liczą się te same dni (${before.label})${cmp.avgMonths ? ', a średnia jest z całych miesięcy' : ''}.` : '';
     const avgNote = cmp.avgMonths === 3 ? '' : cmp.avgMonths ? ` Średnia z ${cmp.avgMonths} ${plural(cmp.avgMonths, 'pełnego miesiąca', 'pełnych miesięcy', 'pełnych miesięcy')} – tyle jest ich przed tym miesiącem w dzienniku.` : ' Średnia pojawi się, gdy przed tym miesiącem będzie choć jeden pełny miesiąc w dzienniku.';
@@ -7155,17 +7359,17 @@ function reportCards(s) {
     const n = full.length;
     const sum = (k) => full.reduce((a, x) => a + x[k], 0);
     const skipped = skippedMonthsText(fs.partial?.startsWith(y) ? fs.partial : null, fs.start, cur.startsWith(y) ? cur : null);
-    const avgText = n ? `Średnio miesięcznie (z ${n} ${plural(n, 'pełnego miesiąca', 'pełnych miesięcy', 'pełnych miesięcy')}): wydatki ${zl0(sum('expense') / n)}, przychody ${zl0(sum('income') / n)}.` : 'Średnia miesięczna pojawi się po pierwszym pełnym miesiącu w dzienniku.';
-    out.push(`<section class="card"><h2>Miesiąc po miesiącu</h2>${bars(months, { series })}<p class="small muted">${esc(avgText)}${skipped ? ` ${esc(skipped)}` : ''}</p></section>`);
+    const avgText = n ? `Średnio miesięcznie (z ${n} ${plural(n, 'pełnego miesiąca', 'pełnych miesięcy', 'pełnych miesięcy')}): wydatki ${zl0Open(sum('expense') / n)}, przychody ${zl0(sum('income') / n)}.` : 'Średnia miesięczna pojawi się po pierwszym pełnym miesiącu w dzienniku.';
+    out.push(`<section class="card"><h2>Miesiąc po miesiącu</h2>${bars(months, { series })}<p class="small muted">${esc(avgText)}${skipped ? ` ${esc(skipped)}` : ''}</p>${hiddenIncome}</section>`);
   }
   if (ui.period === 'okres' && s.byMonth.length > 1)
     out.push(`<section class="card"><h2>Miesiące</h2>${bars(
       s.byMonth.map((m) => ({ label: monthLabel(m.month), tick: `${MONTHS_SHORT[Number(m.month.slice(5, 7)) - 1]}${m.month.endsWith('-01') ? ` ${m.month.slice(2, 4)}` : ''}`, przychody: m.income, wydatki: m.expense })),
       { series },
-    )}</section>`);
+    )}${hiddenIncome}</section>`);
   if (s.biggest.length > 2) out.push(`<section class="card"><h2>Największe wydatki</h2>${s.biggest.map(txRowDated).join('')}</section>`);
   if (s.topMerchants.length > 1)
-    out.push(`<section class="card"><h2>Gdzie wydajesz najwięcej</h2><ul class="cat-list">${s.topMerchants.map((m) => `<li><div class="cat-row"><span>${esc(m.name)} <span class="muted small">× ${m.count}</span></span><b class="num">${esc(zl(m.amount))}</b></div></li>`).join('')}</ul></section>`);
+    out.push(`<section class="card"><h2>Gdzie wydajesz najwięcej</h2><ul class="cat-list">${s.topMerchants.map((m) => `<li><div class="cat-row"><span>${esc(m.name)} <span class="muted small">× ${m.count}</span></span><b class="num">${esc(zlOpen(m.amount))}</b></div></li>`).join('')}</ul></section>`);
   return out.join('');
 }
 
@@ -7186,13 +7390,13 @@ function viewOverview() {
   const exp = ui.kind === 'wydatek';
   const list = exp ? s.expenseByCategory : s.incomeByCategory;
   const total = exp ? s.expense : s.income;
-  const net = s.income > 0 ? (s.net >= 0 ? ` <span class="muted">· zostaje ${pct(s.savingsRate)} przychodów</span>` : ' <span class="muted">· wydatki większe niż przychody</span>') : '';
+  const net = s.income > 0 && !covered() ? (s.net >= 0 ? ` <span class="muted">· zostaje ${pct(s.savingsRate)} przychodów</span>` : ' <span class="muted">· wydatki większe niż przychody</span>') : '';
   return `${heroBalance()}${alerts()}
   <section class="card">
     ${periodControls()}
-    <div class="kind-toggle"><button class="exp ${exp ? 'on' : ''}" data-kind="wydatek"><span>Wydatki</span><b>${esc(zl(s.expense))}</b></button><button class="inc ${exp ? '' : 'on'}" data-kind="przychod"><span>Przychody</span><b>${esc(zl(s.income))}</b></button></div>
-    <div class="net-line">Bilans: <b class="${s.net >= 0 ? 'pos' : 'neg'}">${esc(signed(s.net))}</b>${net}</div>
-    ${donut(list, total, exp ? 'wydatki' : 'przychody')}
+    <div class="kind-toggle"><button class="exp ${exp ? 'on' : ''}" data-kind="wydatek"><span>Wydatki</span><b>${esc(zlOpen(s.expense))}</b></button><button class="inc ${exp ? '' : 'on'}" data-kind="przychod"><span>Przychody</span><b>${esc(zl(s.income))}</b></button></div>
+    <div class="net-line">Bilans: <b class="${signCls(s.net >= 0 ? 'pos' : 'neg')}">${esc(signed(s.net))}</b>${net}</div>
+    ${donut(list, total, exp ? 'wydatki' : 'przychody', ui.kind)}
     <div class="big-btns"><button class="big-btn exp" data-act="add-exp"><i>−</i>Wydatek</button><button class="big-btn inc" data-act="add-inc"><i>+</i>Przychód</button></div>
     ${widgetOn() ? `<div class="widget-row"><button class="btn small" data-act="import-ap">Wczytaj wydatki z widżetu</button><span class="small muted">${esc(lastImportText())}</span></div>${SHORTCUT_FILE}` : ''}
     ${categoryRows(list, from, to)}
@@ -7215,13 +7419,13 @@ function viewCalendar() {
   for (const d of cal.days) {
     const heat = d.expense && cal.maxExpense ? Math.round(8 + 52 * (d.expense / cal.maxExpense) ** 0.75) : 0;
     const cls = ['cal-day', d.date === t && 'today', d.date === ui.calDay && 'sel', d.date > t && 'future'].filter(Boolean).join(' ');
-    const label = `${dayLabel(d.date)}${d.expense ? `, wydatki ${zl(d.expense)}` : ''}${d.income ? `, przychody ${zl(d.income)}` : ''}${planBy.has(d.date) ? ', zaplanowana stała pozycja' : ''}`;
+    const label = `${dayLabel(d.date)}${d.expense ? `, wydatki ${zlOpen(d.expense)}` : ''}${d.income ? `, przychody ${zl(d.income)}` : ''}${planBy.has(d.date) ? ', zaplanowana stała pozycja' : ''}`;
     cells.push(`<button class="${cls}" data-day="${d.date}" style="--h:${heat}%" aria-label="${esc(label)}"><span class="d">${d.day}</span>${d.income ? '<i class="inc-dot"></i>' : ''}${planBy.has(d.date) ? '<i class="plan-dot">↻</i>' : ''}<span class="v${d.expense >= 99999.5 ? ' long' : ''}">${d.expense ? esc(compact(d.expense)) : ''}</span></button>`);
   }
   const sel = ui.calDay && ui.calDay.startsWith(month) ? ui.calDay : '';
   return `<section class="card">
     <div class="pswitch"><button class="icon-btn" data-cal-shift="-1" aria-label="Poprzedni miesiąc">‹</button><b>${esc(cap(monthLabel(month)))}</b><button class="icon-btn" data-cal-shift="1" aria-label="Następny miesiąc">›</button></div>
-    <div class="cal-sum"><span>Wydatki <b class="neg">${esc(zl(exp))}</b></span><span>Przychody <b class="pos">${esc(zl(inc))}</b></span>${elapsed && exp ? `<span>Średnio dziennie <b>${esc(zl(exp / elapsed))}</b></span>` : ''}</div>
+    <div class="cal-sum"><span>Wydatki <b class="neg">${esc(zlOpen(exp))}</b></span><span>Przychody <b class="pos">${esc(zl(inc))}</b></span>${elapsed && exp ? `<span>Średnio dziennie <b>${esc(zlOpen(exp / elapsed))}</b></span>` : ''}</div>
     <div class="cal-grid" id="cal-grid">${DOW_HEAD.map((d) => `<span class="cal-dow">${d}</span>`).join('')}${cells.join('')}</div>
     <div class="cal-legend small muted"><span><i class="lg-heat"></i>im ciemniej, tym więcej wydane</span><span><i class="inc-dot"></i>przychód</span><span><i class="plan-dot">↻</i>stała pozycja</span>${month !== t.slice(0, 7) ? '<button class="link small" data-act="cal-today">wróć do dziś</button>' : ''}</div>
   </section>
@@ -7232,7 +7436,7 @@ function dayPanel(date, plans) {
   const txs = liveTx(fin).filter((t) => t.date === date).sort(byNewest);
   const exp = sumOf(txs, 'wydatek');
   const inc = sumOf(txs, 'przychod');
-  return `<section class="card day-panel"><div class="card-head"><h3 class="day-title">${esc(cap(dayLabel(date)))}</h3><span class="day-tot">${exp ? `<b class="neg">−${esc(zl(exp))}</b>` : ''}${inc ? `<b class="pos">+${esc(zl(inc))}</b>` : ''}</span></div>
+  return `<section class="card day-panel"><div class="card-head"><h3 class="day-title">${esc(cap(dayLabel(date)))}</h3><span class="day-tot">${exp ? `<b class="neg">−${esc(zlOpen(exp))}</b>` : ''}${inc ? `<b class="pos">+${esc(zl(inc))}</b>` : ''}</span></div>
   ${txs.length ? txs.map(txRow).join('') : `<p class="muted">${date > today() ? 'Ten dzień jeszcze nie nadszedł.' : 'Brak operacji w tym dniu.'}</p>`}
   ${plans.length ? `<div class="day-sep"><span>Zaplanowane stałe pozycje</span></div>${plans.map(planRow).join('')}` : ''}
   <div class="row-btns"><button class="btn primary" data-act="add-day">+ Dodaj operację w tym dniu</button></div></section>`;
@@ -7264,7 +7468,7 @@ function viewTransactions() {
   const opt = (v, l, sel) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`;
   const b = a ? balances(fin)[a.id] : 0;
   const head = a
-    ? `<div class="acc-head"><span class="acc-ico" style="${colorVar(a.color)}">${esc(accIcon(a))}</span><span class="acc-main"><b>${esc(a.name)}</b><small>saldo <b class="${b < -0.004 ? 'neg' : ''}">${esc(money(b, a.currency))}</b></small></span><button class="link small" data-act="clear-acc">wszystkie konta</button></div>`
+    ? `<div class="acc-head"><span class="acc-ico" style="${colorVar(a.color)}">${esc(accIcon(a))}</span><span class="acc-main"><b>${esc(a.name)}</b><small>saldo <b class="${signCls(b < -0.004 ? 'neg' : '')}">${esc(money(b, a.currency))}</b></small></span><button class="link small" data-act="clear-acc">wszystkie konta</button></div>`
     : '';
   return `<section class="card">
   <div class="card-head"><h2>${a ? 'Historia konta' : 'Operacje'}</h2><button class="btn small primary" data-act="add-tx">+ Dodaj</button></div>${head}
@@ -7274,11 +7478,11 @@ function viewTransactions() {
    <select id="f-category">${opt('', 'Wszystkie kategorie', ui.category)}${opt('_none', '❓ Do przypisania', ui.category)}${fin.categories.filter((c) => !c.archived || c.id === ui.category).map((c) => opt(c.id, `${c.emoji} ${c.name}`, ui.category)).join('')}</select>
    <select id="f-type">${opt('', 'Wszystkie typy', ui.type)}${Object.entries(FIN_TYPES).map(([k, l]) => opt(k, l, ui.type)).join('')}</select>
   </div>
-  <p class="small muted">${list.length} ${plural(list.length, 'operacja', 'operacje', 'operacji')} · wydatki ${esc(zl(sumOf(list, 'wydatek')))} · przychody ${esc(zl(sumOf(list, 'przychod')))}</p>
+  <p class="small muted">${list.length} ${plural(list.length, 'operacja', 'operacje', 'operacji')} · wydatki ${esc(zlOpen(sumOf(list, 'wydatek')))} · przychody ${esc(zl(sumOf(list, 'przychod')))}</p>
   ${[...groups]
     .map(([d, txs]) => {
       const spent = sumOf(txs, 'wydatek');
-      return `<div class="day-sep"><span>${esc(dayLabel(d))}</span>${spent ? `<span>−${esc(zl(spent))}</span>` : ''}</div>${txs.map(txRow).join('')}`;
+      return `<div class="day-sep"><span>${esc(dayLabel(d))}</span>${spent ? `<span>−${esc(zlOpen(spent))}</span>` : ''}</div>${txs.map(txRow).join('')}`;
     })
     .join('') || '<p class="muted">Brak operacji.</p>'}
   ${list.length > ui.limit ? '<div class="row-btns"><button class="btn" data-act="more">Pokaż więcej</button></div>' : ''}
@@ -7297,7 +7501,7 @@ function lotLabel(l) {
   return l.asset;
 }
 // Ilość: kryptowaluty do 8 miejsc po przecinku, złoto w gramach (2 miejsca), reszta do 6.
-const lotQtyText = (l, q) => (isCryptoLot(l) ? fmtQty(q, 8) : isGoldLot(l) ? `${NF2.format(q)} g` : fmtQty(q));
+const lotQtyText = (l, q) => (isGoldLot(l) ? `${covered() ? DOTS : NF2.format(q)} g` : qtyText(q, isCryptoLot(l) ? 8 : 6));
 const lotUnit = (l) => (isFundLot(l) ? ' j.u.' : isGoldLot(l) || isCryptoLot(l) ? '' : ' szt.');
 
 // Obligacje skarbowe na liście kont: odsetki, oprocentowanie w bieżącym okresie, najbliższa wypłata i ile wypłacisz dziś.
@@ -7332,7 +7536,7 @@ function bondLines(list, at) {
 }
 
 // Zysk w dowolnej walucie, np. „+4 469,54 EUR (+17,5%)”.
-const gainMoney = (gain, gainPct, cur) => `${gain < -0.004 ? '−' : '+'}${money(Math.abs(gain), cur)}${gainPct === null || !Number.isFinite(gainPct) ? '' : ` (${gainPct < -0.00005 ? '−' : '+'}${pct1(gainPct)})`}`;
+const gainMoney = (gain, gainPct, cur) => `${covered() ? '' : gain < -0.004 ? '−' : '+'}${money(Math.abs(gain), cur)}${gainPct === null || !Number.isFinite(gainPct) ? '' : ` (${gainPct < -0.00005 ? '−' : '+'}${pct1(gainPct)})`}`;
 
 // Aktywa konta inwestycyjnego w walucie konta (konto w EUR – w euro, jak w XTB), a przy innej walucie także w złotych.
 function investmentLines(a, cash) {
@@ -7388,7 +7592,7 @@ function investmentLines(a, cash) {
   const head = sum?.positions
     ? `<div class="inv-sum"><div><span>Zainwestowano</span><b>${esc(money(sum.cost, acur))}</b></div><div><span>Wartość</span><b>${esc(money(sum.value, acur))}</b></div><div><span>Zysk</span><b class="${gainClass(sum.gain)}">${esc(gainMoney(sum.gain, null, acur))}</b>${sum.gainPct === null ? '' : `<small class="${gainClass(sum.gain)}">${sum.gainPct < -0.00005 ? '−' : '+'}${esc(pct1(sum.gainPct))}</small>`}</div></div>${pln ? `<div class="small muted">W złotych: zainwestowano ${esc(zl(pln.cost))} · wartość ${esc(zl(pln.value))} · zysk ${esc(gainText(pln.gain, pln.gainPct))} (razem ze zmianą kursu ${esc(acur)})</div>` : ''}`
     : '';
-  const realized = sum?.realized !== null && sum?.realized !== undefined && Math.abs(sum.realized) >= 0.01 ? `<div class="inv-line"><span>Zysk zrealizowany (sprzedane pozycje)</span><b class="${gainClass(sum.realized)}">${esc(gainMoney(sum.realized, null, acur))}</b></div>` : '';
+  const realized = sum?.realized !== null && sum?.realized !== undefined && Math.abs(sum.realized) >= 0.01 ? `<div class="inv-line"><span>Zysk zrealizowany (sprzedane pozycje)</span><b class="${signCls(gainClass(sum.realized))}">${esc(gainMoney(sum.realized, null, acur))}</b></div>` : '';
   const positions = lines.length ? `<details class="acc-det" data-det="${esc(a.id)}" ${ui.detOpen.has(a.id) ? 'open' : ''}><summary>${lines.length} ${plural(lines.length, 'pozycja', 'pozycje', 'pozycji')} – pokaż szczegóły</summary>${lines.join('')}${realized}</details>` : realized;
   return `${head}${positions}<div class="inv-line"><span>Wolna gotówka <button type="button" class="link small" data-edit-acc="${esc(a.id)}">popraw</button></span><b>${esc(money(cash, acur))}</b></div>`;
 }
@@ -7442,16 +7646,18 @@ function gemInfo(a) {
     const cash = Math.max(0, s.cash);
     const part = (x) => (s.value > 0 ? Math.round((x / s.value) * 100) : 0);
     const row = (label, value, cls = '') => `<div><span>${esc(label)}</span><b class="${cls}">${esc(value)}</b></div>`;
-    const extra = (label, x) => (Math.abs(x) >= 0.005 ? row(label, signed(x), gainClass(x)) : ''); // z tych części składa się wynik
-    out.push(`${s.value > 0 ? `<div class="split" role="img" aria-label="ETF-y ${part(s.units)}%, wolne środki ${part(cash)}%">${s.units > 0 ? `<span class="s-inv" style="flex:${s.units}"></span>` : ''}${cash > 0 ? `<span class="s-cash" style="flex:${cash}"></span>` : ''}</div>` : ''}
+    const extra = (label, x) => (Math.abs(x) >= 0.005 ? row(label, signed(x), signCls(gainClass(x))) : ''); // z tych części składa się wynik
+    out.push(`${s.value > 0 ? `<div class="split" role="img" aria-label="ETF-y ${part(s.units)}%, wolne środki ${part(cash)}%">${s.units > 0 ? `<span class="s-inv" style="flex:${((s.units / s.value) * 100).toFixed(2)}"></span>` : ''}${cash > 0 ? `<span class="s-cash" style="flex:${((cash / s.value) * 100).toFixed(2)}"></span>` : ''}</div>` : ''}
     <div class="split-key"><div><span><i class="key s-inv"></i>W ETF-ach</span><b>${esc(zl(s.units))}</b><small>${part(s.units)}% konta</small></div><div><span><i class="key s-cash"></i>Wolne środki</span><b>${esc(zl(cash))}</b><small>${s.checked ? `zgrane z XTB ${esc(shortDate(s.checked.date))}` : 'policzone z wpisów'}</small></div></div>
-    <div class="money-rows">${s.positions.map((h) => `<div><span>${esc(h.ticker)} · ${esc(fmtQty(h.quantity, 4))} szt.</span><b>${h.value === null ? 'brak ceny' : `${esc(zl(h.value))} <small class="${gainClass(h.gain)}">${esc(signed(h.gain))}</small>`}</b></div>`).join('')}${row('Wpłacono', zl(s.paid))}${extra('Sprzedane jednostki', s.closed)}${extra('Dywidendy i odsetki', s.income)}${extra('Różnica w wolnych środkach', s.adjusted)}${row('Wynik', gainText(s.gain, s.gainPct, ' wpłat'), gainClass(s.gain))}</div>`);
+    <div class="money-rows">${s.positions.map((h) => `<div><span>${esc(h.ticker)} · ${esc(qtyText(h.quantity, 4))} szt.</span><b>${h.value === null ? 'brak ceny' : `${esc(zl(h.value))} <small class="${signCls(gainClass(h.gain))}">${esc(signed(h.gain))}</small>`}</b></div>`).join('')}${row('Wpłacono', zl(s.paid))}${extra('Sprzedane jednostki', s.closed)}${extra('Dywidendy i odsetki', s.income)}${extra('Różnica w wolnych środkach', s.adjusted)}${row('Wynik', gainText(s.gain, s.gainPct, ' wpłat'), gainClass(s.gain))}</div>`);
     for (const x of cashGaps(s)) out.push(`<div class="lv-box small">Zysk jest pewnie za ${x.type === 'kupno' ? 'niski' : 'wysoki'} o ok. <b>${esc(zl(x.amount))}</b>: ${esc(shortDate(x.date, true))} w XTB było o tyle ${x.type === 'kupno' ? 'mniej wolnych środków, niż wynika z wpisów. Wygląda to na niezapisany zakup.' : 'więcej wolnych środków, niż wynika z wpisów. Może to być niezapisana wpłata.'} <a href="index.html#portfel/zgraj/${esc(a.gemAccount)}">Zgraj z XTB</a></div>`);
     for (const m of s.missing.slice(0, 2)) out.push(`<div class="lv-box small">${m.type === 'wyplata' ? 'Wypłata' : `Zakup ${esc(m.ticker ?? '')}`} z ${esc(shortDate(m.date, true))} – o <b>${esc(zl(m.amount))}</b> więcej, niż według wpisów było wtedy na rachunku. Brakuje wpłaty albo innego zakupu. <a href="index.html#portfel/zgraj/${esc(a.gemAccount)}">Zgraj z XTB</a></div>`);
   } else if (a.gemValuation) out.push('<div class="ike-line muted">W portfelu GEM nie ma jeszcze wpisów z tego rachunku, więc konto pokazuje sumę przelewów.</div>');
   if (limit) {
     const share = Math.min(1, dep / limit);
-    out.push(`<div class="meter" title="Wykorzystany limit wpłat"><span style="width:${(share * 100).toFixed(1)}%;background:${share >= 1 ? 'var(--warn)' : 'var(--accent)'}"></span></div><div class="ike-line">Wpłaty w ${year}: <b>${esc(zl(dep))}</b> z ${esc(zl0(limit))} limitu ${esc(a.gemAccount)} · zostało <b>${esc(zl(Math.max(0, limit - dep)))}</b></div>`);
+    // Limit jest publiczny, więc pasek i „zostało” zdradzałyby zakrytą sumę wpłat.
+    const meter = `<div class="meter" title="Wykorzystany limit wpłat"><span style="width:${(share * 100).toFixed(1)}%;background:${share >= 1 ? 'var(--warn)' : 'var(--accent)'}"></span></div>`;
+    out.push(`${covered() ? '' : meter}<div class="ike-line">Wpłaty w ${year}: <b>${esc(zl(dep))}</b> z ${esc(zl0Open(limit))} limitu ${esc(a.gemAccount)}${covered() ? '' : ` · zostało <b>${esc(zl(Math.max(0, limit - dep)))}</b>`}</div>`);
   }
   // Operacje zapisane tylko w Finansach liczą się do stanu konta, ale zakładka GEM ich nie zna.
   const loose = a.gemValuation ? calc.filter((g) => g.loose && g.amountPLN > 0 && g.account === a.gemAccount) : [];
@@ -7538,7 +7744,7 @@ function accountItem(a, b) {
     `<button class="btn small ghost" data-edit-acc="${esc(a.id)}">Edytuj</button>`,
   ].join('');
   const negative = (inv || gemVal ? w?.total ?? b : b) < -0.004;
-  return `<li class="acc-item"><div class="acc-line"><span class="acc-ico" style="${colorVar(a.color)}">${esc(accIcon(a))}</span><span class="acc-main"><b>${esc(a.name)}</b><small>${esc(sub)}</small></span><span class="acc-bal ${negative ? 'neg' : ''}">${esc(main)}${conv}</span></div>
+  return `<li class="acc-item"><div class="acc-line"><span class="acc-ico" style="${colorVar(a.color)}">${esc(accIcon(a))}</span><span class="acc-main"><b>${esc(a.name)}</b><small>${esc(sub)}</small></span><span class="acc-bal ${signCls(negative ? 'neg' : '')}">${esc(main)}${conv}</span></div>
   <div class="acc-more">${details}<div class="acc-actions">${buttons}</div></div></li>`;
 }
 
@@ -7566,7 +7772,7 @@ function accountGroups(list, bal) {
     if (!accounts.length) return '';
     let sum = 0;
     for (const a of accounts) if (!a.excludeFromTotal) sum += accountWorth(fin, a, MARKET, valuationDate(), bal[a.id])?.total ?? 0;
-    return `<div class="acc-group"><div class="acc-group-h"><span>${esc(label)}</span><b class="${sum < -0.004 ? 'neg' : ''}">${esc(zl(sum))}</b></div><ul class="acc-list">${accounts.map((a) => accountItem(a, bal[a.id])).join('')}</ul></div>`;
+    return `<div class="acc-group"><div class="acc-group-h"><span>${esc(label)}</span><b class="${signCls(sum < -0.004 ? 'neg' : '')}">${esc(zl(sum))}</b></div><ul class="acc-list">${accounts.map((a) => accountItem(a, bal[a.id])).join('')}</ul></div>`;
   }).join('');
 }
 
@@ -7605,8 +7811,9 @@ function niceTicks(lo, hi, count = 4) {
 // Pole wykresu: oś Y z okrągłymi wartościami, linie siatki i funkcja przeliczająca wartość na współrzędną.
 function plotArea(lo, hi, { W = 360, H = 210, left, right = 12, top = 14, bottom = 24 } = {}) {
   const ticks = niceTicks(lo, hi);
-  const labels = ticks.map(tickText);
-  left ??= Math.max(36, Math.ceil(Math.max(...labels.map(tickWidth))) + 10);
+  // Zakryte kwoty: oś bez liczb i stały margines, bo jego szerokość zależy od rzędu wielkości.
+  const labels = ticks.map((t) => (covered() ? '' : tickText(t)));
+  left ??= covered() ? 20 : Math.max(36, Math.ceil(Math.max(...labels.map(tickWidth))) + 10);
   const y0 = ticks[0];
   const y1 = ticks[ticks.length - 1];
   const y = (v) => top + (H - top - bottom) * (1 - (v - y0) / (y1 - y0));
@@ -7671,7 +7878,7 @@ function wealthStackChart(points) {
   const line = points.map((p, i) => `${i ? 'L' : 'M'}${cx(i).toFixed(1)},${P.y(p.worth).toFixed(1)}`).join('');
   parts.push(`<path d="${line}" class="cx-line s-ink"/><circle cx="${cx(n - 1).toFixed(1)}" cy="${P.y(points[n - 1].worth).toFixed(1)}" r="4" class="cx-dot s-ink"/>${cross(P)}`);
   const svg = `<svg viewBox="0 0 ${P.W} ${P.H}" role="img" aria-label="Gotówka, inwestycje i długi miesiąc po miesiącu oraz majątek netto">${parts.join('')}</svg>`;
-  const tips = points.map((p, i) => [Math.round(cx(i) * 10) / 10, cap(monthLabel(p.month)), [['Inwestycje', zl0(p.investments), 'inv'], ['Gotówka', zl0(p.cash), 'cash'], ['Długi', p.debt > 0.5 ? `−${zl0(p.debt)}` : zl0(0), 'debt'], ['Majątek netto', zl0(p.worth), 'ink']]]);
+  const tips = points.map((p, i) => [Math.round(cx(i) * 10) / 10, cap(monthLabel(p.month)), [['Inwestycje', zl0(p.investments), 'inv'], ['Gotówka', zl0(p.cash), 'cash'], ['Długi', p.debt > 0.5 ? debtText(p.debt, zl0) : zl0(0), 'debt'], ['Majątek netto', zl0(p.worth), 'ink']]]);
   return `${chartBox(svg, tips, P.W)}${legendRow([['s-inv', 'Inwestycje'], ['s-cash', 'Gotówka'], ['s-debt', 'Długi'], ['s-ink', 'Majątek netto', true]])}`;
 }
 
@@ -7745,7 +7952,7 @@ function forecastChart(hist, fc, months, value) {
 // wartość inwestycji i wpłacone w nie pieniądze. Odstęp między liniami to zysk z inwestowania. Punkt na każdy dzień
 // (przy długiej historii – co tydzień), ostatni to dziś; liczby przeliczają się przy każdej aktualizacji cen.
 const DAY_RANGES = [[31, '1 mies.'], [92, '3 mies.'], [366, '1 rok'], [0, 'Wszystko']];
-const signed0 = (x) => `${x < -0.5 ? '−' : '+'}${zl0(Math.abs(x))}`;
+const signed0 = (x) => (covered() ? zl0(x) : `${x < -0.5 ? '−' : '+'}${zl0(Math.abs(x))}`);
 const dayShort = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS_SHORT[Number(iso.slice(5, 7)) - 1]}`;
 const DAY_MODES = {
   majatek: { top: 'worth', base: 'earned', topLabel: 'Majątek całkowity', baseLabel: 'Majątek zarobiony', tipTop: 'Całkowity', tipBase: 'Zarobiony', aria: 'Majątek całkowity i zarobiony dzień po dniu' },
@@ -7801,7 +8008,7 @@ function dayAnalysis(days) {
   ];
   const cell = (b, k) => {
     const v = last[k] - b[k];
-    return `<td class="num ${k === 'worth' ? '' : gainClass(v)}">${k === 'worth' ? '<b>' : ''}${esc(signed0(v))}${k === 'worth' ? '</b>' : ''}</td>`;
+    return `<td class="num ${k === 'worth' ? '' : signCls(gainClass(v))}">${k === 'worth' ? '<b>' : ''}${esc(signed0(v))}${k === 'worth' ? '</b>' : ''}</td>`;
   };
   const fromStart = [mBase < first.date && '„Ten miesiąc”', yBase < first.date && '„Ten rok”'].filter(Boolean);
   const since = fromStart.length ? `<p class="small muted">${fromStart.join(' i ')} – od ${esc(shortDate(first.date, true))}, czyli od początku dziennika.</p>` : '';
@@ -7856,7 +8063,7 @@ function goalSplit(plan) {
   const goals = Math.min(plan.goalsNeed, Math.max(0, plan.surplus - plan.emergency.monthly));
   const parts = [
     ['s-cash', 'Na cele', goals, ''],
-    ['s-cushion', 'Na poduszkę finansową', plan.emergency.monthly, plan.emergency.monthly > 0.5 ? `do 3 miesięcy wydatków (${zl0(plan.emergency.min)}), teraz masz ${NF1.format(plan.emergency.months ?? 0)} mies.` : ''],
+    ['s-cushion', 'Na poduszkę finansową', plan.emergency.monthly, plan.emergency.monthly > 0.5 ? `do 3 miesięcy wydatków (${zl0(plan.emergency.min)})${covered() ? '' : `, teraz masz ${NF1.format(plan.emergency.months ?? 0)} mies.`}` : ''],
     ['s-inv', 'Na inwestycje', plan.investAfter, plan.investingNow > 0.5 ? `teraz średnio ${zl0(plan.investingNow)} miesięcznie` : ''],
   ].filter(([, , v], i) => i !== 1 || v > 0.5);
   const basis = plan.basis === 'stale' ? 'ze stałych pozycji (za mało historii)' : plan.n ? `średnio z ${plan.n} ${plural(plan.n, 'pełnego miesiąca', 'pełnych miesięcy', 'pełnych miesięcy')}` : 'z Twoich założeń';
@@ -7880,7 +8087,7 @@ function goalItem(x, plan) {
   if (!x.done) {
     lines.push(`Gdzie trzymać: ${esc(x.vehicle.where)}. Zakładany zysk po podatku: ok. ${esc(pc1(x.vehicle.ratePct))}% rocznie${x.need0 - x.need >= 1 ? ` – dzięki temu wystarczy ${esc(zl0(x.need))} zamiast ${esc(zl0(x.need0))} miesięcznie` : ''}.`);
     if (x.vehicle.eqShare === 0) lines.push('Przy takim terminie nie trzymaj tych pieniędzy w akcjach – spadek tuż przed zakupem trudno byłoby odrobić.');
-    if (x.lump > 0.5) lines.push(`Masz ${esc(zl0(plan.excess))} gotówki ponad 6 miesięcy wydatków. Jeśli przeznaczysz od razu ${esc(zl0(x.lump))} na ten cel, wystarczy ${esc(zl0(x.needLump))} miesięcznie.`);
+    if (x.lump > 0.5 && !covered()) lines.push(`Masz ${esc(zl0(plan.excess))} gotówki ponad 6 miesięcy wydatków. Jeśli przeznaczysz od razu ${esc(zl0(x.lump))} na ten cel, wystarczy ${esc(zl0(x.needLump))} miesięcznie.`);
     if (x.short > 0.5) {
       const opts = [];
       if (x.extendTo) opts.push(`przesunąć termin – odkładając ${zl0(x.funded)} miesięcznie, uzbierasz do ${monthGen(shiftMonth(cur, x.extendTo))}`);
@@ -7888,7 +8095,7 @@ function goalItem(x, plan) {
       opts.push(`pokryć brakujące ok. ${zl0(x.short * x.months)} z inwestycji tuż przed zakupem – pamiętaj o podatku 19% od zysku i o tym, że kurs może być wtedy niższy`);
       lines.push(`Na ten cel brakuje ok. ${esc(zl0(x.short))} miesięcznie. Możesz ${esc(opts.join('; '))}.`);
     }
-    if (plan.emergency.monthly > 0.5 && plan.goals[0] === x) lines.push(`Najpierw poduszka finansowa: masz ${esc(NF1.format(plan.emergency.months ?? 0))} mies. wydatków, bezpieczne minimum to 3 miesiące (${esc(zl0(plan.emergency.min))}). Do tego czasu odkładaj na nią ok. ${esc(zl0(plan.emergency.monthly))} miesięcznie.`);
+    if (plan.emergency.monthly > 0.5 && plan.goals[0] === x) lines.push(`Najpierw poduszka finansowa: ${covered() ? '' : `masz ${esc(NF1.format(plan.emergency.months ?? 0))} mies. wydatków, `}bezpieczne minimum to 3 miesiące (${esc(zl0(plan.emergency.min))}). Do tego czasu odkładaj na nią ok. ${esc(zl0(plan.emergency.monthly))} miesięcznie.`);
   }
   const det = `goal-${g.id}`;
   return `<div class="goal"><div class="goal-head"><span class="goal-ico" aria-hidden="true">${esc(g.icon || '🎯')}</span><div><b>${esc(g.name)}</b>${status}<small>${esc(zl0(x.target))} · do ${esc(monthGen(g.date.slice(0, 7)))}${x.overdue ? ' (termin minął)' : ` (za ${esc(monthsText(x.months))})`}</small></div><button class="link small" data-goal-edit="${esc(g.id)}">Edytuj</button></div>
@@ -7920,7 +8127,7 @@ function openGoal(id) {
   e.amount.value = g ? fmtInput(g.amount) : '';
   e.date.value = g?.date ?? '';
   e.inflate.checked = g ? g.inflate !== false : true;
-  e.accountId.innerHTML = `<option value="">Bez osobnego konta – wpiszę, ile mam</option>${accountOptions(g?.accountId ?? '', { none: false, filter: (x) => !isLoan(x) && !isCard(x) && !isLent(x) })}`;
+  fillAccounts(e.accountId, g?.accountId ?? '', (v) => `<option value="">Bez osobnego konta – wpiszę, ile mam</option>${accountOptions(v, { none: false, filter: (x) => !isLoan(x) && !isCard(x) && !isLent(x) })}`);
   e.saved.value = g?.saved ? fmtInput(g.saved) : '';
   $('#gd-saved-wrap').hidden = Boolean(g?.accountId);
   $('#gd-delete').hidden = !g;
@@ -7958,7 +8165,7 @@ $('#gd-delete').addEventListener('click', async () => {
   const g = (fin.goals ?? []).find((x) => x.id === id);
   if (!g) return;
   closeDialog(GOAL_DLG);
-  if (!(await confirmAction({ title: 'Usunąć cel?', body: `<p><b>${esc(g.icon || '🎯')} ${esc(g.name)}</b> · ${esc(zl0(g.amount))}</p><p class="small muted">Usuwa się tylko cel – konta i operacje zostają.</p>`, ok: 'Usuń cel' }))) return;
+  if (!(await confirmAction({ title: 'Usunąć cel?', body: () => `<p><b>${esc(g.icon || '🎯')} ${esc(g.name)}</b> · ${esc(zl0(g.amount))}</p><p class="small muted">Usuwa się tylko cel – konta i operacje zostają.</p>`, ok: 'Usuń cel' }))) return;
   undoable('Usunięto cel.', () => {
     fin.goals = fin.goals.filter((x) => x.id !== id);
   });
@@ -7972,10 +8179,10 @@ const sinceText = (month) => `od końca ${MONTHS_GEN[Number(month.slice(5, 7)) -
 function wealthHero(now, all) {
   const prev = all.length > 1 ? all[all.length - 2] : null;
   const year = all.length > 12 ? all[all.length - 13] : null;
-  const delta = (p, label) => (p ? `<span class="hero-delta"><b class="${gainClass(now.worth - p.worth)}">${esc(signed(now.worth - p.worth))}</b> ${esc(label)}</span>` : '');
-  return `<section class="card wealth-hero"><span class="muted small">Majątek netto</span><div class="hero-fig ${now.worth < -0.5 ? 'neg' : ''}">${esc(zl(now.worth))}</div>
+  const delta = (p, label) => (p ? `<span class="hero-delta"><b class="${signCls(gainClass(now.worth - p.worth))}">${esc(signed(now.worth - p.worth))}</b> ${esc(label)}</span>` : '');
+  return `<section class="card wealth-hero"><span class="muted small">Majątek netto</span><div class="hero-fig ${signCls(now.worth < -0.5 ? 'neg' : '')}">${esc(zl(now.worth))}</div>
   <div class="hero-deltas">${delta(prev, 'w tym miesiącu')}${delta(year, 'przez 12 miesięcy')}</div>
-  <div class="kpis">${kpiTile('Gotówka', zl(now.cash - now.lent))}${now.lent > 0.004 ? kpiTile('Pożyczone innym', zl(now.lent)) : ''}${kpiTile('Inwestycje', zl(now.investments))}${kpiTile('Długi', now.debt > 0.004 ? `−${zl(now.debt)}` : zl(0), '', now.debt > 0.004 ? 'neg' : '')}</div>
+  <div class="kpis">${kpiTile('Gotówka', zl(now.cash - now.lent))}${now.lent > 0.004 ? kpiTile('Pożyczone innym', zl(now.lent)) : ''}${kpiTile('Inwestycje', zl(now.investments))}${kpiTile('Długi', now.debt > 0.004 ? debtText(now.debt) : zl(0), '', signCls(now.debt > 0.004 ? 'neg' : ''))}</div>
   ${now.missing.length ? `<p class="small warn">Bez kursu waluty (poza majątkiem): ${esc(now.missing.join(', '))}.</p>` : ''}</section>`;
 }
 
@@ -7983,7 +8190,7 @@ function wealthHistoryCard(all) {
   if (all.length < 2) return `<section class="card"><h2>Jak zmienia się majątek</h2><p class="muted small">Wykres pokaże się, gdy dziennik obejmie co najmniej dwa miesiące${all.length ? ` (dane od: ${esc(monthLabel(all[0].month))})` : ''}.</p></section>`;
   const points = ui.worthRange ? all.slice(-ui.worthRange) : all;
   const stack = ui.worthMode === 'struktura';
-  const rows = [...points].reverse().map((p) => `<tr><td>${esc(cap(monthShort(p.month)))}</td><td class="num">${esc(zl0(p.worth))}</td><td class="num">${esc(zl0(p.cash))}</td><td class="num">${esc(zl0(p.investments))}</td><td class="num">${p.debt > 0.5 ? '−' : ''}${esc(zl0(p.debt))}</td></tr>`).join('');
+  const rows = [...points].reverse().map((p) => `<tr><td>${esc(cap(monthShort(p.month)))}</td><td class="num">${esc(zl0(p.worth))}</td><td class="num">${esc(zl0(p.cash))}</td><td class="num">${esc(zl0(p.investments))}</td><td class="num">${esc(p.debt > 0.5 ? debtText(p.debt, zl0) : zl0(p.debt))}</td></tr>`).join('');
   return `<section class="card"><div class="card-head"><h2>Jak zmienia się majątek</h2><div class="seg small">${WORTH_RANGES.map(([m, l]) => `<button data-worth-range="${m}" class="${ui.worthRange === m ? 'on' : ''}">${l}</button>`).join('')}</div></div>
   <div class="seg small mode-seg"><button data-worth-mode="netto" class="${stack ? '' : 'on'}">Majątek netto</button><button data-worth-mode="struktura" class="${stack ? 'on' : ''}">Aktywa i długi</button></div>
   ${stack ? wealthStackChart(points) : wealthNetChart(points)}
@@ -8006,15 +8213,15 @@ function wealthChangeCard(all) {
   const ch = wealthChange(points, { gainAt });
   if (!ch) return '';
   const items = [
-    ['Odłożone z dochodów', ch.saved, `przychody ${zl0(ch.income)} − wydatki ${zl0(ch.expense)}${Math.abs(ch.corrections) >= 1 ? ` ${ch.corrections < 0 ? '− niezapisane wydatki' : '+ niezapisane przychody'} ${zl0(Math.abs(ch.corrections))} (korekty sald)` : ''}${Math.abs(ch.outside) >= 1 ? ` ${ch.outside > 0 ? '−' : '+'} przelewy ${ch.outside > 0 ? 'na konta' : 'z kont'} poza majątkiem ${zl0(Math.abs(ch.outside))}` : ''}`],
+    ['Odłożone z dochodów', ch.saved, `przychody ${zl0(ch.income)} − wydatki ${zl0Open(ch.expense)}${Math.abs(ch.corrections) >= 1 ? ` ${ch.corrections < 0 ? '− niezapisane wydatki' : '+ niezapisane przychody'} ${zl0(Math.abs(ch.corrections))} (korekty sald)` : ''}${Math.abs(ch.outside) >= 1 ? ` ${ch.outside > 0 ? '−' : '+'} przelewy ${ch.outside > 0 ? 'na konta' : 'z kont'} poza majątkiem ${zl0(Math.abs(ch.outside))}` : ''}`],
     ['Wpłaty spoza budżetu', ch.external, 'np. składki pracodawcy do PPE i aktywa dopisane do dziennika'],
     ['Wynik inwestycji', ch.invGain, 'zmiana zysku z pozycji: ich wartość minus koszt zakupu, z odsetkami i zyskiem ze sprzedanych'],
     ['Pozostałe', ch.other, 'korekty na kontach inwestycyjnych i zmiany kursów walut na kontach'],
   ].filter(([, v], i) => i === 0 || Math.abs(v) >= 1);
   const max = Math.max(1, ...items.map(([, v]) => Math.abs(v)));
   return `<section class="card"><h2>Skąd ta zmiana</h2>
-  <p class="lead">Majątek ${ch.change >= 0 ? 'urósł' : 'zmalał'} o <b class="${gainClass(ch.change)}">${esc(zl0(Math.abs(ch.change)))}</b> ${esc(sinceText(points[0].month))} do dziś.</p>
-  <ul class="bar-rows">${items.map(([label, v, note]) => barRow(esc(label), signed(v), Math.abs(v) / max, v >= 0 ? 's-cash' : 's-debt', esc(note))).join('')}</ul>
+  <p class="lead">Majątek ${covered() ? 'zmienił się' : ch.change >= 0 ? 'urósł' : 'zmalał'} o <b class="${signCls(gainClass(ch.change))}">${esc(zl0(Math.abs(ch.change)))}</b> ${esc(sinceText(points[0].month))} do dziś.</p>
+  <ul class="bar-rows">${items.map(([label, v, note]) => barRow(esc(label), signed(v), Math.abs(v) / max, v >= 0 || covered() ? 's-cash' : 's-debt', esc(note))).join('')}</ul>
   <p class="small muted">Spłata kapitału kredytu nie zmienia majątku (ubywa gotówki i długu jednocześnie); odsetki są w wydatkach.${esc(outsideNote())}</p></section>`;
 }
 
@@ -8046,13 +8253,14 @@ function savingsCard(stats, liquid) {
   const skipped = skippedMonthsText(stats.partial, stats.start, stats.current);
   if (!stats.n) return stats.start ? `<section class="card"><h2>Ile odkładasz</h2><p class="muted small">Średnie pojawią się po pierwszym pełnym miesiącu w dzienniku – liczą się tylko miesiące zapisane od pierwszego do ostatniego dnia. ${esc(skipped)}</p></section>` : '';
   const cushion = stats.avgSpending > 1 ? liquid / stats.avgSpending : null;
-  const cushionNote = cushion === null ? '' : cushion >= 6 ? 'bezpieczny zapas (zwykle zaleca się 3–6 miesięcy)' : cushion >= 3 ? 'w zalecanym przedziale 3–6 miesięcy' : 'poniżej zalecanych 3–6 miesięcy';
+  // Wydatki widać, więc stopa oszczędności i poduszka w miesiącach zdradzałyby przychody i oszczędności.
+  const cushionNote = cushion === null ? '' : covered() ? 'zwykle zaleca się 3–6 miesięcy' : cushion >= 6 ? 'bezpieczny zapas (zwykle zaleca się 3–6 miesięcy)' : cushion >= 3 ? 'w zalecanym przedziale 3–6 miesięcy' : 'poniżej zalecanych 3–6 miesięcy';
   return `<section class="card"><h2>Ile odkładasz</h2>
-  <div class="kpis">${kpiTile('Średnio miesięcznie', zl0(stats.avgSaved), `z ${stats.n} ${plural(stats.n, 'pełnego miesiąca', 'pełnych miesięcy', 'pełnych miesięcy')}`, gainClass(stats.avgSaved))}${kpiTile('Stopa oszczędności', stats.rate === null ? '–' : pct(stats.rate), 'tyle przychodów zostaje')}${cushion === null ? '' : kpiTile('Poduszka finansowa', `${NF1.format(cushion)} mies.`, esc(cushionNote))}</div>
-  ${stats.n >= 2 ? savedChart(stats) : ''}
+  <div class="kpis">${kpiTile('Średnio miesięcznie', zl0(stats.avgSaved), `z ${stats.n} ${plural(stats.n, 'pełnego miesiąca', 'pełnych miesięcy', 'pełnych miesięcy')}`, signCls(gainClass(stats.avgSaved)))}${kpiTile('Stopa oszczędności', stats.rate === null ? '–' : covered() ? `${DOTS}%` : pct(stats.rate), 'tyle przychodów zostaje')}${cushion === null ? '' : kpiTile('Poduszka finansowa', `${covered() ? DOTS : NF1.format(cushion)} mies.`, esc(cushionNote))}</div>
+  ${stats.n < 2 ? '' : covered() ? '<p class="small muted">Wykres odłożonych kwot pokaże się po odkryciu kwot.</p>' : savedChart(stats)}
   ${correctionsNote(stats)}
   <p class="small muted">Liczone są tylko pełne miesiące: ${esc(monthsRange(stats.months))}. ${esc(skipped)}</p>
-  <p class="small muted">Średnio w miesiącu: przychody ${esc(zl0(stats.avgIncome))}, wydatki ${esc(zl0(stats.avgExpense))}${stats.avgInvested > 1 ? `, na inwestycje trafia ${esc(zl0(stats.avgInvested))}` : ''}${stats.avgExternal > 1 ? `, spoza budżetu (np. PPE) ${esc(zl0(stats.avgExternal))}` : ''}${stats.avgOutside > 1 ? `, na konta poza majątkiem ${esc(zl0(stats.avgOutside))}` : ''}.${esc(outsideNote())} Poduszka finansowa: pieniądze na kontach, oszczędnościach i w gotówce (${esc(zl0(liquid))}) podzielone przez średnie wydatki${stats.avgCorrections <= -1 ? ` razem z niezapisanymi (${esc(zl0(stats.avgSpending))})` : ''}.</p></section>`;
+  <p class="small muted">Średnio w miesiącu: przychody ${esc(zl0(stats.avgIncome))}, wydatki ${esc(zl0Open(stats.avgExpense))}${stats.avgInvested > 1 ? `, na inwestycje trafia ${esc(zl0(stats.avgInvested))}` : ''}${stats.avgExternal > 1 ? `, spoza budżetu (np. PPE) ${esc(zl0(stats.avgExternal))}` : ''}${stats.avgOutside > 1 ? `, na konta poza majątkiem ${esc(zl0(stats.avgOutside))}` : ''}.${esc(outsideNote())} Poduszka finansowa: pieniądze na kontach, oszczędnościach i w gotówce (${esc(zl0(liquid))}) podzielone przez średnie wydatki${stats.avgCorrections <= -1 ? ` razem z niezapisanymi (${esc(zl0(stats.avgSpending))})` : ''}.</p></section>`;
 }
 
 function structureCard(st) {
@@ -8061,7 +8269,7 @@ function structureCard(st) {
   const maxDebt = Math.max(1, ...st.debts.map((d) => -d.value));
   return `<section class="card"><h2>Z czego składa się majątek</h2>
   ${st.assets.length ? `<div class="br-head"><span>Aktywa</span><b>${esc(zl0(st.total))}</b></div><ul class="bar-rows">${st.assets.map((i) => barRow(`${esc(i.label)} <span class="muted small">${esc(pct1(i.share))}</span>`, zl0(i.value), i.value / top, 's-cash')).join('')}</ul>` : ''}
-  ${st.debts.length ? `<div class="br-head"><span>Długi</span><b class="neg">−${esc(zl0(st.owed))}</b></div><ul class="bar-rows">${st.debts.map((i) => barRow(esc(i.label), `−${zl0(-i.value)}`, -i.value / maxDebt, 's-debt')).join('')}</ul>` : ''}
+  ${st.debts.length ? `<div class="br-head"><span>Długi</span><b class="${signCls('neg')}">${esc(debtText(st.owed, zl0))}</b></div><ul class="bar-rows">${st.debts.map((i) => barRow(esc(i.label), debtText(-i.value, zl0), -i.value / maxDebt, 's-debt')).join('')}</ul>` : ''}
   </section>`;
 }
 
@@ -8089,7 +8297,7 @@ function reserveNote(fc) {
   const cash = fc.cutAt > 1
     ? `Różnica schodzi z gotówki. Około <b>${esc(monthGen(fc.dates[fc.cutAt].slice(0, 7)))}</b> zostanie z niej tylko poduszka finansowa (${esc(zl0(fc.reserve))}) i od tego czasu prognoza zakłada, że inwestujesz tyle, ile zostaje.`
     : `Na różnicę nie ma z czego dokładać bez naruszania poduszki finansowej (${esc(zl0(fc.reserve))}), więc prognoza zakłada, że inwestujesz tyle, ile zostaje.`;
-  const size = short ? ` Ta poduszka to mniej niż 3 miesiące Twoich wydatków (${esc(zl0(fc.cushion))}).` : '';
+  const size = short && !covered() ? ` Ta poduszka to mniej niż 3 miesiące Twoich wydatków (${esc(zl0(fc.cushion))}).` : '';
   return `<div class="banner warn small">${plan} ${cash}${size}</div>`;
 }
 
@@ -8114,7 +8322,8 @@ function forecastCard(all, stats, fc) {
   }
   const nowWorth = fc.now.worth;
   const targets = [];
-  for (const x of [0, 10000, 25000, 50000, 100000, 250000, 500000, 1e6, 2e6, 5e6, 1e7]) {
+  // Zakryte kwoty: następny okrągły próg i data niezależności finansowej zdradzałyby wielkość majątku.
+  for (const x of covered() ? [] : [0, 10000, 25000, 50000, 100000, 250000, 500000, 1e6, 2e6, 5e6, 1e7]) {
     if (x > nowWorth + 1 && targets.length < 3 && (!targets.length || x >= Math.max(targets.at(-1) * 2, 100000))) targets.push(x);
   }
   for (const target of targets) {
@@ -8122,7 +8331,7 @@ function forecastCard(all, stats, fc) {
     if (m > 0) miles.push([target === 0 ? '⚖️' : '🎯', target === 0 ? 'Majątek netto na plusie' : `Majątek ${zl0(target)}`, fcDate(fc.dates[m])]);
   }
   const yearly = stats.avgSpending * 12;
-  if (yearly > 1000) {
+  if (yearly > 1000 && !covered()) {
     const m = firstM((p) => p.worth / (1 + infl / 100) ** (p.m / 12) >= 25 * yearly);
     if (m > 0) miles.push(['🌴', `Niezależność finansowa (${zl0(25 * yearly)} w dzisiejszych pieniądzach)`, fcDate(fc.dates[m])]);
   }
@@ -8140,12 +8349,12 @@ function forecastCard(all, stats, fc) {
   ${goalsNote(fc, o)}
   <div class="tbl-wrap"><table class="fc-table"><thead><tr><th></th><th class="num">Ostrożnie</th><th class="num">Bazowo</th><th class="num">Optymistycznie</th></tr></thead><tbody>${rows}</tbody></table></div>
   ${miles.length ? `<ul class="miles">${miles.map(([ico, label, when]) => `<li><span>${ico}</span><span>${esc(label)}</span><b>${esc(when)}</b></li>`).join('')}</ul>` : ''}
-  <div class="banner info small">Każde dodatkowe <b>100 zł</b> odkładane co miesiąc (i podnoszone o inflację) to po ${esc(afterYears(years))} około <b>${esc(zl0(extra(true)))}</b> więcej, jeśli je inwestujesz, albo ${esc(zl0(extra(false)))}, jeśli zostają w gotówce.${cashShare > 0.4 && years >= 10 ? ` Przy obecnych nawykach ${esc(pct(cashShare))} aktywów będzie wtedy w gotówce, która nie zarabia.` : ''}</div>
+  <div class="banner info small">Każde dodatkowe <b>100 zł</b> odkładane co miesiąc (i podnoszone o inflację) to po ${esc(afterYears(years))} około <b>${esc(zl0Open(extra(true)))}</b> więcej, jeśli je inwestujesz, albo ${esc(zl0Open(extra(false)))}, jeśli zostają w gotówce.${cashShare > 0.4 && years >= 10 ? ` Przy obecnych nawykach ${esc(pct(cashShare))} aktywów będzie wtedy w gotówce, która nie zarabia.` : ''}</div>
   <h3 class="sub-h">Założenia <span class="muted">– ${esc(basis)}</span></h3>
   ${forecastInputs(fc, o)}
   ${reserveNote(fc)}
   <details class="cx-table"><summary>Jak powstaje prognoza</summary><div class="small muted">
-  <p>Punkt wyjścia to dzisiejszy majątek: gotówka i konta ${esc(zl0(fc.start.cash))}, inwestycje ${esc(zl0(fc.start.investments))}${fc.start.debt > 0.5 ? `, kredyty ${esc(zl0(fc.start.debt))}` : ''}. Co miesiąc dodaję kwotę, która zwykle zostaje z dochodów, zaplanowaną część przenoszę na inwestycje, a inwestycje rosną o założony zysk. Odkładane kwoty rosną razem z inflacją (realnie się nie zmieniają).${fc.reserve > 1 ? ` Inwestowanie nie zużywa poduszki finansowej: na kontach i w gotówce zostaje ${esc(zl0(fc.reserve))}${fc.reserve < fc.cushion - 1 ? ', czyli tyle, ile masz tam teraz' : ' na 3 miesiące wydatków'}.` : ''}</p>
+  <p>Punkt wyjścia to dzisiejszy majątek: gotówka i konta ${esc(zl0(fc.start.cash))}, inwestycje ${esc(zl0(fc.start.investments))}${fc.start.debt > 0.5 ? `, kredyty ${esc(zl0(fc.start.debt))}` : ''}. Co miesiąc dodaję kwotę, która zwykle zostaje z dochodów, zaplanowaną część przenoszę na inwestycje, a inwestycje rosną o założony zysk. Odkładane kwoty rosną razem z inflacją (realnie się nie zmieniają).${fc.reserve > 1 ? ` Inwestowanie nie zużywa poduszki finansowej: na kontach i w gotówce zostaje ${esc(zl0(fc.reserve))}${covered() ? '' : fc.reserve < fc.cushion - 1 ? ', czyli tyle, ile masz tam teraz' : ' na 3 miesiące wydatków'}.` : ''}</p>
   ${fc.start.debt > 0.5 ? '<p>Kredyty spłacają się według harmonogramów: kapitał raty zmniejsza gotówkę i dług jednocześnie, a odsetki maleją z każdą ratą – po spłacie kredytu co miesiąc zostaje więcej.</p>' : ''}
   ${d.external > 1 ? `<p>Do inwestycji doliczam też wpłaty spoza budżetu (np. składki pracodawcy do PPE): ${esc(zl0(d.external))} miesięcznie.</p>` : ''}
   <p>Zysk z inwestycji (${esc(pc1(d.returnPct))}% rocznie) wynika ze składu Twojego portfela: ${d.mix.items.length ? esc(d.mix.items.map((i) => `${i.label.toLowerCase()} ${pct(i.share)} → ${pc1(i.ret)}%`).join(', ')) : 'nie masz jeszcze inwestycji, więc przyjmuję 6% jak dla szerokiego portfela akcji i obligacji'}. To założenia długoterminowe (akcje ok. 7% rocznie, obligacje indeksowane: inflacja + marża, złoto: inflacja + 1,5 pkt proc.), a nie wynik z ostatnich miesięcy – krótka historia własnego portfela niczego nie przesądza.</p>
@@ -8156,7 +8365,7 @@ function forecastCard(all, stats, fc) {
 
 function forecastInputs(fc, o) {
   const d = fc.defaults;
-  const field = (key, label, val, hint, unit) => `<label class="field">${esc(label)}<span class="in-unit"><input data-fc="${key}" inputmode="decimal" autocomplete="off" value="${esc(val)}"><i>${esc(unit)}</i></span><small>${esc(hint)}</small></label>`;
+  const field = (key, label, val, hint, unit) => `<label class="field">${esc(label)}<span class="in-unit"><input data-fc="${key}" inputmode="decimal" autocomplete="off" ${unit === 'zł' ? 'placeholder="0"' : 'data-open="1"'} value="${esc(val)}"><i>${esc(unit)}</i></span><small>${esc(hint)}</small></label>`;
   const num = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
   const custom = ['saved', 'invested', 'returnPct', 'inflationPct'].some((k) => Number.isFinite(Number(o[k])) && o[k] !== null && o[k] !== '');
   return `<div class="two fc-inputs">
@@ -8247,7 +8456,7 @@ function recRow(r) {
   const { icon, color } = look(r, { recurring: true });
   const ended = r.endDate && r.nextDate > r.endDate;
   const status = r.paused ? 'wstrzymane' : ended ? 'zakończone' : shortDate(r.nextDate);
-  return `<button class="ftx" data-edit-rec="${esc(r.id)}"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="ftx-main"><b>${esc(r.title)}</b><small>${esc(status)} · ${esc((FREQS[r.freq] ?? '').toLowerCase())}${r.auto ? '' : ' · z potwierdzeniem'}</small></span><span class="ftx-amt ${r.paused || ended ? 'muted' : TYPE_CLASS[r.type]}">${TYPE_SIGN[r.type]}${esc(money(r.amount, accountCurrency(fin, r.accountId)))}</span></button>`;
+  return `<button class="ftx" data-edit-rec="${esc(r.id)}"><span class="cat-ico" style="${colorVar(color)}">${esc(icon)}</span><span class="ftx-main"><b>${esc(r.title)}</b><small>${esc(status)} · ${esc((FREQS[r.freq] ?? '').toLowerCase())}${r.auto ? '' : ' · z potwierdzeniem'}</small></span><span class="ftx-amt ${r.paused || ended ? 'muted' : TYPE_CLASS[r.type]}">${TYPE_SIGN[r.type]}${esc(typeMoney(r.type, r.amount, accountCurrency(fin, r.accountId)))}</span></button>`;
 }
 
 // Bez wypłaty „Zostaje” byłoby samą sumą stałych wydatków z minusem – podpowiadamy ją z dziennika.
@@ -8268,15 +8477,15 @@ function viewRecurring() {
   };
   const out = m.wydatek + m.kredyty;
   const noIncome = m.przychod < 0.005;
-  const left = noIncome ? '<b class="muted">–</b><small>brak wypłaty</small>' : `<b class="${m.przychod - out >= 0 ? 'pos' : 'neg'}">${esc(signed(m.przychod - out))}</b><small>miesięcznie</small>`;
+  const left = noIncome ? '<b class="muted">–</b><small>brak wypłaty</small>' : `<b class="${signCls(m.przychod - out >= 0 ? 'pos' : 'neg')}">${esc(signed(m.przychod - out))}</b><small>miesięcznie</small>`;
   const loans = fin.accounts.filter((a) => isLoan(a) && !a.archived);
   const loanRows = loans
     .map((a) => {
       const s = loanSummary(a.loan, today());
-      return `<button class="ftx" data-loan="${esc(a.id)}"><span class="cat-ico" style="${colorVar(a.color ?? LOAN_CATEGORY.color)}">${esc(accIcon(a))}</span><span class="ftx-main"><b>${esc(a.name)}</b><small>${s.next ? `${esc(shortDate(s.next.date))} · co miesiąc · ${s.left} ${plural(s.left, 'rata', 'raty', 'rat')} do końca${a.loan.autoPost ? '' : ' · zapis ręczny'}` : 'spłacony'}</small></span><span class="ftx-amt neg">${s.next ? `−${esc(money(s.next.payment + (Number(a.loan.insurance) || 0), a.currency))}` : ''}</span></button>`;
+      return `<button class="ftx" data-loan="${esc(a.id)}"><span class="cat-ico" style="${colorVar(a.color ?? LOAN_CATEGORY.color)}">${esc(accIcon(a))}</span><span class="ftx-main"><b>${esc(a.name)}</b><small>${s.next ? `${esc(shortDate(s.next.date))} · co miesiąc · ${s.left} ${plural(s.left, 'rata', 'raty', 'rat')} do końca${a.loan.autoPost ? '' : ' · zapis ręczny'}` : 'spłacony'}</small></span><span class="ftx-amt neg">${s.next ? `−${esc(moneyOpen(s.next.payment + (Number(a.loan.insurance) || 0), a.currency))}` : ''}</span></button>`;
     })
     .join('');
-  return `<section class="card"><div class="sum3"><div><span>Stałe przychody</span><b class="${noIncome ? 'muted' : 'pos'}">${noIncome ? '' : '+'}${esc(zl(m.przychod))}</b><small>miesięcznie</small></div><div><span>Stałe wydatki</span><b class="neg">−${esc(zl(out))}</b><small>${m.kredyty ? `w tym raty ${esc(zl(m.kredyty))}` : 'miesięcznie'}</small></div><div><span>Zostaje</span>${left}</div></div>${noIncome ? salaryPrompt() : ''}</section>
+  return `<section class="card"><div class="sum3"><div><span>Stałe przychody</span><b class="${noIncome ? 'muted' : 'pos'}">${noIncome ? '' : '+'}${esc(zl(m.przychod))}</b><small>miesięcznie</small></div><div><span>Stałe wydatki</span><b class="neg">−${esc(zlOpen(out))}</b><small>${m.kredyty ? `w tym raty ${esc(zlOpen(m.kredyty))}` : 'miesięcznie'}</small></div><div><span>Zostaje</span>${left}</div></div>${noIncome ? salaryPrompt() : ''}</section>
   ${due.length ? `<section class="card pend"><h2>Do zatwierdzenia</h2>${due.map(pendRow).join('')}</section>` : ''}
   <section class="card"><div class="card-head"><h2>Stałe przelewy i dochody</h2><button class="btn small primary" data-act="add-rec">+ Dodaj</button></div>
   ${recs.length ? `${group('przychod', 'Dochody')}${group('wydatek', 'Płatności')}${group('przelew', 'Przelewy między kontami')}` : '<p class="muted">Dodaj pensję, czynsz, rachunki, subskrypcje albo stały przelew na oszczędności. W dniu terminu operacja zapisze się sama albo poprosi o zatwierdzenie (gdy kwota co miesiąc jest inna).</p>'}
@@ -8292,7 +8501,7 @@ function viewInbox() {
   ${list.length
     ? list
         .slice(0, 50)
-        .map((t) => `<div class="inbox-item"><div class="cat-row"><span><b>${esc(t.merchant || 'Bez opisu')}</b><br><span class="small muted">${esc(dayLabel(t.date))}${t.card ? ` · ${esc(t.card)}` : ''}${t.accountId ? ` · ${esc(accName(t.accountId))}` : ''}${t.source === 'widzet' && t.note ? `<br>${esc(t.note)}` : ''}</span></span><b class="num ${t.type === 'przychod' ? 'pos' : ''}">${TYPE_SIGN[t.type]}${esc(zl(t.amount))}</b></div>
+        .map((t) => `<div class="inbox-item"><div class="cat-row"><span><b>${esc(t.merchant || 'Bez opisu')}</b><br><span class="small muted">${esc(dayLabel(t.date))}${t.card ? ` · ${esc(t.card)}` : ''}${t.accountId ? ` · ${esc(accName(t.accountId))}` : ''}${t.source === 'widzet' && t.note ? `<br>${esc(t.note)}` : ''}</span></span><b class="num ${t.type === 'przychod' ? 'pos' : ''}">${TYPE_SIGN[t.type]}${esc(typeZl(t.type, t.amount))}</b></div>
     <div class="cat-grid">${cats(t.type).map((c) => `<button class="cat-pick" style="--c:${esc(c.color)}" data-assign="${esc(t.id)}" data-cat="${esc(c.id)}">${esc(c.emoji)} ${esc(c.name)}</button>`).join('')}</div>
     ${t.merchant ? `<label class="check small"><input type="checkbox" data-remember="${esc(t.id)}" checked> Zapamiętaj dla „${esc(rulePatternFor(t.merchant))}”</label>` : ''}</div>`)
         .join('')
@@ -8300,11 +8509,11 @@ function viewInbox() {
 }
 
 // ---------- Więcej: kategorie, import, dokumenty, Apple Pay, kopia ----------
-const SET_TABS = [['kategorie', 'Kategorie'], ['widzet', 'Widżet'], ['applepay', 'Apple Pay'], ['import', 'Import'], ['dokumenty', 'Dokumenty'], ['kopia', 'Kopia']];
+const SET_TABS = [['kategorie', 'Kategorie'], ['widzet', 'Widżet'], ['applepay', 'Apple Pay'], ['import', 'Import'], ['dokumenty', 'Dokumenty'], ['kopia', 'Kopia i opcje']];
 
 function settingsCategories() {
   const catRow = (c) =>
-    `<div class="cat-edit ${c.archived ? 'muted' : ''}" data-cat-row="${esc(c.id)}"><input class="emoji" name="emoji" value="${esc(c.emoji)}" maxlength="4" aria-label="Ikona"><input name="name" value="${esc(c.name)}" aria-label="Nazwa"><input type="color" name="color" value="${esc(c.color)}" aria-label="Kolor">${c.kind === 'wydatek' ? `<input name="budget" inputmode="decimal" value="${esc(fmtInput(c.budget ?? 0))}" placeholder="budżet/mies." aria-label="Budżet miesięczny">` : '<span></span>'}<span class="row-inline"><button class="link" data-archive-cat="${esc(c.id)}">${c.archived ? 'Przywróć' : 'Ukryj'}</button><button class="link danger-text" data-del-cat="${esc(c.id)}">Usuń…</button></span></div>`;
+    `<div class="cat-edit ${c.archived ? 'muted' : ''}" data-cat-row="${esc(c.id)}"><input class="emoji" name="emoji" value="${esc(c.emoji)}" maxlength="4" aria-label="Ikona"><input name="name" value="${esc(c.name)}" aria-label="Nazwa"><input type="color" name="color" value="${esc(c.color)}" aria-label="Kolor">${c.kind === 'wydatek' ? `<input name="budget" inputmode="decimal" data-open="1" value="${esc(fmtInput(c.budget ?? 0))}" placeholder="budżet/mies." aria-label="Budżet miesięczny">` : '<span></span>'}<span class="row-inline"><button class="link" data-archive-cat="${esc(c.id)}">${c.archived ? 'Przywróć' : 'Ukryj'}</button><button class="link danger-text" data-del-cat="${esc(c.id)}">Usuń…</button></span></div>`;
   const rows = (kind) => fin.categories.filter((c) => c.kind === kind && !c.archived).map(catRow).join('');
   const hidden = fin.categories.filter((c) => c.archived);
   const catOptions = fin.categories.filter((c) => !c.archived).map((c) => `<option value="${esc(c.id)}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('');
@@ -8346,7 +8555,7 @@ function mmWizard(m) {
   <h3 class="mm-h">2. Kategorie</h3>
   <p class="small muted">Wydatki z kategorii bez odpowiednika trafią do „Do przypisania”. Gdy w kategorii jest dużo operacji, proponuję utworzenie nowej – możesz każdą propozycję zmienić.</p>
   ${p.categories.map((row) => `<div class="map-row"><div><b>${esc(row.name)}</b><small>${row.kind === 'przychod' ? 'przychody' : 'wydatki'} · ${row.ops} ${plural(row.ops, 'operacja', 'operacje', 'operacji')}</small></div><select data-mm-cat="${esc(row.uid)}" aria-label="Kategoria dla ${esc(row.name)}">${catOptions(row)}</select><small class="map-reason">${esc(row.reason)}</small></div>`).join('')}
-  ${p.recurring.length ? `<h3 class="mm-h">3. Stałe płatności</h3>${p.recurring.map((r, i) => `<label class="check map-rec"><input type="checkbox" data-mm-rec="${i}" ${r.include ? 'checked' : ''}> <span><b>${esc(r.title)}</b> ${TYPE_SIGN[r.type]}${esc(zl(r.amount))} · ${esc((FREQS[r.freq] ?? '').toLowerCase())}${r.auto ? '' : ' · z potwierdzeniem'} · następny termin ${esc(shortDate(r.nextDate))}</span></label>`).join('')}` : ''}
+  ${p.recurring.length ? `<h3 class="mm-h">3. Stałe płatności</h3>${p.recurring.map((r, i) => `<label class="check map-rec"><input type="checkbox" data-mm-rec="${i}" ${r.include ? 'checked' : ''}> <span><b>${esc(r.title)}</b> ${TYPE_SIGN[r.type]}${esc(typeZl(r.type, r.amount))} · ${esc((FREQS[r.freq] ?? '').toLowerCase())}${r.auto ? '' : ' · z potwierdzeniem'} · następny termin ${esc(shortDate(r.nextDate))}</span></label>`).join('')}` : ''}
   ${p.corrections ? `<div class="banner info">⚖️ Korekty salda (${p.corrections}): saldo początkowe przy zakładaniu konta i późniejsze zmiany salda. Zmieniają salda kont, ale nie są liczone jako wydatki ani przychody.</div>` : ''}
   ${s.warnings.map((w) => `<div class="banner warn">${esc(w)}</div>`).join('')}
   ${s.reminders ? `<p class="small muted">Zwykłe przypomnienia z Money Managera (${s.reminders}) nie są przenoszone.</p>` : ''}
@@ -8377,14 +8586,14 @@ function settingsDocs() {
   }
   const row = (d) => {
     const t = d.txId ? fin.txs.find((x) => x.id === d.txId && !x.deleted) : null;
-    const link = t ? ` · ${esc(t.merchant || cat(t.categoryId)?.name || FIN_TYPES[t.type])} ${TYPE_SIGN[t.type]}${esc(zl(t.amount))}` : '';
+    const link = t ? ` · ${esc(t.merchant || cat(t.categoryId)?.name || FIN_TYPES[t.type])} ${TYPE_SIGN[t.type]}${esc(typeZl(t.type, t.amount))}` : '';
     return `<div class="doc-row"><span class="doc-ico">${docIcon(d.type)}</span><span class="doc-main"><b>${esc(d.name)}</b><small>${esc(DOC_KINDS[d.kind] ?? 'Dokument')} · ${esc(shortDate(d.date ?? today(), true))} · ${esc(fmtSize(d.size ?? 0))}${link}</small></span><span class="doc-btns"><button class="btn small" data-doc-open="${esc(d.id)}">Otwórz</button><button class="btn small ghost" data-doc-share="${esc(d.id)}">Udostępnij / zapisz</button><button class="btn small ghost danger-text" data-doc-del="${esc(d.id)}">Usuń…</button></span></div>`;
   };
   return `<section class="card"><h2>Dodaj dokument</h2><p class="small muted">Pasek płacowy, paragon, faktura, umowa, PIT – wszystko w jednym miejscu. Pliki są zapisywane tylko w pamięci tego urządzenia, bez internetu. Pasek płacowy możesz też dołączyć od razu przy wpisywaniu wypłaty (📎 w oknie operacji).</p>
     <form id="doc-form"><div class="two"><label class="field">Rodzaj<select name="kind">${Object.entries(DOC_KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label><label class="field">Data<input type="date" name="date" value="${today()}"></label></div>
     <label class="field">Plik (PDF albo zdjęcie)<input type="file" name="file" accept="application/pdf,image/*"></label><div class="row-btns"><button class="btn primary" type="submit">Zapisz dokument</button></div></form></section>
   <section class="card"><h2>Dokumenty (${docs.length})</h2>${docs.length ? [...years].map(([y, list]) => `<div class="day-sep"><span>${esc(y)}</span><span>${list.length}</span></div>${list.map(row).join('')}`).join('') : '<p class="muted">Nie ma jeszcze dokumentów.</p>'}
-  <p class="small muted">Kopia zapasowa z dokumentami: Więcej → Kopia. Usunięcie danych witryny w ustawieniach Safari usuwa też dokumenty.</p></section>`;
+  <p class="small muted">Kopia zapasowa z dokumentami: Więcej → Kopia i opcje. Usunięcie danych witryny w ustawieniach Safari usuwa też dokumenty.</p></section>`;
 }
 
 // ---------- Więcej → Widżet: wydatki wpisywane na ekranie początkowym (aplikacja Skróty) ----------
@@ -8468,11 +8677,14 @@ function settingsApplePay() {
 function settingsBackup() {
   const size = Math.round(JSON.stringify(fin).length / 1024);
   const docs = fin.docs?.length ?? 0;
-  return `<section class="card"><h2>Kopia zapasowa</h2><p class="small muted">Dane są tylko w tej przeglądarce (${liveTx(fin).length} operacji, ${fin.accounts.length} kont, ${docs} dokumentów, ok. ${size} KB bez dokumentów). Rób kopię co jakiś czas i zapisuj ją w Plikach. Usunięcie danych witryny w ustawieniach Safari usunie też dziennik. Kopia zawiera także portfel GEM z drugiej zakładki (np. wpisy z IKE).</p>
+  const count = (n, ...forms) => `${n} ${plural(n, ...forms)}`;
+  return `<section class="card"><h2>Kopia zapasowa</h2><p class="small muted">Dane są tylko w tej przeglądarce (${count(liveTx(fin).length, 'operacja', 'operacje', 'operacji')}, ${count(fin.accounts.length, 'konto', 'konta', 'kont')}, ${count(docs, 'dokument', 'dokumenty', 'dokumentów')}, ok. ${size} KB bez dokumentów). Rób kopię co jakiś czas i zapisuj ją w Plikach. Usunięcie danych witryny w ustawieniach Safari usunie też dziennik. Kopia zawiera także portfel GEM z drugiej zakładki (np. wpisy z IKE).</p>
     ${docs ? '<label class="check small"><input type="checkbox" id="bk-docs" checked> Dołącz dokumenty (plik będzie większy)</label>' : ''}
     <div class="row-btns"><button class="btn primary" data-act="backup">Eksportuj kopię (JSON)</button><button class="btn" data-act="restore">Wczytaj kopię…</button></div><input type="file" id="restore-file" accept="application/json,.json" hidden>
     <details class="danger"><summary>Usuń wszystkie dane dziennika</summary><p class="small">Tej operacji nie można cofnąć po zamknięciu powiadomienia. Najpierw wyeksportuj kopię.</p><button class="btn danger" data-act="wipe">Usuń dziennik…</button></details></section>
-    <section class="card"><h2>Aplikacja</h2><label class="field">Strona startowa (po otwarciu aplikacji z ekranu początkowego)<select id="start-page">${[['gem', 'GEM – sygnał'], ['finanse', 'Finanse – ten dziennik'], ['rynki', 'Rynki – przegląd']].map(([v, l]) => `<option value="${v}" ${startPageSetting() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></section>`;
+    <section class="card"><h2>Opcje aplikacji</h2><label class="field">Strona startowa (po otwarciu aplikacji z ekranu początkowego)<select id="start-page">${[['gem', 'GEM – sygnał'], ['finanse', 'Finanse – ten dziennik'], ['rynki', 'Rynki – przegląd']].map(([v, l]) => `<option value="${v}" ${startPageSetting() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+  <label class="check" style="margin-top:14px"><input type="checkbox" id="cover-on" ${coverOn() ? 'checked' : ''}> Zakrywaj kwoty po włączeniu aplikacji</label>
+  <p class="small muted">Majątek, salda, przychody i inwestycje pokażą się dopiero po dotknięciu oka u góry ekranu. Wydatki widać zawsze.</p></section>`;
 }
 
 // Strona startowa aplikacji – wspólne ustawienie z panelem GEM (index.html przekierowuje do dziennika).
@@ -8484,6 +8696,7 @@ function startPageSetting() {
   }
 }
 document.addEventListener('change', (ev) => {
+  if (ev.target?.id === 'cover-on') return coverSwitch(ev.target.checked);
   if (ev.target?.id !== 'start-page') return;
   try {
     localStorage.setItem('gem.start', ev.target.value);
@@ -8552,9 +8765,9 @@ function toggleCmpPop(btn, key) {
   if (cmpAnchor === btn && !cmpPop.hidden) return hideCmpPop();
   hideCmpPop();
   const { list, label, col, c, total, avgMonths } = cmpExpenses(key, ui.anchor.slice(0, 7));
-  const avg = col === 'avg' ? ` · średnio ${zl(total / avgMonths)} / mies.` : '';
+  const avg = col === 'avg' ? ` · średnio ${zlOpen(total / avgMonths)} / mies.` : '';
   const shown = list.slice(0, 40);
-  cmpPop.innerHTML = `<div class="pop-head"><div><b>${esc(c.emoji)} ${esc(c.name)}</b><small>${esc(label)} · ${list.length} ${plural(list.length, 'wydatek', 'wydatki', 'wydatków')} · ${esc(zl(total))}${esc(avg)}</small></div><button type="button" class="pop-x" aria-label="Zamknij">×</button></div>
+  cmpPop.innerHTML = `<div class="pop-head"><div><b>${esc(c.emoji)} ${esc(c.name)}</b><small>${esc(label)} · ${list.length} ${plural(list.length, 'wydatek', 'wydatki', 'wydatków')} · ${esc(zlOpen(total))}${esc(avg)}</small></div><button type="button" class="pop-x" aria-label="Zamknij">×</button></div>
   <div class="pop-list">${shown.length ? shown.map(txRowDated).join('') : '<p class="muted small">Brak wydatków w tym okresie.</p>'}${list.length > shown.length ? `<p class="muted small">…i ${list.length - shown.length} więcej. Pełną listę zobaczysz w Operacjach.</p>` : ''}</div>`;
   cmpPop.hidden = false;
   cmpAnchor = btn;
@@ -8645,7 +8858,7 @@ function settle(recId, post) {
 // ---------- Usuwanie (zawsze z potwierdzeniem i możliwością cofnięcia) ----------
 function txSummary(t) {
   const cur = accountCurrency(fin, t.accountId);
-  const amount = t.type === 'korekta' ? `${(t.accountAmount ?? t.amount) < 0 ? '−' : '+'}${money(Math.abs(t.accountAmount ?? t.amount), cur)}` : `${TYPE_SIGN[t.type]}${zl(t.amount)}`;
+  const amount = t.type === 'korekta' ? `${covered() ? '' : (t.accountAmount ?? t.amount) < 0 ? '−' : '+'}${money(Math.abs(t.accountAmount ?? t.amount), cur)}` : `${TYPE_SIGN[t.type]}${typeZl(t.type, t.amount)}`;
   const parts = [FIN_TYPES[t.type], amount, dayLabel(t.date), cat(t.categoryId)?.name, t.accountId ? accName(t.accountId) : ''].filter(Boolean);
   return `<p><b>${esc(t.merchant || cat(t.categoryId)?.name || FIN_TYPES[t.type])}</b><br>${esc(parts.join(' · '))}</p>`;
 }
@@ -8655,7 +8868,7 @@ async function deleteTxFlow(id) {
   if (!t) return;
   closeDialog(TX);
   const docs = (fin.docs ?? []).filter((d) => d.txId === id).length;
-  const res = await confirmAction({ title: 'Usunąć operację?', body: `${txSummary(t)}${docs ? `<p class="small muted">Dołączone dokumenty (${docs}) zostaną w zakładce Dokumenty.</p>` : ''}${t.gemTxId ? '<p class="small muted">Powiązana wpłata w portfelu GEM też zostanie usunięta.</p>' : ''}${t.loanId && !t.overpay ? '<p class="small muted">To rata kredytu zapisana automatycznie – nie zapisze się ponownie.</p>' : ''}`, ok: 'Usuń operację' });
+  const res = await confirmAction({ title: 'Usunąć operację?', body: () => `${txSummary(t)}${docs ? `<p class="small muted">Dołączone dokumenty (${docs}) zostaną w zakładce Dokumenty.</p>` : ''}${t.gemTxId ? '<p class="small muted">Powiązana wpłata w portfelu GEM też zostanie usunięta.</p>' : ''}${t.loanId && !t.overpay ? '<p class="small muted">To rata kredytu zapisana automatycznie – nie zapisze się ponownie.</p>' : ''}`, ok: 'Usuń operację' });
   if (!res) return;
   undoable(
     'Usunięto operację.',
@@ -9314,8 +9527,10 @@ function openTx(t, prefill = {}, { recId = '' } = {}) {
   f.elements.date.value = tx.date;
   f.elements.merchant.value = tx.merchant ?? '';
   f.elements.note.value = tx.note ?? '';
-  f.elements.accountId.innerHTML = accountOptions(tx.accountId);
-  f.elements.toAccountId.innerHTML = accountOptions(tx.toAccountId);
+  if (tx.source === 'obligacje') f.elements.note.dataset.amount = '1'; // „Brutto … zł, podatek … zł” – zakrywane jak kwota
+  else delete f.elements.note.dataset.amount;
+  fillAccounts(f.elements.accountId, tx.accountId, accountOptions);
+  fillAccounts(f.elements.toAccountId, tx.toAccountId, accountOptions);
   f.elements.repeat.value = '';
   f.elements.remember.checked = false;
   f.dataset.gemTouched = '';
@@ -9331,6 +9546,7 @@ function syncTxForm() {
   const korekta = f.dataset.korekta === '1';
   const type = korekta ? 'korekta' : f.elements.type.value;
   f.dataset.type = type;
+  openField(f.elements.amount, type === 'wydatek');
   if (f.dataset.cat && cat(f.dataset.cat)?.kind !== type) f.dataset.cat = '';
   if (!f.dataset.id && !f.dataset.rec && !korekta) $('#fd-title').textContent = { wydatek: 'Nowy wydatek', przychod: 'Nowy przychód', przelew: 'Nowy przelew' }[type];
   $('#fd-types').hidden = korekta;
@@ -9383,7 +9599,7 @@ function syncTxAmounts() {
   const fx = cur !== 'PLN' ? fxInfo(cur, date) : null;
   const fxEl = $('#fd-fx');
   fxEl.hidden = cur === 'PLN';
-  fxEl.textContent = cur === 'PLN' ? '' : fx ? `≈ ${zl(amt * fx.rate)} · kurs średni NBP ${NF4.format(fx.rate)} z ${shortDate(fx.date, true)}` : `Brak kursu ${cur} – zapis wymaga kursu NBP (pojawi się po aktualizacji aplikacji).`;
+  fxEl.textContent = cur === 'PLN' ? '' : fx ? `≈ ${typeZl(type, amt * fx.rate)} · kurs średni NBP ${NF4.format(fx.rate)} z ${shortDate(fx.date, true)}` : `Brak kursu ${cur} – zapis wymaga kursu NBP (pojawi się po aktualizacji aplikacji).`;
   const toCur = type === 'przelew' && f.elements.toAccountId.value ? accountCurrency(fin, f.elements.toAccountId.value) : cur;
   const cross = type === 'przelew' && toCur !== cur;
   $('#fd-to-amount-wrap').hidden = !cross;
@@ -9538,7 +9754,7 @@ async function saveTxForm() {
   closeDialog(TX);
   const docsNote = txDocs.pending.length ? ` Dołączone dokumenty: ${txDocs.pending.length}.` : '';
   txDocs = { pending: [], existing: [] };
-  toast(prev ? `Zapisano zmiany.${docsNote}${gemNote}` : `Dodano ${FIN_TYPES[t.type].toLowerCase()}: ${zl(Math.abs(t.amount))}${freq ? ` (powtarza się: ${FREQS[freq].toLowerCase()})` : ''}.${docsNote}${gemNote}`, gemNote ? 6000 : 3500);
+  toast(prev ? `Zapisano zmiany.${docsNote}${gemNote}` : `Dodano ${FIN_TYPES[t.type].toLowerCase()}: ${typeZl(t.type, Math.abs(t.amount))}${freq ? ` (powtarza się: ${FREQS[freq].toLowerCase()})` : ''}.${docsNote}${gemNote}`, gemNote ? 6000 : 3500);
   if (freq && !prev) runRecurring();
   render();
   if (!prev && !rec) offerPlanBuy(t);
@@ -9554,7 +9770,7 @@ async function offerPlanBuy(t) {
   if (!plan) return;
   const amount = round2(t.type === 'przelew' ? t.toAmount ?? t.amount : t.accountAmount ?? t.amount);
   if (!(amount > 0)) return;
-  const body = `<p>Na konto <b>${esc(a.name)}</b> wpłynęło ${esc(money(amount, a.currency))}. Kupić za to jednostki według planu „${esc(plan.name)}” (${esc(planItemsText(plan))})?</p><p class="small muted">Zakup zmniejszy wolną gotówkę na koncie. W następnym kroku zobaczysz podział i ceny jednostek z dnia wpłaty – możesz je poprawić.</p>`;
+  const body = () => `<p>Na konto <b>${esc(a.name)}</b> wpłynęło ${esc(money(amount, a.currency))}. Kupić za to jednostki według planu „${esc(plan.name)}” (${esc(planItemsText(plan))})?</p><p class="small muted">Zakup zmniejszy wolną gotówkę na koncie. W następnym kroku zobaczysz podział i ceny jednostek z dnia wpłaty – możesz je poprawić.</p>`;
   if (!(await confirmAction({ title: 'Kupić jednostki za tę wpłatę?', body, ok: 'Kup według planu', danger: false }))) return;
   openPlanPay(a.id, plan.id, null, { amount, date: t.date, fromId: a.id });
 }
@@ -9583,7 +9799,7 @@ function openAccount(id) {
   f.elements.debt.value = a && isCard(a) ? fmtInput(Math.max(0, -b)) : '';
   f.elements.limit.value = a?.limit ? fmtInput(a.limit) : '';
   f.elements.dueDay.value = a?.dueDay ?? '';
-  f.elements.payFromId.innerHTML = `<option value="">— wybiorę przy spłacie —</option>${accountOptions(a?.payFromId, { none: false, filter: (x) => !isCard(x) && x.id !== a?.id })}`;
+  fillAccounts(f.elements.payFromId, a?.payFromId, (v) => `<option value="">— wybiorę przy spłacie —</option>${accountOptions(v, { none: false, filter: (x) => !isCard(x) && x.id !== a?.id })}`);
   f.elements.cards.value = (a?.cards ?? []).join(', ');
   f.elements.excludeFromTotal.checked = Boolean(a?.excludeFromTotal);
   f.elements.cardRate.value = a?.cardRate ? fmtInput(a.cardRate) : '';
@@ -9591,7 +9807,7 @@ function openAccount(id) {
   f.elements.gemAccount.value = a?.gemAccount ?? '';
   f.elements.gemValuation.checked = a?.gemAccount ? Boolean(a.gemValuation) : true;
   fillLoanForm(a?.loan ?? null);
-  f.elements.lentFrom.innerHTML = `<option value="">— wybierz —</option><option value="wczesniej">Pożyczone wcześniej – tylko zapisz kwotę</option>${accountOptions('', { none: false, filter: (x) => !isLoan(x) && !isLent(x) && !isCard(x) })}`;
+  fillAccounts(f.elements.lentFrom, '', (v) => `<option value="">— wybierz —</option><option value="wczesniej">Pożyczone wcześniej – tylko zapisz kwotę</option>${accountOptions(v, { none: false, filter: (x) => !isLoan(x) && !isLent(x) && !isCard(x) })}`);
   f.elements.lentFrom.value = '';
   f.elements.lentDate.value = today();
   f.elements.lentDue.value = a?.dueDate ?? '';
@@ -9647,7 +9863,7 @@ function fillLoanForm(L) {
   e.lnFee.value = L?.fee ? fmtInput(L.fee) : '';
   e.lnFeeFinanced.checked = Boolean(L?.feeFinanced);
   e.lnInsurance.value = L?.insurance ? fmtInput(L.insurance) : '';
-  e.lnPayFrom.innerHTML = accountOptions(L ? L.payFromId : defaultAccount('przelew'), { none: true, filter: (x) => !isLoan(x) && x.id !== accForm.dataset.id && x.type !== 'kredyt' });
+  fillAccounts(e.lnPayFrom, L ? L.payFromId : defaultAccount('przelew'), (v) => accountOptions(v, { none: true, filter: (x) => !isLoan(x) && x.id !== accForm.dataset.id && x.type !== 'kredyt' }));
   e.lnAuto.checked = L ? Boolean(L.autoPost) : true;
 }
 
@@ -9980,11 +10196,11 @@ const withMark = (l, at) => (l.markNew > 0 ? { ...l, mark: [at, l.markNew] } : l
 function goldRowBody(l) {
   const p = goldProduct(l.gold?.product);
   const grams = l.gold?.product === 'gramy';
-  return `<div class="full lot-inst"><b>Złoto</b> <span class="tag">${esc(l.qty > 0 ? `${NF2.format(l.qty)} g czystego złota` : 'inwestycyjne')}</span><div class="small muted">${esc(lotSource(l))}</div></div>
+  return `<div class="full lot-inst"><b>Złoto</b> <span class="tag">${esc(l.qty > 0 ? `${covered() ? DOTS : NF2.format(l.qty)} g czystego złota` : 'inwestycyjne')}</span><div class="small muted">${esc(lotSource(l))}</div></div>
     <label class="field full">Wyrób<select data-lf="gprod">${GOLD_PRODUCTS.map((g) => `<option value="${esc(g.id)}" ${g.id === p?.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
-    ${p?.fine ? '' : `<label class="field">Masa sztuki (g)<input data-lf="gmass" inputmode="decimal" value="${esc(fmtQty(Number(l.gold?.mass) || 0, 4))}" placeholder="np. 7,98"></label><label class="field">Próba (‰)<input data-lf="gpurity" inputmode="decimal" value="${esc(fmtQty(Number(l.gold?.purity) || 0, 1))}" placeholder="np. 999,9 albo 916,7"></label>`}
-    <label class="field">${grams ? 'Gramy czystego złota' : 'Liczba sztuk'}<input data-lf="pieces" inputmode="decimal" value="${esc(fmtQty(l.pieces, 4))}"></label>
-    <label class="field">Cena zakupu za ${grams ? 'gram' : 'sztukę'} (zł)<input data-lf="pprice" inputmode="decimal" value="${esc(fmtInput(l.pprice))}"></label>
+    ${p?.fine ? '' : `<label class="field">Masa sztuki (g)<input data-lf="gmass" inputmode="decimal" data-open="1" value="${esc(fmtQty(Number(l.gold?.mass) || 0, 4))}" placeholder="np. 7,98"></label><label class="field">Próba (‰)<input data-lf="gpurity" inputmode="decimal" data-open="1" value="${esc(fmtQty(Number(l.gold?.purity) || 0, 1))}" placeholder="np. 999,9 albo 916,7"></label>`}
+    <label class="field">${grams ? 'Gramy czystego złota' : 'Liczba sztuk'}<input data-lf="pieces" inputmode="decimal" value="${esc(fmtQty(l.pieces, 4))}" placeholder="0"></label>
+    <label class="field">Cena zakupu za ${grams ? 'gram' : 'sztukę'} (zł)<input data-lf="pprice" inputmode="decimal" data-open="1" value="${esc(fmtInput(l.pprice))}"></label>
     <label class="field">Zainwestowano (zł)<input data-lf="gcost" inputmode="decimal" value="${esc(fmtInput((l.pieces || 0) * (l.pprice || 0)))}" placeholder="sztuki × cena"></label>
     <label class="field">Data zakupu<input type="date" data-lf="date" value="${esc(l.date)}"></label>`;
 }
@@ -10005,11 +10221,11 @@ function bondRowBody(l) {
   return `<div class="full lot-inst"><b>Obligacje skarbowe${series ? ` ${esc(series)}` : ''}</b> <span class="tag">${esc(t.name)}</span><div class="small muted">${esc(t.info)}. ${esc(note)}</div></div>
     <label class="field">Rodzaj<select data-lf="btype">${Object.entries(BOND_TYPES).map(([k, x]) => `<option value="${k}" ${k === b.type ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
     <label class="field">Data zakupu<input type="date" data-lf="date" value="${esc(l.date)}" max="${esc(today())}"></label>
-    <label class="field">Liczba obligacji<input data-lf="qty" inputmode="numeric" value="${esc(l.qty > 0 ? String(l.qty) : '')}" placeholder="np. 10 (po 100 zł)"></label>
+    <label class="field">Liczba obligacji<input data-lf="qty" inputmode="numeric" data-amount="1" value="${esc(l.qty > 0 ? String(l.qty) : '')}" placeholder="np. 10 (po 100 zł)"></label>
     <label class="field">Cena za sztukę<select data-lf="bprice"><option value="100" ${l.price !== 99.9 ? 'selected' : ''}>100,00 zł – zakup</option><option value="99.9" ${l.price === 99.9 ? 'selected' : ''}>99,90 zł – zamiana</option></select></label>
-    <label class="field">Oprocentowanie w 1. ${first} (%)<input data-lf="rate1" inputmode="decimal" value="${esc(b.rate1 > 0 ? pctNum(b.rate1) : '')}" placeholder="np. 5,35"></label>
-    ${t.kind === 'stale' ? '' : `<label class="field">Marża (%) – ${t.kind === 'inflacja' ? 'ponad inflację' : 'ponad stopę NBP'}<input data-lf="margin" inputmode="decimal" value="${esc(Number.isFinite(b.margin) ? pctNum(b.margin) : '')}" placeholder="np. 2,00"></label>`}
-    <label class="field">Opłata za wcześniejszy wykup (zł/szt.)<input data-lf="fee" inputmode="decimal" value="${esc(Number.isFinite(b.fee) ? fmtQty(b.fee, 2) || '0' : '')}"></label>
+    <label class="field">Oprocentowanie w 1. ${first} (%)<input data-lf="rate1" inputmode="decimal" data-open="1" value="${esc(b.rate1 > 0 ? pctNum(b.rate1) : '')}" placeholder="np. 5,35"></label>
+    ${t.kind === 'stale' ? '' : `<label class="field">Marża (%) – ${t.kind === 'inflacja' ? 'ponad inflację' : 'ponad stopę NBP'}<input data-lf="margin" inputmode="decimal" data-open="1" value="${esc(Number.isFinite(b.margin) ? pctNum(b.margin) : '')}" placeholder="np. 2,00"></label>`}
+    <label class="field">Opłata za wcześniejszy wykup (zł/szt.)<input data-lf="fee" inputmode="decimal" data-open="1" value="${esc(Number.isFinite(b.fee) ? fmtQty(b.fee, 2) || '0' : '')}"></label>
     <label class="field">${t.pay ? 'Odsetki i wykup' : 'Kwotę z wykupu'} zapisuj na konto<select data-lf="payTo">${payOpts}</select></label>
     <label class="check small full"><input type="checkbox" data-lf="ike" ${b.ike ? 'checked' : ''}> <span>Obligacje na koncie IKE/IKZE (bez podatku od odsetek i bez opłaty przy wypłacie z IKE)</span></label>`;
 }
@@ -10018,8 +10234,8 @@ function bondRowBody(l) {
 // ING nie podaje średniej ceny jednostki. Inne aktywa: ilość, cena zakupu i kwota (powiązane: kwota = ilość × cena).
 function lotQtyCostFields(l, fund, coin, cur) {
   const c = esc(curLabel(cur));
-  const qty = `<label class="field">${fund ? 'Liczba jednostek' : coin ? 'Ilość (np. 0,0525)' : 'Ilość (szt.)'}<input data-lf="qty" inputmode="decimal" value="${esc(fmtQty(l.qty, coin ? 8 : 6))}"></label>`;
-  const price = `<label class="field">${fund ? 'Średnia cena jednostki' : coin ? 'Średnia cena zakupu za 1' : 'Cena zakupu za szt.'} (${c})<input data-lf="price" inputmode="decimal" value="${esc(fmtInput(l.price))}">${fund ? '<small>wylicza się z sumy wpłat</small>' : ''}</label>`;
+  const qty = `<label class="field">${fund ? 'Liczba jednostek' : coin ? 'Ilość (np. 0,0525)' : 'Ilość (szt.)'}<input data-lf="qty" inputmode="decimal" value="${esc(fmtQty(l.qty, coin ? 8 : 6))}" placeholder="0"></label>`;
+  const price = `<label class="field">${fund ? 'Średnia cena jednostki' : coin ? 'Średnia cena zakupu za 1' : 'Cena zakupu za szt.'} (${c})<input data-lf="price" inputmode="decimal" data-open="1" value="${esc(fmtInput(l.price))}">${fund ? '<small>wylicza się z sumy wpłat</small>' : ''}</label>`;
   const cost = `<label class="field">${fund ? 'Suma wpłat' : 'Zainwestowano'} (${c})<input data-lf="cost" inputmode="decimal" value="${esc(fmtInput(l.qty * l.price))}" placeholder="${fund ? 'zainwestowane środki' : 'ilość × cena'}">${fund ? '<small>ile w sumie wpłacono na ten fundusz</small>' : ''}</label>`;
   const date = `<label class="field">${fund ? 'Data pierwszej wpłaty' : 'Data zakupu'}<input type="date" data-lf="date" value="${esc(l.date)}"></label>`;
   return fund ? `${qty}${cost}${price}${date}` : `${qty}${price}${cost}${date}`;
@@ -10072,12 +10288,12 @@ function renderLots() {
             l.asset === 'manual'
               ? `<label class="field full">Nazwa aktywa<input data-lf="name" value="${esc(l.name ?? '')}" placeholder="np. Obligacje skarbowe EDO"></label>
                  <label class="field">Waluta<select data-lf="currency">${[...new Set([...CURRENCIES, l.currency || 'PLN'])].map((c) => `<option ${c === (l.currency || 'PLN') ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
-                 <label class="field">Ilość<input data-lf="qty" inputmode="decimal" value="${esc(fmtQty(l.qty))}"></label>
-                 <label class="field">Wartość za sztukę dziś (${esc(curLabel(cur))})<input data-lf="value" inputmode="decimal" value="${esc(fmtInput(l.value))}"></label>
+                 <label class="field">Ilość<input data-lf="qty" inputmode="decimal" value="${esc(fmtQty(l.qty))}" placeholder="0"></label>
+                 <label class="field">Wartość za sztukę dziś (${esc(curLabel(cur))})<input data-lf="value" inputmode="decimal" value="${esc(fmtInput(l.value))}" placeholder="0,00"></label>
                  <label class="field">Od kiedy<input type="date" data-lf="date" value="${esc(l.date)}"></label>`
               : `<div class="full lot-inst">${head}<div class="small muted">${esc(lotSource(l))}</div>${l.hint ? `<div class="small muted">${esc(l.hint)}</div>` : ''}${pence ? `<div class="small warn">${esc(pence)}</div>` : ''}</div>
                  ${lotQtyCostFields(l, fund, coin, cur)}
-                 ${needsMark(l) ? `<label class="field full">Kurs teraz z XTB (${esc(curLabel(cur))}) – do wyceny i zysku<input data-lf="mark" inputmode="decimal" value="${esc(fmtInput(l.markNew))}" placeholder="${l.price > 0 ? `teraz ok. ${esc(fmtInput(lotPrice(MARKET, l, valuationDate())))}` : 'np. 143,22'}"><small>${l.mark ? `Ostatnio wpisany: ${esc(fmtInput(l.mark[1]))} (${esc(shortDate(l.mark[0], true))}); od tego dnia kurs zmienia się razem z indeksem. ` : ''}Przepisz cenę z XTB (pozycja → aktualna cena). Wystarczy raz – dalej aplikacja śledzi zmiany indeksu, a kurs możesz poprawić w każdej chwili.</small></label>` : ''}`;
+                 ${needsMark(l) ? `<label class="field full">Kurs teraz z XTB (${esc(curLabel(cur))}) – do wyceny i zysku<input data-lf="mark" inputmode="decimal" data-open="1" value="${esc(fmtInput(l.markNew))}" placeholder="${l.price > 0 ? `teraz ok. ${esc(fmtInput(lotPrice(MARKET, l, valuationDate())))}` : 'np. 143,22'}"><small>${l.mark ? `Ostatnio wpisany: ${esc(fmtInput(l.mark[1]))} (${esc(shortDate(l.mark[0], true))}); od tego dnia kurs zmienia się razem z indeksem. ` : ''}Przepisz cenę z XTB (pozycja → aktualna cena). Wystarczy raz – dalej aplikacja śledzi zmiany indeksu, a kurs możesz poprawić w każdej chwili.</small></label>` : ''}`;
           return `<div class="lot-row" data-lot="${i}">${body}<div class="lot-foot full"><span class="small muted" data-lot-val="${i}">${esc(lotSummary(l))}</span><button type="button" class="link small danger-text" data-lot-del="${i}">Usuń</button></div></div>`;
         })
         .join('') + fundSplitBlock()
@@ -10166,7 +10382,7 @@ function updateLotsSum() {
   const acur = acc(lotsState.accountId)?.currency || 'PLN';
   const rate = acur !== 'PLN' ? rateOn(MARKET, acur, valuationDate()) : null;
   $('#ld-sum').textContent = rate
-    ? `Wartość aktywów: ${money(now / rate, acur)} (${zl(now)})${Math.abs(delta) >= 0.01 ? `, zmiana ${delta < 0 ? '−' : '+'}${money(Math.abs(delta) / rate, acur)}` : ''}.`
+    ? `Wartość aktywów: ${money(now / rate, acur)} (${zl(now)})${Math.abs(delta) >= 0.01 ? `, zmiana ${covered() ? '' : delta < 0 ? '−' : '+'}${money(Math.abs(delta) / rate, acur)}` : ''}.`
     : `Wartość aktywów: ${zl(now)}${Math.abs(delta) >= 0.01 ? ` (zmiana ${signed(delta)})` : ''}.`;
 }
 
@@ -10511,7 +10727,7 @@ const freeCash = (a) => balances(fin)[a.id] ?? 0;
 function planFromOptions(a, selected) {
   const others = fin.accounts.filter((x) => x.id !== a.id && !x.archived && !isLoan(x) && !isCard(x) && (!isLent(x) || x.id === selected));
   const opt = (v, l) => `<option value="${esc(v)}" ${v === selected ? 'selected' : ''}>${esc(l)}</option>`;
-  return `${opt(a.id, `Z wolnej gotówki na tym koncie (${money(freeCash(a), a.currency)})`)}${others.map((x) => opt(x.id, `Nowy przelew z konta: ${x.name}`)).join('')}${opt(PLAN_EXTERNAL, 'Spoza aplikacji (np. składka pracodawcy do PPE)')}`;
+  return `${opt(a.id, `Z wolnej gotówki na tym koncie${covered() ? '' : ` (${money(freeCash(a), a.currency)})`}`)}${others.map((x) => opt(x.id, `Nowy przelew z konta: ${x.name}`)).join('')}${opt(PLAN_EXTERNAL, 'Spoza aplikacji (np. składka pracodawcy do PPE)')}`;
 }
 const defaultPlanFrom = (a) => planDefaultSource(a, freeCash(a), defaultAccount('przelew'));
 
@@ -10569,7 +10785,7 @@ function renderPlanEdit() {
   const held = [...new Map((a.lots ?? []).filter((l) => !l.until && l.asset !== 'manual' && !isBondLot(l) && !isGoldLot(l)).map((l) => [l.asset, l])).values()].filter((l) => !d.items.some((i) => i.asset === l.asset));
   $('#pl-body').innerHTML = `<label class="field">Nazwa planu<input id="pl-name" maxlength="60" value="${esc(d.name)}" placeholder="np. Plan globalny"></label>
   <div class="ln-sec">Instrumenty i udziały (%)</div>
-  <div id="pl-items">${d.items.map((i, k) => `<div class="plan-item"><span><b>${esc(planItemLabel(i))}</b> <span class="muted">${esc(String(i.asset).startsWith(FUND_PREFIX) ? '' : i.name ?? '')}</span></span><input data-pl-pct="${k}" inputmode="decimal" value="${esc(fmtInput(i.pct))}" aria-label="Udział ${esc(planItemLabel(i))} w procentach"><button type="button" class="link small danger-text" data-pl-del="${k}">usuń</button></div>`).join('') || '<p class="small muted">Dodaj instrumenty poniżej.</p>'}</div>
+  <div id="pl-items">${d.items.map((i, k) => `<div class="plan-item"><span><b>${esc(planItemLabel(i))}</b> <span class="muted">${esc(String(i.asset).startsWith(FUND_PREFIX) ? '' : i.name ?? '')}</span></span><input data-pl-pct="${k}" inputmode="decimal" data-open="1" value="${esc(fmtInput(i.pct))}" aria-label="Udział ${esc(planItemLabel(i))} w procentach"><button type="button" class="link small danger-text" data-pl-del="${k}">usuń</button></div>`).join('') || '<p class="small muted">Dodaj instrumenty poniżej.</p>'}</div>
   <p class="small"><span id="pl-sum"></span>${d.items.length > 1 ? ' · <button type="button" class="link small" data-pl-even="1">rozłóż po równo</button>' : ''}</p>
   ${d.items.length > 1 ? '<p class="small muted">Udział 0% – instrument zostaje w planie i na koncie, ale wpłaty na niego nie idą (np. gdy w PPE całą składkę wpłacasz do jednego funduszu).</p>' : ''}
   ${held.length ? `<label class="field">Dodaj z aktywów tego konta<select id="pl-add-held"><option value="">— wybierz —</option>${held.map((l) => `<option value="${esc(l.asset)}">${esc(lotLabel(l))}</option>`).join('')}</select></label>` : ''}
@@ -10579,12 +10795,13 @@ function renderPlanEdit() {
   <div class="ln-sec">Wpłata cykliczna</div>
   <label class="check small"><input type="checkbox" id="pl-rec" ${r ? 'checked' : ''}> <span>Co miesiąc wpłacam stałą kwotę (np. zlecenie stałe do XTB albo składka do PPE)</span></label>
   <div id="pl-rec-box" ${r ? '' : 'hidden'}>
-    <div class="two"><label class="field">Kwota (${esc(curLabel(cur))})<input id="pl-rec-amount" inputmode="decimal" value="${esc(fmtInput(r?.amount))}"></label><label class="field">Dzień miesiąca<input id="pl-rec-day" inputmode="numeric" value="${esc(r?.day ?? '')}" placeholder="np. 10"></label></div>
+    <div class="two"><label class="field">Kwota (${esc(curLabel(cur))})<input id="pl-rec-amount" inputmode="decimal" value="${esc(fmtInput(r?.amount))}" placeholder="np. 500"></label><label class="field">Dzień miesiąca<input id="pl-rec-day" inputmode="numeric" value="${esc(r?.day ?? '')}" placeholder="np. 10"></label></div>
     <label class="field">Najbliższa wpłata<input type="date" id="pl-rec-next" value="${esc(r?.nextDate ?? '')}"></label>
-    <label class="field">Skąd pieniądze<select id="pl-rec-from">${planFromOptions(a, r?.fromId ?? defaultPlanFrom(a))}</select></label>
+    <label class="field">Skąd pieniądze<select id="pl-rec-from"></select></label>
     <label class="check small"><input type="checkbox" id="pl-rec-auto" ${!r || r.auto ? 'checked' : ''}> <span>Kupuj automatycznie w dniu wpłaty (po cenach z tego dnia). Bez zaznaczenia aplikacja poprosi o potwierdzenie kwoty.</span></label>
   </div>
   <p class="small muted">Wpłata do planu dzieli kwotę według udziałów i kupuje jednostki po cenach z dnia wpłaty. Plan nie zmienia aktywów, które już masz.</p>`;
+  fillAccounts($('#pl-rec-from'), r?.fromId ?? defaultPlanFrom(a), (v) => planFromOptions(a, v));
   planSumText();
 }
 
@@ -10632,10 +10849,11 @@ function renderPlanPay() {
   const cur = a.currency || 'PLN';
   $('#pl-body').innerHTML = `<p class="small">${esc(p.items.map((i) => `${planItemLabel(i)} ${pctNum(i.pct)}%`).join(' · '))}</p>
   <div class="two"><label class="field">Kwota wpłaty (${esc(curLabel(cur))})<input id="pp-amount" inputmode="decimal" value="${esc(fmtInput(s.amount))}" placeholder="np. 1000"></label><label class="field">Data<input type="date" id="pp-date" value="${esc(s.date)}"></label></div>
-  <label class="field">Skąd pieniądze<select id="pp-from">${planFromOptions(a, s.fromId)}</select></label>
+  <label class="field">Skąd pieniądze<select id="pp-from"></select></label>
   <p id="pp-hint" class="small" hidden></p>
-  <div class="sched-wrap"><table class="sched pp-tbl"><thead><tr><th>Instrument</th><th>Kwota</th><th>Cena</th><th>Jednostki</th></tr></thead><tbody>${p.items.map((i) => !(i.pct > 0) ? `<tr class="muted"><td>${esc(planItemLabel(i))}<br><span>0%</span></td><td colspan="3">bez wpłaty – jednostki zostają bez zmian</td></tr>` : `<tr><td>${esc(planItemLabel(i))}<br><span class="muted">${esc(pctNum(i.pct))}%</span></td><td data-pp-amt="${esc(i.asset)}"></td><td><input data-pp-price="${esc(i.asset)}" inputmode="decimal" value="${esc(fmtInput(s.prices[i.asset]))}" placeholder="cena"><br><span class="muted">${esc(curLabel(i.currency))}</span></td><td data-pp-qty="${esc(i.asset)}"></td></tr>`).join('')}</tbody></table></div>
+  <div class="sched-wrap"><table class="sched pp-tbl"><thead><tr><th>Instrument</th><th>Kwota</th><th>Cena</th><th>Jednostki</th></tr></thead><tbody>${p.items.map((i) => !(i.pct > 0) ? `<tr class="muted"><td>${esc(planItemLabel(i))}<br><span>0%</span></td><td colspan="3">bez wpłaty – jednostki zostają bez zmian</td></tr>` : `<tr><td>${esc(planItemLabel(i))}<br><span class="muted">${esc(pctNum(i.pct))}%</span></td><td data-pp-amt="${esc(i.asset)}"></td><td><input data-pp-price="${esc(i.asset)}" inputmode="decimal" data-open="1" value="${esc(fmtInput(s.prices[i.asset]))}" placeholder="cena"><br><span class="muted">${esc(curLabel(i.currency))}</span></td><td data-pp-qty="${esc(i.asset)}"></td></tr>`).join('')}</tbody></table></div>
   <p class="small muted">Ceny z dnia wpłaty: dla funduszy ING TFI oraz akcji i ETF-ów z GPW – z notowań, dla ETF-ów z Xetry czy Londynu – szacunek według indeksu. Popraw je według potwierdzenia z XTB albo ING, jeśli się różnią.</p>`;
+  fillAccounts($('#pp-from'), s.fromId, (v) => planFromOptions(a, v));
   updatePlanPay();
 }
 
@@ -10650,7 +10868,7 @@ function updatePlanPay() {
     const amtEl = $(`[data-pp-amt="${CSS.escape(part.asset)}"]`, PLAN);
     const qtyEl = $(`[data-pp-qty="${CSS.escape(part.asset)}"]`, PLAN);
     if (amtEl) amtEl.textContent = money(part.amount, cur);
-    if (qtyEl) qtyEl.textContent = price > 0 && amtAsset !== null ? fmtQty(Math.round((amtAsset / price) * 1e4) / 1e4) || '0' : '–';
+    if (qtyEl) qtyEl.textContent = price > 0 && amtAsset !== null ? qtyText(Math.round((amtAsset / price) * 1e4) / 1e4) || '0' : '–';
   }
   // Podpowiedź o źródle pieniędzy: wpłata z innego źródła przy wolnej gotówce na koncie policzyłaby je drugi raz.
   const hint = $('#pp-hint', PLAN);
@@ -10811,7 +11029,7 @@ planForm.addEventListener('submit', (ev) => {
   if (res.error) return err([res.error]);
   closeDialog(PLAN);
   const p = a.plans.find((x) => x.id === s.planId);
-  undoable(`Kupiono w planie „${p.name}”: ${res.buys.map((x) => `${planItemLabel(x)} ${fmtQty(Math.round(x.qty * 1e4) / 1e4)}`).join(', ')}.`, () => {
+  undoable(`Kupiono w planie „${p.name}”: ${res.buys.map((x) => `${planItemLabel(x)} ${qtyText(Math.round(x.qty * 1e4) / 1e4)}`).join(', ')}.`, () => {
     fin = res.fin;
     if (s.due && p.recurring?.nextDate === s.due) fin = advancePlan(fin, a.id, s.planId);
   });
@@ -10899,7 +11117,7 @@ function renderLoanView() {
   const pStart = loanPeriodStart(L, t);
   const rateBox = `<div class="lv-box"><h4>Oprocentowanie</h4>
     ${rates.length ? `<ul class="rate-list">${rates.map(([d, v], i) => `<li><span>od ${esc(shortDate(d, true))}</span><span><b>${esc(pctNum(v))}%</b>${i > 0 ? ` <button type="button" class="link small danger-text" data-lv-rate-del="${i}">usuń</button>` : ''}</span></li>`).join('')}</ul>` : ''}
-    ${L.rateType === 'zero' ? '<p class="small muted">Kredyt 0% – bez odsetek.</p>' : `<div class="two"><label class="field">Od dnia<input type="date" id="lv-rate-date" value="${esc(pStart)}"></label><label class="field">${L.rateType === 'zmienne' ? `Nowa stawka ${esc(L.refName || 'referencyjna')} (%)` : 'Nowe oprocentowanie (%)'}<input id="lv-rate" inputmode="decimal" placeholder="${esc(pctNum(L.rateType === 'zmienne' && Number.isFinite(L.margin) ? s.rate - L.margin : s.rate))}"></label></div>
+    ${L.rateType === 'zero' ? '<p class="small muted">Kredyt 0% – bez odsetek.</p>' : `<div class="two"><label class="field">Od dnia<input type="date" id="lv-rate-date" value="${esc(pStart)}"></label><label class="field">${L.rateType === 'zmienne' ? `Nowa stawka ${esc(L.refName || 'referencyjna')} (%)` : 'Nowe oprocentowanie (%)'}<input id="lv-rate" inputmode="decimal" data-open="1" placeholder="${esc(pctNum(L.rateType === 'zmienne' && Number.isFinite(L.margin) ? s.rate - L.margin : s.rate))}"></label></div>
     <p class="small muted">${L.rateType === 'zmienne' && Number.isFinite(L.margin) ? `Oprocentowanie = stawka + marża ${esc(pctNum(L.margin))}%. ` : ''}Nowa stopa obowiązuje od pierwszej raty po tym dniu (bank ustala ją na początku okresu odsetkowego).</p>
     <button type="button" class="btn small" data-lv="rate">Zapisz zmianę oprocentowania</button>
     ${sims ? `<p class="small">Gdyby oprocentowanie się zmieniło: ${sims}</p>` : ''}`}</div>`;
@@ -11063,8 +11281,8 @@ function openRecurring(id, prefill = {}) {
   setRadio(f, r.type);
   f.elements.title.value = r.title ?? '';
   f.elements.amount.value = r.amount ? fmtInput(r.amount) : '';
-  f.elements.accountId.innerHTML = accountOptions(r.accountId);
-  f.elements.toAccountId.innerHTML = accountOptions(r.toAccountId);
+  fillAccounts(f.elements.accountId, r.accountId, accountOptions);
+  fillAccounts(f.elements.toAccountId, r.toAccountId, accountOptions);
   f.elements.freq.value = r.freq;
   f.elements.nextDate.value = r.nextDate ?? today();
   f.elements.endDate.value = r.endDate ?? '';
@@ -11081,6 +11299,7 @@ function syncRecForm() {
   const f = recForm;
   const type = f.elements.type.value;
   f.dataset.type = type;
+  openField(f.elements.amount, type === 'wydatek');
   if (f.dataset.cat && cat(f.dataset.cat)?.kind !== type) f.dataset.cat = '';
   $('#rd-cats').innerHTML = type === 'przelew' ? '' : catGrid(type, f.dataset.cat);
   $('#rd-cats-wrap').hidden = type === 'przelew';
@@ -11164,10 +11383,8 @@ function openRepay(cardId) {
   f.dataset.card = cardId;
   f.dataset.debt = String(debt);
   $('#rp-title').textContent = `Spłata karty: ${card.name}`;
-  $('#rp-debt').innerHTML = `Zadłużenie: <b class="neg">${esc(zl(debt))}</b>${card.limit ? ` · limit ${esc(zl0(card.limit))}` : ''}`;
-  $('#rp-full').textContent = `Całe zadłużenie (${zl(debt)})`;
   f.elements.amount.value = fmtInput(debt);
-  f.elements.fromId.innerHTML = accountOptions(def, { none: false, filter: (a) => a.id !== cardId && !isCard(a) && sameCur(a) });
+  fillAccounts(f.elements.fromId, def, (v) => accountOptions(v, { none: false, filter: (a) => a.id !== cardId && !isCard(a) && sameCur(a) }));
   f.elements.date.value = today();
   $('#rp-errors').textContent = sources.length ? '' : 'Najpierw dodaj konto, z którego spłacasz kartę (np. konto w banku).';
   syncRepay();
@@ -11180,6 +11397,9 @@ function syncRepay() {
   const bal = balances(fin);
   const card = acc(f.dataset.card);
   const from = acc(f.elements.fromId.value);
+  const debt = Number(f.dataset.debt);
+  $('#rp-debt').innerHTML = `Zadłużenie: <b class="neg">${esc(zl(debt))}</b>${card?.limit ? ` · limit ${esc(zl0(card.limit))}` : ''}`;
+  $('#rp-full').textContent = `Całe zadłużenie (${zl(debt)})`;
   $('#rp-after').innerHTML = card && from && amount ? `Po spłacie: <b>${esc(card.name)}</b> ${esc(zl(bal[card.id] + amount))} · <b>${esc(from.name)}</b> ${esc(money(bal[from.id] - amount, from.currency))}` : '';
 }
 
@@ -11226,7 +11446,7 @@ function handleHash() {
     const r = mergeImported(fin, [localizeTx({ ...tx, card: p.get('karta') || undefined, time: when.time, source: 'applepay', importKey: `ap|${when.date}|${when.time ?? ''}|${amount.toFixed(2)}|${merchant.toLowerCase()}` })], { newId });
     fin = r.fin;
     save();
-    toast(r.added ? `Zapisano ${zl(amount)} – ${merchant}.` : 'Ta płatność była już zapisana.');
+    toast(r.added ? `Zapisano ${zlOpen(amount)} – ${merchant}.` : 'Ta płatność była już zapisana.');
     render();
   } else openTx(null, tx);
 }
@@ -11238,6 +11458,25 @@ document.addEventListener('visibilitychange', () => {
   ui.day = today();
   runRecurring();
   render();
+});
+
+// Po dotknięciu oka ekran i otwarte okno rysują się od nowa. To, co wpisano w oknie, i wybrane konta zostają.
+const DIALOG_AMOUNTS = {
+  'fin-dialog': syncTxAmounts,
+  'acc-dialog': syncAccForm,
+  'repay-dialog': syncRepay,
+  'lots-dialog': () => redrawInPlace($('#ld-rows'), renderLots),
+  'plan-dialog': () => planState.mode === 'pay' && updatePlanPay(),
+  'loan-dialog': () => {
+    redrawInPlace($('#lv-body'), renderLoanView);
+    if ($('#lv-op-amount')?.value) loanOverpaySimText();
+  },
+  'confirm-dialog': () => confirmBody && ($('#cf-body').innerHTML = confirmBody()),
+};
+coverStart(() => {
+  redrawInPlace($('#fin-root'), render);
+  for (const select of $$('dialog[open] select')) select.refill?.();
+  for (const dlg of $$('dialog[open]')) DIALOG_AMOUNTS[dlg.id]?.();
 });
 
 restoreView();
