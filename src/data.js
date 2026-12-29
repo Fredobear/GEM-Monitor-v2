@@ -59,6 +59,19 @@ export async function loadMarketData({ config, rules, env = process.env, now = n
     }
   }
 
+  // ETF-y, z których liczymy ceny funduszy (config: portfolio → ref), a których nie ma wśród rynków powyżej.
+  const refs = {};
+  const loaded = new Set(keys.map((key) => config.assets[key].proxy));
+  for (const { ref } of Object.values(config.portfolio?.instruments ?? {})) {
+    if (primary !== 'tiingo' || !ref || loaded.has(ref)) continue;
+    loaded.add(ref);
+    try {
+      refs[ref] = await tiingoDaily(ref, startDate, env.TIINGO_API_KEY);
+    } catch (err) {
+      warnings.push(`Ceny funduszy: ${err.message}`);
+    }
+  }
+
   // Druga, niezależna wycena stóp zwrotu na koniec ostatniego miesiąca (tylko rynki decyzyjne).
   let check = null;
   if (secondary) {
@@ -82,5 +95,5 @@ export async function loadMarketData({ config, rules, env = process.env, now = n
     }
   }
 
-  return { series, source: primary, check, warnings };
+  return { series, refs, source: primary, check, warnings };
 }

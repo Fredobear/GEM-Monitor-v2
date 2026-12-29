@@ -69,7 +69,7 @@ test('proxy ETF-ów UCITS według indeksu; bez proxy dla dźwigni, sektorów i a
     ['Vanguard FTSE All-World UCITS ETF (Acc EUR)', 'VT'],
     ['iShares Core MSCI World UCITS ETF (Acc USD)', 'URTH'],
     ['iShares Core MSCI EM IMI UCITS ETF (Acc USD)', 'IEMG'],
-    ['Xtrackers MSCI World ex USA UCITS (Acc EUR)', 'VEA'],
+    ['Xtrackers MSCI World ex USA UCITS (Acc EUR)', 'IDEV'],
     ['iShares $ Treasury Bond 0-1y UCITS ETF (Acc USD)', 'BIL'],
     ['iShares US Aggregate Bond UCITS ETF (Acc USD)', 'AGG'],
     ['iShares NASDAQ 100 UCITS ETF (Acc USD)', 'QQQ'],
@@ -187,6 +187,42 @@ test('notowania biblioteki: GPW i NewConnect po ISIN, proxy z danych GEM i Tiing
   assert.deepEqual(later.quotes['CDR.PL'].at(-1), ['2026-12-18', 241.2]);
 });
 
+test('sesja GPW pominięta przez spóźnioną aktualizację jest uzupełniana, a święta nie zajmują wielu zapytań', async () => {
+  const calls = [];
+  const sessions = { '2026-11-06': 241, '2026-11-09': 244, '2026-11-10': 245, '2026-11-12': 247 }; // 11 listopada nie ma sesji
+  const s = stubs();
+  const fetchImpl = async (url) => {
+    const u = new URL(url);
+    if (u.hostname === 'newconnect.pl') return s.fetchImpl(url);
+    const date = u.searchParams.get('date').split('-').reverse().join('-');
+    const type = u.searchParams.get('type');
+    calls.push(`${date} ${type}`);
+    const price = sessions[date];
+    const rows = { 10: [['CDPROJEKT', 'PLOPTTC00011', price]], 241: [['ETFBSPXPL', 'PLBETWT00028', price + 60]] }[type];
+    return price && rows ? { ok: true, arrayBuffer: async () => new Uint8Array(makeXls(gpwRows(date, rows))).buffer } : s.fetchImpl(`https://www.gpw.pl/?date=01-01-2020&type=${type}`);
+  };
+  const run = (previous, now) => buildQuotes({ config: CONFIG, catalog: CATALOG, market: MARKET, previous, env: {}, now: new Date(now), fetchImpl, tiingo: s.tiingo });
+  const first = await run(null, '2026-11-08T06:15:00Z');
+  assert.deepEqual(calls.filter((c) => !c.startsWith('2026-11-06')), []); // bez poprzednich danych nie ma czego uzupełniać
+  // Aktualizacja z 10 listopada ruszyła wieczorem, już po publikacji kursów z tego dnia: poniedziałku nikt nie zapisał.
+  const evening = { ...first, gpwDate: '2026-11-10', quotes: { ...first.quotes, 'CDR.PL': [['2026-11-06', 241], ['2026-11-10', 245]], 'ETFBSPXPL.PL': [['2026-11-06', 301], ['2026-11-10', 305]] } };
+  calls.length = 0;
+  const next = await run(evening, '2026-11-12T18:15:00Z');
+  assert.deepEqual(next.quotes['CDR.PL'], [['2026-11-06', 241], ['2026-11-09', 244], ['2026-11-10', 245], ['2026-11-12', 247]]);
+  assert.deepEqual(next.quotes['ETFBSPXPL.PL'], [['2026-11-06', 301], ['2026-11-09', 304], ['2026-11-10', 305], ['2026-11-12', 307]]);
+  assert.equal(next.gpwDate, '2026-11-12');
+  assert.deepEqual(next.quotes['4MB.PL'].map((p) => p[0]), ['2026-11-06', '2026-11-12']); // NewConnect podaje tylko ostatni kurs
+  assert.deepEqual(next.warnings, []);
+  assert.deepEqual(calls.filter((c) => /^2026-11-(06|10|11)/.test(c)), ['2026-11-11 10']);
+  // Gdy pominiętego dnia nie da się pobrać, najnowsza sesja i tak się zapisuje.
+  const down = await buildQuotes({ config: CONFIG, catalog: CATALOG, market: MARKET, previous: evening, env: {}, now: new Date('2026-11-12T18:15:00Z'), tiingo: s.tiingo, fetchImpl: async (url) => {
+    if (url.includes('09-11-2026')) throw new Error('GPW 2026-11-09: brak odpowiedzi');
+    return fetchImpl(url);
+  } });
+  assert.deepEqual(down.quotes['CDR.PL'].at(-1), ['2026-11-12', 247]);
+  assert.ok(down.warnings.some((w) => w.includes('2026-11-09')));
+});
+
 test('limit Tiingo przerywa kolejne zapytania w tym uruchomieniu', async () => {
   let n = 0;
   const tiingo = async () => {
@@ -228,7 +264,8 @@ test('fundusze na cały świat bez USA mają proxy ACWX, a sam świat i rynki ro
   assert.equal(proxyFor('Xtrackers FTSE All-World ex US UCITS ETF (Acc)'), 'ACWX');
   assert.equal(proxyFor('MSCI ACWI ex USA'), 'ACWX');
   assert.equal(proxyFor('Vanguard FTSE All-World UCITS ETF (Acc EUR)'), 'VT');
-  assert.equal(proxyFor('Xtrackers MSCI World ex USA UCITS (Acc EUR)'), 'VEA');
+  assert.equal(proxyFor('Xtrackers MSCI World ex USA UCITS (Acc EUR)'), 'IDEV');
+  assert.equal(proxyFor('Vanguard FTSE Developed ex US UCITS ETF'), 'VEA');
 });
 
 test('fundusze strategii, których nie ma w tabeli XTB, trafiają do katalogu w kolejności symboli', () => {

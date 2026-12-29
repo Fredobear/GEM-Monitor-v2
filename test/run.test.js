@@ -1,12 +1,13 @@
 // Test integracyjny całego cyklu z podstawionym fetch: dane → sygnał → panel → powiadomienia → stan.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, copyFile, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, copyFile, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { run } from '../src/run.js';
+import { writeDataScript } from '../src/lib/datafile.js';
 import { makeDaily } from './helpers.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,14 +24,20 @@ const SERIES = {
   iemg: makeDaily('2021-01-04', '2026-11-20', 0.005),
   agg: makeDaily('2021-01-04', '2026-11-20', 0.002),
   bil: makeDaily('2021-01-04', '2026-11-20', 0.003),
+  idev: makeDaily('2021-01-04', '2026-11-20', 0.006),
 };
+// Kursy z 2 listopada: ETF-y o 17:30 o 1% poniżej zamknięcia, waluty o 0,1% powyżej kursu z tabeli NBP.
+const bar = (time, close) => ({ date: `2026-11-02T${time}:00.000Z`, close });
 
 function stubFetch(now) {
   globalThis.fetch = async (url, opts = {}) => {
     const u = new URL(url);
     if (u.hostname === 'api.tiingo.com') {
+      if (u.pathname.includes('/fx/')) return Response.json([bar('16:00', 1.001)]);
+      if (u.pathname.includes('/intraday/')) return Response.json([bar('16:30', 99), bar('20:55', 100)]);
       const ticker = u.pathname.split('/')[3];
-      if (ticker === failTicker) return new Response('err', { status: 500 });
+      if (ticker === failTicker) return new Response('err', { status: 500, headers: { 'retry-after': '0.01' } });
+      if (!SERIES[ticker]) return new Response('{}', { status: 404 });
       const cutoff = now.toISOString().slice(0, 10);
       const rows = SERIES[ticker].filter((p) => p.date < cutoff).map((p) => ({ date: `${p.date}T00:00:00.000Z`, adjClose: p.value }));
       return Response.json(rows);
@@ -68,7 +75,11 @@ const runAt = quiet(async (iso) => {
 before(async () => {
   tmp = await mkdtemp(path.join(os.tmpdir(), 'gem-'));
   await mkdir(path.join(tmp, 'config'));
-  await copyFile(path.join(ROOT, 'config', 'gem.config.js'), path.join(tmp, 'config', 'gem.config.js'));
+  // Znane ceny funduszy z dnia, który jest w danych tego testu.
+  const config = await readFile(path.join(ROOT, 'config', 'gem.config.js'), 'utf8');
+  await writeFile(path.join(tmp, 'config', 'gem.config.js'), config.replace(/usd: \['[\d-]+'/g, "usd: ['2026-10-30'"));
+  await mkdir(path.join(tmp, 'docs', 'data'), { recursive: true });
+  await writeDataScript(path.join(tmp, 'docs'), 'teraz.js', 'GEM_TERAZ', { spot: { at: '2026-11-02T21:40:00.000Z', q: { EUR: [['2026-11-02', 3.95]] } } });
   await copyFile(path.join(ROOT, 'config', 'podatki.js'), path.join(tmp, 'config', 'podatki.js'));
   await copyFile(path.join(ROOT, 'package.json'), path.join(tmp, 'package.json'));
 });
@@ -120,6 +131,17 @@ test('cały cykl: sygnał miesięczny raz, ostrzeżenie o zmianie podglądu, pod
   assert.ok(prices.instruments['LYPS.PL'].series.length > 100);
   assert.ok(prices.instruments['VXUS.NL'].series.length > 100);
   assert.ok(prices.benchmarks.sp500.length > 100 && prices.benchmarks.gem.length > 0);
+  // Fundusz z Xetry: cena na zamknięcie giełdy, z kursu ETF-u z 17:30 i kursu waluty z tej pory.
+  const idev = Object.fromEntries(SERIES.idev.map((p) => [p.date, p.value]));
+  const [known] = Object.values(/'EXUS\.DE'.*usd: \['[\d-]+', ([\d.]+)\]/.exec(await readFile(path.join(ROOT, 'config', 'gem.config.js'), 'utf8')).slice(1)).map(Number);
+  const fund = prices.instruments['EXUS.DE'];
+  assert.equal(fund.est, true);
+  assert.equal(fund.series.at(-1)[0], '2026-11-02');
+  assert.ok(Math.abs(fund.series.at(-1)[1] - (known * idev['2026-11-02'] * 0.99) / idev['2026-10-30'] / 1.001) < 1e-5);
+  assert.deepEqual(prices.spot, { EUR: [['2026-11-02', 3.95]] });
+  const page = await readFile(path.join(tmp, 'docs', 'data', 'ceny.js'), 'utf8');
+  assert.match(page, /"spot":\{"EUR":\[\["2026-11-02",3\.95\]\]\}/);
+  assert.match(page, /"EXUS\.DE":\{[^{}]*"est":true/);
 
   // 2) Ponowne uruchomienie tego samego dnia: bez duplikatu.
   await runAt('2026-11-03T08:00:00Z');

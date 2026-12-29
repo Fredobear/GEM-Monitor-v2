@@ -23,6 +23,7 @@ export const MARKET_NAMES = {
 // Amerykańskie ETF-y-proxy (Tiingo) i indeksy, które śledzą.
 export const PROXY_NAMES = {
   SPY: 'S&P 500', QQQ: 'Nasdaq-100', VT: 'FTSE All-World / MSCI ACWI', URTH: 'MSCI World', VEA: 'rynki rozwinięte bez USA',
+  IDEV: 'MSCI World ex USA',
   ACWX: 'MSCI ACWI ex USA', EFA: 'MSCI EAFE', EEM: 'MSCI Emerging Markets', IEMG: 'MSCI EM IMI', IEUR: 'akcje europejskie (MSCI Europe)',
   FEZ: 'Euro Stoxx 50', EWJ: 'MSCI Japan', IWM: 'Russell 2000', XLK: 'sektor technologii', SMH: 'półprzewodniki', GLD: 'złoto',
   SLV: 'srebro', IBIT: 'bitcoin', BIL: 'bony skarbowe USA', SHY: 'obligacje skarbowe USA 1–3 lata', IEF: 'obligacje skarbowe USA 7–10 lat',
@@ -39,6 +40,7 @@ const PROXY_RULES = [
   [/(?:s&p ?500|msci world|msci usa).{0,30}(?:information technology|info(?:rmation)? tech)|technology select sector/i, 'XLK'],
   [new RegExp(String.raw`s&p ?500(?!.{0,30}(?:${SECTOR}))|msci usa(?!.{0,20}(?:${SECTOR}))|total (?:us|u\.s\.) (?:stock )?market`, 'i'), 'SPY'],
   [/(?:acwi|all[ -]world) ex[ -]?u\.?s/i, 'ACWX'],
+  [/msci world ex[ -]?us/i, 'IDEV'],
   [/world ex[ -]?us|developed (?:markets? )?ex[ -]?us/i, 'VEA'],
   [/\beafe\b/i, 'EFA'],
   [new RegExp(String.raw`all[ -]world(?!.{0,25}(?:${SECTOR}|high div))|all country world(?!.{0,25}(?:${SECTOR}))|msci acwi(?!.{0,25}(?:${SECTOR}))|global all cap`, 'i'), 'VT'],
@@ -135,29 +137,34 @@ export function parseGpwRows(rows) {
   return out;
 }
 
+/** Sesja GPW z dnia date: kursy zamknięcia po ISIN albo null, gdy sesji nie było lub notowań jeszcze nie ma. */
+async function gpwSession(date, fetchImpl, warnings) {
+  const sheet = async (type) => {
+    const res = await fetchImpl(gpwUrl(type, date), { label: type === GPW_TYPES[0] ? `GPW ${date}` : `GPW ${date} (typ ${type})`, retries: 1 });
+    const buf = res.ok ? new Uint8Array(await res.arrayBuffer()) : [];
+    return isXls(buf) ? parseGpwRows(readXls(buf)[0]?.rows ?? []) : new Map();
+  };
+  const prices = await sheet(GPW_TYPES[0]);
+  if (!prices.size) return null;
+  for (const type of GPW_TYPES.slice(1)) {
+    try {
+      for (const [isin, row] of await sheet(type)) prices.set(isin, row);
+    } catch (err) {
+      warnings.push(`GPW (typ ${type}): ${err.message}`);
+    }
+  }
+  return prices;
+}
+
+const isWorkday = (iso) => new Date(`${iso}T00:00:00Z`).getUTCDay() % 6 !== 0;
+
 /** Ostatnia sesja GPW (do 7 dni wstecz): kursy zamknięcia po ISIN. */
 export async function gpwLastSession(today, { fetchImpl = fetchWithRetry } = {}) {
   const warnings = [];
   for (let back = 0; back <= 7; back++) {
     const date = addDays(today, -back);
-    const dow = new Date(`${date}T00:00:00Z`).getUTCDay();
-    if (dow === 0 || dow === 6) continue;
-    const res = await fetchImpl(gpwUrl(GPW_TYPES[0], date), { label: `GPW ${date}`, retries: 1 });
-    if (!res.ok) continue;
-    const buf = new Uint8Array(await res.arrayBuffer());
-    if (!isXls(buf)) continue; // brak sesji (święto) albo notowania jeszcze nieopublikowane
-    const prices = parseGpwRows(readXls(buf)[0]?.rows ?? []);
-    if (!prices.size) continue;
-    for (const type of GPW_TYPES.slice(1)) {
-      try {
-        const r = await fetchImpl(gpwUrl(type, date), { label: `GPW ${date} (typ ${type})`, retries: 1 });
-        const b = new Uint8Array(await r.arrayBuffer());
-        if (r.ok && isXls(b)) for (const [k, v] of parseGpwRows(readXls(b)[0]?.rows ?? [])) prices.set(k, v);
-      } catch (err) {
-        warnings.push(`GPW (typ ${type}): ${err.message}`);
-      }
-    }
-    return { date, prices, warnings };
+    const prices = isWorkday(date) ? await gpwSession(date, fetchImpl, warnings) : null;
+    if (prices) return { date, prices, warnings };
   }
   return { date: null, prices: new Map(), warnings: ['GPW: brak notowań z ostatnich 7 dni.'] };
 }
@@ -198,6 +205,20 @@ export function compactPairs(pairs, { days, months }) {
 }
 const KEEP_EXCHANGE = { days: 14, months: 24 }; // GPW/NewConnect: wszystkie spółki, więc krótko
 const KEEP_DAILY = { days: 400, months: 48 }; // proxy i obserwowane z USA
+
+/**
+ * Dni robocze sprzed sesji last, z których w notowaniach brakuje akcji albo ETF-ów. Tak się dzieje, gdy aktualizacja
+ * ruszy dopiero po następnej sesji albo nie pobierze jednej z tabel. typeOf – symbol → typ z katalogu (A albo E).
+ */
+function missedSessions(last, quotes, src, typeOf) {
+  const have = { A: new Set(), E: new Set() };
+  for (const [sym, pairs] of Object.entries(quotes)) if (src[sym] === 'gpw') for (const [date] of pairs) have[typeOf(sym)]?.add(date);
+  const first = [...have.A, ...have.E].sort()[0] ?? last;
+  const window = addDays(last, 1 - KEEP_EXCHANGE.days);
+  const out = [];
+  for (let d = first > window ? first : window; d < last; d = addDays(d, 1)) if (isWorkday(d) && !(have.A.has(d) && have.E.has(d))) out.push(d);
+  return out;
+}
 
 // ---------- pliki dla przeglądarki ----------
 export const notowaniaScript = (data) => `self.GEM_NOTOWANIA=${JSON.stringify(data).replace(/</g, '\\u003c')};\n`;
@@ -252,8 +273,15 @@ export async function buildQuotes({ config, catalog, market, previous = null, wa
   const known = new Map(catalog.items.map((it) => [it[0], it]));
   for (const it of catalog.items) if (it[0].endsWith('.PL')) (byIsinPl.get(it[2]) ?? byIsinPl.set(it[2], []).get(it[2])).push(it[0]);
 
-  // GPW + NewConnect: jedna sesja dla wszystkich spółek.
+  // GPW + NewConnect: ostatnia sesja dla wszystkich spółek, a z GPW także pominięte wcześniej.
   let gpwDay = previous?.gpwDate ?? null;
+  const store = (date, isin, price, origin) => {
+    for (const sym of byIsinPl.get(isin) ?? []) {
+      if (origin === 'nc' && src[sym] === 'gpw' && quotes[sym]?.at(-1)?.[0] === date) continue;
+      quotes[sym] = compactPairs(mergePairs(quotes[sym], [[date, price]]), KEEP_EXCHANGE);
+      src[sym] = origin;
+    }
+  };
   try {
     const session = await gpwLastSession(today, { fetchImpl });
     warnings.push(...session.warnings);
@@ -266,13 +294,15 @@ export async function buildQuotes({ config, catalog, market, previous = null, wa
       } catch (err) {
         warnings.push(`NewConnect: ${err.message}`);
       }
-      for (const [isin, price, origin] of [...[...session.prices].map(([i, v]) => [i, v.close, 'gpw']), ...[...nc].map(([i, v]) => [i, v, 'nc'])]) {
-        for (const sym of byIsinPl.get(isin) ?? []) {
-          if (origin === 'nc' && src[sym] === 'gpw' && quotes[sym]?.at(-1)?.[0] === session.date) continue;
-          quotes[sym] = compactPairs(mergePairs(quotes[sym], [[session.date, price]]), KEEP_EXCHANGE);
-          src[sym] = origin;
+      for (const date of missedSessions(session.date, quotes, src, (sym) => known.get(sym)?.[4])) {
+        try {
+          for (const [isin, row] of (await gpwSession(date, fetchImpl, warnings)) ?? []) store(date, isin, row.close, 'gpw');
+        } catch (err) {
+          warnings.push(`Pominięta sesja ${date}: ${err.message}`);
         }
       }
+      for (const [isin, row] of session.prices) store(session.date, isin, row.close, 'gpw');
+      for (const [isin, price] of nc) store(session.date, isin, price, 'nc');
     }
   } catch (err) {
     warnings.push(`GPW: ${err.message}`);
@@ -286,6 +316,7 @@ export async function buildQuotes({ config, catalog, market, previous = null, wa
   }
   const fromMarket = {};
   for (const [key, a] of Object.entries(config.assets ?? {})) if (market?.series?.[key]?.length) fromMarket[a.proxy] = market.series[key].map((p) => [p.date, p.value]);
+  for (const [code, s] of Object.entries(market?.refs ?? {})) fromMarket[code] = s.map((p) => [p.date, p.value]);
   const startDate = config.portfolio?.historyStart ?? addDays(today, -730);
   let tiingoCalls = 0;
   let canTiingo = Boolean(env.TIINGO_API_KEY);

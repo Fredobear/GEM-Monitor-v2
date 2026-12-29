@@ -19,12 +19,13 @@ Aplikacja ma trzy części (menu na dole ekranu): **GEM** – strategia i jej po
   - który fundusz na którym koncie: na IKE i IKZE w XTB (rachunek tylko w złotówkach) akcje USA kupujesz w PLN, bez przewalutowania (LYPS.PL), a na koncie zwykłym CSPX.UK w USD albo SXR8.DE w EUR;
   - komentarz AI (opcjonalnie): Claude z wyszukiwaniem w sieci opisuje kontekst sygnału i ryzyka do obserwowania.
 - **GEM → Mój portfel GEM:**
-  - na górze: **ile masz na koncie** (np. na IKE), ile z tego jest w ETF-ach, a ile w wolnych środkach, suma wpłat, zysk i limit; gdy w historii brakuje wpłaty, aplikacja to pokaże i podpowie kwotę;
-  - **Zgraj z XTB**: przepisujesz z XTB wolne środki, pozostały limit wpłat i liczbę jednostek, a aplikacja mówi, której wpłaty albo zakupu brakuje we wpisach, i dopisuje je po zapisaniu;
+  - na górze: **ile masz na koncie** (np. na IKE), ile z tego jest w ETF-ach, a ile w wolnych środkach, suma wpłat, zysk i limit; gdy w historii brakuje wpłaty albo zakupu, aplikacja to pokaże i poda kwotę;
+  - **jeden zysk w każdym miejscu**: na górze, w tabeli „Co jest na koncie” (wiersz „Razem”) i pod wykresem całej historii jest ta sama kwota, a tabela pokazuje, z czego się składa;
+  - **Zgraj z XTB**: przepisujesz z XTB wolne środki, pozostały limit wpłat, liczbę jednostek i wartość funduszu, a aplikacja mówi, której wpłaty albo zakupu brakuje we wpisach, dopisuje je po zapisaniu i poprawia cenę funduszu; transakcje, które zapiszesz później tego samego dnia, dolicza do przepisanej kwoty;
   - dziennik wpłat, zakupów, sprzedaży i wycen dla kont IKE, IKZE, OKI i zwykłego;
-  - wycena w PLN po kursach NBP, odświeżana w ciągu dnia (zob. [Jak często odświeżają się dane](#jak-często-odświeżają-się-dane));
+  - wycena w złotych po bieżących kursach, odświeżana w ciągu dnia; na IKE, IKZE i OKI wartość funduszu w obcej walucie jest po odjęciu 0,5%, które XTB pobierze za przewalutowanie przy sprzedaży – tak samo pokazuje ją XTB, a od funduszu w złotówkach (LYPS.PL) nic nie jest odejmowane (zob. [Jak często odświeżają się dane](#jak-często-odświeżają-się-dane));
   - ostrzeżenie „Zanim kupisz”, gdy tuż przed decyzją podgląd wskazuje inny rynek niż obecny sygnał;
-  - wykres zwrotu z dowolnym zakresem dat (przyciski, daty od–do albo przeciągnięcie palcem), porównanie z modelem GEM i S&P 500;
+  - wykres zwrotu z dowolnym zakresem dat (przyciski, daty od–do, a na komputerze także przeciągnięcie myszą), porównanie z modelem GEM i S&P 500;
   - zysk do PIT-38 liczony według przepisów i podpowiedzi realizacji strat;
   - limity IKE i IKZE oraz eksport danych do pliku.
 - **Rynki → Przegląd** – zob. [Przegląd rynku i notatka](#przegląd-rynku-i-notatka):
@@ -86,10 +87,12 @@ Dlaczego akurat te fundusze i ile to daje: [ANALIZA_GEM.md, rozdział 5](ANALIZA
 |---|---|
 | Sygnał GEM, podgląd, notatka rynkowa, historia cen | raz dziennie w dni robocze, rano (od 06:15 UTC, czyli 7:15 zimą i 8:15 latem), a po ostatniej sesji miesiąca także w weekend |
 | Kursy GPW i NewConnect (z opóźnieniem 15 minut), ETF-y i akcje z USA, wyceny ING TFI | w dni robocze mniej więcej co pół godziny, gdy działa dana giełda |
+| ETF-y strategii GEM z Xetry, Amsterdamu i Londynu (szacunek) | w dni robocze od 15:30 mniej więcej co pół godziny, a po 17:35 cena na zamknięcie giełdy |
+| Bieżące kursy walut (do wyceny portfela GEM) | przy każdym uruchomieniu |
 | Kursy walut i cena złota z NBP | w dni robocze ok. 12:00 |
 | Kryptowaluty | przy każdym uruchomieniu, także dwa razy dziennie w weekend |
 
-Otwarta aplikacja wczytuje nowe kursy sama (przy otwarciu, po powrocie do niej i co 10 minut), a przycisk **Odśwież** robi to od razu. Obok widać, z której godziny są kursy. ETF-y z Amsterdamu, Xetry i Londynu są wyceniane według amerykańskiego ETF-u na ten sam indeks, więc w ciągu dnia zmieniają się dopiero od 15:30, gdy otwiera się giełda w USA. Kursy z sesji służą tylko do wyceny – sygnał powstaje wyłącznie z cen zamknięcia.
+Otwarta aplikacja wczytuje nowe kursy sama (przy otwarciu, po powrocie do niej i co 10 minut), a przycisk **Odśwież** robi to od razu. Obok widać, z której godziny są kursy. ETF-y z Amsterdamu, Xetry i Londynu są wyceniane według amerykańskiego ETF-u na ten sam indeks, więc w ciągu dnia zmieniają się dopiero od 15:30, gdy otwiera się giełda w USA. Rano widać jeszcze szacunek z ostatniego zamknięcia w USA. Kursy z sesji służą tylko do wyceny – sygnał powstaje wyłącznie z cen zamknięcia.
 
 **Nowy sygnał** pojawia się zwykle rano po ostatniej sesji miesiąca. Gdy miesiąc kończy się w piątek, przychodzi w sobotę. Aplikacja liczy go dopiero wtedy, gdy ma kursy z tej sesji dla wszystkich rynków, które o nim decydują. Jeśli któregoś brakuje, sprawdza ponownie: w dni robocze mniej więcej co 2 godziny, w weekend dwa razy dziennie. Do tego czasu strona GEM pokazuje na górze ostrzeżenie, że widzisz jeszcze poprzedni sygnał.
 
@@ -199,12 +202,13 @@ Skąd aplikacja bierze ceny (kiedy: [Jak często odświeżają się dane](#jak-c
 
 | Instrumenty | Źródło ceny | Dokładność |
 |---|---|---|
-| Akcje, ETF-y, ETC i ETN z GPW (ok. 420, w tym LYPS.PL ze strategii GEM) i NewConnect (ok. 290) | oficjalne archiwum notowań GPW, a w czasie sesji tabele notowań GPW i NewConnect | ostatni kurs z opóźnieniem 15 minut, po sesji kurs zamknięcia |
-| Pozostałe ETF-y strategii GEM (VXUS.NL, CSPX.UK, IUAA.UK, ZPR1.DE…) | zmiana amerykańskiego ETF-u na ten sam indeks (Tiingo), przeliczona na walutę funduszu; z kluczem Alpha Vantage także prawdziwe kursy zamknięcia części z nich | przybliżona, z kluczem Alpha Vantage dokładniejsza |
+| Akcje, ETF-y, ETC i ETN z GPW (ok. 420, w tym LYPS.PL ze strategii GEM) i NewConnect (ok. 290) | oficjalne archiwum notowań GPW, a w czasie sesji tabele notowań GPW i NewConnect | ostatni kurs z opóźnieniem 15 minut, po sesji kurs zamknięcia; sesje pominięte przez spóźnioną aktualizację są pobierane przy następnej |
+| Pozostałe ETF-y strategii GEM (VXUS.NL, EXUS.DE, CSPX.UK, IUAA.UK, ZPR1.DE…) | cena na zamknięciu giełdy funduszu, policzona z kursu amerykańskiego ETF-u na ten sam indeks i kursu waluty z tej samej godziny (Tiingo); z kluczem Alpha Vantage także prawdziwe kursy zamknięcia części z nich | przybliżona: różnica od kursu z giełdy to zwykle mniej niż 0,3% (sprawdzone na 20 sesjach z listopada i grudnia 2026 r.) |
 | ETF-y UCITS na popularne indeksy (ok. 450, np. VWCE, IWDA, SXR8, VUAA, CNDX, złoto, obligacje USA) | zmiana amerykańskiego ETF-u na ten sam indeks (Tiingo), przeliczona na walutę funduszu | przybliżona (oznaczona „≈”) – od Twojej ceny zakupu według zmiany indeksu |
 | Akcje i ETF-y z USA | Tiingo – po dopisaniu symbolu do [config/obserwowane.txt](config/obserwowane.txt) (do 20 symboli) | kurs zamknięcia, w czasie sesji bieżący |
 | Pozostałe (np. akcje z Frankfurtu, Paryża, Londynu) | brak darmowego źródła | wycena ręczna |
 
+- **Ceny ETF-ów strategii** liczą się od znanej ceny każdego funduszu (pole `usd` w [config/gem.config.js](config/gem.config.js)). Gdyby aplikacja zaczęła stale różnić się od XTB, przepisz wartość funduszu w **Zgraj z XTB** po 18:00 – cena poprawi się także na następne dni. Wartość funduszu z kursem z GPW (LYPS.PL) przepisana z XTB zostaje do następnego kursu.
 - **Lista obserwowanych** to zwykły plik tekstowy: jeden symbol XTB w wierszu (np. `AAPL.US`). Edytujesz go na GitHubie (link w karcie Instrumenty XTB), a ceny pojawiają się od następnej aktualizacji. Plik jest publiczny jak całe repozytorium – widać w nim tylko symbole, nigdy ilości ani kwoty.
 - **Odświeżenie katalogu**, gdy XTB opublikuje nową tabelę (kilka razy w roku): pobierz PDF ze strony XTB i uruchom `node tools/xtb-katalog.mjs <plik.pdf> <data obowiązywania>` (instrukcja w nagłówku pliku). Codzienna aktualizacja nie potrzebuje do tego żadnych dodatkowych pakietów.
 - Strona Finanse wczytuje ceny z pliku aplikacji `data/notowania.js` (to zwykłe pobranie pliku z tej samej strony), więc blokada sieci i prywatność dziennika zostają bez zmian.
@@ -309,6 +313,7 @@ src/bonds.js              obligacje skarbowe: inflacja GUS, stopa referencyjna N
 src/gold.js, crypto.js    cena złota z NBP i kursy kryptowalut z CoinGecko
 src/client/assets.js      wycena obligacji (wzory z list emisyjnych), złota i kryptowalut w przeglądarce
 src/prices.js             kursy NBP i historia cen do wyceny portfela
+src/europa.js             ceny ETF-ów strategii na zamknięciu giełd w Europie i kalendarz sesji
 src/live.js               kursy w ciągu dnia (data/teraz.js) i wybór trybu dla harmonogramu
 src/client/live.js        nakładanie bieżących kursów na dane strony, odświeżanie
 src/instruments.js        biblioteka instrumentów XTB: katalog, kursy GPW/NewConnect, Tiingo, wycena przez indeks

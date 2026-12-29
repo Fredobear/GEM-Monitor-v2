@@ -90,11 +90,20 @@ Wpłatę na IKE, IKZE albo OKI zapisujesz raz, a trafia w dwa miejsca: do dzienn
 4. Przy koncie widać, ile jest w ETF-ach, a ile w wolnych środkach, każdy fundusz z liczbą jednostek i zyskiem, sumę wpłat, wynik i **wykorzystanie limitu** w tym roku (np. „Wpłaty w 2026: 1990,00 zł z 28 260 zł limitu IKE”).
 
 **Konto różni się od XTB?** Dotknij **Zgraj z XTB** (przy koncie albo w zakładce *GEM → Mój portfel GEM*) i przepisz z aplikacji XTB: wolne środki, pozostały limit wpłat, liczbę jednostek i wartość rynkową funduszu. Wystarczy to, co masz pod ręką – puste pola są pomijane. Aplikacja od razu pokaże:
-- czego brakuje: wpłaty (wynika z limitu) albo zakupu (wynika z liczby jednostek). Podpowie datę i cenę, a po zapisaniu dopisze je do historii. Datę i cenę zakupu sprawdź w historii operacji XTB;
-- ile wolnych środków nie da się wytłumaczyć wpisami (np. odsetki albo koszt wymiany waluty) – ta kwota wchodzi do wyniku;
+- czego brakuje: wpłaty (wynika z limitu) albo zakupu (wynika z liczby jednostek). Podpowie datę i cenę, a po zapisaniu dopisze je do historii. Cenę zakupu funduszu w złotówkach liczy z tego, ile ubyło wolnych środków. Datę i cenę sprawdź w historii operacji XTB;
+- ile wolnych środków nie tłumaczą wpisy. Mała różnica to kurs wymiany w XTB, więc poprawia koszt zakupu. Większa wchodzi do zysku, a aplikacja zapyta, czy nie brakuje zakupu albo wpłaty;
+- czy cena funduszu zgadza się z XTB. Jeśli nie, zapis ją poprawi. Najlepiej przepisz wartość po 18:00, gdy giełda jest już zamknięta – poprawka obejmie wtedy także następne dni. W czasie sesji liczy się tylko do następnego odczytu kursów. Wartości, która wygląda na wartość całego konta albo nie pasuje do liczby jednostek, aplikacja nie zapisze, dopóki jej nie poprawisz;
 - jaki będzie zysk po zapisaniu.
 
+**Kupujesz albo sprzedajesz po zgraniu?** Przepisane wolne środki to stan z tej chwili. Transakcję albo wpłatę, którą zapiszesz później tego samego dnia, aplikacja doliczy. Jeśli dopiszesz zakup, którego brakowało już przy zgraniu, kwota się nie zmieni. Zawsze możesz też zgrać konto jeszcze raz.
+
 Gdy zakup kosztował więcej, niż według wpisów było na rachunku, zakładka GEM pokaże to sama, z przyciskami **Zgraj z XTB** i **Dopisz wpłatę**.
+
+**Skąd różnica kilku złotych względem XTB?** Prawdziwych notowań z Xetry, Amsterdamu i Londynu nie ma za darmo. Aplikacja liczy cenę funduszu na zamknięciu tych giełd z amerykańskiego ETF-u na ten sam indeks i bieżącego kursu waluty, a wynik różni się od giełdy zwykle o mniej niż 0,3%. Wartość funduszu w euro, dolarach czy funtach na IKE, IKZE i OKI jest już po odjęciu 0,5%, które XTB pobierze za przewalutowanie przy sprzedaży – tak samo pokazuje ją XTB. Dlatego zaraz po zakupie zysk jest zwykle trochę poniżej zera. Większa różnica bywa rano i w ciągu dnia przed 15:30, bo aplikacja zna wtedy tylko ostatnie zamknięcie w USA.
+
+**A fundusz w złotówkach (LYPS.PL)?** Przy zakupie i sprzedaży nie ma przewalutowania, więc aplikacja niczego nie odejmuje: wartość to liczba jednostek razy ostatni kurs z GPW. Zaraz po zakupie zysk jest bliski zera. Kurs jest opóźniony o co najmniej 15 minut, dlatego XTB może pokazywać trochę inną wartość. Jeśli przepiszesz ją w **Zgraj z XTB**, zostanie do następnego kursu. Raz w roku fundusz wypłaca dywidendę i o tyle spada jego kurs. Zapisz ją w zakładce GEM jako **Dywidenda, odsetki** i wybierz fundusz, a stopa zwrotu nie będzie przez to zaniżona.
+
+**Skąd różne kwoty zysku?** Na górze zakładki GEM, w tabeli *Co jest na koncie* (wiersz „Razem”) i pod wykresem całej historii jest ta sama kwota. Jeśli zysk przy funduszu jest inny, tabela pokazuje dlaczego: sprzedane jednostki, dywidendy albo **różnica w wolnych środkach**. Ta ostatnia to zwykle mały zakup, którego nie ma we wpisach: pieniędzy na rachunku już ubyło, a jednostek jeszcze nie przybyło. Procent przy funduszu jest liczony od kosztu zakupu (tak jak w XTB), a przy całym koncie – od wszystkich wpłat.
 
 **Wpłata dodana w zakładce GEM.** Jeśli wpiszesz wpłatę w *GEM → Mój portfel GEM*, przy koncie w Finansach pojawi się ramka „W portfelu GEM jest operacja na IKE, której nie ma w Finansach”. Wybierz konto, z którego były pieniądze, i dotknij **Zapisz jako przelew**. Ramka pokazuje wpłaty od dnia powiązania konta (starsze są już zwykle w saldach).
 
@@ -168,7 +177,7 @@ Rodzaj konta **Konto inwestycyjne** (np. XTB, IKE, IKZE, PPE). Jego wartość to
    Wyłącz tę opcję, gdy saldo konta to tylko gotówka, a aktywa dopisujesz osobno.
 7. **Wolna gotówka na rachunku teraz** (opcjonalnie): wpisz kwotę „Wolne środki” z XTB, a saldo konta ustawi się dokładnie na nią. Przydaje się, gdy saldo zawierało dotąd także wartość ETF-ów – reszta wartości konta to wtedy aktywa i ich zysk, a nie gotówka.
 
-**Pozycje ze średnią ceną (bez całej historii transakcji).** Nie musisz wpisywać każdego zakupu z przeszłości. Wpisz **ilość** i **średnią cenę zakupu** z XTB (albo kwotę „Zainwestowano”), datę możesz zostawić dzisiejszą. Dla ETF-ów z Xetry, Paryża czy Londynu aplikacja nie ma bezpłatnego źródła dokładnego kursu, dlatego przy takiej pozycji jest pole **Kurs teraz z XTB**: przepisz aktualną cenę z XTB (pozycja → aktualna cena). Od razu zobaczysz prawdziwą wartość i zysk, a w kolejne dni kurs będzie zmieniał się razem z indeksem, który ETF śledzi. Kurs możesz poprawić w każdej chwili (np. raz na kilka miesięcy). Dla akcji i ETF-ów z GPW, funduszy ING TFI i obserwowanych akcji z USA to pole nie jest potrzebne – kurs przychodzi sam.
+**Pozycje ze średnią ceną (bez całej historii transakcji).** Nie musisz wpisywać każdego zakupu z przeszłości. Wpisz **ilość** i **średnią cenę zakupu** z XTB (albo kwotę „Zainwestowano”), datę możesz zostawić dzisiejszą. Dla ETF-ów z Xetry, Paryża czy Londynu aplikacja nie ma bezpłatnego źródła dokładnego kursu, dlatego przy takiej pozycji jest pole **Kurs teraz z XTB**: przepisz aktualną cenę z XTB (pozycja → aktualna cena). Od razu zobaczysz prawdziwą wartość i zysk, a w kolejne dni kurs będzie zmieniał się razem z indeksem, który ETF śledzi. Kurs możesz poprawić w każdej chwili (np. raz na kilka miesięcy). Dla akcji i ETF-ów z GPW, ETF-ów strategii GEM, funduszy ING TFI i obserwowanych akcji z USA to pole nie jest potrzebne – kurs przychodzi sam.
 
 Przykład (Twoje konto XTB EUR po imporcie): saldo 30 126 EUR obejmowało gotówkę i ETF-y. Po dodaniu VWCE, EUNL, MEUD i IS3N ze średnimi cenami w „wolnej gotówce” zostało 4 538 EUR, czyli zysk. Otwórz **Aktywa**, przy każdym ETF-ie wpisz **Kurs teraz z XTB**, a w polu **Wolna gotówka na rachunku teraz** – kwotę z XTB (np. 0). Zysk pojawi się przy pozycjach, a gotówka będzie prawdziwa.
 
@@ -205,7 +214,7 @@ Tak działają plany inwestycyjne w XTB i alokacja wpłat w PPE: wpłacasz jedn�
    - **spoza aplikacji** – np. składka pracodawcy do PPE (nie zmienia innych kont).
    
    Z zaznaczonym **Kupuj automatycznie** wpłata zapisze się sama w dniu terminu (po otwarciu aplikacji). Bez zaznaczenia w Przeglądzie pojawi się prośba „Wpłata do planu – Zapisz wpłatę / Pomiń” – przydaje się, gdy kwota co miesiąc jest inna (np. składka PPE zależna od pensji).
-4. **Wpłać do planu**: kwota i data, a pod spodem podział – ile pójdzie na każdy instrument, po jakiej cenie i ile jednostek kupisz. Ceny funduszy ING TFI i akcji z GPW są z notowań z dnia wpłaty, a ETF-ów z Xetry czy Londynu – szacunek od ostatniego kursu wpisanego z XTB według zmiany indeksu. Możesz je poprawić według potwierdzenia z XTB albo ING.
+4. **Wpłać do planu**: kwota i data, a pod spodem podział – ile pójdzie na każdy instrument, po jakiej cenie i ile jednostek kupisz. Ceny funduszy ING TFI i akcji z GPW są z notowań z dnia wpłaty, a ETF-ów z Xetry czy Londynu – szacunek według indeksu. Możesz je poprawić według potwierdzenia z XTB albo ING.
 
    **Przychód albo przelew na konto z planem** (np. składka PPE zapisana jako przychód na koncie PPE): po zapisaniu aplikacja zapyta „Kupić jednostki za tę wpłatę?” – „Kup według planu” otwiera zakup na tę kwotę z wolnej gotówki. Gdy na koncie zostaje wolna gotówka (co najmniej 20 zł), przy planie widać „Kup za nią jednostki według planu”.
 
@@ -222,16 +231,18 @@ Każdą naprawę można cofnąć („Cofnij”), a „To nie błąd” / „To n
 **Jak liczona jest cena** (tak samo jak w portfelu GEM):
 - **akcje, ETF-y, ETC i ETN z GPW i NewConnect** – kurs z giełdy: w czasie sesji ostatnia transakcja z opóźnieniem 15 minut, po sesji kurs zamknięcia. Dotyczy to także LYPS.PL, funduszu na S&P 500 ze strategii GEM na IKE;
 - **fundusze ING TFI** (PPE, PPK, IKE) – wycena jednostki z ING TFI dla wybranej kategorii (raz dziennie, zwykle z 1–2-dniowym opóźnieniem);
-- **ETF-y UCITS z innych giełd** (np. VWCE, IWDA, SXR8, a ze strategii VXUS.NL, IUAA.UK, ZPR1.DE) – od ceny zakupu albo kursu, który wpisałeś z XTB, według zmiany amerykańskiego ETF-u na ten sam lub bardzo podobny indeks, przeliczonej na walutę funduszu. To wycena przybliżona, oznaczona „≈” (może się różnić np. o koszty funduszu i dywidendy w funduszach dystrybuujących). W ciągu dnia zmienia się od 15:30, gdy otwiera się giełda w USA;
+- **ETF-y strategii GEM z innych giełd** (np. EXUS.DE, VXUS.NL, CSPX.UK, IUAA.UK, ZPR1.DE) – cena na zamknięciu giełdy funduszu, policzona z amerykańskiego ETF-u na ten sam indeks i kursu waluty z tej samej godziny. Zwykle różni się od prawdziwej o mniej niż 0,3%. W ciągu dnia zmienia się od 15:30, gdy otwiera się giełda w USA, a po 17:35 zostaje cena z zamknięcia;
+- **pozostałe ETF-y UCITS** (np. VWCE, IWDA, SXR8) – od ceny zakupu albo kursu, który wpisałeś z XTB, według zmiany amerykańskiego ETF-u na ten sam lub bardzo podobny indeks, przeliczonej na walutę funduszu. To wycena przybliżona, oznaczona „≈” (może się różnić np. o koszty funduszu i dywidendy w funduszach dystrybuujących). W ciągu dnia zmienia się od 15:30;
 - **akcje i ETF-y z USA** – kurs zamknięcia, a w czasie sesji bieżący, gdy symbol jest na liście obserwowanych (*Rynki → Instrumenty → Edytuj listę obserwowanych*); bez tego – cena zakupu;
 - **obligacje skarbowe** – nominał z odsetkami według list emisyjnych (inflacja GUS, stopa referencyjna NBP);
 - **złoto** – cena 1 g z NBP; **kryptowaluty** – kurs w złotych z CoinGecko;
+- fundusz strategii i instrument z kursem z giełdy ma jedną cenę na wszystkich kontach: cena z zakupu nowszego niż ostatni kurs albo przepisana w **Zgraj z XTB** liczy się także na pozostałych;
 - dokładną cenę zawsze widzisz w XTB albo w ING TFI24.
 
 ### Jak często odświeżają się kursy
 
 - **Raz dziennie, rano w dni robocze**, automat robi pełną aktualizację: ceny zamknięcia, sygnał GEM, dane do wykresów.
-- **W dni robocze mniej więcej co pół godziny** (od rana do wieczora) odświeża bieżące kursy: GPW i NewConnect, giełdy w USA, kursy walut i cenę złota z NBP (raz dziennie, ok. 12:00), kryptowaluty, wyceny ING TFI. W weekendy dwa razy dziennie – kryptowaluty.
+- **W dni robocze mniej więcej co pół godziny** (od rana do wieczora) odświeża bieżące kursy: GPW i NewConnect, giełdy w USA, kursy walut i cenę złota z NBP (raz dziennie, ok. 12:00), bieżące kursy walut do wyceny portfela GEM, kryptowaluty, wyceny ING TFI. W weekendy dwa razy dziennie – kryptowaluty.
 - **Otwarta strona** wczytuje nowe kursy sama: przy otwarciu, po powrocie do aplikacji i co 10 minut. Na Przeglądzie i w Kontach (a także w portfelu GEM) widać, z której godziny są, i przycisk **Odśwież**.
 - Terminy na GitHubie nie są gwarantowane: automat potrafi ruszyć z opóźnieniem albo pominąć uruchomienie. Dlatego przy kursach zawsze jest godzina.
 

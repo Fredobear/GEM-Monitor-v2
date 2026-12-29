@@ -6,6 +6,7 @@ import {
   balances,
   duePlanDeposits,
   emptyFinance,
+  hasExactQuotes,
   holdingsTradeDelta,
   investSummary,
   lotPrice,
@@ -15,8 +16,10 @@ import {
   planDeposit,
   planSplit,
   PLAN_EXTERNAL,
+  tradeMarks,
   validatePlan,
 } from '../src/client/finance-core.js';
+import { priceBasis, priceBook } from '../src/client/core.js';
 
 const near = (a, b, eps = 0.011) => assert.ok(Math.abs(a - b) <= eps, `${a} ≉ ${b}`);
 
@@ -50,6 +53,93 @@ test('pozycja ze średnią ceną: kurs z XTB daje od razu prawdziwy zysk, a dale
   assert.equal(marketPriceAt(MARKET, { lots: [marked] }, 'CDR.PL', '2026-11-09'), 266.9);
   near(marketPriceAt(MARKET, { lots: [lot, marked] }, 'VWCE.DE', '2026-11-09'), 151.3);
   assert.equal(marketPriceAt(MARKET, { lots: [] }, 'VWCE.DE', '2026-11-09'), null);
+});
+
+test('zakup z dzisiaj, a ostatni kurs z giełdy jest z wczoraj: pozycja nie ma od razu zysku ani straty', () => {
+  const price = (mark, date, o) => lotPrice(MARKET, { asset: 'CDR.PL', qty: 1, price: 275, date: '2026-11-09', mark, ...o }, date);
+  assert.equal(price(['2026-11-09', 275], '2026-11-09'), 275); // cena z wpłaty na plan
+  assert.equal(price(['2026-11-09', 275], '2026-11-06', { date: '2026-11-06' }), 266.9);
+  assert.equal(price(null, '2026-11-09'), 266.9); // sama cena zakupu może być średnią z wielu zakupów
+  const next = { ...MARKET, assets: { 'CDR.PL': { ...MARKET.assets['CDR.PL'], quotes: [['2026-11-06', 266.9], ['2026-11-10', 270]] } } };
+  assert.equal(lotPrice(next, { asset: 'CDR.PL', qty: 1, price: 275, date: '2026-11-09', mark: ['2026-11-09', 275] }, '2026-11-10'), 270);
+  // W cenie sztabki jest marża sprzedawcy, a złoto wyceniam po kursie NBP.
+  const gold = { ...MARKET, assets: { 'ZLOTO:sztabka': { currency: 'PLN', quotes: [['2026-11-06', 480]], series: [], source: 'nbp' } } };
+  assert.equal(lotPrice(gold, { asset: 'ZLOTO:sztabka', qty: 1, price: 520, date: '2026-11-09', mark: ['2026-11-09', 520] }, '2026-11-09'), 480);
+});
+
+test('jeden instrument ma jedną cenę: dzisiejszy zakup wycenia też jednostki kupione wcześniej, aż przyjdzie nowy kurs', () => {
+  const lot = (id, qty, price, date, asset = 'CDR.PL') => ({ id, asset, currency: 'PLN', qty, price, date, mark: [date, price] });
+  const old = lot('a', 2, 250, '2026-10-05');
+  const value = (fresh, date, assets = MARKET.assets, first = old) => {
+    // Świeży zakup jest na innym koncie: rynek jest ten sam.
+    const market = { fx: {}, assets, marks: tradeMarks({ accounts: [{ id: 'x', lots: [first] }, { id: 'y' }, { id: 'z', lots: [fresh] }] }) };
+    const prices = [lotPrice(market, first, date), lotPrice(market, fresh, date), marketPriceAt(market, { lots: [] }, first.asset, date)];
+    assert.equal(new Set(prices).size, 1, prices.join(' ≠ '));
+    return prices[0];
+  };
+  assert.equal(value(lot('b', 1, 275, '2026-11-09'), '2026-11-09'), 275);
+  assert.equal(value(lot('b', 1, 275, '2026-11-09'), '2026-11-07'), 266.9); // przed zakupem
+  // Źle przepisana cena (10 razy za mała) nie psuje wyceny pozostałych jednostek.
+  assert.equal(value(lot('b', 10, 27.5, '2026-11-09'), '2026-11-09'), 266.9);
+  const later = { 'CDR.PL': { currency: 'PLN', quotes: [['2026-11-05', 260], ['2026-11-06', 266.9], ['2026-11-09', 271]], series: [] } };
+  assert.equal(value(lot('b', 1, 275, '2026-11-09'), '2026-11-09', later), 271);
+  // Cena podpowiedziana przez aplikację (kurs z 5.11) nie jest nowsza niż kurs z 6.11, który przyszedł później.
+  assert.equal(value(lot('b', 1, 260, '2026-11-08'), '2026-11-08', later), 266.9);
+  // Tak samo ETF strategii z ceną liczoną na zamknięcie giełdy.
+  const est = { 'EXUS.DE': { currency: 'EUR', est: true, quotes: [], series: [['2026-11-05', 41.123456789], ['2026-11-06', 42]] } };
+  const first = lot('a', 2, 40, '2026-10-05', 'EXUS.DE');
+  assert.equal(value(lot('b', 1, 43, '2026-11-09', 'EXUS.DE'), '2026-11-09', est, first), 43);
+  assert.equal(value(lot('b', 1, 41.123457, '2026-11-09', 'EXUS.DE'), '2026-11-09', est, first), 42);
+});
+
+test('fundusz z portfela GEM ma tę samą cenę na innych kontach, także przepisaną z XTB', () => {
+  const setup = (asset, currency, inst) => {
+    const lot = (id, price, date, o) => ({ id, asset, currency, qty: 2, price, date, mark: [date, price], ...o });
+    const lots = [lot('a', 200, '2026-10-05'), lot('b', 205, '2026-11-02', { mark: undefined })];
+    const entry = (type, date, price, o) => ({ id: `${type}${date}`, type, account: 'IKE', ticker: asset, currency, date, price, quantity: 1, feePLN: 0, createdAt: Date.parse(`${date}T18:00:00Z`), updatedAt: Date.parse(`${date}T18:00:00Z`), ...o });
+    const price = (date, gem = [], extra = [], more = {}) => {
+      const instruments = { [asset]: { currency, series: [], quotes: [], ...inst, ...more } };
+      const prices = { fx: {}, instruments };
+      const market = { fx: {}, assets: instruments, marks: tradeMarks({ accounts: [{ lots }, { lots: extra }] }), gemPrice: priceBook(prices, gem) };
+      const all = [...lots, ...extra].map((l) => lotPrice(market, l, date));
+      all.push(marketPriceAt(market, { lots: [] }, asset, date));
+      if (!extra.length) all.push(priceBasis(prices, gem, asset, date).price); // tyle samo co na IKE
+      assert.equal(new Set(all).size, 1, all.join(' ≠ '));
+      return all[0];
+    };
+    return { lot, entry, price };
+  };
+  const pl = setup('ABC.PL', 'PLN', { quotes: [['2026-11-05', 206], ['2026-11-06', 210]] });
+  assert.equal(pl.price('2026-11-06'), 210);
+  const check = pl.entry('wycena', '2026-11-06', 209.5);
+  assert.deepEqual(['2026-11-05', '2026-11-06', '2026-11-08'].map((d) => pl.price(d, [check])), [206, 209.5, 209.5]);
+  const buy = pl.entry('kupno', '2026-11-09', 212);
+  assert.equal(pl.price('2026-11-09', [check, buy]), 212);
+  assert.equal(pl.price('2026-11-09', [{ ...buy, deleted: true }]), 210);
+  assert.equal(pl.price('2026-11-09', [pl.entry('kupno', '2026-11-09', 21.2)]), 210); // źle przepisana cena
+  // Zakup na innym koncie: nowszy od wpisu z IKE liczy się dla wszystkich pozycji, a z tego samego dnia – wpis z IKE.
+  const fresh = pl.lot('c', 213, '2026-11-09');
+  assert.equal(pl.price('2026-11-09', [check], [fresh]), 213);
+  assert.equal(pl.price('2026-11-09', [check, buy], [fresh]), 212);
+  assert.equal(pl.price('2026-11-09', [check, buy], [fresh], { quotes: [['2026-11-06', 210], ['2026-11-09', 214]] }), 214);
+  // Fundusz w euro: poprawka z XTB zostaje także na następne dni.
+  const eur = setup('EXUS.DE', 'EUR', { est: true, series: [['2026-11-05', 200], ['2026-11-06', 210]] });
+  const fix = eur.entry('wycena', '2026-11-07', 212.1, { session: '2026-11-06' }); // o 1% więcej niż w aplikacji
+  assert.equal(eur.price('2026-11-07', [fix]), 212.1);
+  near(eur.price('2026-11-09', [fix], [], { series: [['2026-11-06', 210], ['2026-11-09', 220]] }), 222.2, 1e-9);
+  // Fundusz bez kursów z giełdy wyceniam jak dotąd: od ceny z zakupu, według indeksu.
+  const market = { fx: {}, assets: { 'VWCE.DE': MARKET.assets['VWCE.DE'] }, marks: {}, gemPrice: priceBook({ fx: {}, instruments: MARKET.assets }, []) };
+  near(lotPrice(market, { asset: 'VWCE.DE', qty: 1, price: 150, date: '2026-11-01', mark: ['2026-11-01', 150] }, '2026-11-09'), 165);
+});
+
+test('brak kursów od ponad tygodnia: najnowsza znana cena jest jedna dla wszystkich jednostek', () => {
+  const lot = (id, qty, price, date) => ({ id, asset: 'CDR.PL', currency: 'PLN', qty, price, date, mark: [date, price] });
+  const lots = [lot('a', 2, 250, '2026-10-05'), lot('b', 1, 290, '2026-11-20'), lot('c', 1, 291, '2026-11-20')];
+  const marks = tradeMarks({ accounts: [{ id: 'x', lots }] });
+  const prices = (date, assets = MARKET.assets) => lots.map((l) => lotPrice({ fx: {}, assets, marks }, l, date));
+  assert.deepEqual(prices('2026-11-20'), [291, 291, 291]);
+  assert.deepEqual(prices('2026-11-20', { 'CDR.PL': { currency: 'PLN', quotes: [], series: [] } }), [291, 291, 291]);
+  assert.equal(prices('2026-11-19')[0], 266.9);
 });
 
 test('konto w EUR: koszt, wartość i zysk w euro; koszt w złotych po zapamiętanym kursie', () => {
@@ -149,6 +239,20 @@ test('PPE: cała składka do jednego funduszu (pozostałe 0%), przychód na konc
   near(r.buys[0].qty, 797.31 / 1261.53, 1e-6);
   assert.equal(r.fin.accounts[0].lots.length, 1);
   near(balances(r.fin).ppe, 0);
+});
+
+test('ETF strategii z ceną z zamknięcia giełdy: ta sama cena w pozycji i w planie, bez przepisywania kursu z XTB', () => {
+  const market = { fx: { EUR: [['2026-11-02', 4.3]] }, assets: { 'EXUS.DE': { currency: 'EUR', est: true, quotes: [], series: [['2026-11-02', 40], ['2026-11-06', 42]] } } };
+  const lot = { asset: 'EXUS.DE', qty: 10, price: 39, date: '2026-11-02', mark: ['2026-11-03', 45] };
+  near(lotPrice(market, lot, '2026-11-02'), 40);
+  near(lotPrice(market, lot, '2026-11-09'), 42); // cena zakupu i dawny kurs z XTB już jej nie przesuwają
+  near(lotPrice(market, { ...lot, date: '2026-11-08', price: 43, mark: null }, '2026-11-09'), 42); // sama cena zakupu może być średnią
+  near(lotPrice(market, { ...lot, mark: ['2026-11-08', 43.5] }, '2026-11-09'), 43.5);
+  near(marketPriceAt(market, { lots: [] }, 'EXUS.DE', '2026-11-09'), 42);
+  assert.equal(marketPriceAt(market, { lots: [] }, 'EXUS.DE', '2026-12-09'), null); // miesiąc bez danych
+  assert.equal(hasExactQuotes(market, 'EXUS.DE', '2026-11-09'), true);
+  assert.equal(hasExactQuotes(market, 'EXUS.DE', '2026-12-09'), false);
+  assert.equal(hasExactQuotes({ assets: { X: { currency: 'EUR', quotes: [], series: [['2026-11-06', 42]] } } }, 'X', '2026-11-09'), false);
 });
 
 test('PPE: składka spoza aplikacji (pracodawca) i wpłaty cykliczne', () => {

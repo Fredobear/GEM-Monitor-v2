@@ -9,11 +9,11 @@ import { autoMode, buildLive, live, parseGpwTable } from '../src/live.js';
 import { localTime } from '../src/lib/dates.js';
 import { notowaniaScript } from '../src/instruments.js';
 import { parseDataScript } from '../src/lib/datafile.js';
-import { liveApply, liveFreshness, liveSame, liveMessage } from '../src/client/live.js';
+import { fundPriceNote, fundPriceWhen, liveApply, liveFreshness, liveReturns, liveSame, liveMessage } from '../src/client/live.js';
 import { instEntry, instSourceLabel } from '../src/client/instruments.js';
 import { cryptoEntry, goldEntry } from '../src/client/assets.js';
 import { lotPrice } from '../src/client/finance-core.js';
-import { makePricer } from '../src/client/core.js';
+import { closedSession, makePricer } from '../src/client/core.js';
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} ≠ ${b}`);
 
@@ -44,7 +44,8 @@ const notowania = () => ({
 });
 const config = { assets: { US: { proxy: 'SPY' }, EXUS: { proxy: 'ACWX' } }, aktywa: { kryptoTop: 2 } };
 
-function server({ session = '2026-12-28', fail = {}, iex = null } = {}) {
+// bars – kursy z 17:35 w Tiingo: { spy: [[godzina UTC, kurs], …], eurusd: […] }; ich brak to odpowiedź 403.
+function server({ session = '2026-12-28', fail = {}, iex = null, bars = null } = {}) {
   const calls = [];
   const rows = [
     { ticker: 'SPY', tngoLast: 712.05, prevClose: 705, timestamp: '2026-12-28T15:41:10.000Z' },
@@ -61,12 +62,15 @@ function server({ session = '2026-12-28', fail = {}, iex = null } = {}) {
     if (key === 'akcje') return new Response(table(null, [['CDPROJEKT', 'PLOPTTC00011', '14:32:01', '250,0000', '1 251,5000'], ['KGHM', 'PLKGHM000017', '', '64,0500', '']]));
     if (key === 'newconnect.pl') return new Response(table('2026-12-28', [['INTERNITY', 'PLINTER00017', '10:00:00', '7,00', '7,20']]));
     if (key === 'api.tiingo.com') {
+      const intraday = /\/(?:intraday|fx|iex)\/(\w+)\/prices$/.exec(u.pathname);
+      if (intraday) return bars ? Response.json((bars[intraday[1]] ?? []).map(([time, close]) => ({ date: `${session}T${time}:00.000Z`, close }))) : new Response('{}', { status: 403 });
       if (iex) return iex(u);
       const wanted = (u.searchParams.get('tickers') ?? '').toUpperCase().split(',');
       return Response.json(rows.filter((r) => wanted.includes(r.ticker)));
     }
     if (u.pathname.includes('exchangerates')) return Response.json([{ table: 'A', effectiveDate: session, rates: [{ code: 'USD', mid: 4.2 }, { code: 'EUR', mid: 4.7 }, { code: 'THB', mid: 0.12 }] }]);
     if (u.pathname.includes('cenyzlota')) return Response.json([{ data: session, cena: 480.5 }]);
+    if (u.pathname.endsWith('/exchange_rates')) return Response.json({ rates: { pln: { value: 400000 }, usd: { value: 100000 }, eur: { value: 88888.89 }, btc: { value: 1 } } });
     if (key === 'api.coingecko.com') return Response.json([{ id: 'bitcoin', symbol: 'btc', name: 'Bitcoin', current_price: 380000.5, market_cap_rank: 1, price_change_percentage_24h_in_currency: 1.25 }]);
     throw new Error(`nieoczekiwany adres: ${url}`);
   };
@@ -101,6 +105,7 @@ test('sesja w Warszawie: kursy z GPW i NewConnect, NBP, złoto i krypto; USA jes
   assert.deepEqual(data.fx, { date: '2026-12-28', rates: { USD: 4.2, EUR: 4.7 } });
   assert.deepEqual(data.gold, { date: '2026-12-28', price: 480.5 });
   assert.deepEqual(data.crypto, { date: '2026-12-28', at: '2026-12-28T13:47:00.000Z', q: { bitcoin: [380000.5, 0.0125] } });
+  assert.deepEqual(data.spot, { at: '2026-12-28T13:47:00.000Z', q: { USD: [['2026-12-28', 4]], EUR: [['2026-12-28', 4.5]] } });
   assert.equal(data.us, undefined);
   assert.equal(data.daily, '2026-12-28T07:10:00.000Z');
   assert.ok(!srv.hosts().includes('api.tiingo.com'));
@@ -110,12 +115,8 @@ test('sesja w USA: tylko zmiana procentowa od ostatniego zamknięcia, bez cen i 
   const srv = server();
   const { data } = await build('2026-12-28T15:45:00Z', srv);
   assert.equal(data.us.date, '2026-12-28');
-  assert.equal(data.us.base, '2026-12-24');
   assert.equal(data.us.at, '2026-12-28T15:41:12.000Z');
-  near(data.us.ch.SPY, 0.01);
-  near(data.us.ch.VT, 0.005);
-  near(data.us.ch.ACWX, -0.01);
-  near(data.us.ch['AAPL.US'], 0.01);
+  assert.deepEqual(data.us.ch, { SPY: ['2026-12-24', 0.01], VT: ['2026-12-24', 0.005], ACWX: ['2026-12-24', -0.01], 'AAPL.US': ['2026-12-24', 0.01] });
   const call = srv.calls.find((c) => c.url.includes('tiingo'));
   assert.match(call.url, /^https:\/\/api\.tiingo\.com\/iex\/\?tickers=spy,vt,acwx,aapl$/);
   assert.equal(call.headers.Authorization, 'Token tajny');
@@ -138,7 +139,7 @@ test('święto na GPW i weekend: bez zmyślonej sesji, zostają poprzednie dane'
   assert.equal(data.fx.date, '2026-12-23');
   const sat = server();
   const w = await build('2026-12-26T13:47:00Z', sat, { previous, notowania: older });
-  assert.deepEqual(sat.hosts(), ['api.coingecko.com']);
+  assert.deepEqual(sat.hosts(), ['api.coingecko.com', 'api.coingecko.com']); // kursy walut i kryptowaluty
   assert.deepEqual(w.data.gpw, previous.gpw);
 });
 
@@ -164,12 +165,12 @@ test('awaria źródła: ostrzeżenie i poprzednie dane; gdy Tiingo nie przyjmuje
   const { data, warnings } = await build('2026-12-28T13:47:00Z', srv, { previous });
   assert.deepEqual(data.gpw, previous.gpw);
   assert.deepEqual(data.crypto, previous.crypto);
-  assert.equal(warnings.length, 2);
+  assert.equal(warnings.length, 3); // GPW, kryptowaluty i kursy walut
   const single = server({
     iex: (u) => (u.searchParams.get('tickers') ? new Response('nie', { status: 400 }) : Response.json([{ ticker: u.pathname.split('/').pop(), tngoLast: 712.05, timestamp: '2026-12-28T15:41:10Z' }])),
   });
   const r = await build('2026-12-28T15:45:00Z', single);
-  near(r.data.us.ch.SPY, 0.01);
+  near(r.data.us.ch.SPY[1], 0.01);
   assert.deepEqual(single.calls.filter((c) => c.url.includes('tiingo')).map((c) => new URL(c.url).pathname), ['/iex/', '/iex/spy', '/iex/acwx']);
   // Limit zapytań: nie próbujemy pojedynczo.
   const limited = server({ fail: { 'api.tiingo.com': 429 } });
@@ -182,10 +183,154 @@ test('dane dzienne nowsze od kursów z sesji zastępują je w pliku', async () =
   const daily = notowania();
   daily.gpwDate = '2026-12-28';
   daily.proxies = Object.fromEntries(Object.entries(daily.proxies).map(([k, v]) => [k, [...v, ['2026-12-28', 1]]]));
-  const previous = { gpw: { date: '2026-12-28', at: '17:04', final: true, q: {} }, us: { date: '2026-12-28', base: '2026-12-24', at: 'x', final: true, ch: { SPY: 0.01 } } };
+  const previous = { gpw: { date: '2026-12-28', at: '17:04', final: true, q: {} }, us: { date: '2026-12-28', at: 'x', final: true, ch: { SPY: ['2026-12-24', 0.01] } } };
   const { data } = await build('2026-12-29T07:10:00Z', server({ session: '2026-12-28' }), { previous, notowania: daily });
   assert.equal(data.gpw, undefined);
   assert.equal(data.us, undefined);
+});
+
+test('dane dzienne tylko części ETF-ów z USA: odczyt z sesji zostaje', async () => {
+  // Wieczorem zamknięcie z tej sesji ma już SPY, a VT, ACWX i AAPL dostaną je dopiero w nocy.
+  const evening = notowania();
+  evening.proxies.SPY.push(['2026-12-28', 712]);
+  const previous = { us: { date: '2026-12-28', at: '2026-12-28T21:00:00.000Z', final: true, ch: { SPY: ['2026-12-24', 0.0099], VT: ['2026-12-24', 0.005], ACWX: ['2026-12-24', -0.01], 'AAPL.US': ['2026-12-24', 0.01] } } };
+  const kept = await build('2026-12-28T21:42:00Z', server(), { previous, notowania: evening });
+  assert.deepEqual(kept.data.us, previous.us);
+  // Nowy odczyt w tej samej sytuacji: każdy ETF od swojego ostatniego zamknięcia sprzed sesji. O te, które już mają
+  // zamknięcie w danych dziennych, nie pytamy, ale ich zmiana też jest w pliku (podgląd sygnału porównuje rynki).
+  evening.proxies.VT.pop();
+  const srv = server();
+  const fresh = await build('2026-12-28T21:42:00Z', srv, { notowania: evening });
+  assert.equal(fresh.data.us.ch.VT[0], '2026-12-23');
+  near(fresh.data.us.ch.VT[1], 141.705 / 140 - 1, 1e-6);
+  assert.equal(fresh.data.us.ch.SPY[0], '2026-12-24');
+  near(fresh.data.us.ch.SPY[1], 712 / 705 - 1, 1e-6);
+  assert.match(srv.calls.find((c) => c.url.includes('tiingo')).url, /tickers=vt,acwx,aapl$/);
+});
+
+test('kurs rynkowy walut: ostatni odczyt z każdego dnia, tylko z ostatniego tygodnia', async () => {
+  const previous = { spot: { at: '2026-12-28T09:00:00.000Z', q: { USD: [['2026-12-20', 3.9], ['2026-12-23', 3.95], ['2026-12-28', 3.97]], EUR: [['2026-12-28', 4.4]] } } };
+  const { data } = await build('2026-12-28T13:47:00Z', server(), { previous });
+  assert.deepEqual(data.spot.q, { USD: [['2026-12-23', 3.95], ['2026-12-28', 4]], EUR: [['2026-12-28', 4.5]] });
+  const down = await build('2026-12-28T13:47:00Z', server({ fail: { 'api.coingecko.com': 429 } }), { previous });
+  assert.deepEqual(down.data.spot, previous.spot);
+  assert.ok(down.warnings.some((w) => w.includes('CoinGecko (kursy walut)')));
+});
+
+// Zmyślone fundusze: przy zamknięciu w USA 24 grudnia jednostka była warta 50 i 30 dolarów. 1 EUR = 1,125 USD.
+const funds = () => ({
+  fx: { USD: [['2026-12-23', 4]], EUR: [['2026-12-23', 4.4]] },
+  instruments: {
+    'ABC.DE': { currency: 'EUR', proxy: 'SPY', est: true, usd: ['2026-12-24', 50], series: [['2026-12-23', 44]] },
+    'DEF.UK': { currency: 'USD', proxy: 'ACWX', est: true, usd: ['2026-12-24', 30], series: [['2026-12-24', 30]] },
+    'LYPS.PL': { currency: 'PLN', proxy: 'SPY', series: [['2026-12-24', 1]] },
+  },
+});
+const euAt = async (iso, srv, extra = {}) => (await build(iso, srv, { prices: funds(), ...extra })).data.eu;
+
+test('cena funduszu z Xetry w ciągu dnia: rano z zamknięcia w USA, potem z bieżącej zmiany, na koniec z 17:35', async () => {
+  // Rano: ostatnie zamknięcie w USA i bieżący kurs euro. W Londynie 28 grudnia nie ma sesji.
+  const morning = await euAt('2026-12-28T08:07:00Z', server());
+  assert.deepEqual(morning, { date: '2026-12-28', q: { 'ABC.DE': [44.44444, '2026-12-24T21:00:00.000Z', false] } });
+  assert.equal(await euAt('2026-12-28T07:37:00Z', server()), undefined); // przed otwarciem
+  const day = await euAt('2026-12-28T15:45:00Z', server(), { previous: { eu: morning } });
+  assert.deepEqual(day.q['ABC.DE'], [44.88889, '2026-12-28T15:41:12.000Z', false]); // SPY +1%
+  // Po 17:35: kurs z zamknięcia, a nie bieżący (SPY +1%), i kurs euro z tej samej pory.
+  const srv = server({ bars: { spy: [['15:00', 700], ['16:25', 701], ['16:30', 701.475], ['16:35', 712]], eurusd: [['15:30', 1.2], ['16:00', 1.1], ['16:30', 1.3]] } });
+  const evening = await euAt('2026-12-28T17:39:00Z', srv, { previous: { eu: day } });
+  assert.deepEqual(evening.q['ABC.DE'], [45.22727, '2026-12-28T16:35:00.000Z', true]); // −0,5%, 1 EUR = 1,1 USD
+  assert.equal(srv.calls.filter((c) => c.url.includes('/prices?')).length, 2);
+  const later = server({ bars: {} });
+  assert.deepEqual(await euAt('2026-12-28T21:42:00Z', later, { previous: { eu: evening } }), evening);
+  assert.ok(!later.calls.some((c) => c.url.includes('/prices?'))); // zamknięcie już jest: bez kolejnych pytań
+  // Następnego dnia przed pełną aktualizacją: zmiana z ostatniej sesji w USA.
+  const us = { date: '2026-12-28', at: '2026-12-28T21:00:03.000Z', final: true, ch: { SPY: ['2026-12-24', 0.02], ACWX: ['2026-12-24', 0] } };
+  const next = await euAt('2026-12-29T08:07:00Z', server({ session: '2026-12-29' }), { previous: { eu: evening, us } });
+  assert.deepEqual(next, { date: '2026-12-29', q: { 'ABC.DE': [45.33333, '2026-12-28T21:00:03.000Z', false], 'DEF.UK': [30, '2026-12-28T21:00:03.000Z', false] } });
+});
+
+test('cena funduszu: skrócona sesja i święto w USA nie czekają na kursy z 17:35', async () => {
+  // 30 grudnia Xetra kończy o 14:00, przed otwarciem w USA. Londyn działa do końca.
+  const srv = server({ session: '2026-12-30', bars: { acwx: [['16:30', 71.71]] }, iex: () => Response.json([{ ticker: 'SPY', tngoLast: 740, timestamp: '2026-12-30T16:41:00.000Z' }, { ticker: 'ACWX', tngoLast: 80, timestamp: '2026-12-30T16:41:00.000Z' }]) });
+  const half = await euAt('2026-12-30T16:41:00Z', srv);
+  assert.deepEqual(half.q, { 'ABC.DE': [44.44444, '2026-12-24T21:00:00.000Z', true], 'DEF.UK': [30.3, '2026-12-30T16:35:00.000Z', true] });
+  // 18 stycznia giełda w USA nie działa: zostaje jej ostatnie zamknięcie.
+  const holiday = server({ session: '2027-01-18', bars: {}, iex: () => Response.json([{ ticker: 'SPY', tngoLast: 705, timestamp: '2027-01-15T21:00:00.000Z' }]) });
+  assert.deepEqual((await euAt('2027-01-18T16:40:00Z', holiday)).q['ABC.DE'], [44.44444, '2026-12-24T21:00:00.000Z', true]);
+  assert.ok(!holiday.calls.some((c) => c.url.includes('/prices?')));
+});
+
+test('cena funduszu, gdy kursów z 17:35 nie da się pobrać: zostaje odczyt najbliższy zamknięcia', async () => {
+  const before = { date: '2026-12-28', q: { 'ABC.DE': [44.7, '2026-12-28T16:20:00.000Z', false] } };
+  const { data, warnings } = await build('2026-12-28T18:07:00Z', server(), { prices: funds(), previous: { eu: before } });
+  assert.deepEqual(data.eu, before);
+  assert.equal(warnings.filter((w) => w.includes('zamknięcia giełd w Europie')).length, 1);
+  // Bez wcześniejszego odczytu z tego dnia: bieżąca zmiana, a następny odczyt spróbuje jeszcze raz.
+  assert.deepEqual((await euAt('2026-12-28T18:07:00Z', server())).q['ABC.DE'], [44.88889, '2026-12-28T15:41:12.000Z', false]);
+  // Ostatni pięciominutowy kurs jeszcze nie doszedł: wynik wstępny, bo giełda dopiero się zamknęła.
+  const early = await euAt('2026-12-28T16:36:00Z', server({ bars: { spy: [['16:25', 701.475]] } }));
+  assert.deepEqual(early.q['ABC.DE'], [44.22222, '2026-12-28T16:35:00.000Z', false]);
+});
+
+test('cena funduszu w danych dziennych zastępuje odczyt z dnia', async () => {
+  const done = funds();
+  done.instruments['ABC.DE'].series.push(['2026-12-28', 45.1]);
+  const previous = { eu: { date: '2026-12-28', q: { 'ABC.DE': [45.2, '2026-12-28T16:35:00.000Z', true] } } };
+  assert.equal(await euAt('2026-12-28T21:42:00Z', server(), { prices: done, previous }), undefined);
+  assert.equal(await euAt('2026-12-28T21:42:00Z', server(), { prices: null }), undefined);
+});
+
+test('strona: cena funduszu z odczytu, bez przesuwania o zmianę ETF-u z USA, i kurs rynkowy walut', () => {
+  const page = () => ({
+    fx: { USD: [['2026-12-28', 4]], EUR: [['2026-12-28', 4.4]] },
+    spot: { EUR: [['2026-12-23', 4.41], ['2026-12-28', 4.42]] },
+    assets: { 'ABC.DE': { currency: 'EUR', proxy: 'SPY', est: true, quotes: [], series: [['2026-12-23', 44]] } },
+  });
+  const us = { date: '2026-12-28', at: '2026-12-28T21:00:03.000Z', final: true, ch: { SPY: ['2026-12-23', 0.02] } };
+  const eu = (price, final) => ({ date: '2026-12-28', q: { 'ABC.DE': [price, '2026-12-28T16:35:00.000Z', final], 'NEW.DE': [1, '2026-12-28T16:35:00.000Z', final] } });
+  const spot = { at: '2026-12-28T21:00:00.000Z', q: { EUR: [['2026-12-27', 4.43], ['2026-12-28', 4.44]], USD: [['2026-12-28', 4.1]] } };
+  const p = page();
+  assert.equal(liveApply(p, { us, eu: eu(45, false), spot }), true);
+  const a = p.assets['ABC.DE'];
+  assert.deepEqual(a.series, [['2026-12-23', 44], ['2026-12-28', 45]]);
+  assert.deepEqual(a.live, { date: '2026-12-28', at: '2026-12-28T16:35:00.000Z', final: false });
+  assert.deepEqual(p.spot, { EUR: [['2026-12-23', 4.41], ['2026-12-27', 4.43], ['2026-12-28', 4.44]], USD: [['2026-12-28', 4.1]] });
+  assert.equal(liveApply(p, { us, eu: eu(45, false), spot }), false); // to samo drugi raz: nic nowego
+  assert.equal(liveApply(p, { us, eu: eu(45, true), spot }), true); // giełda się zamknęła
+  assert.equal(closedSession(a, Date.parse('2026-12-28T17:00:00Z')), '2026-12-28');
+  assert.equal(liveApply(p, { us, eu: eu(45.2, true), spot }), true);
+  assert.equal(a.series.at(-1)[1], 45.2);
+  // Pełna aktualizacja ma już cenę z tego dnia: odczyt nie jest potrzebny.
+  const daily = page();
+  daily.assets['ABC.DE'].series.push(['2026-12-28', 45.1]);
+  liveApply(daily, { eu: eu(45, true) });
+  assert.equal(daily.assets['ABC.DE'].series.at(-1)[1], 45.1);
+  assert.equal(daily.assets['ABC.DE'].live, undefined);
+  assert.equal(liveSame({ eu: eu(45, true) }, { eu: eu(45, true) }), true);
+  assert.equal(liveSame({ eu: eu(45, true) }, { eu: eu(45.2, true) }), false);
+  assert.equal(liveSame({ spot }, { spot: { ...spot, q: { USD: [['2026-12-28', 4.2]] } } }), false);
+});
+
+test('podgląd sygnału po sesji: tylko gdy każdy rynek ma zmianę od tego samego zamknięcia', () => {
+  const preview = { asOf: '2026-12-24', returns: { US: 0.1, EXUS: 0.2 } };
+  const proxyOf = { US: 'SPY', EXUS: 'ACWX' };
+  const us = { date: '2026-12-28', ch: { SPY: ['2026-12-24', 0.01], ACWX: ['2026-12-24', -0.02] } };
+  const r = liveReturns(preview, us, proxyOf);
+  near(r.US, 1.1 * 1.01 - 1);
+  near(r.EXUS, 1.2 * 0.98 - 1);
+  assert.equal(liveReturns(preview, { ...us, ch: { SPY: us.ch.SPY } }, proxyOf), null); // brak zmiany jednego rynku
+  assert.equal(liveReturns(preview, { ...us, ch: { ...us.ch, ACWX: ['2026-12-23', -0.02] } }, proxyOf), null); // inny dzień odniesienia
+  assert.equal(liveReturns({ ...preview, asOf: '2026-12-28' }, us, proxyOf), null); // podgląd ma już tę sesję
+  assert.equal(liveReturns(preview, null, proxyOf), null);
+});
+
+test('plik w poprzednim układzie (jeden dzień odniesienia dla wszystkich): bez błędu, do czasu nowego odczytu bez zmian z sesji', async () => {
+  const old = { date: '2026-12-28', base: '2026-12-24', at: '2026-12-28T21:00:00.000Z', final: true, ch: { SPY: 0.01 } };
+  const { data } = await build('2026-12-28T21:42:00Z', server(), { previous: { us: old } });
+  assert.deepEqual(data.us.ch.SPY, ['2026-12-24', 0.01]); // pobrany od nowa, mimo że poprzedni był końcowy
+  const p = page();
+  assert.doesNotThrow(() => liveApply(p, { ...liveData(), us: old }));
+  assert.equal(p.library.proxies.SPY.length, 2);
 });
 
 test('zapis pliku tylko wtedy, gdy coś się zmieniło', async () => {
@@ -246,7 +391,7 @@ const liveData = () => ({
   updatedAt: '2026-12-28T15:45:00.000Z',
   daily: '2026-12-28T07:10:00.000Z',
   gpw: { date: '2026-12-28', at: '16:30', final: false, q: { 'CDR.PL': 251.5, 'LYPS.PL': 314.2 } },
-  us: { date: '2026-12-28', base: '2026-12-24', at: '2026-12-28T15:41:12.000Z', final: false, ch: { SPY: 0.01, VT: 0.005, 'AAPL.US': 0.01 } },
+  us: { date: '2026-12-28', at: '2026-12-28T15:41:12.000Z', final: false, ch: { SPY: ['2026-12-24', 0.01], VT: ['2026-12-24', 0.005], 'AAPL.US': ['2026-12-24', 0.01] } },
   fx: { date: '2026-12-28', rates: { USD: 4.2, EUR: 4.7 } },
   gold: { date: '2026-12-28', price: 480.5 },
   crypto: { date: '2026-12-28', at: '2026-12-28T15:45:00.000Z', q: { bitcoin: [380000.5, 0.0125] } },
@@ -299,13 +444,36 @@ test('ponowne nałożenie niczego nie dubluje, a nowszy odczyt podmienia ostatni
   assert.equal(JSON.stringify(p), snap);
   const later = liveData();
   later.updatedAt = '2026-12-28T16:15:00.000Z';
-  later.us.ch.VT = -0.02;
+  later.us.ch.VT = ['2026-12-24', -0.02];
   later.gpw.q['CDR.PL'] = 249;
   assert.equal(liveApply(p, later), true);
   assert.equal(p.library.proxies.VT.length, 3);
   near(p.library.proxies.VT.at(-1)[1], 141 * 0.98, 1e-6);
   assert.deepEqual(p.library.quotes['CDR.PL'], [['2026-12-23', 250], ['2026-12-28', 249]]);
   assert.equal(p.crypto.dates.length, 2);
+});
+
+test('kurs z GPW pamięta, z której jest godziny: fundusz strategii i instrument z biblioteki', () => {
+  const p = page();
+  const l = liveData();
+  liveApply(p, l);
+  const live = { date: '2026-12-28', at: '2026-12-28T15:30:00.000Z', final: false };
+  assert.deepEqual(p.assets['LYPS.PL'].live, live);
+  assert.equal(p.assets['SXR8.DE'].live, undefined);
+  assert.deepEqual(instEntry(p.library, 'CDR.PL', 'PLN', p.fx).live, live);
+  assert.deepEqual(instEntry(p.library, 'AAPL.US', 'USD', p.fx).live, { ...live, at: '2026-12-28T15:41:12.000Z' });
+  assert.equal('live' in instEntry(p.library, 'KGH.PL', 'PLN', p.fx), false); // tej spółki nie było w odczycie
+  assert.equal('live' in instEntry(notowania(), 'CDR.PL', 'PLN', p.fx), false);
+  // Koniec sesji: kurs bez zmian, ale to już zamknięcie, więc opis na stronie też się zmienia.
+  l.gpw.final = true;
+  assert.equal(liveApply(p, l), true);
+  assert.equal(p.assets['LYPS.PL'].live.final, true);
+  assert.equal(liveApply(p, l), false);
+  // Zamknięcie tej sesji jest już w danych dziennych.
+  const daily = page();
+  daily.assets['LYPS.PL'].quotes.push(['2026-12-28', 315]);
+  liveApply(daily, liveData());
+  assert.deepEqual([daily.assets['LYPS.PL'].quotes.at(-1)[1], daily.assets['LYPS.PL'].live], [315, undefined]);
 });
 
 test('dane dzienne z zamknięciem tej samej sesji mają pierwszeństwo; brak dnia bazowego – bez zgadywania', () => {
@@ -322,6 +490,11 @@ test('dane dzienne z zamknięciem tej samej sesji mają pierwszeństwo; brak dni
   assert.deepEqual(p.library.quotes['CDR.PL'].at(-1), ['2026-12-28', 260]);
   assert.equal(liveApply(page(), null), false);
   assert.equal(liveApply({}, liveData()), false);
+  // Brak kursu waluty funduszu: seria zostaje bez zmian.
+  const noRate = page();
+  noRate.assets['SXR8.DE'].currency = 'CHF';
+  liveApply(noRate, liveData());
+  assert.deepEqual(noRate.assets['SXR8.DE'].series, [['2026-12-24', 628.4]]);
 });
 
 test('opisy świeżości: godzina dla dzisiejszych kursów, data dla starszych', () => {
@@ -338,6 +511,45 @@ test('opisy świeżości: godzina dla dzisiejszych kursów, data dla starszych',
   assert.match(instSourceLabel(instEntry(notowania(), 'CDR.PL', 'PLN', p.fx), notowania()), /^kurs zamknięcia z GPW \(23\.12\.2026\)$/);
   assert.equal(liveSame(liveData(), liveData()), true);
   assert.equal(liveSame(null, liveData()), false);
+});
+
+test('świeżość: fundusze z giełd w Europie i kurs rynkowy walut', () => {
+  const eu = (at, final) => ({ date: '2026-12-28', q: { 'ABC.DE': [41, at, final], 'DEF.NL': [5, at, final] } });
+  const f = (extra, now) => liveFreshness({ ...liveData(), ...extra }, { now: new Date(now), timeZone: 'Europe/Warsaw' });
+  const spot = (at) => ({ at, q: {} });
+  const evening = f({ spot: spot('2026-12-28T21:41:00.000Z'), eu: eu('2026-12-28T16:35:00.000Z', true) }, '2026-12-28T21:50:00Z');
+  assert.deepEqual(evening.parts.slice(2), ['giełdy w Europie – zamknięcie dziś (szacunek)', 'waluty dziś 22:41']);
+  assert.equal(evening.nbp, 'NBP 28.12'); // kursy NBP zostają przy kontach walutowych i złocie
+  const day = f({ eu: eu('2026-12-28T15:41:12.000Z', false) }, '2026-12-28T16:00:00Z');
+  assert.deepEqual(day.parts.slice(2), ['giełdy w Europie dziś 16:41 (szacunek)', 'NBP 28.12']);
+  // Rano, zanim otworzą się giełdy z kursami: godzina ostatniego odczytu to godzina kursu walut.
+  const morning = f({ gpw: undefined, us: undefined, spot: spot('2026-12-28T08:07:00.000Z'), eu: eu('2026-12-23T21:00:00.000Z', false) }, '2026-12-28T08:10:00Z');
+  assert.deepEqual(morning.parts, ['giełdy w Europie – szacunek z zamknięcia w USA 23.12', 'waluty dziś 09:07']);
+  assert.equal(morning.short, 'dziś 09:07');
+});
+
+test('z kiedy jest cena funduszu z Xetry, Amsterdamu albo Londynu', () => {
+  const when = (now, at, final) => fundPriceWhen({ series: [['2026-12-28', 41]], live: at && { date: '2026-12-28', at, final } }, { now: new Date(now), timeZone: 'Europe/Warsaw' });
+  assert.equal(when('2026-12-29T08:00:00Z'), 'zamknięcie giełdy 28.12');
+  assert.equal(when('2026-12-28T21:40:00Z', '2026-12-28T16:35:00.000Z', true), 'dzisiejsze zamknięcie giełdy');
+  assert.equal(when('2026-12-28T16:00:00Z', '2026-12-28T15:41:12.000Z', false), 'dziś 16:41');
+  assert.equal(when('2026-12-29T07:00:00Z', '2026-12-28T15:41:12.000Z', false), '28.12, 16:41');
+  assert.equal(when('2026-12-28T10:00:00Z', '2026-12-23T21:00:00.000Z', false), 'zamknięcie giełdy w USA 23.12');
+  const note = (basis) => fundPriceNote({ proxy: 'SPY', series: [['2026-12-28', 41]] }, basis, { now: new Date('2026-12-29T08:00:00Z') });
+  assert.equal(note(), 'zamknięcie giełdy 28.12 (szacunek według ETF-u SPY)');
+  assert.equal(note({ price: 41, fix: { session: '2026-12-23' } }), 'zamknięcie giełdy 28.12 (szacunek od ceny z XTB z 23.12)');
+  assert.equal(note({ price: 41, own: { date: '2026-12-29' } }), 'cena z Twojego wpisu z 29.12');
+  assert.equal(note({ price: 41, own: { date: '2026-12-29', session: '2026-12-28' } }), 'cena z XTB, zamknięcie giełdy 28.12');
+});
+
+test('opis kursu z GPW: godzina w czasie sesji, a potem dzień zamknięcia', () => {
+  const inst = (live) => ({ proxy: 'SPY', series: [], quotes: [['2026-12-28', 314.2]], live: live && { date: '2026-12-28', at: '2026-12-28T13:32:00.000Z', ...live } });
+  const note = (i, now, basis) => fundPriceNote(i, basis, { now: new Date(now) });
+  assert.equal(note(inst({ final: false }), '2026-12-28T14:00:00Z'), 'kurs z GPW z 14:32');
+  assert.equal(note(inst({ final: false }), '2026-12-29T07:00:00Z'), 'kurs z GPW z 28.12, 14:32');
+  assert.equal(note(inst({ final: true }), '2026-12-28T17:00:00Z'), 'kurs zamknięcia z 28.12');
+  assert.equal(note(inst(), '2026-12-29T07:00:00Z'), 'kurs zamknięcia z 28.12');
+  assert.equal(note(inst(), '2026-12-29T11:00:00Z', { price: 316, own: { date: '2026-12-29' } }), 'cena z Twojego wpisu z 29.12');
 });
 
 test('odpowiedź na „Odśwież”: nowsze kursy, brak nowszych i brak internetu', () => {

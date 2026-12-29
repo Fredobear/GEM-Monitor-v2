@@ -192,7 +192,7 @@ Najważniejsze terminy aplikacja wysyła jako przypomnienia (Telegram/ntfy).
   - wycena w PLN po kursach NBP;
   - stopa zwrotu ważona czasem (TWR) i zysk w złotych.
 - **Wykres** w trybie stopy zwrotu albo wartości:
-  - zakres wybierasz przyciskami (1 mies. – całość), datami od–do albo przeciągając palcem po wykresie;
+  - zakres wybierasz przyciskami (1 mies. – całość), datami od–do albo przeciągając myszą po wykresie (na telefonie palec tylko odczytuje wartości);
   - porównanie z modelem GEM i z S&P 500 w PLN.
 - **Podatki:**
   - szacunek PIT-38 (FIFO, kurs NBP z dnia poprzedniego);

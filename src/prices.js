@@ -1,12 +1,14 @@
-// Dane do wyceny portfela w PLN: kursy NBP, indeksy cen instrumentów z XTB i wzorce do porównań.
+// Dane do wyceny portfela w PLN: kursy walut, ceny instrumentów z XTB i wzorce do porównań.
 // Historia narasta z każdym uruchomieniem (poprzedni plik jest łączony z nowymi danymi).
 import { fetchWithRetry } from './lib/http.js';
 import { valueOnOrBefore } from './lib/series.js';
 import { addDays, toISO, monthOf } from './lib/dates.js';
 import { alphaVantageDaily } from './providers/alphavantage.js';
+import { estimatePrices, loadRatios } from './europa.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NBP_CHUNK_DAYS = 90; // API NBP przyjmuje zakres do 93 dni
+const SPOT_DAYS = 400; // tak długo trzymamy kurs rynkowy walut; dla starszych dni wystarcza kurs NBP
 // Waluty instrumentów z oferty XTB (akcje skandynawskie: SEK, NOK, DKK).
 export const FX_CODES = ['USD', 'EUR', 'GBP', 'CHF', 'SEK', 'NOK', 'DKK'];
 
@@ -124,26 +126,59 @@ function buildBenchmarks({ market, signals, fx }) {
   return benchmarks;
 }
 
-export async function buildPrices({ config, market, signals, previous, env = process.env, now = new Date() }) {
+// Notowania dzienne ETF-u z USA: z danych rynków GEM albo pobrane osobno (market.refs).
+function dailySeries(ticker, { config, market }) {
+  const key = Object.keys(market.series).find((k) => config.assets[k]?.proxy === ticker);
+  return toPairs(market.series[key] ?? market.refs?.[ticker] ?? []);
+}
+
+/** live – ostatni odczyt z dnia (data/teraz.js): jego kurs rynkowy walut zostaje w historii (spot). */
+export async function buildPrices({ config, market, signals, previous, live = null, env = process.env, now = new Date() }) {
   const today = toISO(now);
   const startDate = config.portfolio.historyStart;
   const warnings = [];
   const fx = await loadFx(previous, startDate, today);
+  const spot = { ...(previous?.spot ?? {}) };
+  for (const [code, pairs] of Object.entries(live?.spot?.q ?? {})) spot[code] = mergePairs(spot[code], pairs).filter(([d]) => d >= addDays(today, -SPOT_DAYS));
+
+  // Fundusze z Xetry, Amsterdamu i Londynu: cena na zamknięcie ich giełdy, z ETF-u z USA na ten sam indeks (europa.js).
+  const funds = Object.values(config.portfolio.instruments).filter((i) => i.ref);
+  const refs = Object.fromEntries(funds.map((i) => [i.ref, dailySeries(i.ref, { config, market })]).filter(([, s]) => s.length));
+  const { r, x, warnings: missing } = await loadRatios({ refs, currencies: [...new Set(funds.map((i) => i.currency))].filter((c) => c !== 'USD'), previous: previous?.eu, fx, apiKey: env.TIINGO_API_KEY, now });
+  warnings.push(...missing);
 
   const instruments = {};
   let avCalls = 0;
   for (const [ticker, inst] of Object.entries(config.portfolio.instruments)) {
     const prev = previous?.instruments?.[ticker];
-    const proxy = market.series[inst.proxy];
-    const fresh = proxy?.length ? convertFromUsd(proxy.filter((p) => p.date >= startDate), inst.currency, fx) : [];
-    const entry = {
-      name: inst.name,
-      currency: inst.currency,
-      proxy: config.assets[inst.proxy]?.proxy ?? null, // kod ETF-u z USA: zmiana w ciągu dnia (data/teraz.js)
-      basis: `indeks ${config.assets[inst.proxy]?.proxy ?? inst.proxy} przeliczony na ${inst.currency}`,
-      series: chainLink(prev?.series, fresh),
-      quotes: prev?.quotes ?? [],
-    };
+    const estimate = inst.ref ? estimatePrices({ symbol: ticker, inst, ref: refs[inst.ref], r: r[inst.ref], x, fx, startDate, known: prev?.usd }) : null;
+    let entry;
+    if (estimate) {
+      entry = {
+        name: inst.name,
+        currency: inst.currency,
+        proxy: inst.ref,
+        basis: `cena z zamknięcia giełdy w Europie, policzona z ETF-u ${inst.ref}`,
+        est: true, // series to cena jednostki, a nie indeks
+        usd: estimate.usd,
+        series: chainLink(prev?.series, estimate.series),
+        quotes: prev?.quotes ?? [],
+      };
+    } else if (prev?.est) {
+      warnings.push(`${ticker}: brak notowań ${inst.ref}, zostaje cena z poprzedniej aktualizacji.`);
+      entry = { ...prev };
+    } else {
+      const proxy = market.series[inst.proxy];
+      const fresh = proxy?.length ? convertFromUsd(proxy.filter((p) => p.date >= startDate), inst.currency, fx) : [];
+      entry = {
+        name: inst.name,
+        currency: inst.currency,
+        proxy: config.assets[inst.proxy]?.proxy ?? null, // kod ETF-u z USA: zmiana w ciągu dnia (data/teraz.js)
+        basis: `indeks ${config.assets[inst.proxy]?.proxy ?? inst.proxy} przeliczony na ${inst.currency}`,
+        series: chainLink(prev?.series, fresh),
+        quotes: prev?.quotes ?? [],
+      };
+    }
     if (inst.av && env.ALPHAVANTAGE_API_KEY) {
       try {
         if (avCalls++ > 0) await sleep(13000);
@@ -156,5 +191,5 @@ export async function buildPrices({ config, market, signals, previous, env = pro
     instruments[ticker] = entry;
   }
 
-  return { updatedAt: now.toISOString(), fx, instruments, benchmarks: buildBenchmarks({ market, signals, fx }), warnings };
+  return { updatedAt: now.toISOString(), fx, spot, eu: { r, x }, instruments, benchmarks: buildBenchmarks({ market, signals, fx }), warnings };
 }

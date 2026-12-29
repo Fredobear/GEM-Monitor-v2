@@ -3,6 +3,8 @@
 // która ma zablokowane wszystkie połączenia sieciowe (Content-Security-Policy: connect-src 'none'). Wczytanie pliku
 // niczego nie wysyła: adres jest stały, bez żadnych danych użytkownika.
 
+import { instantAt } from './core.js';
+
 const INST_SCRIPTS = {};
 export function instLoadScript(src, globalName) {
   if (typeof self !== 'undefined' && self[globalName]) return Promise.resolve(self[globalName]);
@@ -173,14 +175,21 @@ export function instProxySeries(data, proxy, currency, fx) {
   return out;
 }
 
-/** Wpis do wyceny jak w prices.instruments: { currency, quotes, series, source, proxy } albo null (wycena ręczna). */
+/**
+ * Wpis do wyceny jak w prices.instruments: { currency, quotes, series, source, proxy } albo null (wycena ręczna).
+ * Kurs z odczytu w czasie sesji ma też live: { date, at, final } – z której jest godziny.
+ */
 export function instEntry(data, symbol, currency, fx) {
   if (!data || !symbol) return null;
   const quotes = data.quotes?.[symbol] ?? [];
   const proxy = data.proxyOf?.[symbol] ?? null;
   const series = instProxySeries(data, proxy, currency, fx);
   if (!quotes.length && !series.length) return null;
-  return { currency, quotes, series, source: quotes.length ? data.src?.[symbol] ?? 'gpw' : 'proxy', proxy };
+  const source = quotes.length ? data.src?.[symbol] ?? 'gpw' : 'proxy';
+  const usa = source === 'tiingo';
+  const read = usa ? data.liveUs : data.liveGpw;
+  const live = quotes.length && read?.date === quotes.at(-1)[0] ? { live: { ...read, at: usa ? read.at : instantAt(read.date, read.at) } } : {};
+  return { currency, quotes, series, source, proxy, ...live };
 }
 
 const instDate = (iso) => (iso ? iso.split('-').reverse().join('.') : '');

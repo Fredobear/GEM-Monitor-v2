@@ -19,6 +19,7 @@ import { loadTaxNews, dueReminders, upcoming, aiTaxReport, compareWithConfig } f
 import { writeDashboard } from './dashboard.js';
 import { send, channels, signalNews, signalMessage, delayMessage, previewFlipMessage, digestMessage, errorMessage, reminderMessage, taxNewsMessage, stripTags } from './notify.js';
 import { readState, writeState, readJson } from './state.js';
+import { readLive } from './live.js';
 import { toISO } from './lib/dates.js';
 
 export async function loadConfig(root) {
@@ -106,7 +107,7 @@ export async function run({ flags = new Set(), root, env = process.env, now = ne
   let prices = previousPrices;
   const priceWarnings = [];
   try {
-    prices = await buildPrices({ config, market, signals, previous: previousPrices, env, now });
+    prices = await buildPrices({ config, market, signals, previous: previousPrices, live: await readLive(docsDir), env, now });
     priceWarnings.push(...prices.warnings);
   } catch (err) {
     priceWarnings.push(`Ceny do wyceny portfela nie zostały odświeżone: ${err.message}`);

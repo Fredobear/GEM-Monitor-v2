@@ -2,6 +2,7 @@
 // Działa wyłącznie lokalnie – bez DOM, bez sieci. Plik jest wklejany do strony finanse.html i testowany w Node.
 // Wycena obligacji skarbowych (wzory z list emisyjnych) jest w assets.js – na stronie to ten sam skrypt.
 import { BOND_PREFIX, BOND_TAX, BOND_TYPES, bondEvents, bondLotPrice, bondMaturity, bondRedeem, bondState, isBondLot, isCryptoLot, isGoldLot } from './assets.js';
+import { MISTAKE } from './core.js';
 
 // Korekta salda: zmiana salda konta (saldo początkowe, wycena konta inwestycyjnego, wyrównanie do banku).
 // Kwota korekty ma znak (+/−) i nie liczy się do wydatków ani przychodów.
@@ -642,6 +643,7 @@ export function convert(market, amount, from, to, date) {
 // Instrument z katalogu XTB ma walutę zapisaną przy pozycji – wycena działa także bez notowań.
 export const lotCurrency = (market, lot) => (lot.asset && lot.asset !== 'manual' ? market?.assets?.[lot.asset]?.currency ?? lot.currency : lot.currency) || 'PLN';
 
+// Kurs z giełdy i cena z nowszego zakupu są wspólne dla wszystkich pozycji instrumentu (exchangePriceAt).
 // lot.mark = [data, kurs]: znana cena rynkowa (np. „kurs teraz” przepisany z XTB albo cena kupna w planie). Pozycja
 // wpisana ze średnią ceną zakupu dostaje w ten sposób od razu prawdziwą wycenę i zysk, a dalej śledzi zmiany indeksu.
 export function lotPrice(market, lot, date) {
@@ -651,26 +653,60 @@ export function lotPrice(market, lot, date) {
   const a = market?.assets?.[lot.asset];
   const mark = Array.isArray(lot.mark) && lot.mark[0] <= date && lot.mark[1] > 0 ? lot.mark : null;
   if (!a) return mark ? mark[1] : lot.price;
+  const known = exchangePriceAt(market, lot, date, a.est ? Infinity : 7);
+  if (known) return known;
   const q = a.quotes?.length ? pairAt(a.quotes, date) : null;
   const quote = q && q[0] <= date ? q : null;
-  if (quote && daysBetween(quote[0], date) <= 7) return quote[1];
   // Najnowsza znana cena – notowanie, kurs z XTB albo cena zakupu – przesunięta o zmianę indeksu.
   let base = [lot.date, lot.price];
   if (mark && mark[0] >= base[0]) base = mark;
   if (quote && quote[0] > base[0]) base = quote;
-  if (!a.series?.length) return base[1];
+  // Bez indeksu cena stoi w miejscu do następnej, więc najnowsza liczy się dla wszystkich pozycji instrumentu.
+  if (!a.series?.length) return newestMark(sharedMarks(market, lot.asset), base, date)[1];
   const s0 = pairAt(a.series, base[0]);
   const s1 = pairAt(a.series, date);
   return s0 && s1 && s0[1] > 0 ? (base[1] * s1[1]) / s0[1] : base[1];
 }
 
+/**
+ * Ceny jednostek zapisane przy zakupach (mark), osobno dla każdego instrumentu: { symbol: [[data, cena], …] }. Strona
+ * trzyma je w market.marks, bo instrument ma jedną cenę: dzisiejszy zakup wycenia też jednostki kupione wcześniej.
+ */
+export function tradeMarks(fin) {
+  const out = {};
+  for (const l of fin.accounts.flatMap((a) => a.lots ?? [])) if (Array.isArray(l.mark) && l.mark[0] >= l.date) (out[l.asset] ??= []).push(l.mark);
+  return out;
+}
+
+// Złoto to wyjątek: w cenie zakupu jest marża sprzedawcy, więc nie wycenia ona pozostałych sztuk.
+const sharedMarks = (market, asset) => (market?.assets?.[asset]?.source === 'nbp' ? [] : market?.marks?.[asset] ?? []);
+const newestMark = (marks, base, date) => marks.reduce((best, m) => (m[0] <= date && m[0] >= best[0] ? m : best), base);
+
+// Kursy z giełdy: notowania albo cena liczona na zamknięcie giełdy (est – ETF-y strategii).
+const exchangePrices = (a) => (a?.quotes?.length ? a.quotes : a?.est ? a.series : null);
+
+// Cena w dniu date według giełdy: ostatni kurs, najwyżej sprzed `days` dni, albo nowsza od niego cena zakupu – do
+// następnego kursu. Nie liczy się cena różna od kursu o ponad 5% (pomyłka albo średnia) ani przepisana z wcześniejszego
+// kursu, bo tak aplikacja podpowiada ją przy wpłacie na plan. Fundusz, który jest też w portfelu GEM (market.gemPrice
+// z priceBook), ma tę samą cenę co tam, np. przepisaną z XTB.
+function exchangePriceAt(market, lot, date, days) {
+  const a = market?.assets?.[lot.asset];
+  const quotes = exchangePrices(a);
+  const last = pairAt(quotes, date);
+  if (!last || last[0] > date || daysBetween(last[0], date) > days) return null;
+  const copied = ([day, price]) => quotes.some(([d, p]) => d <= day && daysBetween(d, day) <= 10 && Math.round(p * 1e6) / 1e6 === price);
+  const gem = market.gemPrice?.(lot.asset, date);
+  const base = gem ? [gem.own?.date ?? last[0], gem.price] : last;
+  const newer = (m) => m[0] > base[0] && Math.abs(m[1] / base[1] - 1) <= MISTAKE && !copied(m);
+  const own = Array.isArray(lot.mark) && lot.mark[0] >= lot.date && a.source !== 'nbp' ? [lot.mark] : [];
+  return newestMark([...own, ...sharedMarks(market, lot.asset)].filter(newer), base, date)[1];
+}
+
 /** Cena instrumentu w dniu (w jego walucie): świeże notowanie, a bez niego – wycena pozycji, którą masz na koncie. */
 export function marketPriceAt(market, account, asset, date) {
   const a = market?.assets?.[asset];
-  if (a?.quotes?.length) {
-    const q = pairAt(a.quotes, date);
-    if (q && q[0] <= date && daysBetween(q[0], date) <= 10) return q[1];
-  }
+  const known = exchangePriceAt(market, { asset }, date, 10);
+  if (known) return known;
   // Pozycja z najświeższą znaną ceną: najpierw późniejsza data, przy równej – ta z kursem rynkowym (mark).
   const anchor = (l) => `${l.mark?.[0] && l.mark[0] >= l.date ? l.mark[0] : l.date}|${l.mark ? 1 : 0}`;
   const lot = (account?.lots ?? []).filter((l) => l.asset === asset && !l.until).sort((x, y) => (anchor(y) > anchor(x) ? 1 : anchor(y) < anchor(x) ? -1 : 0))[0];
@@ -1025,9 +1061,9 @@ export function holdingsTradeDelta(market, oldLots, newLots, soldLots, date) {
   return delta;
 }
 
-/** Czy aktywo ma dokładne, świeże notowania (GPW, NewConnect, USA, fundusz) – wtedy kurs z XTB nie jest potrzebny. */
+/** Czy aktywo ma świeże kursy z giełdy (GPW, NewConnect, USA, fundusz, ETF strategii) – wtedy kurs z XTB nie jest potrzebny. */
 export function hasExactQuotes(market, asset, date) {
-  const q = market?.assets?.[asset]?.quotes;
+  const q = exchangePrices(market?.assets?.[asset]);
   return Boolean(q?.length && daysBetween(q[q.length - 1][0], date) <= 7);
 }
 

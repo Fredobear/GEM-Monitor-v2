@@ -22,7 +22,7 @@ const pct1 = (x) => `${NF1.format(Math.abs(x * 100))}%`;
 // Udział w sumie: bardzo mały, ale niezerowy, to „<1%”, a nie 0%.
 const pctPart = (x) => (x > 0 && x < 0.005 ? '<1%' : pct(x));
 // Zysk lub strata z procentem, np. „+2 085,79 zł (+28,0%)”.
-const gainText = (gain, gainPct) => `${signed(gain)}${gainPct === null || !Number.isFinite(gainPct) ? '' : ` (${gainPct < -0.00005 ? '−' : '+'}${pct1(gainPct)})`}`;
+const gainText = (gain, gainPct, of = '') => `${signed(gain)}${gainPct === null || !Number.isFinite(gainPct) ? '' : ` (${gainPct < -0.00005 ? '−' : '+'}${pct1(gainPct)}${of})`}`;
 const gainClass = (x) => (x > 0.004 ? 'pos' : x < -0.004 ? 'neg' : '');
 const isFundLot = (l) => typeof l?.asset === 'string' && l.asset.startsWith(FUND_PREFIX);
 // Kwota w kratce kalendarza: pełna, bez groszy i bez „zł” (np. 12 345).
@@ -63,7 +63,7 @@ const MARKET = (() => {
     // bez tych danych brakuje tylko limitów IKE/IKZE
   }
   const prices = self.GEM_CENY ?? {};
-  return { generatedAt: page.generatedAt ?? null, limits: page.limits ?? {}, fx: prices.fx ?? {}, assets: prices.instruments ?? {}, gemValues: {} };
+  return { generatedAt: page.generatedAt ?? null, limits: page.limits ?? {}, fx: prices.fx ?? {}, spot: prices.spot ?? {}, assets: prices.instruments ?? {}, gemValues: {} };
 })();
 // Data ostatniego punktu w podanych szeregach [[data, wartość], …].
 const lastDay = (lists) => lists.reduce((m, pairs) => (pairs?.length && (!m || pairs.at(-1)[0] > m) ? pairs.at(-1)[0] : m), null);
@@ -94,7 +94,7 @@ let bondData = null;
 
 // Kursy z sesji (data/teraz.js) są nakładane na wczytane dane – patrz live.js. priceStamp rośnie przy każdej zmianie cen:
 // na nim opiera się pamięć podręczna wyceny portfela GEM i majątku dzień po dniu.
-const PAGE = { fx: MARKET.fx, assets: MARKET.assets, library: null, gold: null, crypto: null };
+const PAGE = { fx: MARKET.fx, spot: MARKET.spot, assets: MARKET.assets, library: null, gold: null, crypto: null };
 let liveData = null;
 let refreshLive = null; // odświeżenie na żądanie – ustawiane przy starcie
 let priceStamp = 1;
@@ -171,7 +171,7 @@ async function ensureLibraryAssets() {
   const wanted = new Map(all.filter(isMarketLot).map((l) => [l.asset, l]));
   // Instrumenty z portfela GEM spoza funduszy strategii (np. ETF kupiony przed zmianą listy).
   const gemAccounts = new Set(fin.accounts.filter((a) => a.gemAccount && a.gemValuation).map((a) => a.gemAccount));
-  if (gemAccounts.size) for (const t of gemTxsLoad()) if (!t.deleted && t.ticker && gemAccounts.has(t.account) && !wanted.has(t.ticker)) wanted.set(t.ticker, { asset: t.ticker, name: t.name, currency: t.currency });
+  if (gemAccounts.size) for (const t of gemTxsLoad()) if (!t.deleted && t.ticker && t.currency && gemAccounts.has(t.account) && !wanted.has(t.ticker)) wanted.set(t.ticker, { asset: t.ticker, name: t.name, currency: t.currency });
   const lots = [...wanted.values()].filter((l) => !MARKET.assets[l.asset]);
   if (!lots.length) return bondsAdded;
   const kind = (l) => (isGoldLot(l) ? 'gold' : isCryptoLot(l) ? 'crypto' : l.asset.startsWith(FUND_PREFIX) ? 'fund' : 'xtb');
@@ -208,19 +208,22 @@ let gemStates = {}; // rachunek (np. IKE) → accountState
 let gemKey = '';
 let gemStamp = 0;
 function refreshGemValues() {
+  MARKET.marks = tradeMarks(fin);
   const accounts = [...new Set(fin.accounts.filter((a) => a.gemAccount && a.gemValuation).map((a) => a.gemAccount))];
-  const gemTxs = accounts.length ? gemTxsLoad() : [];
+  const gemTxs = gemTxsLoad();
   const key = [today(), priceStamp, fin.updatedAt, accounts.join(), JSON.stringify(gemTxs)].join('|');
   if (key === gemKey) return;
   gemKey = key;
   gemStamp++;
   gemStates = {};
   MARKET.gemValues = {};
+  const prices = { fx: MARKET.fx, spot: MARKET.spot, instruments: MARKET.assets };
+  MARKET.gemPrice = priceBook(prices, gemTxs);
   const txs = accounts.length ? gemCalcTxs(fin, gemTxs) : [];
   for (const account of accounts) {
     // Rachunek bez wpisów w portfelu GEM pokazuje saldo przelewów, jak zwykłe konto.
     if (!txs.some((t) => t.account === account && t.type !== 'wycena')) continue;
-    gemStates[account] = accountState(txs, { fx: MARKET.fx, instruments: MARKET.assets }, { account, today: today() });
+    gemStates[account] = accountState(txs, prices, { account, today: today() });
     MARKET.gemValues[account] = accountSummary(gemStates[account], { daily: true });
   }
 }
@@ -257,7 +260,8 @@ const refreshLibraryAssets = () =>
 function marketNote() {
   const fxDay = lastDay(Object.values(MARKET.fx));
   if (!fxDay) return 'Brak kursów walut i cen ETF-ów (pojawią się po najbliższej aktualizacji aplikacji). Konta w obcych walutach i aktywa nie są na razie wliczane do majątku.';
-  const live = liveFreshness(liveData)?.parts ?? [];
+  const { parts = [], nbp } = liveFreshness(liveData) ?? {};
+  const live = nbp && !parts.includes(nbp) ? [...parts, nbp] : parts;
   if (live.length) return `Kursy: ${live.join(' · ')}. W czasie sesji odświeżają się mniej więcej co pół godziny.`;
   return `Kursy walut: średnie NBP z ${shortDate(fxDay, true)}.${pricesDay() ? ` Ceny ETF-ów: z ${shortDate(pricesDay(), true)}.` : ''}`;
 }
@@ -274,6 +278,7 @@ function freshLine() {
 // Nowe kursy na ekranie. Przy otwartym oknie albo w trakcie pisania przerysowanie czeka, żeby nic nie zniknęło.
 let renderDue = false;
 function redrawPrices() {
+  refreshGemValues(); // okno, które jest otwarte, od razu liczy po nowych cenach
   const el = document.activeElement;
   const typing = $('#fin-root').contains(el) && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
   if ($('dialog[open]') || typing) renderDue = true;
@@ -1116,6 +1121,7 @@ function investmentLines(a, cash) {
     let income = 0;
     let qty = 0;
     let costCur = 0;
+    let valueCur = 0;
     let missing = false;
     for (const l of list) {
       const r = lotResult(MARKET, l, at, acur);
@@ -1126,13 +1132,15 @@ function investmentLines(a, cash) {
         income += r.income ?? 0;
         qty += l.qty;
         costCur += l.qty * l.price;
+        valueCur += l.qty * lotPrice(MARKET, l, at);
       }
     }
-    const approx = MARKET.assets?.[l0.asset]?.source === 'proxy' ? '≈ ' : '';
+    const inst = MARKET.assets?.[l0.asset];
+    const approx = inst?.source === 'proxy' || (inst?.est && !inst.quotes?.length) ? '≈ ' : '';
     const cur = lotCurrency(MARKET, l0);
-    const newest = [...list].sort((x, y) => ((y.mark?.[0] ?? y.date) > (x.mark?.[0] ?? x.date) ? 1 : -1))[0];
-    const priceNow = lotPrice(MARKET, newest, at);
-    const priceChange = qty > 0 && costCur > 0 ? priceNow / (costCur / qty) - 1 : null;
+    // Przy cenie szacowanej według indeksu każda wpłata ma własny punkt odniesienia, więc to średnia: razy ilość daje wartość.
+    const priceNow = qty > 0 ? valueCur / qty : 0;
+    const priceChange = costCur > 0 ? valueCur / costCur - 1 : null;
     const gain = value + income - cost;
     const noMark = needsMark(l0) && !list.some((l) => l.mark);
     const avg = qty > 0 ? costCur / qty : 0;
@@ -1201,10 +1209,11 @@ function gemInfo(a) {
     const cash = Math.max(0, s.cash);
     const part = (x) => (s.value > 0 ? Math.round((x / s.value) * 100) : 0);
     const row = (label, value, cls = '') => `<div><span>${esc(label)}</span><b class="${cls}">${esc(value)}</b></div>`;
-    const units = holdings(calc.filter((t) => t.account === a.gemAccount && t.date <= today()), { fx: MARKET.fx, instruments: MARKET.assets }, today());
+    const extra = (label, x) => (Math.abs(x) >= 0.005 ? row(label, signed(x), gainClass(x)) : ''); // z tych części składa się wynik
     out.push(`${s.value > 0 ? `<div class="split" role="img" aria-label="ETF-y ${part(s.units)}%, wolne środki ${part(cash)}%">${s.units > 0 ? `<span class="s-inv" style="flex:${s.units}"></span>` : ''}${cash > 0 ? `<span class="s-cash" style="flex:${cash}"></span>` : ''}</div>` : ''}
     <div class="split-key"><div><span><i class="key s-inv"></i>W ETF-ach</span><b>${esc(zl(s.units))}</b><small>${part(s.units)}% konta</small></div><div><span><i class="key s-cash"></i>Wolne środki</span><b>${esc(zl(cash))}</b><small>${s.checked ? `zgrane z XTB ${esc(shortDate(s.checked.date))}` : 'policzone z wpisów'}</small></div></div>
-    <div class="money-rows">${units.map((h) => `<div><span>${esc(h.ticker)} · ${esc(fmtQty(h.quantity, 4))} szt.</span><b>${h.value === null ? 'brak ceny' : `${esc(zl(h.value))} <small class="${gainClass(h.gain)}">${esc(signed(h.gain))}</small>`}</b></div>`).join('')}${row('Wpłacono', zl(s.paid))}${Math.abs(s.income) >= 0.005 ? row('Dywidendy i odsetki', zl(s.income)) : ''}${row('Wynik', gainText(s.gain, s.gainPct), gainClass(s.gain))}</div>`);
+    <div class="money-rows">${s.positions.map((h) => `<div><span>${esc(h.ticker)} · ${esc(fmtQty(h.quantity, 4))} szt.</span><b>${h.value === null ? 'brak ceny' : `${esc(zl(h.value))} <small class="${gainClass(h.gain)}">${esc(signed(h.gain))}</small>`}</b></div>`).join('')}${row('Wpłacono', zl(s.paid))}${extra('Sprzedane jednostki', s.closed)}${extra('Dywidendy i odsetki', s.income)}${extra('Różnica w wolnych środkach', s.adjusted)}${row('Wynik', gainText(s.gain, s.gainPct, ' wpłat'), gainClass(s.gain))}</div>`);
+    for (const x of cashGaps(s)) out.push(`<div class="lv-box small">Zysk jest pewnie za ${x.type === 'kupno' ? 'niski' : 'wysoki'} o ok. <b>${esc(zl(x.amount))}</b>: ${esc(shortDate(x.date, true))} w XTB było o tyle ${x.type === 'kupno' ? 'mniej wolnych środków, niż wynika z wpisów. Wygląda to na niezapisany zakup.' : 'więcej wolnych środków, niż wynika z wpisów. Może to być niezapisana wpłata.'} <a href="index.html#portfel/zgraj/${esc(a.gemAccount)}">Zgraj z XTB</a></div>`);
     for (const m of s.missing.slice(0, 2)) out.push(`<div class="lv-box small">${m.type === 'wyplata' ? 'Wypłata' : `Zakup ${esc(m.ticker ?? '')}`} z ${esc(shortDate(m.date, true))} – o <b>${esc(zl(m.amount))}</b> więcej, niż według wpisów było wtedy na rachunku. Brakuje wpłaty albo innego zakupu. <a href="index.html#portfel/zgraj/${esc(a.gemAccount)}">Zgraj z XTB</a></div>`);
   } else if (a.gemValuation) out.push('<div class="ike-line muted">W portfelu GEM nie ma jeszcze wpisów z tego rachunku, więc konto pokazuje sumę przelewów.</div>');
   if (limit) {
@@ -3659,7 +3668,7 @@ function openLots(accountId) {
     fundCategory: a.fundCategory ?? '',
   };
   $('#ld-title').textContent = `Aktywa: ${a.name}`;
-  $('#ld-info').textContent = `${marketNote()} Akcje i ETF-y z GPW wyceniam po kursie z giełdy, fundusze ING TFI (np. w PPE) – po wycenie jednostki z ING TFI, popularne ETF-y UCITS – od ceny zakupu według zmiany indeksu, który śledzą (wycena przybliżona, oznaczona „≈”), złoto – po cenie NBP za gram, kryptowaluty – po kursie z CoinGecko, a obligacje skarbowe – według wzorów z listów emisyjnych (inflacja GUS, stopa referencyjna NBP).`;
+  $('#ld-info').textContent = `${marketNote()} Akcje i ETF-y z GPW wyceniam po kursie z giełdy, fundusze ING TFI (np. w PPE) – po wycenie jednostki z ING TFI, ETF-y strategii GEM z Xetry, Amsterdamu i Londynu – po cenie na zamknięciu giełdy, policzonej z ETF-u z USA na ten sam indeks, inne popularne ETF-y UCITS – od ceny zakupu według zmiany indeksu, który śledzą (wyceny przybliżone, oznaczone „≈”), złoto – po cenie NBP za gram, kryptowaluty – po kursie z CoinGecko, a obligacje skarbowe – według wzorów z listów emisyjnych (inflacja GUS, stopa referencyjna NBP).`;
   if (!$('#ld-picker').firstChild) $('#ld-picker').append(lotPicker);
   $('#ld-picker').hidden = true;
   $('#ld-fund').hidden = true;
@@ -3696,7 +3705,7 @@ function lotSource(l) {
     return q ? `Kurs z CoinGecko: ${fmtCoinPrice(q[1])} zł (${shortDate(q[0], true)}).` : 'Kurs pojawi się po najbliższej aktualizacji aplikacji.';
   }
   const a = MARKET.assets?.[l.asset];
-  if (a && !a.library) return a.quotes?.length ? `Fundusz strategii GEM – kurs z GPW (${shortDate(a.quotes.at(-1)[0], true)}).` : `Fundusz strategii GEM – cena zakupu przesunięta o zmianę indeksu (ETF ${a.proxy ?? '–'}).`;
+  if (a && !a.library) return a.quotes?.length || a.est ? `Fundusz strategii GEM – ${fundPriceNote(a)}.` : `Fundusz strategii GEM – cena zakupu przesunięta o zmianę indeksu (ETF ${a.proxy ?? '–'}).`;
   if (a) return instSourceLabel(a, libraryQuotes);
   if (isFundLot(l)) return 'Wycena jednostki z ING TFI pojawi się po najbliższej aktualizacji aplikacji.';
   if (l.asset?.endsWith('.US')) return 'Brak notowań – wycena według ceny zakupu. Dopisz symbol do obserwowanych (Rynki → Instrumenty), aby pobierać kurs.';
@@ -4393,7 +4402,7 @@ function renderPlanPay() {
   <label class="field">Skąd pieniądze<select id="pp-from">${planFromOptions(a, s.fromId)}</select></label>
   <p id="pp-hint" class="small" hidden></p>
   <div class="sched-wrap"><table class="sched pp-tbl"><thead><tr><th>Instrument</th><th>Kwota</th><th>Cena</th><th>Jednostki</th></tr></thead><tbody>${p.items.map((i) => !(i.pct > 0) ? `<tr class="muted"><td>${esc(planItemLabel(i))}<br><span>0%</span></td><td colspan="3">bez wpłaty – jednostki zostają bez zmian</td></tr>` : `<tr><td>${esc(planItemLabel(i))}<br><span class="muted">${esc(pctNum(i.pct))}%</span></td><td data-pp-amt="${esc(i.asset)}"></td><td><input data-pp-price="${esc(i.asset)}" inputmode="decimal" value="${esc(fmtInput(s.prices[i.asset]))}" placeholder="cena"><br><span class="muted">${esc(curLabel(i.currency))}</span></td><td data-pp-qty="${esc(i.asset)}"></td></tr>`).join('')}</tbody></table></div>
-  <p class="small muted">Ceny z dnia wpłaty: dla funduszy ING TFI i akcji z GPW – z notowań, dla ETF-ów z Xetry czy Londynu – szacunek według indeksu od ostatniego kursu, który wpisałeś. Popraw je według potwierdzenia z XTB albo ING, jeśli się różnią.</p>`;
+  <p class="small muted">Ceny z dnia wpłaty: dla funduszy ING TFI oraz akcji i ETF-ów z GPW – z notowań, dla ETF-ów z Xetry czy Londynu – szacunek według indeksu. Popraw je według potwierdzenia z XTB albo ING, jeśli się różnią.</p>`;
   updatePlanPay();
 }
 

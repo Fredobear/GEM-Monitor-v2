@@ -64,12 +64,16 @@ export function shiftMonthsISO(iso, n) {
   return `${target}-${String(day).padStart(2, '0')}`;
 }
 
+const clocks = {};
 // Data, godzina i dzień tygodnia (0 = niedziela) w strefie czasowej giełdy, z uwzględnieniem zmiany czasu.
 export function localTime(date, timeZone) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date).map((x) => [x.type, x.value]));
+  clocks[timeZone] ??= new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const p = Object.fromEntries(clocks[timeZone].formatToParts(date).map((x) => [x.type, x.value]));
   const iso = `${p.year}-${p.month}-${p.day}`;
   return { date: iso, time: `${p.hour}:${p.minute}`, dow: parseISO(iso).getUTCDay() };
 }
+
+export { instantAt } from '../client/core.js';
 
 const MONTHS_NOM = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
 const MONTHS_GEN = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];

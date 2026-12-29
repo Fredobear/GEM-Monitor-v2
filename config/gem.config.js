@@ -181,24 +181,27 @@ export default {
   // Rynki pokazywane w rankingu na panelu (niezależnie od wariantu).
   tracked: ['US', 'EXUS', 'DEVX', 'EM', 'BONDS', 'TBILLS'],
 
-  // Instrumenty do wyceny portfela (zakładka GEM → Mój portfel GEM). Wycena = Twoja cena transakcyjna przesunięta o zmianę
-  // indeksu-proxy (ETF z USA z rynku `proxy`, przeliczony na walutę instrumentu kursami NBP). Instrumenty z GPW (.PL) mają
-  // prawdziwe kursy z giełdy. `av` – symbol w Alpha Vantage: jeśli działa, używane są rzeczywiste ceny zamknięcia.
+  // Instrumenty do wyceny portfela (zakładka GEM → Mój portfel GEM). Fundusze z GPW (.PL) mają prawdziwe kursy z giełdy.
+  // Pozostałe: `ref` – ETF z USA na ten sam (albo najbliższy) indeks, `usd` – cena jednostki w dolarach przy zamknięciu
+  // giełdy w USA danego dnia, wyliczona z ok. 20 sesji. Z nich powstaje cena na zamknięcie giełdy funduszu (src/europa.js).
+  // Gdyby aplikacja zaczęła się stale różnić od XTB, trzeba poprawić `usd`. `proxy` – rynek GEM: wycena zapasowa, według
+  // indeksu. `av` – symbol w Alpha Vantage: jeśli działa, używane są rzeczywiste ceny zamknięcia.
+  // `dist` – fundusz wypłaca dywidendy (pozostałe same je dokupują).
   // `isin` – instrumenty, których nie ma jeszcze w tabeli XTB (config/xtb-instrumenty.json), trafiają z nim do wyszukiwarki.
   portfolio: {
     instruments: {
-      'LYPS.PL': { name: 'Amundi Core S&P 500 Swap UCITS ETF (Dist) – PLN', isin: 'LU0496786574', currency: 'PLN', proxy: 'US' },
-      'CSPX.UK': { name: 'iShares Core S&P 500 UCITS ETF (Acc)', isin: 'IE00B5BMR087', currency: 'USD', proxy: 'US', av: 'CSPX.LON' },
-      'SXR8.DE': { name: 'iShares Core S&P 500 UCITS ETF (Acc) – EUR', isin: 'IE00B5BMR087', currency: 'EUR', proxy: 'US', av: 'SXR8.DEX' },
-      'VXUS.NL': { name: 'Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc)', isin: 'IE0009A5ADV9', currency: 'EUR', proxy: 'EXUS', av: 'VXUS.AMS' },
-      'AWEX.DE': { name: 'Xtrackers FTSE All-World ex US UCITS ETF (Acc)', isin: 'IE000YKHGYN2', currency: 'EUR', proxy: 'EXUS', av: 'AWEX.DEX' },
-      'EXUS.DE': { name: 'Xtrackers MSCI World ex USA UCITS ETF 1C', isin: 'IE0006WW1TQ4', currency: 'EUR', proxy: 'DEVX', av: 'EXUS.DEX' },
-      'XMWX.UK': { name: 'Xtrackers MSCI World ex USA UCITS ETF 1C – GBP', isin: 'IE0006WW1TQ4', currency: 'GBP', proxy: 'DEVX' },
-      'EIMI.UK': { name: 'iShares Core MSCI EM IMI UCITS ETF (Acc)', isin: 'IE00BKM4GZ66', currency: 'USD', proxy: 'EM', av: 'EIMI.LON' },
-      'IS3N.DE': { name: 'iShares Core MSCI EM IMI UCITS ETF (Acc) – EUR', isin: 'IE00BKM4GZ66', currency: 'EUR', proxy: 'EM', av: 'IS3N.DEX' },
-      'IUAA.UK': { name: 'iShares US Aggregate Bond UCITS ETF (Acc)', isin: 'IE00BYXYYM63', currency: 'USD', proxy: 'BONDS', av: 'IUAA.LON' },
-      'ZPR1.DE': { name: 'SPDR Bloomberg 1-3 Month T-Bill UCITS ETF (Acc)', isin: 'IE00BJXRT698', currency: 'USD', proxy: 'TBILLS' },
-      'IB01.UK': { name: 'iShares $ Treasury Bond 0-1yr UCITS ETF (Acc)', isin: 'IE00BGSF1X88', currency: 'USD', proxy: 'TBILLS', av: 'IB01.LON' },
+      'LYPS.PL': { name: 'Amundi Core S&P 500 Swap UCITS ETF (Dist) – PLN', isin: 'LU0496786574', currency: 'PLN', proxy: 'US', dist: true },
+      'CSPX.UK': { name: 'iShares Core S&P 500 UCITS ETF (Acc)', isin: 'IE00B5BMR087', currency: 'USD', proxy: 'US', ref: 'SPY', usd: ['2026-12-24', 804.2], av: 'CSPX.LON' },
+      'SXR8.DE': { name: 'iShares Core S&P 500 UCITS ETF (Acc) – EUR', isin: 'IE00B5BMR087', currency: 'EUR', proxy: 'US', ref: 'SPY', usd: ['2026-12-24', 804.2], av: 'SXR8.DEX' },
+      'VXUS.NL': { name: 'Vanguard FTSE All-World ex-U.S. UCITS ETF (Acc)', isin: 'IE0009A5ADV9', currency: 'EUR', proxy: 'EXUS', ref: 'ACWX', usd: ['2026-12-24', 4.608], av: 'VXUS.AMS' },
+      'AWEX.DE': { name: 'Xtrackers FTSE All-World ex US UCITS ETF (Acc)', isin: 'IE000YKHGYN2', currency: 'EUR', proxy: 'EXUS', ref: 'ACWX', usd: ['2026-12-24', 9.48], av: 'AWEX.DEX' },
+      'EXUS.DE': { name: 'Xtrackers MSCI World ex USA UCITS ETF 1C', isin: 'IE0006WW1TQ4', currency: 'EUR', proxy: 'DEVX', ref: 'IDEV', usd: ['2026-12-24', 44.2], av: 'EXUS.DEX' },
+      'XMWX.UK': { name: 'Xtrackers MSCI World ex USA UCITS ETF 1C – GBP', isin: 'IE0006WW1TQ4', currency: 'GBP', proxy: 'DEVX', ref: 'IDEV', usd: ['2026-12-24', 44.2] },
+      'EIMI.UK': { name: 'iShares Core MSCI EM IMI UCITS ETF (Acc)', isin: 'IE00BKM4GZ66', currency: 'USD', proxy: 'EM', ref: 'IEMG', usd: ['2026-12-24', 47.7], av: 'EIMI.LON' },
+      'IS3N.DE': { name: 'iShares Core MSCI EM IMI UCITS ETF (Acc) – EUR', isin: 'IE00BKM4GZ66', currency: 'EUR', proxy: 'EM', ref: 'IEMG', usd: ['2026-12-24', 47.7], av: 'IS3N.DEX' },
+      'IUAA.UK': { name: 'iShares US Aggregate Bond UCITS ETF (Acc)', isin: 'IE00BYXYYM63', currency: 'USD', proxy: 'BONDS', ref: 'AGG', usd: ['2026-12-24', 5.686], av: 'IUAA.LON' },
+      'ZPR1.DE': { name: 'SPDR Bloomberg 1-3 Month T-Bill UCITS ETF (Acc)', isin: 'IE00BJXRT698', currency: 'USD', proxy: 'TBILLS', ref: 'BIL', usd: ['2026-12-24', 122.53] },
+      'IB01.UK': { name: 'iShares $ Treasury Bond 0-1yr UCITS ETF (Acc)', isin: 'IE00BGSF1X88', currency: 'USD', proxy: 'TBILLS', ref: 'BIL', usd: ['2026-12-24', 123.17], av: 'IB01.LON' },
     },
     historyStart: '2023-01-01',
   },

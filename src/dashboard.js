@@ -26,7 +26,8 @@ export const clientBundle = (files) => files.map((f) => readFileSync(path.join(H
 const GEM_SCRIPTS = ['client/core.js', 'client/dialogs.js', 'client/instruments.js', 'client/live.js', 'client/assets.js', 'strategy.js', 'client/ui.js'];
 
 /**
- * Dane do wyceny dla obu stron (data/ceny.js, self.GEM_CENY): kursy NBP, fundusze strategii i wzorce do porównań.
+ * Dane do wyceny dla obu stron (data/ceny.js, self.GEM_CENY): kursy NBP, kurs rynkowy walut (spot), fundusze strategii
+ * (est – szereg to cena jednostki liczona na zamknięcie giełdy w Europie, a nie indeks) i wzorce do porównań.
  * Jeden plik, żeby zakładki GEM i Finanse liczyły z tych samych notowań. Bez cen – null (poprzedni plik zostaje).
  */
 export function pagePrices(prices, config) {
@@ -35,9 +36,9 @@ export function pagePrices(prices, config) {
   for (const [ticker, i] of Object.entries(prices.instruments ?? {})) {
     if (!i.series?.length && !i.quotes?.length) continue;
     const known = config.portfolio.instruments[ticker];
-    instruments[ticker] = { name: i.name ?? known?.name ?? ticker, currency: i.currency, proxy: i.proxy ?? config.assets[known?.proxy]?.proxy ?? null, series: i.series ?? [], quotes: i.quotes ?? [] };
+    instruments[ticker] = { name: i.name ?? known?.name ?? ticker, currency: i.currency, proxy: i.proxy ?? config.assets[known?.proxy]?.proxy ?? null, ...(i.est ? { est: true } : {}), series: i.series ?? [], quotes: i.quotes ?? [] };
   }
-  return { updatedAt: prices.updatedAt, fx: prices.fx, instruments, benchmarks: prices.benchmarks ?? {} };
+  return { updatedAt: prices.updatedAt, fx: prices.fx, spot: prices.spot ?? {}, instruments, benchmarks: prices.benchmarks ?? {} };
 }
 
 const ICONS = {
@@ -143,6 +144,7 @@ th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertic
 th{font-size:12px;color:var(--muted);font-weight:600}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.sel td{font-weight:700}
+tr.sum td{border-top:2px solid var(--line);border-bottom:0;font-weight:700}tr.sum .small{font-weight:400}
 .barcell{width:30%;min-width:80px;vertical-align:middle}
 .bar{position:relative;height:10px}.bar .zero{position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed var(--muted)}.bar .fill{position:absolute;top:0;bottom:0;border-radius:3px}
 .hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
@@ -236,6 +238,7 @@ input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,t
 @media (max-width:560px){.stats{grid-template-columns:1fr 1fr}}
 .stats span{display:block;font-size:12px;color:var(--muted)}.stats b{font-size:17px;font-variant-numeric:tabular-nums}
 .hint{margin:6px 0 0}
+@media (hover:none){.mouse{display:none}}
 .tx-month{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
 .tx{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:10px 2px;color:var(--ink);font:inherit;cursor:pointer}
 .tx:hover{background:var(--surface-2)}
@@ -611,6 +614,7 @@ const TX_DIALOG = `<dialog id="tx-dialog"><form method="dialog" novalidate>
 <div class="two" data-show="trade wycena"><label class="field" data-show="trade">Liczba jednostek<input name="quantity" inputmode="decimal" placeholder="np. 3,25"></label><label class="field" data-show="trade wycena"><span>Cena jednostki (<span id="price-ccy">USD</span>)</span><input name="price" inputmode="decimal" placeholder="z potwierdzenia"></label></div>
 <label class="field" data-show="trade cash dywidenda gotowka"><span><span id="amount-label">Kwota w PLN</span> <span class="small" data-show="trade">– opcjonalnie: kwota faktycznie pobrana lub otrzymana</span></span><input name="amountPLN" inputmode="decimal" autocomplete="off"></label>
 <p class="small muted" data-show="gotowka">Przepisz kwotę „Wolne środki” z aplikacji XTB (z tego samego rachunku). Od tej daty gotówka na koncie liczy się od niej.</p>
+<label class="field" id="payer-row" data-show="dywidenda">Skąd te pieniądze?<select name="payer"></select></label>
 <p class="small muted" data-show="dywidenda">Pieniądze, które dopisał broker: dywidenda z funduszu albo odsetki od wolnych środków. Powiększają wynik, a nie limit wpłat.</p>
 <p class="small" id="cash-hint" data-show="gotowka"></p>
 <p class="small muted" data-show="cash">Wygodniej: zapisz przelew w Finansach (konto powiązane z IKE → „Wpłać na IKE”) – trafi i tu, i do dziennika. Wpłaty dodane tutaj Finanse pokażą do zapisania jednym dotknięciem.</p>
@@ -676,7 +680,7 @@ function clientData({ signals, explanation, config, podatki, research, library, 
     pending: signals?.pending ? { missing: signals.pending.missing.map((k) => config.assets[k].name) } : null,
     updateUrl: meta.updateUrl ?? null,
     generatedAt: meta.generatedAt,
-    instruments: Object.fromEntries(Object.entries(config.portfolio.instruments).map(([t, i]) => [t, { name: i.name, currency: i.currency }])),
+    instruments: Object.fromEntries(Object.entries(config.portfolio.instruments).map(([t, i]) => [t, { name: i.name, currency: i.currency, dist: Boolean(i.dist) }])),
     podatki: { limits: podatki.limits, oki: podatki.oki, ike: podatki.ike, ikze: podatki.ikze, belka: podatki.belka, taxForms: podatki.taxForms, brokers: podatki.brokers },
     switchStats: research?.switchStats ?? null,
     library: { editUrl: library?.editUrl ?? null },
@@ -711,7 +715,7 @@ ${subnavHtml('rynki', 'Rynki')}
 <section id="tab-rynki" class="tabpanel">${rynkiTab({ macro, news, rynek })}</section>
 <section id="tab-instrumenty" class="tabpanel"><div id="instrumenty-root"><p class="muted">Ładowanie…</p></div><noscript><p>Wyszukiwarka wymaga włączonej obsługi JavaScript.</p></noscript></section>
 <section id="tab-podatki" class="tabpanel">${podatkiTab({ podatki, research, taxMonitor, now })}</section>
-<footer><p><b>To nie jest porada inwestycyjna ani podatkowa.</b> Narzędzie mechanicznie realizuje opublikowaną strategię GEM (G. Antonacci, „Dual Momentum Investing”, 2014), opisuje rynki i obowiązujące przepisy. Notatki i statystyki rynkowe mają charakter edukacyjny i nie są rekomendacją inwestycyjną. Decyzje i ich skutki należą do Ciebie.</p><p>Źródła danych: ${esc(meta.dataSource ?? '–')}; FRED; NBP; GPW; ING TFI; kanały RSS. Instrumenty sprawdzone w ofercie XTB (xtb.com/pl) w grudniu 2026 r.</p></footer>
+<footer><p><b>To nie jest porada inwestycyjna ani podatkowa.</b> Narzędzie mechanicznie realizuje opublikowaną strategię GEM (G. Antonacci, „Dual Momentum Investing”, 2014), opisuje rynki i obowiązujące przepisy. Notatki i statystyki rynkowe mają charakter edukacyjny i nie są rekomendacją inwestycyjną. Decyzje i ich skutki należą do Ciebie.</p><p>Źródła danych: ${esc(meta.dataSource ?? '–')}; FRED; NBP; GPW; ING TFI; <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> (kryptowaluty i bieżące kursy walut); kanały RSS. Instrumenty sprawdzone w ofercie XTB (xtb.com/pl) w grudniu 2026 r.</p></footer>
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 ${TX_DIALOG}
