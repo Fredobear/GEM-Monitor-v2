@@ -10,7 +10,9 @@ Narzędzie, które codziennie analizuje rynki według strategii **Global Equity 
 
 ## Co dostajesz
 
-Aplikacja ma trzy części (menu na dole ekranu): **GEM** – strategia i jej portfel, **Finanse** – Twoje pieniądze (konta, wydatki, inwestycje, PPE), **Rynki** – co się dzieje na świecie, wyszukiwarka instrumentów i podatki. Stronę, która otwiera się na starcie, wybierzesz w Ustawieniach (koło zębate) albo w Finansach (Więcej → Kopia → Aplikacja).
+Aplikacja ma trzy części (menu na dole ekranu): **GEM** – strategia i jej portfel, **Finanse** – Twoje pieniądze (konta, wydatki, inwestycje, PPE), **Rynki** – co się dzieje na świecie, wyszukiwarka instrumentów i podatki. Stronę, która otwiera się na starcie, wybierzesz w Ustawieniach (koło zębate) albo w Finansach (Więcej → Kopia i opcje).
+
+Po włączeniu aplikacji majątek, salda, przychody i inwestycje są **zakryte**, więc możesz komuś pokazać ekran. Odkrywa je jedno dotknięcie ikony oka, a całą opcję wyłączysz w ustawieniach. Szczegóły: [Zakrywanie kwot](FINANSE.md#zakrywanie-kwot).
 
 - **GEM → Sygnał:**
   - sygnał miesięczny dzień po ostatniej sesji miesiąca, np. „BEZ ZMIAN: trzymaj LYPS.PL” albo „ZMIANA: sprzedaj LYPS.PL, kup IUAA.UK”, z nazwą ETF-u, ISIN, giełdą, walutą i uzasadnieniem opartym na liczbach;
@@ -340,6 +342,7 @@ src/dashboard.js          aplikacja WWW (docs/) – GEM (Sygnał, Mój portfel G
 src/client/core.js        obliczenia portfela i podatków (przeglądarka + testy)
 src/client/ui.js          interfejs: dziennik, wykres, kalkulatory, synchronizacja
 src/client/dialogs.js     okna z formularzami: pole na start i przyciski nad klawiaturą telefonu
+src/client/cover.js       zakrywanie kwot po włączeniu aplikacji (ikona oka)
 src/client/finance-*.js   dziennik finansowy offline (obliczenia, import, raporty, interfejs)
 src/client/mmbackup.js    odczyt kopii .mmbackup z aplikacji Money Manager (ZIP + SQLite, bez sieci)
 src/financePage.js        strona finanse.html (blokada sieci) i service worker (praca offline)

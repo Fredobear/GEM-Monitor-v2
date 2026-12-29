@@ -23,7 +23,7 @@ const zl = (x) => (Number.isFinite(x) ? `${new Intl.NumberFormat('pl-PL', { mini
 /** Skrypt strony: pliki przeglądarkowe złączone w jeden moduł, bez importów i eksportów (nazwy muszą być różne). */
 export const clientBundle = (files) => files.map((f) => readFileSync(path.join(HERE, f), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 // client/assets.js (złoto, kryptowaluty, obligacje), client/instruments.js i client/live.js są wspólne z dziennikiem finansowym.
-const GEM_SCRIPTS = ['client/core.js', 'client/dialogs.js', 'client/instruments.js', 'client/live.js', 'client/assets.js', 'strategy.js', 'client/ui.js'];
+const GEM_SCRIPTS = ['client/core.js', 'client/dialogs.js', 'client/cover.js', 'client/instruments.js', 'client/live.js', 'client/assets.js', 'strategy.js', 'client/ui.js'];
 
 /**
  * Dane do wyceny dla obu stron (data/ceny.js, self.GEM_CENY): kursy NBP, kurs rynkowy walut (spot), fundusze strategii
@@ -47,9 +47,14 @@ const ICONS = {
   portfel: '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18M7 6V4h10v2"/>',
   podatki: '<path d="M7 3h10v18l-5-3-5 3z"/><path d="M10 8l4 4M14 8l-4 4" transform="translate(0 0)"/>',
   rynki: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.3A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.1-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
 };
 export const icon = (name) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+
+/** Ikona oka: odkrywa i zakrywa kwoty (src/client/cover.js). Przekreślone oko – kwoty są zakryte. */
+export const coverButton = (cls = 'icon-btn') => `<button type="button" class="${cls}" data-cover aria-label="Pokaż kwoty">${icon('eyeOff')}${icon('eye')}</button>`;
 
 // Menu ma trzy części: GEM (sygnał i portfel strategii), Finanse (dziennik – osobna strona offline)
 // i Rynki (przegląd rynku, instrumenty, podatki). Podkarty mają własne adresy (#sygnal, #portfel, #rynki,
@@ -84,7 +89,8 @@ const subnavHtml = (group, label) => `<nav class="seg subnav" data-group="${grou
 export const HEAD_COMMON = `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#112040">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GEM">`;
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GEM">
+<script>try{if(localStorage.getItem('gem.cover')==='off')document.documentElement.className=''}catch(e){}</script>`;
 
 export const CSS = `
 :root{--bg:#f4f6fb;--surface:#fff;--surface-2:#f8fafc;--ink:#0f172a;--muted:#64748b;--line:#e5e9f2;--accent:#2563eb;--accent-ink:#fff;--accent-soft:#e8efff;--pos:#047857;--pos-soft:#e3f5ec;--neg:#c62828;--neg-soft:#fdecec;--warn:#a15c07;--warn-soft:#fff3dc;--gem:#7c3aed;--sp500:#94a3b8;--invested:#64748b;--shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.05);color-scheme:light}
@@ -117,8 +123,12 @@ main{max-width:960px;margin:0 auto;padding:6px 16px 48px}
  .updated .long{display:none}
  .updated .short{display:inline}
 }
-@media (max-width:359px){
+@media (max-width:440px){
+ .topbar{gap:8px}
  .brand span{display:none}
+}
+@media (max-width:359px){
+ .brand img{display:none}
 }
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
 .card h2{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:700}
@@ -278,8 +288,17 @@ dialog{border:0;border-radius:22px;padding:0;width:min(560px,calc(100% - 24px));
 dialog::backdrop{background:rgba(2,6,23,.55)}
 @media (max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:22px 22px 0 0}}
 .kb dialog{top:calc(var(--kb-top) + var(--kb-height));bottom:auto;margin:0 auto;transform:translateY(-100%);max-height:calc(var(--kb-height) - 12px)}
-dialog form{padding:18px;display:flex;flex-direction:column;gap:12px}
+dialog form{position:relative;padding:18px;display:flex;flex-direction:column;gap:12px}
 dialog h3{margin:0;font-size:19px}
+/* Zakrywanie kwot (src/client/cover.js): oko pokazuje obecny stan, a pole z zakrytą kwotą ma pięć kropek */
+.covered [data-cover] .ic:last-child,html:not(.covered) [data-cover] .ic:first-child,html:not(.cover-on) [data-cover]{display:none}
+.covered [data-cover]{color:var(--accent)}
+.dlg-eye{position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--muted);cursor:pointer}
+.cover-on dialog h3{padding-right:40px}
+.away main,.away dialog>*{opacity:0}
+.covered input:is([inputmode=decimal],[data-amount]):not(:placeholder-shown,[data-seen],[data-open]){--dot:radial-gradient(circle,var(--ink) 44%,transparent 56%);-webkit-text-fill-color:transparent;background-image:var(--dot),var(--dot),var(--dot),var(--dot),var(--dot);background-repeat:no-repeat;background-size:7px 7px;background-position:11px 50%,20px 50%,29px 50%,38px 50%,47px 50%}
+.covered input:is([inputmode=decimal],[data-amount]):not(:placeholder-shown,[data-seen],[data-open])::selection{color:transparent;-webkit-text-fill-color:transparent;background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.covered input.amount-input:not(:placeholder-shown,[data-seen],[data-open]){background-size:12px 12px;background-position:calc(50% - 32px) 50%,calc(50% - 16px) 50%,50% 50%,calc(50% + 16px) 50%,calc(50% + 32px) 50%}
 .typesel{display:flex;flex-wrap:wrap;gap:6px}
 .typesel label{position:relative}
 .typesel input{position:absolute;opacity:0;pointer-events:none}
@@ -614,8 +633,8 @@ const TX_DIALOG = `<dialog id="tx-dialog"><form method="dialog" novalidate>
 <div class="two"><label class="field">Data<input type="date" name="date" required></label><label class="field">Rachunek<select name="account"><option value="IKE">IKE</option><option value="IKZE">IKZE</option><option value="OKI">OKI</option><option value="ZWYKLE">Konto zwykłe</option></select></label></div>
 <label class="field" data-show="trade wycena">Instrument<select name="ticker" id="tx-ticker"></select></label>
 <div id="custom-ticker-row" hidden><div id="tx-inst-picker"></div><input type="hidden" name="instName"><div class="inst-picked" id="tx-inst-info" hidden></div><div class="two"><label class="field">Symbol<input name="customTicker" placeholder="np. CDR.PL" autocapitalize="characters"></label><label class="field">Waluta<select name="currency">${['USD', 'EUR', 'GBP', 'PLN', 'CHF', 'SEK', 'NOK', 'DKK'].map((c) => `<option>${c}</option>`).join('')}</select></label></div></div>
-<div class="two" data-show="trade wycena"><label class="field" data-show="trade">Liczba jednostek<input name="quantity" inputmode="decimal" placeholder="np. 3,25"></label><label class="field" data-show="trade wycena"><span>Cena jednostki (<span id="price-ccy">USD</span>)</span><input name="price" inputmode="decimal" placeholder="z potwierdzenia"></label></div>
-<label class="field" data-show="trade cash dywidenda gotowka"><span><span id="amount-label">Kwota w PLN</span> <span class="small" data-show="trade">– opcjonalnie: kwota faktycznie pobrana lub otrzymana</span></span><input name="amountPLN" inputmode="decimal" autocomplete="off"></label>
+<div class="two" data-show="trade wycena"><label class="field" data-show="trade">Liczba jednostek<input name="quantity" inputmode="decimal" placeholder="np. 3,25"></label><label class="field" data-show="trade wycena"><span>Cena jednostki (<span id="price-ccy">USD</span>)</span><input name="price" inputmode="decimal" data-open="1" placeholder="z potwierdzenia"></label></div>
+<label class="field" data-show="trade cash dywidenda gotowka"><span><span id="amount-label">Kwota w PLN</span> <span class="small" data-show="trade">– opcjonalnie: kwota faktycznie pobrana lub otrzymana</span></span><input name="amountPLN" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
 <p class="small muted" data-show="gotowka">Przepisz kwotę „Wolne środki” z aplikacji XTB (z tego samego rachunku). Od tej daty gotówka na koncie liczy się od niej.</p>
 <label class="field" id="payer-row" data-show="dywidenda">Skąd te pieniądze?<select name="payer"></select></label>
 <p class="small muted" data-show="dywidenda">Pieniądze, które dopisał broker: dywidenda z funduszu albo odsetki od wolnych środków. Powiększają wynik, a nie limit wpłat.</p>
@@ -625,6 +644,7 @@ const TX_DIALOG = `<dialog id="tx-dialog"><form method="dialog" novalidate>
 <label class="field" data-show="trade">Prowizja / opłaty w PLN (opcjonalnie)<input name="feePLN" inputmode="decimal" placeholder="0"></label>
 <label class="field">Notatka<input name="note" maxlength="120"></label>
 <div class="dlg-actions"><div class="errors" id="tx-errors" role="alert"></div><button type="button" class="btn danger" id="tx-delete" hidden>Usuń</button><span style="flex:1"></span><button type="button" class="btn ghost" id="tx-cancel">Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+${coverButton('dlg-eye')}
 </form></dialog>`;
 
 // Pola zależą od rachunku i funduszy, które na nim są (src/client/ui.js: fillXtbForm).
@@ -636,14 +656,17 @@ const XTB_DIALOG = `<dialog id="xtb-dialog"><form method="dialog" novalidate>
 <div id="xtb-gaps"></div>
 <div id="xtb-result"></div>
 <div class="dlg-actions"><div class="errors" id="xtb-errors" role="alert"></div><span style="flex:1"></span><button type="button" class="btn ghost" id="xtb-cancel">Anuluj</button><button type="submit" class="btn primary">Zapisz</button></div>
+${coverButton('dlg-eye')}
 </form></dialog>`;
 
 const SETTINGS_DIALOG = (podatki) => `<dialog id="settings-dialog"><form method="dialog" novalidate>
 <h3>Ustawienia</h3>
 <label class="field">Forma opodatkowania dochodów (do ulgi IKZE)<select name="taxForm">${Object.entries(podatki.taxForms).map(([k, f]) => `<option value="${k}">${esc(f.label)}</option>`).join('')}</select></label>
-<label class="field" id="ryczalt-row" hidden>Stawka ryczałtu (%)<input name="ryczaltRate" inputmode="decimal" placeholder="12"></label>
+<label class="field" id="ryczalt-row" hidden>Stawka ryczałtu (%)<input name="ryczaltRate" inputmode="decimal" data-open="1" placeholder="12"></label>
 <label class="check"><input type="checkbox" name="selfEmployed"> Prowadzę działalność gospodarczą (limit IKZE ×1,8)</label>
 <label class="field">Strona startowa aplikacji<select name="startPage"><option value="gem">GEM – sygnał</option><option value="finanse">Finanse – dziennik</option><option value="rynki">Rynki – przegląd</option></select></label>
+<label class="check"><input type="checkbox" name="cover"> Zakrywaj kwoty po włączeniu aplikacji</label>
+<p class="small muted">Majątek, salda, przychody i inwestycje pokażą się dopiero po dotknięciu oka u góry ekranu. Wydatki widać zawsze.</p>
 <div class="two"><label class="field">Domyślny rachunek<select name="defaultAccount"><option value="IKE">IKE</option><option value="IKZE">IKZE</option><option value="OKI">OKI</option><option value="ZWYKLE">Konto zwykłe</option></select></label>
 <label class="field">Wygląd<select name="theme"><option value="auto">Jak w systemie</option><option value="light">Jasny</option><option value="dark">Ciemny</option></select></label></div>
 <details><summary>Synchronizacja między urządzeniami (GitHub)</summary>
@@ -702,12 +725,12 @@ export function renderDashboard(payload) {
   const data = JSON.stringify(clientData(payload)).replace(/</g, '\\u003c');
   // Strona może łączyć się tylko z GitHub API (opcjonalna synchronizacja portfela) – żadnych zewnętrznych skryptów.
   const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; object-src 'none'";
-  return `<!doctype html><html lang="pl"><head>${HEAD_COMMON}
+  return `<!doctype html><html lang="pl" class="cover-on covered"><head>${HEAD_COMMON}
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <title>GEM Monitor</title>
 <script>try{if(!location.hash&&localStorage.getItem('gem.start')==='finanse')location.replace('finanse.html')}catch(e){}</script>
 <style>${CSS}</style></head><body>
-<header class="topbar"><div class="brand"><img src="icon-192.png" alt="">GEM Monitor <span>· XTB</span></div><div class="updated"><span class="long">aktualizacja ${esc(updated)}<br><span class="upd-live">${signals ? `notowania do ${esc(datePL(signals.lastDataDate))}` : ''}</span></span><span class="short upd-live">${signals ? `dane z ${esc(signals.lastDataDate.split('-').reverse().join('.'))}` : ''}</span></div><button class="icon-btn" id="btn-settings" aria-label="Ustawienia">${icon('settings')}</button></header>
+<header class="topbar"><div class="brand"><img src="icon-192.png" alt="">GEM Monitor <span>· XTB</span></div><div class="updated"><span class="long">aktualizacja ${esc(updated)}<br><span class="upd-live">${signals ? `notowania do ${esc(datePL(signals.lastDataDate))}` : ''}</span></span><span class="short upd-live">${signals ? `dane z ${esc(signals.lastDataDate.split('-').reverse().join('.'))}` : ''}</span></div>${coverButton()}<button class="icon-btn" id="btn-settings" aria-label="Ustawienia">${icon('settings')}</button></header>
 ${navHtml('index')}
 <main>
 ${banners.join('\n')}

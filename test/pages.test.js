@@ -90,8 +90,12 @@ test('data kursów w górnym pasku: na telefonie krótka, na komputerze pełna',
   const css = index.match(/<style>([\s\S]*?)<\/style>/)[1];
   const shown = (width) => ['long', 'short'].filter((c) => displayAt(css, `.updated .${c}`, width) !== 'none');
   assert.deepEqual([shown(375), shown(1280)], [['short'], ['long']]);
-  // Na najwęższym ekranie data mieści się dzięki temu, że znika dopisek „· XTB”.
-  assert.deepEqual([320, 360].map((width) => displayAt(css, '.brand span', width)), ['none', '']);
+  // Na telefonie oko, ustawienia i data mieszczą się dzięki temu, że znika dopisek obok nazwy, a na najwęższym także logo.
+  for (const html of [index, finance]) {
+    const own = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+    assert.deepEqual([320, 390, 440, 480].map((width) => displayAt(own, '.brand span', width)), ['none', 'none', 'none', '']);
+    assert.deepEqual([320, 360].map((width) => displayAt(own, '.brand img', width)), ['none', '']);
+  }
 });
 
 test('obie strony biorą ceny z jednego pliku i dostają czas aktualizacji', () => {

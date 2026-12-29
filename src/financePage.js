@@ -1,10 +1,10 @@
 // Strona finanse.html (dziennik finansowy) i service worker (praca bez internetu).
 // Dziennik ma politykę bezpieczeństwa „connect-src 'none'”: przeglądarka zablokuje każde połączenie sieciowe z tej strony.
-import { CSS, HEAD_COMMON, clientBundle, navHtml } from './dashboard.js';
+import { CSS, HEAD_COMMON, clientBundle, coverButton, navHtml } from './dashboard.js';
 import { ACCOUNT_ICONS, ACCOUNT_TYPES, CURRENCIES, FREQS, GEM_ACCOUNTS, GOAL_ICONS, LOAN_KINDS, LOAN_RATE_TYPES } from './client/finance-core.js';
 
 // client/core.js: ten sam silnik portfela GEM co w zakładce GEM, żeby stan IKE był w obu miejscach identyczny.
-const FIN_SCRIPTS = ['client/core.js', 'client/dialogs.js', 'client/assets.js', 'client/finance-core.js', 'client/instruments.js', 'client/live.js', 'client/mmbackup.js', 'client/finance-ui.js'];
+const FIN_SCRIPTS = ['client/core.js', 'client/dialogs.js', 'client/cover.js', 'client/assets.js', 'client/finance-core.js', 'client/instruments.js', 'client/live.js', 'client/mmbackup.js', 'client/finance-ui.js'];
 
 // Dane wpisane w stronę: czas aktualizacji i limity wpłat IKE/IKZE (do paska limitu przy koncie powiązanym z portfelem
 // GEM). Kursy NBP i ceny funduszy strategii strona czyta z data/ceny.js – tego samego pliku, co zakładka GEM.
@@ -15,7 +15,7 @@ const pageInfo = (podatki, generatedAt) => ({
 
 const FIN_CSS = `
 .offline-badge{display:inline-block;background:var(--pos-soft);color:var(--pos);border-radius:999px;padding:3px 10px;font-weight:600;font-size:12px;white-space:nowrap}
-@media (max-width:374px){.topbar .brand span{display:none}.offline-badge{padding:3px 8px;font-size:11px}}
+@media (max-width:374px){.offline-badge{padding:3px 8px;font-size:11px}}
 .toast{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .toast-btn{background:transparent;border:1px solid currentColor;color:inherit;border-radius:9px;padding:4px 12px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 .btn.danger-solid{background:var(--neg);border-color:var(--neg);color:var(--surface)}
@@ -325,6 +325,7 @@ const GOAL_DIALOG = `<dialog id="goal-dialog"><form method="dialog" novalidate>
 <label class="field">Gdzie odkładasz<select name="accountId"></select><small>Osobne konto na ten cel (np. oszczędnościowe) – postęp liczy się wtedy z jego salda. Bez osobnego konta wpisz, ile już masz.</small></label>
 <label class="field" id="gd-saved-wrap">Już odłożone (zł)<input name="saved" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
 ${actions('gd-errors', '<button type="button" class="btn danger" id="gd-delete" hidden>Usuń cel</button>')}
+${coverButton('dlg-eye')}
 </form></dialog>`;
 
 const currencyOptions = () => CURRENCIES.map((c) => `<option value="${c}">${c === 'PLN' ? 'PLN – złoty' : c}</option>`).join('');
@@ -347,6 +348,7 @@ const TX_DIALOG = `<dialog id="fin-dialog"><form method="dialog" novalidate>
 <div id="fd-docs-wrap"><div class="small muted" id="fd-docs-title">Dokumenty</div><div id="fd-docs"></div><button type="button" class="btn small" id="fd-doc-add">📎 Dodaj dokument</button><input type="file" id="fd-doc-file" accept="application/pdf,image/*" hidden></div>
 <label class="check small" id="fd-remember"><input type="checkbox" name="remember"> Zapamiętaj kategorię dla tego sprzedawcy</label>
 ${actions('fd-errors', '<button type="button" class="btn danger" id="fd-delete" hidden>Usuń…</button>')}
+${coverButton('dlg-eye')}
 </form></dialog>`;
 
 const ACC_DIALOG = `<dialog id="acc-dialog"><form method="dialog" novalidate>
@@ -362,7 +364,7 @@ const ACC_DIALOG = `<dialog id="acc-dialog"><form method="dialog" novalidate>
 <div id="ad-card" hidden>
 <label class="field">Zadłużenie na karcie (zł)<input name="debt" inputmode="decimal" placeholder="0,00" autocomplete="off"><small>Kwota do spłaty, np. 1250. Saldo karty będzie ujemne, a każdy wydatek tą kartą je powiększy.</small></label>
 <div class="two"><label class="field">Limit karty (zł)<input name="limit" inputmode="decimal" placeholder="np. 5000" autocomplete="off"></label><label class="field">Dzień spłaty<input name="dueDay" inputmode="numeric" placeholder="np. 25" maxlength="2" autocomplete="off"></label></div>
-<div class="two"><label class="field">Oprocentowanie karty (% rocznie)<input name="cardRate" inputmode="decimal" placeholder="np. 18,5" autocomplete="off"></label><label class="field">Minimalna spłata (% zadłużenia)<input name="minPayPct" inputmode="decimal" placeholder="np. 3" autocomplete="off"></label></div>
+<div class="two"><label class="field">Oprocentowanie karty (% rocznie)<input name="cardRate" inputmode="decimal" data-open="1" placeholder="np. 18,5" autocomplete="off"></label><label class="field">Minimalna spłata (% zadłużenia)<input name="minPayPct" inputmode="decimal" data-open="1" placeholder="np. 3" autocomplete="off"></label></div>
 <label class="field">Spłacaj z konta<select name="payFromId"></select></label>
 </div>
 <div id="ad-loan" hidden>
@@ -375,9 +377,9 @@ const ACC_DIALOG = `<dialog id="acc-dialog"><form method="dialog" novalidate>
 <label class="field" id="ad-ln-first">Termin pierwszej raty<input type="date" name="lnFirstDue"><small>Zwykle miesiąc po uruchomieniu. Ten sam dzień miesiąca to dzień każdej kolejnej raty.</small></label>
 <div class="ln-sec">Oprocentowanie</div>
 <div class="typesel" role="radiogroup" aria-label="Oprocentowanie">${Object.entries(LOAN_RATE_TYPES).map(([k, l]) => `<label><input type="radio" name="lnRateType" value="${k}"><span>${l.split(' (')[0]}</span></label>`).join('')}</div>
-<label class="field" id="ad-ln-fixed">Oprocentowanie (% rocznie)<input name="lnRate" inputmode="decimal" placeholder="np. 7,35" autocomplete="off"><small>Oprocentowanie nominalne z umowy (nie RRSO).</small></label>
-<div id="ad-ln-var" hidden><div class="two"><label class="field">Stawka referencyjna<select name="lnRefName">${['WIBOR 3M', 'WIBOR 6M', 'WIRON 1M', 'WIRON 3M', 'EURIBOR 3M', 'EURIBOR 6M', 'inna'].map((x) => `<option>${x}</option>`).join('')}</select></label><label class="field">Wartość stawki (%)<input name="lnRef" inputmode="decimal" placeholder="np. 4,21" autocomplete="off"></label></div>
-<label class="field">Marża banku (%)<input name="lnMargin" inputmode="decimal" placeholder="np. 2,10" autocomplete="off"></label></div>
+<label class="field" id="ad-ln-fixed">Oprocentowanie (% rocznie)<input name="lnRate" inputmode="decimal" data-open="1" placeholder="np. 7,35" autocomplete="off"><small>Oprocentowanie nominalne z umowy (nie RRSO).</small></label>
+<div id="ad-ln-var" hidden><div class="two"><label class="field">Stawka referencyjna<select name="lnRefName">${['WIBOR 3M', 'WIBOR 6M', 'WIRON 1M', 'WIRON 3M', 'EURIBOR 3M', 'EURIBOR 6M', 'inna'].map((x) => `<option>${x}</option>`).join('')}</select></label><label class="field">Wartość stawki (%)<input name="lnRef" inputmode="decimal" data-open="1" placeholder="np. 4,21" autocomplete="off"></label></div>
+<label class="field">Marża banku (%)<input name="lnMargin" inputmode="decimal" data-open="1" placeholder="np. 2,10" autocomplete="off"></label></div>
 <label class="field" id="ad-ln-fixed-until">Stała stopa do (opcjonalnie)<input type="date" name="lnFixedUntil"><small>Przy okresowo stałej stopie (np. na 5 lat) przypomnę, kiedy się kończy.</small></label>
 <div class="ln-sec">Raty</div>
 <div class="two"><label class="field">Rodzaj rat<select name="lnInstallments"><option value="rowne">równe (annuitetowe)</option><option value="malejace">malejące</option></select></label><label class="field">Karencja (mies., opcjonalnie)<input name="lnGrace" inputmode="numeric" placeholder="0" autocomplete="off"></label></div>
@@ -397,6 +399,7 @@ const ACC_DIALOG = `<dialog id="acc-dialog"><form method="dialog" novalidate>
 <label class="field">Karty w Apple Pay (nazwy z Portfela, po przecinku)<input name="cards" placeholder="np. mBank Visa"></label>
 <label class="check small"><input type="checkbox" name="excludeFromTotal"> Nie wliczaj do salda łącznego</label>
 ${actions('ad-errors', '<button type="button" class="btn danger" id="ad-delete" hidden>Usuń…</button>', '<button type="button" class="btn ghost" id="ad-archive" hidden>Ukryj</button>')}
+${coverButton('dlg-eye')}
 </form></dialog>`;
 
 const REC_DIALOG = `<dialog id="rec-dialog"><form method="dialog" novalidate>
@@ -413,6 +416,7 @@ ${typeRadios()}
 <p class="dlg-hint" id="rd-hint"></p>
 <label class="check small" id="rd-paused-wrap"><input type="checkbox" name="paused"> Wstrzymaj (bez kolejnych terminów)</label>
 ${actions('rd-errors', '<button type="button" class="btn danger" id="rd-delete" hidden>Usuń…</button>')}
+${coverButton('dlg-eye')}
 </form></dialog>`;
 
 const REPAY_DIALOG = `<dialog id="repay-dialog"><form method="dialog" novalidate>
@@ -423,6 +427,7 @@ const REPAY_DIALOG = `<dialog id="repay-dialog"><form method="dialog" novalidate
 <div class="two"><label class="field">Z konta<select name="fromId"></select></label><label class="field">Data<input type="date" name="date"></label></div>
 <p class="dlg-hint" id="rp-after"></p>
 ${actions('rp-errors', '', '', 'Spłać kartę')}
+${coverButton('dlg-eye')}
 </form></dialog>`;
 
 // Pozycje konta inwestycyjnego: instrumenty z wyszukiwarki (wycena po bieżących kursach) i aktywa z wyceną ręczną.
@@ -448,6 +453,7 @@ const LOTS_DIALOG = `<dialog id="lots-dialog"><form method="dialog" novalidate>
 <label class="field">Wolna gotówka na rachunku teraz (opcjonalnie)<input name="cash" inputmode="decimal" placeholder="np. 0,00" autocomplete="off"><small>Kwota „Wolne środki” z XTB. Wpisz ją, jeśli saldo konta zawierało dotąd też wartość ETF-ów (np. po imporcie albo wpisaniu średnich cen) – wtedy różnica nie jest gotówką, tylko zyskiem pokazanym przy aktywach.</small></label>
 <p class="dlg-hint" id="ld-sum"></p>
 ${actions('ld-errors')}
+${coverButton('dlg-eye')}
 </form></dialog>`;
 
 // Plan inwestycyjny: instrumenty z udziałami procentowymi, wpłata cykliczna; tryb „wpłata do planu” (treść z finance-ui.js).
@@ -456,6 +462,7 @@ const PLAN_DIALOG = `<dialog id="plan-dialog"><form method="dialog" novalidate>
 <div id="pl-body"></div>
 <div id="pl-picker" hidden></div>
 <div class="dlg-actions">${errorLine('pl-errors')}<button type="button" class="btn danger" id="pl-delete" hidden>Usuń plan…</button><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn primary" id="pl-ok">Zapisz</button></div>
+${coverButton('dlg-eye')}
 </form></dialog>`;
 
 // Szczegóły kredytu: podsumowanie, koszty, oprocentowanie, nadpłata, symulacje i harmonogram (treść z finance-ui.js).
@@ -463,6 +470,7 @@ const LOAN_DIALOG = `<dialog id="loan-dialog"><form method="dialog" novalidate>
 <h3 id="lv-title">Kredyt</h3>
 <div id="lv-body"></div>
 <div class="dlg-actions">${errorLine('lv-errors')}<button type="button" class="btn ghost" id="lv-edit">Edytuj parametry</button><span style="flex:1"></span><button type="button" class="btn" data-close>Zamknij</button></div>
+${coverButton('dlg-eye')}
 </form></dialog>`;
 
 // Potwierdzenie operacji, których nie da się łatwo odwrócić (usuwanie, nadpisanie danych).
@@ -472,6 +480,7 @@ const CONFIRM_DIALOG = `<dialog id="confirm-dialog"><form method="dialog" novali
 <div id="cf-extra"></div>
 <label class="check small" id="cf-ack-wrap" hidden><input type="checkbox" id="cf-ack"> <span id="cf-ack-label"></span></label>
 <div class="dlg-actions"><span style="flex:1"></span><button type="button" class="btn ghost" data-close>Anuluj</button><button type="submit" class="btn danger-solid" id="cf-ok">Usuń</button></div>
+${coverButton('dlg-eye')}
 </form></dialog>`;
 
 const DOC_DIALOG = `<dialog id="doc-dialog"><form method="dialog" novalidate>
@@ -484,11 +493,11 @@ export function renderFinancePage({ podatki = null, generatedAt = null } = {}) {
   const info = JSON.stringify(pageInfo(podatki, generatedAt)).replace(/</g, '\\u003c');
   // blob: tylko do podglądu dokumentów zapisanych na urządzeniu; połączenia sieciowe nadal zablokowane.
   const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'";
-  return `<!doctype html><html lang="pl"><head>${HEAD_COMMON}
+  return `<!doctype html><html lang="pl" class="cover-on covered"><head>${HEAD_COMMON}
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <title>Finanse · GEM</title>
 <style>${CSS}${FIN_CSS}</style></head><body>
-<header class="topbar"><div class="brand"><img src="icon-192.png" alt="">Finanse <span>· offline</span></div><div class="updated"><span class="offline-badge">🔒 tylko na tym urządzeniu</span></div></header>
+<header class="topbar"><div class="brand"><img src="icon-192.png" alt="">Finanse <span>· offline</span></div><div class="updated"><span class="offline-badge">🔒 tylko na tym urządzeniu</span></div>${coverButton()}</header>
 ${navHtml('finanse')}
 <main>
 <nav class="fin-tabs" id="fin-nav" aria-label="Dziennik">${TABS.map(([k, l]) => `<button data-view="${k}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${l}</span></button>`).join('')}</nav>

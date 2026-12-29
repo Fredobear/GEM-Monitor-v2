@@ -19,11 +19,24 @@ Zakładka **Finanse** to osobna strona aplikacji (`finanse.html`) do śledzenia 
 - **Dokumenty** (paski płacowe, paragony, umowy) są zapisywane w pamięci przeglądarki na urządzeniu (IndexedDB), tak samo bez sieci.
 - **Kursów walut i cen ETF-ów** dziennik nie pobiera z giełd ani banków. Robi to automat na GitHubie (ten sam, który liczy sygnał GEM): raz dziennie w całości, a w dni robocze w ciągu dnia dodatkowo odświeża bieżące kursy. Zapisuje je w gotowych plikach strony (`data/ceny.js`, `data/teraz.js` i podobne). Telefon tylko wczytuje te pliki i nic nie wysyła. Więcej: [Jak często odświeżają się kursy](#jak-często-odświeżają-się-kursy).
 - **Działa bez internetu.** Service worker zapisuje aplikację w pamięci telefonu, więc dziennik otworzysz w trybie samolotowym.
-- **Kopia zapasowa jest ręczna**: *Finanse → Więcej → Kopia → Eksportuj kopię*. Plik zapisz w *Plikach* na iPhonie. Szczegóły: [Kopia zapasowa](#kopia-zapasowa).
+- **Kopia zapasowa jest ręczna**: *Finanse → Więcej → Kopia i opcje → Eksportuj kopię*. Plik zapisz w *Plikach* na iPhonie. Szczegóły: [Kopia zapasowa](#kopia-zapasowa).
 
 Ważne na iPhonie:
 - Używaj aplikacji **dodanej do ekranu początkowego**. Safari i aplikacja z ekranu początkowego mają osobne pamięci, więc dane wpisane w jednym miejscu nie będą widoczne w drugim.
 - Usunięcie danych witryny w ustawieniach Safari usuwa też dziennik, dlatego rób kopie.
+
+## Zakrywanie kwot
+
+Po włączeniu aplikacji kwoty, z których widać, ile masz i ile zarabiasz, są zakryte kropkami (••••• zł). Możesz więc komuś pokazać aplikację bez zdradzania majątku. Działa to tak samo w Finansach i w portfelu GEM.
+
+- **Zakryte są:** majątek, salda kont, przychody i bilans, inwestycje razem z liczbą jednostek, cele, długi, pożyczone pieniądze, przelewy i wpłaty.
+- **Zawsze widać:** wydatki i budżety, kursy i ceny, ustawowe limity IKE i IKZE oraz procenty, np. zysk w procentach. Wyjątkiem jest procent przychodów, który Ci zostaje: razem z wydatkami zdradzałby zarobki. Wykres majątku zostaje, ale bez kwot na osi.
+- **Odkrywanie:** dotknij ikony oka w prawym górnym rogu. Jest też w oknach, w których są kwoty. Drugie dotknięcie zakrywa je z powrotem. Przy przechodzeniu między GEM a Finansami kwoty zostają odkryte.
+- **Pola formularzy** (np. saldo przy edycji konta) mają kropki, dopóki ich nie dotkniesz.
+- **Kiedy zakrywają się same:** przy następnym włączeniu aplikacji i wtedy, gdy wyjdziesz z niej na dłużej niż minutę.
+- **Wyłączenie:** odznacz *Więcej → Kopia i opcje → Zakrywaj kwoty po włączeniu aplikacji* albo tę samą opcję w części GEM po dotknięciu ⚙️. Kwoty widać wtedy zawsze, a ikona oka znika.
+
+Zakrywanie dotyczy tylko ekranu: w kopii zapasowej i w plikach z eksportu są prawdziwe kwoty. Nie jest to też blokada hasłem – kto trzyma Twój odblokowany telefon, może dotknąć oka.
 
 ## Pierwsze kroki
 
@@ -355,7 +368,7 @@ Po każdym usunięciu przez 10 sekund widać przycisk **Cofnij**, który przywra
 - **Przy operacji**: w oknie operacji przycisk **📎 Dodaj dokument** (PDF albo zdjęcie – na iPhonie możesz od razu zrobić zdjęcie). Przy wpisywaniu wypłaty okno samo podpowiada dołączenie paska płacowego.
 - **Osobno**: *Więcej → Dokumenty → Dodaj dokument* – np. PIT, umowa, wyciąg.
 - Lista w *Więcej → Dokumenty* jest pogrupowana według lat. Przy każdym dokumencie: **Otwórz**, **Udostępnij / zapisz** (np. do Plików) i **Usuń…**.
-- Dokumenty są zapisane tylko na tym urządzeniu. Kopia zapasowa (*Więcej → Kopia*) może je zawierać – wtedy plik kopii jest większy.
+- Dokumenty są zapisane tylko na tym urządzeniu. Kopia zapasowa (*Więcej → Kopia i opcje*) może je zawierać – wtedy plik kopii jest większy.
 
 ## Stałe przelewy i dochody
 
@@ -427,7 +440,7 @@ Wiersz w pliku ma postać `data;kwota;widżet;kategoria;konto`, a po koncie moż
 
 ## Kopia zapasowa
 
-*Finanse → Więcej → Kopia → **Eksportuj kopię*** zapisuje jeden plik z całym dziennikiem i **portfelem GEM** (wpisy z IKE, IKZE, OKI i konta zwykłego), a jeśli zaznaczysz – także z dokumentami. Zapisz go w *Plikach*.
+*Finanse → Więcej → Kopia i opcje → **Eksportuj kopię*** zapisuje jeden plik z całym dziennikiem i **portfelem GEM** (wpisy z IKE, IKZE, OKI i konta zwykłego), a jeśli zaznaczysz – także z dokumentami. Zapisz go w *Plikach*.
 
 - **Wczytaj kopię…** na nowym telefonie albo po wyczyszczeniu przeglądarki odtwarza dziennik i portfel GEM. Zaraz potem można to cofnąć.
 - Ten sam plik wczytasz też w *GEM → Mój portfel GEM* – stamtąd odtworzy się tylko portfel GEM.
