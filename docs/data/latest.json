@@ -1,6 +1,6 @@
 {
  "signals": {
-  "generatedAt": "2026-12-28T21:41:38.694Z",
+  "generatedAt": "2026-12-29T12:53:25.604Z",
   "rules": {
    "variant": "klasyczny",
    "equities": [
@@ -50,14 +50,14 @@
    "changed": false
   },
   "preview": {
-   "asOf": "2026-12-24",
+   "asOf": "2026-12-28",
    "returns": {
-    "US": 0.084062213536227,
-    "EXUS": 0.06900884566022714,
-    "TBILLS": 0.03691237005325276,
-    "BONDS": -0.006187660291298913,
-    "DEVX": 0.06672022543665723,
-    "EM": 0.06620969663509091
+    "US": 0.08175548174224567,
+    "EXUS": 0.06007164881930516,
+    "TBILLS": 0.036798897497087424,
+    "BONDS": -0.0069071597526825235,
+    "DEVX": 0.06061344977398142,
+    "EM": 0.05330182000199524
    },
    "decision": {
     "asset": "US",
@@ -68,8 +68,8 @@
      "EXUS"
     ],
     "absAsset": "US",
-    "excess": 0.04714984348297424,
-    "relativeMargin": 0.015053367875999868,
+    "excess": 0.04495658424515825,
+    "relativeMargin": 0.021683832922940516,
     "safeMargin": null,
     "nearTie": false,
     "bufferApplied": false
@@ -693,7 +693,7 @@
   ],
   "switchesInHistory": 5,
   "nextDecisionDate": "2026-12-31",
-  "lastDataDate": "2026-12-24",
+  "lastDataDate": "2026-12-28",
   "warnings": []
  },
  "explanation": {
@@ -717,7 +717,7 @@
    "level": "słaby"
   },
   "stabilityText": "Stabilność sygnału: słaba (do zmiany sygnału brakuje 1,7 pp).",
-  "previewNote": "Uwaga: wstępny sygnał (dane do 24 grudnia 2026) wskazuje rynek „Akcje USA” (LYPS.PL). To jeszcze nie jest sygnał, bo decyzja zapada na koniec miesiąca. Do tego czasu nie zmieniaj pozycji.",
+  "previewNote": "Uwaga: wstępny sygnał (dane do 28 grudnia 2026) wskazuje rynek „Akcje USA” (LYPS.PL). To jeszcze nie jest sygnał, bo decyzja zapada na koniec miesiąca. Do tego czasu nie zmieniaj pozycji.",
   "currency": [
    {
     "key": "IKE",
@@ -782,8 +782,8 @@
    {
     "id": "T10Y3M",
     "name": "Krzywa rentowności USA (10L − 3M)",
-    "date": "2026-12-24",
-    "value": "0,58 pp",
+    "date": "2026-12-28",
+    "value": "0,54 pp",
     "tier": 0,
     "comment": "normalna"
    },
@@ -813,17 +813,51 @@
    }
   ],
   "usdpln": {
-   "date": "2026-12-28",
-   "rate": 4.1433,
-   "change12m": 0.1539939839572193
+   "date": "2026-12-29",
+   "rate": 4.1538,
+   "change12m": 0.15872573086364672
   },
   "stress": 1,
   "summary": "Jeden wskaźnik ryzyka podwyższony – warto obserwować.",
   "errors": []
  },
  "news": {
-  "fetched": 307,
+  "fetched": 416,
   "items": [
+   {
+    "title": "Rząd zdecyduje o przyszłości CPN. USA uderzyły na Kubę. PB BRIEF",
+    "link": "https://www.pb.pl/rzad-zdecyduje-o-przyszlosci-cpn-usa-uderzyly-na-kube-pb-brief-1272807",
+    "date": "2026-12-29T07:49:00.000Z",
+    "summary": "Przyszłość programu Ceny Paliwa Niżej, gospodarcze konsekwencje amerykańskiego ataku na Kubę oraz chińskie ograniczenia eksportu robotów to główne tematy wtorkowego wydania PB Brief. Sprawdzamy również, jak deweloperzy walczą o klientów i ile pieniędzy CD Projekt wypłaci akcjonariuszom.",
+    "source": "Puls Biznesu",
+    "regions": [
+     "USA"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Wybory i polityka",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 10
+   },
+   {
+    "title": "US markets today: USA Rare Earth, MP Materials and other rare earth stocks jump after escalation in US-China trade war - Livemint",
+    "link": "https://news.google.com/rss/articles/CBMilAJBVV95cUxQTTlQNHhKeU56MEhsU3BYSjdJeGRHM0NndWFHT2FzOVNYYmdsWnJiSEdDZk5MMEh2QkxmZnpNY0gzRHlYYldkRjQ2dWc0ZDBubFdkUkR2UDg5cy1ST0pvWmZ5bXA0NkZlSU5odmpiLUxsOXhqdkNUTTloM3RwLUVIUGFQczBNbmhzM3BtUG9VWTdlV1YxczJ3SUtNM3dFM2lsbUdOYU01emtxelFuMG1TNzU4bzNNN2VPMFpoOFJSVkMyczJsNDJBSjllamN2NFFfdnVjSm5uWHdYTGFwcE9hM0ZKMzVIcTFFNG1CblpkZV9Pd0FxOTg4aHcyNDRvenlEWWg0ZUpvbFMxLW56Q28tbHZCaXXSAZoCQVVfeXFMTUpJZmxzdXU3SmFlRUFqT09yOFVORTBnclVaNEEtM0lvNlZYNEVHVGt4TWZJYk1JWFczR05IcU1HTF9IXzZzS1gxejdldURPM1hYRURFMTBxYWdQREVWSWNYdDVnU041WVpYU084TUZCeDBWMlcyRGg0X0hWcDBSenlEaV8xTEJvcHJwZGg4d2hjSWpVOEc3dVVkaEZPSExFcGNHNzJ4Z1AyNm5GMUd1Mk1ueDRSLTJkZFVBQzZuV1JyUGFvbmxpMlUwb2E3SkM5ZTdoV2x3aDR2WVM0V2cwTURFS3ZJSnJERUx2azBGT3g0Uzh1MHBFUll0S0hJaUtwYVhrZXd3SzRoVWozS2c2NXpPZXhLUjBrb0RB?oc=5",
+    "date": "2026-12-29T02:31:59.000Z",
+    "summary": "US markets today: USA Rare Earth, MP Materials and other rare earth stocks jump after escalation in US-China trade war Livemint",
+    "source": "Google News",
+    "regions": [
+     "USA",
+     "Azja"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Sankcje i cła"
+    ],
+    "relevant": true,
+    "score": 10
+   },
    {
     "title": "Rosja ma trudność ze znalezieniem nowych rynków dla swojej ropy. Aż 80 proc. trafia do Indii i Chin",
     "link": "https://www.pb.pl/rosja-ma-trudnosc-ze-znalezieniem-nowych-rynkow-dla-swojej-ropy-az-80-proc-trafia-do-indii-i-chin-1272791",
@@ -861,13 +895,96 @@
     "score": 10
    },
    {
-    "title": "Oil prices edge lower, shaking off U.S. strike on Cuba",
-    "link": "https://www.cnbc.com/2026/12/28/oil-futures-stabilize-after-spike-following-us-strike-on-cuba.html",
-    "date": "2026-12-28T21:22:53.000Z",
-    "summary": "Oil prices ‌dropped on Monday despite a brief spike following the U.S. military strike on Cuba.",
+    "title": "TEMPORARY DEAL – US Eases Russia Oil Sanctions to Tame Price Surge, Riling European Allies - EnergyNow.com",
+    "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQejE2ckRVdEhMTlM1dExrQlhHTjIwdk11M24waFF4VV9oSTNxRVBFMGNwYW9fTVhLcXVsd21VaUR0QVFackNpWVluc1I0MWZSdmZpTWpTM0JWTFNSZVh0d3pZYTNRMWRGeEQ4amlsM29kb01KZC01WHJnYW0waTlPbHZ3TDdnV21od0k5QVB0Q1hWSGZvbXc1YUtlNl8xZXJQandFS2otQ3dzMDdsUzRvTGZ3MzJVYUxwRFE?oc=5",
+    "date": "2026-12-27T19:03:51.000Z",
+    "summary": "TEMPORARY DEAL – US Eases Russia Oil Sanctions to Tame Price Surge, Riling European Allies EnergyNow.com",
+    "source": "Google News",
+    "regions": [
+     "USA",
+     "Europa",
+     "Rosja/Ukraina"
+    ],
+    "themes": [
+     "Sankcje i cła",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 10
+   },
+   {
+    "title": "From the jet fuel crunch to AI frenzy: 8 charts that defined the year in global markets",
+    "link": "https://www.cnbc.com/2026/12/29/global-markets-year-in-charts.html",
+    "date": "2026-12-29T12:03:33.000Z",
+    "summary": "From oil and jet fuel to Nvidia, gold and government bonds, eight charts show how the Iran war and the AI boom reshaped global markets in 2026.",
     "source": "CNBC",
     "regions": [
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "Atak na gazowiec w cieśninie Ormuz. Ceny gazu w Europie rosną",
+    "link": "https://www.bankier.pl/wiadomosc/atak-na-gazowiec-w-ciesninie-ormuz-ceny-gazu-w-europie-rosna-9244338.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Gielda",
+    "date": "2026-12-29T08:16:00.000Z",
+    "summary": "Ceny gazu w Europie mocno wzrosły, choć wytraciły już część zwyżek, po ataku na statek przewożący skroplony gaz ziemny przez cieśninę Ormuz - informują maklerzy.",
+    "source": "Bankier.pl Giełda",
+    "regions": [
+     "Europa"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "Ropa stabilna",
+    "link": "https://www.parkiet.com/surowce/art45692441-ropa-stabilna",
+    "date": "2026-12-29T04:00:00.000Z",
+    "summary": "Ceny ropy ustabilizowały się po krótkotrwałym wzroście w poniedziałek, wywołanym amerykańskimi atakami na Kubę.",
+    "source": "Parkiet",
+    "regions": [
      "USA"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "‘That Stock’ Was on Fire During the Iran War... Could U.S. Strikes on Cuba Be a Boon for Korean Defense Stocks? [Today’s Report] - 매일경제",
+    "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5sNERmV2ZUajRqdE5VblpyVGZYamwtaTdGLXlxdVBDb2JNVkdNZkFvVkdoTGw2aDBpZXE3UjMtektfQjB5cFVjS2ZodkVzVEk?oc=5",
+    "date": "2026-12-29T00:09:03.000Z",
+    "summary": "‘That Stock’ Was on Fire During the Iran War... Could U.S. Strikes on Cuba Be a Boon for Korean Defense Stocks? [Today’s Report] 매일경제",
+    "source": "Google News",
+    "regions": [
+     "USA",
+     "Azja",
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "COMMENTARY: Oil Markets Survived the Iran War Sprint. Now Comes the Marathon: Bousso - EnergyNow.com",
+    "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPaGRxVzJMUGFPeTZJb19RSzdxcEdiTjZPMGhleXFLZ3R6eTRzSkd4eTlvSVJ4NHhHTmhTX0tCR2ZDb1o5QUVnOHg2TG5vc0N0dUZTZ3ZzZ0Jvc2V6MFJUZFlpYUZyU051NUEtLW1LcG9mcXZvYUhBejBmbzJPMTZTWjRXUkkwZ2F2RDM2bG81SEdqMWljQjRDM3Q1Uy1jLVJraVo2QzZZR3pLT3BlOUk4YUFn?oc=5",
+    "date": "2026-12-28T22:30:34.000Z",
+    "summary": "COMMENTARY: Oil Markets Survived the Iran War Sprint. Now Comes the Marathon: Bousso EnergyNow.com",
+    "source": "Google News",
+    "regions": [
+     "Bliski Wschód"
     ],
     "themes": [
      "Konflikty i wojny",
@@ -893,17 +1010,17 @@
     "score": 8
    },
    {
-    "title": "Atak na Kubę to próba ratowania reputacji Donalda Trumpa",
-    "link": "https://www.bankier.pl/wiadomosc/atak-na-kube-to-proba-ratowania-reputacji-donalda-trumpa-9244285.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
-    "date": "2026-12-28T17:00:00.000Z",
-    "summary": "Argumentacja prezydenta Donalda Trumpa dotycząca ataku na Kubę budzi poważne wątpliwości. Dowody na to, by Hawana dysponowała bronią zdolną dosięgnąć USA są bardzo wątłe; cała kubańska armia może co najwyżej zagrozić bazie w Guantanamo - ocenił w poniedziałek brytyjski tygodnik „Economist”.",
-    "source": "Bankier.pl",
+    "title": "Atak USA na Kubę i przecena wycieczkowców. Dolar idzie w górę, ropa oddała wzrosty - Next Gazeta.pl",
+    "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOQmNfMms5T3pEMm5iOVpoLTVLaHVyTUtvQVVOeHhBakVlSy0tM3lCTXYtVlluZmpiWWV1YV9CYTRqMTA5cEV6ZENUVm5JeloyaE5aNUJiM0JzTTRhYU0wNlU0MUFTbTcxMDRGOXVlQUljSURhT200bkhHZFBHYVRzZDhPdGw4cVNWT0FUb2d1bThEdldYNUE4ODJRaVEwUlJQSFFWOFl4M3c4bEdEdlgyaW8xeEhWZw?oc=5",
+    "date": "2026-12-28T15:41:03.000Z",
+    "summary": "Atak USA na Kubę i przecena wycieczkowców. Dolar idzie w górę, ropa oddała wzrosty Next Gazeta.pl",
+    "source": "Google News PL",
     "regions": [
      "USA"
     ],
     "themes": [
      "Konflikty i wojny",
-     "Wybory i polityka"
+     "Energia i surowce"
     ],
     "relevant": true,
     "score": 8
@@ -925,171 +1042,11 @@
     "score": 8
    },
    {
-    "title": "Akcje w USA taniały po ataku na Kubę i zaostrzeniu kontroli eksportu chipów do Chin",
-    "link": "https://www.pb.pl/akcje-w-usa-tanialy-po-ataku-na-kube-i-zaostrzeniu-kontroli-eksportu-chipow-do-chin-1272802",
-    "date": "2026-12-28T22:13:00.000Z",
-    "summary": "Amerykańskie spółki taniały w poniedziałek po tym, jak USA przeprowadziły operację, którą określiły mianem „precyzyjnego uderzenia” na Kubę.",
-    "source": "Puls Biznesu",
-    "regions": [
-     "USA",
-     "Azja"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Ostatnia sesja w roku na księgowanie strat przyniosła wzrosty. Giełdy w dniu ataku na Kubę",
-    "link": "https://www.bankier.pl/wiadomosc/ostatnia-sesja-w-roku-na-ksiegowanie-strat-przyniosla-wzrosty-gieldy-w-dniu-ataku-na-kube-9244277.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
-    "date": "2026-12-28T16:35:00.000Z",
-    "summary": "Pierwsza poświąteczna sesja na warszawskim parkiecie przebiegła pod znakiem wyraźnego optymizmu i oderwania od nerwowych nastrojów za oceanem. Podczas gdy Wall Street reagowała spadkami na amerykański atak na Kubę, warszawskie indeksy pewnie parły w górę, a mWIG40 wyśrubował kolejne historyczne maks",
-    "source": "Bankier.pl",
-    "regions": [
-     "USA",
-     "Polska"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Fed szykuje się do kolejnej podwyżki stóp. Inflacja popytowa staje się problemem na rok 2027",
-    "link": "https://www.pb.pl/fed-szykuje-sie-do-kolejnej-podwyzki-stop-inflacja-popytowa-staje-sie-problemem-na-rok-2027-1272788",
-    "date": "2026-12-28T16:10:00.000Z",
-    "summary": "Zaostrzenie polityki pieniężnej w Stanach Zjednoczonych to jedno z największych ryzyk dla koniunktury i rynków finansowych w nadchodzącym roku.",
-    "source": "Puls Biznesu",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Banki centralne i stopy",
-     "Inflacja i recesja"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Futures w USA spadają po amerykańskim ataku na Kubę",
-    "link": "https://www.bankier.pl/wiadomosc/futures-w-usa-spadaja-po-amerykanskim-ataku-na-kube-9244244.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Gielda",
-    "date": "2026-12-28T13:34:00.000Z",
-    "summary": "Kontrakty w USA zniżkują, a indeksy w Europie są na plusach. Inwestorzy oceniają doniesienia o ataku wojsk USA na Kubę, a także informacje dot. ustawy o kontroli eksportu chipów USA. Dolar umacnia się.",
-    "source": "Bankier.pl Giełda",
-    "regions": [
-     "USA",
-     "Europa"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Przed sesją na Wall Street: rynek pod presją geopolityki i obaw o sektor AI",
-    "link": "https://www.pb.pl/przed-sesja-na-wall-street-rynek-pod-presja-geopolityki-i-obaw-o-sektor-ai-1272771",
-    "date": "2026-12-28T13:32:00.000Z",
-    "summary": "Amerykańskie kontrakty terminowe wyraźnie tracą przed poniedziałkową sesją na Wall Street. Nastroje inwestorów pogorszyły się po amerykańskim ataku na Kubę, a dodatkowym źródłem niepewności pozostają napięcia handlowe z Chinami i perspektywa zaostrzenia ograniczeń eksportowych dotyczących zaawansowa",
-    "source": "Puls Biznesu",
-    "regions": [
-     "USA",
-     "Azja"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Dolar zyskuje, a akcje spółek technologicznych tracą. Kuba i ograniczenia eksportu chipów psują nastroje",
-    "link": "https://www.pb.pl/dolar-zyskuje-a-akcje-spolek-technologicznych-traca-kuba-i-ograniczenia-eksportu-chipow-psuja-nastroje-1272755",
-    "date": "2026-12-28T09:27:00.000Z",
-    "summary": "Rynki finansowe rozpoczęły ostatni tydzień handlowy roku od pogorszenia nastrojów. Amerykański atak na Kubę zwiększył niepewność geopolityczną, a zapowiedź zaostrzenia kontroli eksportu półprzewodników do Chin uderzyła w notowania spółek technologicznych. Inwestorzy ograniczali ekspozycję na ryzykow",
-    "source": "Puls Biznesu",
-    "regions": [
-     "USA",
-     "Azja"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "To może być najgorszy rok dla euro od 2015 r. Jen blisko granicy interwencji",
-    "link": "https://www.pb.pl/to-moze-byc-najgorszy-rok-dla-euro-od-2015-r-jen-blisko-granicy-interwencji-1272751",
-    "date": "2026-12-28T08:57:00.000Z",
-    "summary": "Euro pozostaje pod presją dolara i zmierza do największego rocznego spadku od 2015 r. Rozbieżności w polityce pieniężnej Fed i Europejskiego Banku Centralnego sprzyjają amerykańskiej walucie, podczas gdy słabość jena ponownie zwiększa ryzyko interwencji władz Japonii.",
-    "source": "Puls Biznesu",
-    "regions": [
-     "USA",
-     "Europa",
-     "Azja"
-    ],
-    "themes": [
-     "Banki centralne i stopy"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Gospodarka nadal będzie się rozwijać, ale czarne łabędzie krążą. Prognozy makroekonomiczne na 2027 r.",
-    "link": "https://www.pb.pl/gospodarka-nadal-bedzie-sie-rozwijac-ale-czarne-labedzie-kraza-prognozy-makroekonomiczne-na-2027-r-1272716",
-    "date": "2026-12-27T17:20:00.000Z",
-    "summary": "Polska gospodarka nadal będzie rosła, ale wolniej, bo pieniędzy z KPO już nie będzie. Rząd i Narodowy Bank Polski będą pilnowały inflacji, choć z różnych pobudek. W budżecie wciąż będą napięcia, bo rok wyborczy to nie jest czas na cięcie wydatków i podwyżkę podatków. Taki obraz kraju AD 2027 rysuje ",
-    "source": "Puls Biznesu",
-    "regions": [
-     "Polska"
-    ],
-    "themes": [
-     "Wybory i polityka",
-     "Inflacja i recesja"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Ochrona rynku winduje ceny stali. Zanim obejmie pralki i zmywarki, Chiny zaleją nimi UE",
-    "link": "https://www.pb.pl/ochrona-rynku-winduje-ceny-stali-zanim-obejmie-pralki-i-zmywarki-chiny-zaleja-nimi-ue-1272717",
-    "date": "2026-12-27T16:15:00.000Z",
-    "summary": "Podatek graniczny CBAM, cła i kontyngenty wywindowały ceny wyrobów hutniczych mimo słabej koniunktury. Zyskują huty, ale przetwórcom stali, np. z motoryzacji, AGD czy budownictwa przybywa konkurentów z Azji. Unia zapowiada ochronę firm z tych sektorów, ale nieprędko - przez najbliższe dwa lata będą ",
-    "source": "Puls Biznesu",
-    "regions": [
-     "Europa",
-     "Azja"
-    ],
-    "themes": [
-     "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 7
-   },
-   {
-    "title": "Ktoś obstawił na Polymarket atak USA na Kubę tuż przed jego przeprowadzeniem",
-    "link": "https://www.pb.pl/ktos-obstawil-na-polymarket-atak-usa-na-kube-tuz-przed-jego-przeprowadzeniem-1272800",
-    "date": "2026-12-28T21:07:00.000Z",
-    "summary": "Tuż przed amerykańskim atakiem na Kubę na rynku predykcyjnym Polymarket utworzono dziesiątki nowych kont, z których zawarto wyjątkowo trafne zakłady obstawiające takie wydarzenie, informuje Reuters powołując się na raport firmy analitycznej Betint.",
-    "source": "Puls Biznesu",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Konflikty i wojny"
-    ],
-    "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "Trump calls the Fed America’s biggest enemy. Here’s why — and why he can’t stop rate hikes.",
-    "link": "https://www.marketwatch.com/story/trump-calls-the-fed-americas-biggest-enemy-heres-why-and-why-he-cant-stop-rate-hikes-4ae8f598?mod=mw_rss_topstories",
-    "date": "2026-12-28T20:59:00.000Z",
-    "summary": "President Donald Trump says the biggest danger to the U.S. is the Federal Reserve. But is anyone listening? Wall Street has tuned out the president’s attacks, and Democrats are vowing to block any Trump moves to exert influence.",
-    "source": "MarketWatch",
+    "title": "Donald Trump uderza w Fed. Nazywa bank centralny największym wrogiem USA",
+    "link": "https://www.parkiet.com/gospodarka-swiatowa/art45688871-donald-trump-uderza-w-fed-nazywa-bank-centralny-najwiekszym-wrogiem-usa",
+    "date": "2026-12-28T13:11:00.000Z",
+    "summary": "Donald Trump zaostrza konflikt z amerykańską Rezerwą Federalną. Spór o koszt pieniądza nabiera znaczenia dla osób inwestujących w akcje, obligacje i kryptowaluty, zwłaszcza że Fed niedawno ponownie podniósł stopy procentowe.",
+    "source": "Parkiet",
     "regions": [
      "USA"
     ],
@@ -1098,89 +1055,166 @@
      "Banki centralne i stopy"
     ],
     "relevant": true,
-    "score": 6
+    "score": 8
    },
    {
-    "title": "US markets dip amid geopolitical tensions and Cuba military strike",
-    "link": "https://www.aljazeera.com/economy/2026/12/28/us-markets-dip-amid-geopolitical-tensions-and-cuba-military-strike?traffic_source=rss",
-    "date": "2026-12-28T16:35:06.000Z",
-    "summary": "Defence stocks outperform as broader market drops; Lockheed Martin, Northrop Grumman, and RTX see slight gains.",
-    "source": "Al Jazeera",
+    "title": "Rynek ropy, Bitcoin i złota reaguje na atak Trumpa na Kubę - BeInCrypto",
+    "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1GeTdpYWFMRm8waTFOMldrZG40UWFUQTBodHdnVmJkYy0xanJYeDNGenFpRnNwakhBZFNTZ2NaVF9QTGtlWjBBMS1Sc29wY1JxZnFCZzUzSkdSeS1RRHgzU1NEMFRUMGtySDlacEh6dw?oc=5",
+    "date": "2026-12-28T08:02:00.000Z",
+    "summary": "Rynek ropy, Bitcoin i złota reaguje na atak Trumpa na Kubę BeInCrypto",
+    "source": "Google News PL",
     "regions": [
      "USA"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "World Absorbs Historic Iran War Oil Supply Loss, But Depleted Stocks Bring Risks - EnergyNow",
+    "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNNkRTM3p3Rmd0cDN3VkpnbDZIZVg5ZlUwanBOLWExMldIUnhPZFVHVlBndWRwU204OV9oUEhyU21oeDhfOHpIcmxzSklyd2dKdkU4bGNURWxlYklNLVpKaDhnWWQtZEYxd0xYLUpnNmp2NmlqRjJoY2JORmUxNDZ3aDZzcjc0X3FxMldnUFhKVzRvd2Jxbk9vRHR4NG5wVE0xR3NCWHZodWtlV2VmblE?oc=5",
+    "date": "2026-12-27T18:16:45.000Z",
+    "summary": "World Absorbs Historic Iran War Oil Supply Loss, But Depleted Stocks Bring Risks EnergyNow",
+    "source": "Google News",
+    "regions": [
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "Chiny wzmacniają wsparcie dla Kuby. USA zaostrzają presję na Hawanę",
+    "link": "https://www.pb.pl/chiny-wzmacniaja-wsparcie-dla-kuby-usa-zaostrzaja-presje-na-hawane-1272817",
+    "date": "2026-12-29T11:38:00.000Z",
+    "summary": "Chińskie dostawy technologii energetycznych pomagają Kubie ograniczać skutki amerykańskich sankcji i niedoborów paliw. Wsparcie Pekinu, obejmujące przede wszystkim panele słoneczne i magazyny energii, nabiera znaczenia po ograniczeniu dostaw ropy z Wenezueli. Jednocześnie zaangażowanie Chin na wyspi",
+    "source": "Puls Biznesu",
+    "regions": [
+     "USA",
+     "Azja"
+    ],
+    "themes": [
+     "Sankcje i cła",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "The Cuba attack: A desperate attempt to distract",
+    "link": "https://www.aljazeera.com/opinions/2026/12/29/the-cuba-attack-a-desperate-attempt-to-distract?traffic_source=rss",
+    "date": "2026-12-29T10:53:42.000Z",
+    "summary": "Striking an embargoed island cannot make dismal approval ratings, the Iran debacle and the Epstein files go away.",
+    "source": "Al Jazeera",
+    "regions": [
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Sankcje i cła"
+    ],
+    "relevant": true,
+    "score": 7
+   },
+   {
+    "title": "Dolar zyskuje na napięciach geopolitycznych. Atak na Kubę znów wzmocnił jego potencjał",
+    "link": "https://www.pb.pl/dolar-zyskuje-na-napieciach-geopolitycznych-atak-na-kube-znow-wzmocnil-jego-potencjal-1272813",
+    "date": "2026-12-29T09:55:00.000Z",
+    "summary": "Dolar utrzymuje się w pobliżu najwyższych poziomów od marca 2025 r., korzystając z rosnącego popytu na bezpieczne aktywa po amerykańskich atakach na Kubę i nasileniu napięć na Bliskim Wschodzie. Pod presją pozostaje jen, którego kurs zbliżył się do poziomów mogących skłonić japońskie władze do inter",
+    "source": "Puls Biznesu",
+    "regions": [
+     "USA",
+     "Bliski Wschód"
     ],
     "themes": [
      "Konflikty i wojny"
     ],
     "relevant": true,
-    "score": 6
+    "score": 7
    },
    {
-    "title": "Trump says he will let export control bill become law without his signature",
-    "link": "https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html",
-    "date": "2026-12-28T14:21:13.000Z",
-    "summary": "If Trump neither signs the chip export bill nor vetoes it within 10 days of receiving the legislation, the bill automatically becomes law.",
-    "source": "CNBC",
+    "title": "Stock markets close lower as U.S. goes to war once more - India's News.Net",
+    "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOZ2hReFdzUi1QeDBOMUFUQmh1YW9KUjlQNmQ3ZWdjbm1GZGE3cUtZbXBIeWdpSnZSRWt5NzJmbGllUzVSdF9SSFhLRnhRSjFoUS1HSkVIaU5NRjY3bFd4MXZvcE1yQU5NSUx2T2xGNllwdlM3QWtFd2k3LWZXeUFxazl3S2dPYTBmYkdGd19yLVhCOFJLNHRSSDNIZ0k?oc=5",
+    "date": "2026-12-29T02:46:00.000Z",
+    "summary": "Stock markets close lower as U.S. goes to war once more India's News.Net",
+    "source": "Google News",
     "regions": [
-     "USA"
+     "USA",
+     "Azja"
     ],
     "themes": [
-     "Sankcje i cła"
+     "Konflikty i wojny"
     ],
     "relevant": true,
-    "score": 6
-   },
-   {
-    "title": "Trump could hike tariffs on Canadian vehicles and auto parts to 50% on Jan. 1",
-    "link": "https://www.cnbc.com/2026/12/28/trump-canada-auto-tariffs-jan-1.html",
-    "date": "2026-12-28T13:00:41.000Z",
-    "summary": "President Donald Trump announced the Jan. 1 deadline in a Truth Social post in August amid a lack of progress in trade talks between the countries.",
-    "source": "CNBC",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 6
+    "score": 7
    }
   ],
   "themeCounts": {
-   "Konflikty i wojny": 16,
-   "Sankcje i cła": 3,
-   "Banki centralne i stopy": 5,
-   "Wybory i polityka": 7,
-   "Energia i surowce": 13,
-   "Inflacja i recesja": 2,
-   "Nastroje na giełdach": 3,
-   "Spółki i wyniki": 2
+   "Konflikty i wojny": 44,
+   "Sankcje i cła": 9,
+   "Banki centralne i stopy": 9,
+   "Wybory i polityka": 12,
+   "Energia i surowce": 29,
+   "Inflacja i recesja": 8,
+   "Nastroje na giełdach": 5,
+   "Spółki i wyniki": 3
   },
   "regionCounts": {
-   "USA": 20,
-   "Europa": 5,
-   "Azja": 8,
+   "USA": 46,
+   "Europa": 9,
+   "Azja": 14,
    "Rynki wschodzące": 0,
-   "Polska": 6,
-   "Bliski Wschód": 4,
-   "Rosja/Ukraina": 3
+   "Polska": 10,
+   "Bliski Wschód": 18,
+   "Rosja/Ukraina": 4
   },
-  "errors": [
-   "RSS Parkiet: HTTP 403",
-   "RSS Google News: HTTP 503",
-   "RSS Google News PL: HTTP 503"
-  ]
+  "errors": []
  },
  "ai": null,
  "taxMonitor": {
   "news": {
    "items": [
     {
-     "title": "OKI w praktyce: sprawdź, kiedy zapłacisz podatek od aktywów",
-     "link": "https://www.bankier.pl/wiadomosc/oki-w-praktyce-sprawdz-kiedy-zaplacisz-podatek-od-aktywow-9244142.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Finanse",
-     "date": "2026-12-28T06:24:00.000Z",
-     "summary": "Zwolnienie z podatku Belki na Osobistym Koncie Inwestycyjnym obowiązuje tylko do 100 tys. zł i dotyczy wyłącznie wybranych polskich aktywów. Powyżej tego limitu inwestorzy zapłacą zryczałtowaną daninę od wartości zgromadzonego kapitału, co wymaga przemyślanej strategii – wyjaśnia w programie „OKI w ",
-     "source": "Bankier.pl Finanse",
+     "title": "W 2027 roku 72 tys. zł oszczędności z preferencjami podatkowymi. Warto łączyć IKE, IKZE, OIPE i OKI [limity na 2027 r.] - Gazeta Prawna",
+     "link": "https://news.google.com/rss/articles/CBMihgJBVV95cUxPTlJzaUdQZEpCcFlOeW00QXhrY2xubVF0WlZQTVdjbHB1U1JaTHZJUl8tdV9sczF3TG50Z2Jrb3BtNzdlMnJjSWFvZVc1RGlkci1RRU5jclFraUJ0aFdkXzRycXp5dHhPMnkzT29WMnIyNnVrbVNKMGNpQTFSVlowRDNGcHVzNmo2LTNKYWxNaHMxQnhnTkk3MlVVQkRKQnlmQVdkai1ZOENhOXRVekhrdDljTUdKX0NyQlVJRXlaSkNmc0YxX2pYSGp4S1VBWlNpcms0bG94MmhDTjV2cGNMT3dIUDdFNVRhNkY4NFpsbTFPZjVod2JNNG9uYi1tbTJmb0hSZnRB?oc=5",
+     "date": "2026-12-21T08:00:00.000Z",
+     "summary": "W 2027 roku 72 tys. zł oszczędności z preferencjami podatkowymi. Warto łączyć IKE, IKZE, OIPE i OKI [limity na 2027 r.] Gazeta Prawna",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI",
+      "PPK i emerytury"
+     ],
+     "important": true,
+     "score": 10
+    },
+    {
+     "title": "Chcesz ulgi w PIT lub zwolnienia z podatku Belki? Sięgasz po IKE, IKZE, OIPE. Czasu jest mało - Parkiet.com",
+     "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNa1VyOV9YMHc0WmRoR1I0bFhkYzlNRU50WXR0aTQ0djJFZ0FlV1I1UVR2MzNLWlp2OFRhaWRYZzBqQmxFUXNvTlp2SFpLeU5qWkhpdDZEV3d5QXFTNEN2cHN5Q3VJX3prLTduUGJyWTVkeFlqN2RyUEJjUWlVS2xkVU45WDZzazhlMlhaSFVIcFVXM1psc0NseHJMTk85TDdiaVk4a0VYUDZOVTlfaVVnU1VGYUxRenk4YmVsdnJB?oc=5",
+     "date": "2026-12-27T08:16:11.000Z",
+     "summary": "Chcesz ulgi w PIT lub zwolnienia z podatku Belki? Sięgasz po IKE, IKZE, OIPE. Czasu jest mało Parkiet.com",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "Podatek Belki",
+      "PIT i rozliczenia",
+      "PPK i emerytury"
+     ],
+     "important": false,
+     "score": 9
+    },
+    {
+     "title": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI - Gazeta Prawna",
+     "link": "https://news.google.com/rss/articles/CBMisgJBVV95cUxPREpxellwVHFnSDlkU0FTeDRRdzBlZ3hvVjFZaW8wLWFVUG9QM3JOazhhQmVFbnBhZ2JYb3hfZTB6aG1zTDBkTXN4dVo0Y2lMMFJ4dkNnX1RQS1U3cGkxbFFEQlcyZ1BwMWFkZ0FIQ0Z5M2NpMzZyRF9qc01NeC03VkQta2JpczZJV3VBQWJYY2NXZXFQNnprY1dxUndtZXV5Y21ac0VPdkhyN1I4MjNXYndYeVpKaWZZenM1Ty1UWlZMMU9fQUFmMnBaZDNNaXdZYkRwRm1YTEVYVEJQUG5rMjdDV2k2dWcyRE8zdjV1NHpnRmFVU1hWZk1TbTVMOG1QOWM4UWxoWDJ6OEpKUjlDbWdnOEMxbU51MmhuakJBdEJlT2N3UTB0MjZqamI1YmwxdUE?oc=5",
+     "date": "2026-12-21T08:00:00.000Z",
+     "summary": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI Gazeta Prawna",
+     "source": "Google News – podatki inwestora",
      "topics": [
       "OKI",
       "Podatek Belki"
@@ -1189,73 +1223,196 @@
      "score": 9
     },
     {
-     "title": "OKI to nie jest nowy produkt. To kopniak",
-     "link": "https://www.money.pl/fundusze/oki-to-nie-jest-nowy-produkt-to-kopniak-7364322265106848v.html",
-     "date": "2026-12-27T10:52:12.000Z",
-     "summary": "Osobiste Konta Inwestycyjne to bodziec, by przestać tylko myśleć o oszczędzaniu i zacząć działać – ocenił w \"Debacie Teraz WP\" główny ekonomista Pracodawców RP Kamil Sobolewski. Ekspert wskazał, jak najrozsądniej zacząć z OKI i przed czym należy się zabezpieczyć.",
-     "source": "Money.pl",
+     "title": "OKI, IKE czy IKZE? Porównanie kont bez podatku Belki - Money.pl",
+     "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNLWdqQlhBcUhRaWphWFd5WmlkT2JlZ0pCaFN4QU1kM3FCWkt4ZTJsYTZYSWNCZ1RsdGhCaHpZMnNzbGxJU2JpU1VaRE4xOWZEck1EVjRpaWtPajFua2I0QXl3aklkTW5mdTZfT3psS3Q1dm1sNWVOa2ZZQk1MVENocG1QbG9xWDdMRW5VUmhoU1gtTE1VWlo0SHJfSFVWNlRmc2ZZcA?oc=5",
+     "date": "2026-12-20T21:56:51.000Z",
+     "summary": "OKI, IKE czy IKZE? Porównanie kont bez podatku Belki Money.pl",
+     "source": "Google News – podatki inwestora",
      "topics": [
+      "IKE/IKZE",
+      "OKI",
+      "Podatek Belki"
+     ],
+     "important": false,
+     "score": 9
+    },
+    {
+     "title": "OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze - Money.pl",
+     "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPWDhURmJZRWJOVWV4dlJuM21TcmJWVGxRMm1lalIyQUM2QjJGRnlMUEFyeGIyZFNGOUFrbHlDSDBzbjcyMlJaVGlfWHk3a095ckJvdnA2TTVnTUp6YTdYRXFNWGxYWGYtZ1RKUS1kVHBzYThWT1ZvNUhKeUVVcXpXSDJKQXFfMzZNOExWTDN5VlNpZF9tNUxmR3VKVHQwSEVfWlNOS3E2VUlBZ28?oc=5",
+     "date": "2026-12-20T16:59:16.000Z",
+     "summary": "OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze Money.pl",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
       "OKI"
      ],
-     "important": false,
-     "score": 3
+     "important": true,
+     "score": 9
     },
     {
-     "title": "100 tys. zł na gospodarstwo. Skąd tyle gotówki na kontach?",
-     "link": "https://www.money.pl/finanse/masz-ike-nie-przenos-wszystkiego-na-oki-7364329882880480v.html",
-     "date": "2026-12-26T11:42:10.000Z",
-     "summary": "Mimo odkładania części pieniędzy na IKE czy innych rachunkach spora grupa Polaków nadal trzyma pokaźne kwoty w bankach i w domu. Jeżeli jest 15 mln gospodarstw, to średnio jest to 100 tys. zł na gospodarstwo domowe – mówił w debacie \"Teraz WP\" Kamil Sobolewski, dyskutując o tym, jak najlepiej oszczę",
-     "source": "Money.pl",
+     "title": "Limit IKE i IKZE 2026 przepada 31 grudnia Co zmieni OKI? - StockWatch.pl",
+     "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOUW0xekQzVGk2eGlHZTdsVFBwYi1POWcxZWRZSTJmSk5acUJtdFhPYWZXVFNfMFJvcVJ0NEQ1ei1QM2FxQ2dydGluZU92akk2N09KVlRjb1hUTEpGNEVSdmNGQjB1WE1XM0xnaW9RYm9KeVFkOVJZYlV2WXdQTUpCV0RrOE1ROUNYRG5TNU85bjlrNGpuU2ZZZm5OYXRBZmJNVGFYVHl5WExLOFh1SHI0aWRjbw?oc=5",
+     "date": "2026-12-17T08:00:00.000Z",
+     "summary": "Limit IKE i IKZE 2026 przepada 31 grudnia Co zmieni OKI? StockWatch.pl",
+     "source": "Google News – podatki inwestora",
      "topics": [
-      "IKE/IKZE"
+      "IKE/IKZE",
+      "OKI"
      ],
-     "important": false,
-     "score": 3
+     "important": true,
+     "score": 9
     },
     {
-     "title": "Zmiany w składkach w 2027 r. Część Polaków zarobi mniej",
-     "link": "https://www.money.pl/podatki/zmiany-w-skladkach-w-2027-r-czesc-polakow-zarobi-mniej-7365763821128160a.html",
-     "date": "2026-12-27T10:14:54.000Z",
-     "summary": "W 2027 r. część pracowników może otrzymać niższe wynagrodzenie netto, mimo że ich pensja brutto pozostanie bez zmian. Wszystko za sprawą podwyższenia limitu składek ZUS, który w przyszłym roku przekroczy 300 tys. zł. Jednocześnie, po prezydenckim wecie, nie dojdzie do zapowiadanej obniżki PIT – pisz",
-     "source": "Money.pl",
+     "title": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe - Analizy.pl",
+     "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUllpdktGODBNTTBYb0Q1SGNpcTQtbkZ0dnl3Mmp3Q05LQ3JNTHdDWlRMYk9qTGJCckc0b3FDS2pTZEdLTmQxc3huOHJvaXZudlgwLUdCUlpfMlltOUI2cEFXZGl3SE84ZTBnQWRjenJqZGFUOHl3UG5vOTBJbm5VNTh4akk0NDZ2b3VtY2swYkxrRGFjWHBTZA?oc=5",
+     "date": "2026-12-28T13:20:13.000Z",
+     "summary": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe Analizy.pl",
+     "source": "Google News – podatki inwestora",
      "topics": [
+      "IKE/IKZE",
       "PIT i rozliczenia"
      ],
-     "important": false,
-     "score": 2
+     "important": true,
+     "score": 8
     },
     {
-     "title": "Wynajem czy własny kąt? Koszt kredytu zrównał się z opłatą za najem",
-     "link": "https://www.bankier.pl/wiadomosc/wynajem-czy-wlasny-kat-koszt-kredytu-zrownal-sie-z-oplata-za-najem-9244171.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Finanse",
-     "date": "2026-12-28T09:42:00.000Z",
-     "summary": "Uśredniony zwrot z inwestycji w mieszkania na wynajem w 7. największych miastach Polski ze środków własnych był w III kw. niższy niż zwrot z inwestycji w 10-letnie obligacje skarbowe - podał NBP w raporcie o sytuacji na rynku mieszkaniowym za III kw.",
-     "source": "Bankier.pl Finanse",
+     "title": "Nawet o 5426 zł mniejszy PIT do zapłaty za 2026 r. - do końca grudnia można wpłacać na IKZE. IKE daje korzyść przy wypłacie [limity 2026 - 2027] - INFOR.PL",
+     "link": "https://news.google.com/rss/articles/CBMipgJBVV95cUxOdkYyYURWNkpyYW9jdW4zZHdJUVk2MTBZQ1JqMUFRWml6OGlaV1NpR3pBY190bVFxNkE2UVlpLTJoVmxEb1ZoSWpMTmZ6UnU0cU9SZmNOVUw2VkFPS2VoTnAyMmpLRDgxX2JKSTlQYnJJdXVvcDQ2VXlhbi1GRUxBdkpzVnpRQldSZUtoRy1wOV9zUzEtbHQ2UkRxZ19pM0U5Sy1YWW1xWlZXOEFxQThVU19CQ0dUbXZnbm9BVDNRTzN4UUJ5RnlJeUc0TThIZXhENm82Umo4bjl6ZEFjSVNLRHhsa01sWFRlblNPWGdMWlhfdlpDSHFhSF83My0yLTBKdnlvYzE2cEpHdDR1T08xdlVvblFodWpZVUpaSGphTko0SHp1ZEE?oc=5",
+     "date": "2026-12-22T08:00:00.000Z",
+     "summary": "Nawet o 5426 zł mniejszy PIT do zapłaty za 2026 r. - do końca grudnia można wpłacać na IKZE. IKE daje korzyść przy wypłacie [limity 2026 - 2027] INFOR.PL",
+     "source": "Google News – podatki inwestora",
      "topics": [
-      "Obligacje skarbowe"
+      "IKE/IKZE",
+      "PIT i rozliczenia"
+     ],
+     "important": true,
+     "score": 8
+    },
+    {
+     "title": "Koniec z podatkiem Belki i szukaniem funduszy? Nowa platforma DM BOŚ wchodzi do OKI - Bankier.pl",
+     "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPMW92alE3dDgyN3NnY2JZTk5hVXBNaXkyQnFzRm9ZVzRNRkh1MFlxTkRYSXlNQlZ3cEVzVFpJUVpoaGlpZ3prQ0NPa2RDYndObUZ2cnlOU3FESkhPZDhvV05lcXEtTGI2RHJhbEwwdVZjRUlLay1OcWR2VFhseTNUTlRtUUV3T1Q4VzBWV24xNkRfV0JTM0tNWWRVeGlYRDNrV25DODZVSFUwWUtLTmtyR2I3SVBlN2VRQ1Nvb2NtZGJ3dmlqVTBn?oc=5",
+     "date": "2026-12-18T08:00:00.000Z",
+     "summary": "Koniec z podatkiem Belki i szukaniem funduszy? Nowa platforma DM BOŚ wchodzi do OKI Bankier.pl",
+     "source": "Google News – brokerzy",
+     "topics": [
+      "OKI",
+      "Podatek Belki",
+      "Brokerzy i opłaty"
      ],
      "important": false,
-     "score": 1
+     "score": 8
+    },
+    {
+     "title": "IKE, IKZE, PPK i nowe OKI. Jak połączyć wszystkie konta w jeden spójny plan finansowy - Bankier.pl",
+     "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOUUxhVU85bmE4QU94RFFKU2pXYlVUT2xlNjlUQUV6WTlKdFJydE5jY3gxUFY1Z0d5SU4tWFVPVUhMQUxPcmxVYzBSNkJrNUM2S0Rvdm1CaDVOTGpLdjlVNkZXQkdETDBTcUVwTmdWcktoSUowUUE5VnpfZklrcHBBS255QmQxX0Q4cjFvUndzWUhiT0IxY1MyZk5sYmNuWWlqZTJWams0VlFlSEd6X2hmSUR5QnlZNG90LWYyMjQyMU9id2NmQ0xz?oc=5",
+     "date": "2026-12-29T11:00:00.000Z",
+     "summary": "IKE, IKZE, PPK i nowe OKI. Jak połączyć wszystkie konta w jeden spójny plan finansowy Bankier.pl",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI",
+      "PPK i emerytury"
+     ],
+     "important": false,
+     "score": 7
+    },
+    {
+     "title": "OKI uzupełni IKE, IKZE i PPK. Czy nowy program przekona do oszczędzania inaczej? - Bankier.pl",
+     "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQTm9QUkVsM1BzdWhydWRtcEo1NE9mMlExOFB2OTZzelRFa08xSzZUR2JMX3p1TlhpME5oeEZBQXkwNFRKZlNXdzdOVlUxaU1USXdOelMwS0paU2xFbjlzMnlJYnlHWUJFUDV4X21raVRwLXRROE9TX2JtYUprNEVEX2k5UUd4SWEzOUxGaklyYnZMV1F2RW5tY3NYYnNqY3ZZd3NPLU00aktVbkR6V2Yyc2ppcHQtYVF1QzJRU21zbmY?oc=5",
+     "date": "2026-12-23T07:30:00.000Z",
+     "summary": "OKI uzupełni IKE, IKZE i PPK. Czy nowy program przekona do oszczędzania inaczej? Bankier.pl",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI",
+      "PPK i emerytury"
+     ],
+     "important": false,
+     "score": 7
+    },
+    {
+     "title": "Ostatnie dni na wpłaty na IKE, IKZE i OIPE w 2026 r. Wykorzystaj limity, bo przepadną | Analizy - Stowarzyszenie Inwestorów Indywidualnych",
+     "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNZnc5cS1NSE5aTTdKVFNDNnlPSFc1djNIcUtvMlRpbmFqT1dNLXhtZnQ5b0lsZUh1Yk84Mzd4OWZaYmY0QUFQV0xXVC00S1Y2M1JpaU03bGtvdkc2LWlsYjFaZEZUdk4tdGhrSjRfSWFZYmwxZ3UydHR1YUE1OE1YeDJsZ3pxRVl0V24wXzhsbGs4cV90dWVCSzRVQnZvMjZlZV9CVEpQZ2VkeXhWeDdTYy1xUmIyNnRzVXI5NFh4VFU0OGl0dWluZUhuRzVsUQ?oc=5",
+     "date": "2026-12-21T11:44:00.000Z",
+     "summary": "Ostatnie dni na wpłaty na IKE, IKZE i OIPE w 2026 r. Wykorzystaj limity, bo przepadną | Analizy Stowarzyszenie Inwestorów Indywidualnych",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "PPK i emerytury"
+     ],
+     "important": true,
+     "score": 7
     }
    ],
    "important": [
     {
-     "title": "OKI w praktyce: sprawdź, kiedy zapłacisz podatek od aktywów",
-     "link": "https://www.bankier.pl/wiadomosc/oki-w-praktyce-sprawdz-kiedy-zaplacisz-podatek-od-aktywow-9244142.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Finanse",
-     "date": "2026-12-28T06:24:00.000Z",
-     "summary": "Zwolnienie z podatku Belki na Osobistym Koncie Inwestycyjnym obowiązuje tylko do 100 tys. zł i dotyczy wyłącznie wybranych polskich aktywów. Powyżej tego limitu inwestorzy zapłacą zryczałtowaną daninę od wartości zgromadzonego kapitału, co wymaga przemyślanej strategii – wyjaśnia w programie „OKI w ",
-     "source": "Bankier.pl Finanse",
+     "title": "W 2027 roku 72 tys. zł oszczędności z preferencjami podatkowymi. Warto łączyć IKE, IKZE, OIPE i OKI [limity na 2027 r.] - Gazeta Prawna",
+     "link": "https://news.google.com/rss/articles/CBMihgJBVV95cUxPTlJzaUdQZEpCcFlOeW00QXhrY2xubVF0WlZQTVdjbHB1U1JaTHZJUl8tdV9sczF3TG50Z2Jrb3BtNzdlMnJjSWFvZVc1RGlkci1RRU5jclFraUJ0aFdkXzRycXp5dHhPMnkzT29WMnIyNnVrbVNKMGNpQTFSVlowRDNGcHVzNmo2LTNKYWxNaHMxQnhnTkk3MlVVQkRKQnlmQVdkai1ZOENhOXRVekhrdDljTUdKX0NyQlVJRXlaSkNmc0YxX2pYSGp4S1VBWlNpcms0bG94MmhDTjV2cGNMT3dIUDdFNVRhNkY4NFpsbTFPZjVod2JNNG9uYi1tbTJmb0hSZnRB?oc=5",
+     "date": "2026-12-21T08:00:00.000Z",
+     "summary": "W 2027 roku 72 tys. zł oszczędności z preferencjami podatkowymi. Warto łączyć IKE, IKZE, OIPE i OKI [limity na 2027 r.] Gazeta Prawna",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI",
+      "PPK i emerytury"
+     ],
+     "important": true,
+     "score": 10
+    },
+    {
+     "title": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI - Gazeta Prawna",
+     "link": "https://news.google.com/rss/articles/CBMisgJBVV95cUxPREpxellwVHFnSDlkU0FTeDRRdzBlZ3hvVjFZaW8wLWFVUG9QM3JOazhhQmVFbnBhZ2JYb3hfZTB6aG1zTDBkTXN4dVo0Y2lMMFJ4dkNnX1RQS1U3cGkxbFFEQlcyZ1BwMWFkZ0FIQ0Z5M2NpMzZyRF9qc01NeC03VkQta2JpczZJV3VBQWJYY2NXZXFQNnprY1dxUndtZXV5Y21ac0VPdkhyN1I4MjNXYndYeVpKaWZZenM1Ty1UWlZMMU9fQUFmMnBaZDNNaXdZYkRwRm1YTEVYVEJQUG5rMjdDV2k2dWcyRE8zdjV1NHpnRmFVU1hWZk1TbTVMOG1QOWM4UWxoWDJ6OEpKUjlDbWdnOEMxbU51MmhuakJBdEJlT2N3UTB0MjZqamI1YmwxdUE?oc=5",
+     "date": "2026-12-21T08:00:00.000Z",
+     "summary": "Od 2027 r. oszczędności będą objęte nowym podatkiem. Podatek Belki zostanie ale będą zwolnienia podatkowe dla właścicieli kont OKI Gazeta Prawna",
+     "source": "Google News – podatki inwestora",
      "topics": [
       "OKI",
       "Podatek Belki"
      ],
      "important": true,
      "score": 9
+    },
+    {
+     "title": "OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze - Money.pl",
+     "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPWDhURmJZRWJOVWV4dlJuM21TcmJWVGxRMm1lalIyQUM2QjJGRnlMUEFyeGIyZFNGOUFrbHlDSDBzbjcyMlJaVGlfWHk3a095ckJvdnA2TTVnTUp6YTdYRXFNWGxYWGYtZ1RKUS1kVHBzYThWT1ZvNUhKeUVVcXpXSDJKQXFfMzZNOExWTDN5VlNpZF9tNUxmR3VKVHQwSEVfWlNOS3E2VUlBZ28?oc=5",
+     "date": "2026-12-20T16:59:16.000Z",
+     "summary": "OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze Money.pl",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI"
+     ],
+     "important": true,
+     "score": 9
+    },
+    {
+     "title": "Limit IKE i IKZE 2026 przepada 31 grudnia Co zmieni OKI? - StockWatch.pl",
+     "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOUW0xekQzVGk2eGlHZTdsVFBwYi1POWcxZWRZSTJmSk5acUJtdFhPYWZXVFNfMFJvcVJ0NEQ1ei1QM2FxQ2dydGluZU92akk2N09KVlRjb1hUTEpGNEVSdmNGQjB1WE1XM0xnaW9RYm9KeVFkOVJZYlV2WXdQTUpCV0RrOE1ROUNYRG5TNU85bjlrNGpuU2ZZZm5OYXRBZmJNVGFYVHl5WExLOFh1SHI0aWRjbw?oc=5",
+     "date": "2026-12-17T08:00:00.000Z",
+     "summary": "Limit IKE i IKZE 2026 przepada 31 grudnia Co zmieni OKI? StockWatch.pl",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI"
+     ],
+     "important": true,
+     "score": 9
+    },
+    {
+     "title": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe - Analizy.pl",
+     "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUllpdktGODBNTTBYb0Q1SGNpcTQtbkZ0dnl3Mmp3Q05LQ3JNTHdDWlRMYk9qTGJCckc0b3FDS2pTZEdLTmQxc3huOHJvaXZudlgwLUdCUlpfMlltOUI2cEFXZGl3SE84ZTBnQWRjenJqZGFUOHl3UG5vOTBJbm5VNTh4akk0NDZ2b3VtY2swYkxrRGFjWHBTZA?oc=5",
+     "date": "2026-12-28T13:20:13.000Z",
+     "summary": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe Analizy.pl",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "PIT i rozliczenia"
+     ],
+     "important": true,
+     "score": 8
     }
    ],
-   "errors": [
-    "RSS Google News – podatki inwestora: HTTP 503",
-    "RSS Google News – brokerzy: HTTP 503"
-   ]
+   "errors": []
   },
   "upcoming": [
    {
@@ -1292,14 +1449,14 @@
   "discrepancies": []
  },
  "meta": {
-  "generatedAt": "2026-12-28T21:41:38.694Z",
+  "generatedAt": "2026-12-29T12:53:25.604Z",
   "updateUrl": "https://github.com/Fredobear/GEM-Monitor-v2/actions/workflows/gem.yml",
   "dataSource": "tiingo",
   "warnings": [],
   "crossCheck": null
  },
  "rynek": {
-  "asOf": "2026-12-28",
+  "asOf": "2026-12-29",
   "world": [
    {
     "key": "SPX",
@@ -1332,16 +1489,16 @@
     "src": "fred",
     "id": "NASDAQCOM",
     "bond": false,
-    "date": "2026-12-24",
-    "last": 25187.15,
-    "d1": 0.00632,
-    "w1": 0.031407,
-    "m1": 0.061247,
-    "ytd": 0.083692,
-    "y1": 0.066651,
+    "date": "2026-12-28",
+    "last": 25090.63,
+    "d1": -0.003832,
+    "w1": 0.002932,
+    "m1": 0.039832,
+    "ytd": 0.079539,
+    "y1": 0.063473,
     "high52": 27599.89,
     "low52": 20794.64,
-    "fromHigh": -0.087418,
+    "fromHigh": -0.090916,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1354,16 +1511,16 @@
     "src": "proxy",
     "id": "IWM",
     "bond": false,
-    "date": "2026-12-24",
-    "last": 268.07,
-    "d1": 0.004873,
-    "w1": 0.01189,
-    "m1": 0.007604,
-    "ytd": 0.100889,
-    "y1": 0.072355,
+    "date": "2026-12-28",
+    "last": 267.21,
+    "d1": -0.003208,
+    "w1": -0.00142,
+    "m1": -0.020023,
+    "ytd": 0.097357,
+    "y1": 0.074399,
     "high52": 303.044,
     "low52": 237.443,
-    "fromHigh": -0.115409,
+    "fromHigh": -0.118247,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1376,16 +1533,16 @@
     "src": "proxy",
     "id": "VT",
     "bond": false,
-    "date": "2026-12-24",
-    "last": 150.92,
-    "d1": 0.006872,
-    "w1": 0.02746,
-    "m1": 0.030803,
-    "ytd": 0.087542,
-    "y1": 0.077611,
+    "date": "2026-12-28",
+    "last": 150.49,
+    "d1": -0.002849,
+    "w1": 0.007971,
+    "m1": 0.009934,
+    "ytd": 0.084443,
+    "y1": 0.073485,
     "high52": 160.7106,
     "low52": 132.33,
-    "fromHigh": -0.060921,
+    "fromHigh": -0.063597,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1398,16 +1555,16 @@
     "src": "proxy",
     "id": "IEUR",
     "bond": false,
-    "date": "2026-12-24",
-    "last": 73.05,
-    "d1": 0.012334,
-    "w1": 0.039414,
-    "m1": 0.021803,
-    "ytd": 0.05719,
-    "y1": 0.056148,
+    "date": "2026-12-28",
+    "last": 72.63,
+    "d1": -0.005749,
+    "w1": 0.019225,
+    "m1": 0.002003,
+    "ytd": 0.051111,
+    "y1": 0.046981,
     "high52": 78.257,
     "low52": 65.7203,
-    "fromHigh": -0.066537,
+    "fromHigh": -0.071904,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1420,16 +1577,16 @@
     "src": "proxy",
     "id": "EWJ",
     "bond": false,
-    "date": "2026-12-24",
-    "last": 89.87,
-    "d1": 0.000334,
-    "w1": 0.016974,
-    "m1": 0.041537,
-    "ytd": 0.123599,
-    "y1": 0.119992,
+    "date": "2026-12-28",
+    "last": 89.5,
+    "d1": -0.004117,
+    "w1": 0.000671,
+    "m1": 0.008951,
+    "ytd": 0.118973,
+    "y1": 0.115794,
     "high52": 98.9141,
     "low52": 79.9841,
-    "fromHigh": -0.091434,
+    "fromHigh": -0.095175,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1442,16 +1599,16 @@
     "src": "proxy",
     "id": "EEM",
     "bond": false,
-    "date": "2026-12-24",
-    "last": 57.11,
-    "d1": 0.002986,
-    "w1": -0.007301,
-    "m1": 0.021782,
-    "ytd": 0.064086,
-    "y1": 0.069757,
+    "date": "2026-12-28",
+    "last": 56.77,
+    "d1": -0.005953,
+    "w1": -0.013382,
+    "m1": -0.008951,
+    "ytd": 0.057751,
+    "y1": 0.056014,
     "high52": 70.2083,
     "low52": 53.0826,
-    "fromHigh": -0.186563,
+    "fromHigh": -0.191406,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1464,12 +1621,12 @@
     "src": "gpw",
     "id": "WIG20",
     "bond": false,
-    "date": "2026-12-23",
-    "last": 4116.81,
-    "d1": 0.01,
-    "w1": 0.050105,
-    "m1": -0.012973,
-    "ytd": 0.29296,
+    "date": "2026-12-28",
+    "last": 4167.88,
+    "d1": 0.012405,
+    "w1": 0.023305,
+    "m1": 0.018994,
+    "ytd": 0.308999,
     "y1": null,
     "high52": null,
     "low52": null,
@@ -1486,12 +1643,12 @@
     "src": "gpw",
     "id": "WIG",
     "bond": false,
-    "date": "2026-12-23",
-    "last": 157630.48,
-    "d1": 0.009987,
-    "w1": 0.046728,
-    "m1": 0.007164,
-    "ytd": 0.344508,
+    "date": "2026-12-28",
+    "last": 159425.44,
+    "d1": 0.011387,
+    "w1": 0.023279,
+    "m1": 0.031015,
+    "ytd": 0.359818,
     "y1": null,
     "high52": null,
     "low52": null,
@@ -1508,12 +1665,12 @@
     "src": "gpw",
     "id": "MWIG40",
     "bond": false,
-    "date": "2026-12-23",
-    "last": 11029.84,
-    "d1": 0.009651,
-    "w1": 0.041848,
-    "m1": 0.058775,
-    "ytd": 0.348052,
+    "date": "2026-12-28",
+    "last": 11114.79,
+    "d1": 0.007702,
+    "w1": 0.022355,
+    "m1": 0.059074,
+    "ytd": 0.358434,
     "y1": null,
     "high52": null,
     "low52": null,
@@ -1530,17 +1687,17 @@
     "src": "gpw",
     "id": "SWIG80",
     "bond": false,
-    "date": "2026-12-23",
-    "last": 30223.59,
-    "d1": 0.011635,
-    "w1": 0.021345,
-    "m1": 0.069499,
-    "ytd": 0.021407,
+    "date": "2026-12-28",
+    "last": 30687.37,
+    "d1": 0.015345,
+    "w1": 0.032605,
+    "m1": 0.077718,
+    "ytd": 0.037081,
     "y1": null,
     "high52": null,
     "low52": null,
     "fromHigh": null,
-    "trend": "down",
+    "trend": "up",
     "trendBasis": "średnia 10 miesięcy"
    },
    {
@@ -1552,12 +1709,12 @@
     "src": "gpw",
     "id": "TBSP.INDEX",
     "bond": true,
-    "date": "2026-12-23",
-    "last": 2275.9,
-    "d1": -0.000733,
-    "w1": -0.000843,
-    "m1": 0.010012,
-    "ytd": 0.02278,
+    "date": "2026-12-28",
+    "last": 2275.01,
+    "d1": -0.000391,
+    "w1": -0.001137,
+    "m1": 0.005498,
+    "ytd": 0.02238,
     "y1": null,
     "high52": null,
     "low52": null,
@@ -1618,13 +1775,13 @@
     "src": "proxy",
     "id": "TLT",
     "bond": true,
-    "date": "2026-12-24",
+    "date": "2026-12-28",
     "last": 79.67,
-    "d1": -0.002754,
-    "w1": -0.007286,
-    "m1": -0.014374,
+    "d1": 0,
+    "w1": -0.003876,
+    "m1": -0.011706,
     "ytd": -0.042307,
-    "y1": -0.051772,
+    "y1": -0.048638,
     "high52": 87.0151,
     "low52": 76.1674,
     "fromHigh": -0.084412,
@@ -1640,16 +1797,16 @@
     "src": "proxy",
     "id": "GLD",
     "bond": false,
-    "date": "2026-12-24",
-    "last": 332.44,
-    "d1": 0.003411,
-    "w1": -0.0199,
-    "m1": 0.021478,
-    "ytd": -0.161162,
-    "y1": -0.19297,
+    "date": "2026-12-28",
+    "last": 329.02,
+    "d1": -0.010288,
+    "w1": -0.006852,
+    "m1": -0.016089,
+    "ytd": -0.169791,
+    "y1": -0.210491,
     "high52": 495.9,
     "low52": 322.87,
-    "fromHigh": -0.329623,
+    "fromHigh": -0.336519,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1684,16 +1841,16 @@
     "src": "proxy",
     "id": "IBIT",
     "bond": false,
-    "date": "2026-12-24",
-    "last": 28.1,
-    "d1": 0.053618,
-    "w1": 0.078695,
-    "m1": -0.167654,
-    "ytd": -0.434038,
-    "y1": -0.431864,
+    "date": "2026-12-28",
+    "last": 27.52,
+    "d1": -0.020641,
+    "w1": 0.089038,
+    "m1": -0.187242,
+    "ytd": -0.44572,
+    "y1": -0.445273,
     "high52": 55.44,
     "low52": 24.76,
-    "fromHigh": -0.493146,
+    "fromHigh": -0.503608,
     "trend": "down",
     "trendBasis": "średnia 200 sesji"
    },
@@ -1706,13 +1863,13 @@
     "src": "nbp",
     "id": "EUR",
     "bond": false,
-    "date": "2026-12-28",
-    "last": 4.4261,
-    "d1": -0.002861,
-    "w1": -0.000655,
-    "m1": -0.009223,
-    "ytd": 0.047176,
-    "y1": 0.047003,
+    "date": "2026-12-29",
+    "last": 4.4313,
+    "d1": 0.001175,
+    "w1": -0.000068,
+    "m1": -0.008059,
+    "ytd": 0.048407,
+    "y1": 0.048233,
     "high52": 4.4809,
     "low52": 4.2009,
     "fromHigh": null,
@@ -1728,13 +1885,13 @@
     "src": "nbp",
     "id": "USD",
     "bond": false,
-    "date": "2026-12-28",
-    "last": 4.1433,
-    "d1": -0.002624,
-    "w1": 0.000314,
-    "m1": 0.016661,
-    "ytd": 0.150405,
-    "y1": 0.155797,
+    "date": "2026-12-29",
+    "last": 4.1538,
+    "d1": 0.002534,
+    "w1": 0.004522,
+    "m1": 0.019237,
+    "ytd": 0.153321,
+    "y1": 0.157112,
     "high52": 4.167,
     "low52": 3.5045,
     "fromHigh": null,
@@ -1779,7 +1936,7 @@
     {
      "label": "Szerokość rynku",
      "score": 0,
-     "detail": "4 z 11 rynków akcji w trendzie wzrostowym"
+     "detail": "5 z 11 rynków akcji w trendzie wzrostowym"
     },
     {
      "label": "Obsunięcie S&P 500",
@@ -1917,31 +2074,31 @@
    }
   ],
   "note": {
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "stance": {
     "id": "sprzyjajace",
     "label": "sprzyjające",
     "tone": "pos"
    },
    "summary": [
-    "Akcje w ostatnim tygodniu: S&P 500 +3,3%, Europa +3,9%, rynki wschodzące −0,7%, WIG20 +5,0% (S&P 500 od początku roku +8,6%).",
-    "Rentowność 10-letnich obligacji USA 5,04% (+0,05 pp w tydzień), złoto −2,0%, ropa Brent 93,0 USD (+11,7%).",
-    "Złoty: EUR/PLN 4,4261 (−0,1% w tydzień), USD/PLN 4,1433 (+0,0% w tydzień)."
+    "Akcje w ostatnim tygodniu: S&P 500 +3,3%, Europa +1,9%, rynki wschodzące −1,3%, WIG20 +2,3% (S&P 500 od początku roku +8,6%).",
+    "Rentowność 10-letnich obligacji USA 5,04% (+0,05 pp w tydzień), złoto −0,7%, ropa Brent 93,0 USD (+11,7%).",
+    "Złoty: EUR/PLN 4,4313 (−0,0% w tydzień), USD/PLN 4,1538 (+0,5% w tydzień)."
    ],
    "sections": [
     {
      "title": "Co się dzieje na świecie",
      "items": [
-      "Konflikty i wojny (16 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „Rosja ma trudność ze znalezieniem nowych rynków dla swojej ropy. Aż 80 proc. trafia do Indii i Chin” (Puls Biznesu).",
-      "Energia i surowce (13 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „Oil prices edge lower, shaking off U.S. strike on Cuba” (CNBC).",
-      "Wybory i polityka (7 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Rynki w cieniu wojen i wyborów. Czy geopolityka wykolei hossę w 2027 r.? PB RYNKI” (Puls Biznesu)."
+      "Konflikty i wojny (44 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „Rząd zdecyduje o przyszłości CPN. USA uderzyły na Kubę. PB BRIEF” (Puls Biznesu).",
+      "Energia i surowce (29 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „Rosja ma trudność ze znalezieniem nowych rynków dla swojej ropy. Aż 80 proc. trafia do Indii i Chin” (Puls Biznesu).",
+      "Wybory i polityka (12 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Rynki w cieniu wojen i wyborów. Czy geopolityka wykolei hossę w 2027 r.? PB RYNKI” (Puls Biznesu)."
      ]
     },
     {
      "title": "Największe zmiany w tygodniu",
      "items": [
-      "Najmocniej: ropa Brent +11,7%, bitcoin +7,9%.",
-      "Najsłabiej: złoto −2,0%, rynki wschodzące −0,7%."
+      "Najmocniej: ropa Brent +11,7%, bitcoin +8,9%.",
+      "Najsłabiej: rynki wschodzące −1,3%, złoto −0,7%."
      ]
     },
     {

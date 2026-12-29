@@ -21,6 +21,7 @@ a{color:var(--accent)}
 .brand img{width:28px;height:28px;border-radius:8px}
 .brand span{color:var(--muted);font-weight:600}
 .updated{margin-left:auto;color:var(--muted);font-size:12px;text-align:right;line-height:1.3}
+.updated .short{display:none}
 .icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex:none}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs{display:flex;gap:6px;max-width:960px;margin:14px auto 0;padding:0 16px}
@@ -34,7 +35,9 @@ main{max-width:960px;margin:0 auto;padding:6px 16px 48px}
  .updated .long{display:none}
  .updated .short{display:inline}
 }
-.updated .short{display:none}
+@media (max-width:359px){
+ .brand span{display:none}
+}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
 .card h2{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:700}
 .h2-plain{font-size:19px!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important}
@@ -62,6 +65,7 @@ th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertic
 th{font-size:12px;color:var(--muted);font-weight:600}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.sel td{font-weight:700}
+tr.sum td{border-top:2px solid var(--line);border-bottom:0;font-weight:700}tr.sum .small{font-weight:400}
 .barcell{width:30%;min-width:80px;vertical-align:middle}
 .bar{position:relative;height:10px}.bar .zero{position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed var(--muted)}.bar .fill{position:absolute;top:0;bottom:0;border-radius:3px}
 .hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
@@ -155,6 +159,7 @@ input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,t
 @media (max-width:560px){.stats{grid-template-columns:1fr 1fr}}
 .stats span{display:block;font-size:12px;color:var(--muted)}.stats b{font-size:17px;font-variant-numeric:tabular-nums}
 .hint{margin:6px 0 0}
+@media (hover:none){.mouse{display:none}}
 .tx-month{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
 .tx{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:10px 2px;color:var(--ink);font:inherit;cursor:pointer}
 .tx:hover{background:var(--surface-2)}
@@ -508,7 +513,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <main>
 <nav class="fin-tabs" id="fin-nav" aria-label="Dziennik"><button data-view="przeglad"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.6a8.5 8.5 0 1 0 9.4 9.4H11z"/><path d="M14 3.2a7.6 7.6 0 0 1 6.8 6.8H14z"/></svg><span>Przegląd</span></button><button data-view="operacje"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.8"/></svg><span>Operacje</span></button><button data-view="majatek"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M4.5 15.5l4.5-5 3.5 3 6.5-8"/><path d="M15 5.5h4v4"/></svg><span>Majątek</span></button><button data-view="konta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5v-.7a2.3 2.3 0 0 1 2.3-2.3H17"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M16 13.5h1.5"/></svg><span>Konta</span></button><button data-view="stale"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2.5l3 3-3 3"/><path d="M4 11v-1.5a4 4 0 0 1 4-4h12"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/></svg><span>Stałe</span></button><button data-view="ustawienia"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Więcej</span></button></nav>
 <div id="fin-root"><p class="muted">Ładowanie…</p></div>
-<footer><p><b>Prywatność:</b> dziennik działa bez internetu. Dane i dokumenty są zapisane wyłącznie w pamięci tej przeglądarki na tym urządzeniu. Strona ma zablokowane wszystkie połączenia sieciowe (Content-Security-Policy: connect-src 'none'), więc nie może wysłać danych nigdzie, także na GitHub. Kursy walut i ceny strona wczytuje z gotowych plików aplikacji: data/ceny.js (NBP i fundusze strategii), data/teraz.js (kursy z ostatnich minut), data/notowania.js, data/fundusze.js, data/zloto.js, data/krypto.js i data/obligacje.js. To tylko pobranie pliku, bez wysyłania jakichkolwiek danych. Kopię zapasową tworzysz ręcznie w zakładce Więcej.</p></footer>
+<footer><p><b>Prywatność:</b> dziennik działa bez internetu. Dane i dokumenty są zapisane wyłącznie w pamięci tej przeglądarki na tym urządzeniu. Strona ma zablokowane wszystkie połączenia sieciowe (Content-Security-Policy: connect-src 'none'), więc nie może wysłać danych nigdzie, także na GitHub. Kursy walut i ceny strona wczytuje z gotowych plików aplikacji: data/ceny.js (kursy walut i fundusze strategii), data/teraz.js (kursy z ostatnich minut), data/notowania.js, data/fundusze.js, data/zloto.js, data/krypto.js i data/obligacje.js. To tylko pobranie pliku, bez wysyłania jakichkolwiek danych. Kryptowaluty i bieżące kursy walut pochodzą z CoinGecko. Kopię zapasową tworzysz ręcznie w zakładce Więcej.</p></footer>
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="fin-dialog"><form method="dialog" novalidate>
@@ -651,7 +656,7 @@ form[data-type=wydatek] .amount-input{color:var(--neg)}form[data-type=przychod] 
 <div class="dlg-actions"><span style="flex:1"></span><button type="button" class="btn" id="dv-share">Udostępnij / zapisz</button><button type="button" class="btn primary" data-close>Zamknij</button></div>
 </form></dialog>
 <noscript><p>Dziennik wymaga włączonej obsługi JavaScript.</p></noscript>
-<script type="application/json" id="fin-market">{"generatedAt":"2026-12-28T21:41:38.694Z","limits":{"2026":{"ike":28260,"ikze":11304,"ikzeFirma":16956,"status":"oficjalne"},"2027":{"ike":30099,"ikze":12039.6,"ikzeFirma":18059.4,"status":"oficjalne"}}}</script>
+<script type="application/json" id="fin-market">{"generatedAt":"2026-12-29T12:53:25.604Z","limits":{"2026":{"ike":28260,"ikze":11304,"ikzeFirma":16956,"status":"oficjalne"},"2027":{"ike":30099,"ikze":12039.6,"ikzeFirma":18059.4,"status":"oficjalne"}}}</script>
 <script defer src="data/ceny.js"></script>
 <script type="module">// Rdzeń obliczeń aplikacji: portfel, stopy zwrotu, podatki, plan wpłat, koszty brokerów.
 // Bez DOM i bez importów – plik jest wklejany do strony i testowany w Node.
@@ -706,11 +711,82 @@ function fxForTax(fx, ccy, iso) {
   return p ? p[1] : null;
 }
 
-function sortTx(txs) {
-  return [...txs].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : TYPE_ORDER[a.type] - TYPE_ORDER[b.type] || (a.createdAt ?? 0) - (b.createdAt ?? 0)));
+/**
+ * Kurs waluty do wyceny posiadanych funduszy: najnowszy znany, czyli rynkowy z chwili odczytu (prices.spot) albo średni
+ * kurs NBP. Podatki i koszty zakupu liczą się zawsze po kursie NBP. Odczyt odległy od NBP o ponad 5% to błąd źródła.
+ */
+function rateAt(prices, ccy, iso) {
+  if (!ccy || ccy === 'PLN') return 1;
+  const nbp = lastOnOrBefore(prices?.fx?.[ccy], iso);
+  const spot = lastOnOrBefore(prices?.spot?.[ccy], iso);
+  if (!nbp || !spot) return (spot ?? nbp)?.[1] ?? null;
+  return spot[0] >= nbp[0] && Math.abs(spot[1] / nbp[1] - 1) <= 0.05 ? spot[1] : nbp[1];
+}
+
+const CLOCKS = {}; // utworzenie zegara trwa dużo dłużej niż odczyt godziny
+
+/** Data i godzina w podanej strefie czasowej: { date: 'RRRR-MM-DD', time: 'GG:MM' }. */
+function clockIn(date, timeZone = 'Europe/Warsaw') {
+  CLOCKS[timeZone] ??= new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const p = Object.fromEntries(CLOCKS[timeZone].formatToParts(date).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+}
+
+/** Chwila (ISO, UTC), w której w danej strefie czasowej jest podana godzina, np. zamknięcie giełdy. */
+function instantAt(iso, time, timeZone = 'Europe/Warsaw') {
+  const guess = Date.parse(`${iso}T${time}:00.000Z`);
+  const there = clockIn(guess, timeZone);
+  return new Date(2 * guess - Date.parse(`${there.date}T${there.time}:00.000Z`)).toISOString();
+}
+
+const created = (t) => t.createdAt ?? 0;
+// Wpis dodany po „Wolnych środkach”. Wpisy z jednego zgrywania z XTB zapisują się razem, co do milisekund.
+const SAME_MOMENT = 1000;
+const addedAfter = (t, check) => created(t) > created(check) + SAME_MOMENT;
+
+/**
+ * Wpisy w kolejności: dzień po dniu, a w ciągu dnia wpłaty, sprzedaże, zakupy, wyceny, wypłaty i „Wolne środki”.
+ * included (accountCash) – kolejność także wobec „Wolnych środków”: to stan z chwili wpisu, więc co dodano tego dnia po
+ * nich, jest po nich, chyba że już to obejmowały (id → godzina tych „Wolnych środków”).
+ */
+function sortTx(txs, included = null) {
+  let rank = (t) => TYPE_ORDER[t.type];
+  const checks = included ? txs.filter((t) => t.type === 'gotowka') : [];
+  if (checks.length) {
+    const after = (t, g) => (t.type === 'gotowka' ? created(t) > created(g) : included[t.id] ? included[t.id] > created(g) : addedAfter(t, g));
+    const days = new Set(checks.map((g) => g.date));
+    const ranks = new Map(txs.map((t) => [t, TYPE_ORDER[t.type] + (days.has(t.date) ? 10 * checks.filter((g) => g.date === t.date && g.account === t.account && after(t, g)).length : 0)]));
+    rank = (t) => ranks.get(t);
+  }
+  return [...txs].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : rank(a) - rank(b) || created(a) - created(b)));
 }
 
 const activeTx = (txs) => txs.filter((t) => !t.deleted);
+
+// Zakupy i sprzedaże w kolejności liczenia jednostek. Tego samego dnia sprzedaż idzie pierwsza (z niej jest nowy zakup),
+// chyba że sprzedano więcej, niż było na koncie – wtedy to jednostki kupione dopiero tego dnia.
+function tradesInOrder(txs) {
+  const held = {};
+  const out = [];
+  let waiting = [];
+  const add = (t) => {
+    const key = `${t.ticker}|${t.account}`;
+    held[key] = (held[key] ?? 0) + (t.type === 'kupno' ? t.quantity : -t.quantity);
+    out.push(t);
+  };
+  const flush = () => {
+    waiting.forEach(add);
+    waiting = [];
+  };
+  for (const t of sortTx(activeTx(txs))) {
+    if (t.type !== 'kupno' && t.type !== 'sprzedaz') continue;
+    if (waiting.length && waiting[0].date !== t.date) flush();
+    if (t.type === 'sprzedaz' && t.quantity > (held[`${t.ticker}|${t.account}`] ?? 0) + EPS) waiting.push(t);
+    else add(t);
+  }
+  flush();
+  return out;
+}
 
 // Kwota transakcji w PLN bez prowizji: kwota z brokera (jeśli podana) albo ilość × cena × kurs NBP z dnia.
 function cashPLN(tx, fx) {
@@ -719,33 +795,153 @@ function cashPLN(tx, fx) {
   return rate ? tx.quantity * tx.price * rate : null;
 }
 
-// Rachunki prowadzone tylko w złotych: zakup funduszu w innej walucie kosztuje w XTB 0,5% przewalutowania.
+// Rachunki prowadzone tylko w złotych: zakup i sprzedaż funduszu w innej walucie kosztują w XTB po 0,5%
+// przewalutowania. Wartość pozycji, którą pokazuje XTB, jest już pomniejszona o koszt sprzedaży.
 const PLN_ONLY = new Set(['IKE', 'IKZE', 'OKI']);
 const FX_FEE = 0.005;
+const exchangeFee = (account, currency) => (PLN_ONLY.has(account) && currency !== 'PLN' ? FX_FEE : 0);
 
 /**
  * Ile zakup zabrał z rachunku albo ile przyniosła sprzedaż (w zł): z prowizją i kosztem przewalutowania.
- * Kwota przepisana z XTB już go zawiera, więc wtedy nic nie doliczamy.
+ * Kwota przepisana z XTB już go zawiera, więc wtedy nic nie doliczamy. total – kwota rozliczona z wolnymi środkami
+ * (accountState): ma pierwszeństwo, bo wynika z tego, ile pieniędzy naprawdę ubyło albo przybyło.
  */
 function tradeTotal(t, fx) {
+  if (Number.isFinite(t.total)) return t.total;
   const gross = cashPLN(t, fx);
   if (gross === null) return null;
-  const exchange = PLN_ONLY.has(t.account) && t.currency !== 'PLN' && !(t.amountPLN > 0) ? FX_FEE : 0;
+  const exchange = t.amountPLN > 0 ? 0 : exchangeFee(t.account, t.currency);
   return t.type === 'kupno' ? gross * (1 + exchange) + (t.feePLN || 0) : gross * (1 - exchange) - (t.feePLN || 0);
 }
 
-// Cena instrumentu w jego walucie w dniu iso: notowanie (jeśli świeże), a w przeciwnym razie najnowsza znana cena –
-// notowanie albo cena z transakcji lub ręcznej wyceny – przesunięta o zmianę indeksu-proxy.
-function makePricer(prices, txs) {
-  const anchors = {};
-  for (const t of sortTx(activeTx(txs))) {
-    if (!t.ticker || !(t.price > 0) || !['kupno', 'sprzedaz', 'wycena'].includes(t.type)) continue;
-    (anchors[t.ticker] ??= []).push([t.date, t.price]);
+// O której zapisano cenę; null, gdy innego dnia niż data wpisu. Poprawiona „Wycena” to nowa cena, a transakcja odbyła się
+// wtedy, kiedy ją dodano.
+function typedAt(t) {
+  const day = Date.parse(`${t.date}T00:00:00Z`);
+  const stamp = t.type === 'wycena' ? Math.max(created(t), t.updatedAt ?? 0) : created(t);
+  return stamp >= day - 2 * 3600e3 && stamp < day + 24 * 3600e3 ? stamp : null;
+}
+
+const PRICE_NOISE = 0.003; // dokładność ceny liczonej na zamknięcie giełdy
+const MISTAKE = 0.05; // większa różnica to raczej źle przepisana liczba albo średnia cena zakupu niż dzisiejszy kurs
+
+// Zamknięcie giełdy instrumentu w dniu day: w Europie (fundusze w euro), w Warszawie albo w USA. Bez kursów giełdy nie
+// znam, więc biorę tę, która kończy najpóźniej.
+const closeAt = (inst, day) => Date.parse(inst?.est ? instantAt(day, '17:35') : inst?.quotes?.length && inst.source !== 'tiingo' ? instantAt(day, '17:05') : instantAt(day, '16:00', 'America/New_York'));
+
+// Czy cena z wpisu t (z chwili at) jest nowsza niż kurs z dnia day: z odczytu w czasie sesji (inst.live) albo
+// z zamknięcia giełdy. Zakup i sprzedaż są starsze niż kurs zamknięcia, nawet gdy wpisano je dopiero wieczorem.
+function newerThan(inst, day, t, at) {
+  if (t.date !== day) return t.date > day;
+  const live = inst.live?.date === day ? inst.live : null;
+  if (t.type !== 'wycena' && (!live || live.final)) return false;
+  return at(t) > (live ? Date.parse(live.at) : closeAt(inst, day));
+}
+
+// Cena transakcji daleka od kursu to literówka albo średnia z dawnych zakupów. „Wycena” to zawsze cena z tego dnia.
+const credible = (t, price) => t.type === 'wycena' || Math.abs(t.price / price - 1) <= MISTAKE;
+
+// Fundusz z kursami z giełdy: ostatni kurs (najwyżej sprzed tygodnia) albo nowsza od niego cena z wpisu – do następnego
+// kursu. typed – wpisy z cenami tego funduszu i godziny tych cen (typedPrices).
+function quotedPrice(inst, typed, iso) {
+  const quote = lastOnOrBefore(inst.quotes, iso);
+  if (!quote || dayDiff(quote[0], iso) > 7) return null;
+  const [day, price] = quote;
+  const own = typed?.list.findLast((t) => t.date <= iso && newerThan(inst, day, t, typed.at) && credible(t, price));
+  return own ? { price: own.price, own } : { price };
+}
+
+// Fundusz z ceną liczoną na zamknięcie jego giełdy (est). Cena z wpisu nowszego niż ostatni odczyt (inst.live – odczyt
+// z trwającego dnia) liczy się do następnego odczytu. Cena przepisana z XTB po sesji (pole session – dzień tej sesji)
+// jest ceną tego dnia, a jeśli różni się od obliczonej o więcej niż jej dokładność, poprawia też następne dni.
+function estimatedPrice(inst, typed, iso) {
+  const s = lastOnOrBefore(inst.series, iso);
+  if (!s) return null;
+  const known = (typed?.list ?? []).filter((t) => t.date <= iso);
+  // Bez odczytu z tego dnia cena jest z zamknięcia giełdy, a poprawia ją tylko cena przepisana po tej sesji.
+  const own = known.findLast((t) => t.session === s[0] || ((t.date > s[0] || inst.live?.date === s[0]) && newerThan(inst, s[0], t, typed.at) && credible(t, s[1])));
+  if (own) return { price: own.price, own };
+  const fix = known.findLast((t) => t.session);
+  const then = fix ? lastOnOrBefore(inst.series, fix.session) : null;
+  const k = then && then[0] === fix.session ? fix.price / then[1] : 1;
+  return Math.abs(k - 1) > PRICE_NOISE ? { price: s[1] * k, fix } : { price: s[1] };
+}
+
+/**
+ * Wpisy z ceną jednostki (zakup, sprzedaż, wycena), osobno dla każdego instrumentu, od najstarszej ceny:
+ * { ticker: { list, at } }, gdzie at(wpis) – chwila, z której jest jego cena, albo null, gdy jej nie znam.
+ * Transakcja była najpóźniej przy zamknięciu giełdy, a gdy obejmowały ją już „Wolne środki” z tego dnia (accountCash) –
+ * przed ich przepisaniem.
+ */
+function typedPrices(txs, prices) {
+  const live = activeTx(txs);
+  const included = {}; // rachunek → wpisy zapisane po „Wolnych środkach”, które już je obejmowały
+  const at = (t) => {
+    const typed = typedAt(t);
+    if (typed === null || t.type === 'wycena') return typed;
+    const late = live.some((g) => g.type === 'gotowka' && g.date === t.date && g.account === t.account && addedAfter(t, g));
+    const check = late ? (included[t.account] ??= accountCash(live, prices?.fx ?? {}, t.account).included)[t.id] : null;
+    // Najwcześniej, o 15:05 czasu UTC (latem), kończy się sesja w Warszawie.
+    const close = typed > Date.parse(`${t.date}T15:00:00Z`) ? closeAt(prices?.instruments?.[t.ticker], t.date) : Infinity;
+    return Math.min(typed - SAME_MOMENT, close, check ? check - 1 : Infinity);
+  };
+  const out = {};
+  for (const t of sortTx(live)) if (t.ticker && t.price > 0 && ['kupno', 'sprzedaz', 'wycena'].includes(t.type)) (out[t.ticker] ??= { list: [], at }).list.push(t);
+  for (const own of Object.values(out)) {
+    // Kilka cen z jednego dnia: kolejność według godzin. „Wycena” zapisana innego dnia to cena z końca tamtego.
+    const times = new Map(own.list.filter((t, i, all) => t.date === all[i - 1]?.date || t.date === all[i + 1]?.date).map((t) => [t, at(t) ?? (t.type === 'wycena' ? Number.MAX_SAFE_INTEGER : 0)]));
+    if (times.size) own.list.sort((a, b) => (a.date === b.date ? times.get(a) - times.get(b) : a.date < b.date ? -1 : 1));
   }
+  return out;
+}
+
+const knownPrice = (inst, typed, iso) => quotedPrice(inst, typed, iso) ?? (inst.est ? estimatedPrice(inst, typed, iso) : null);
+
+/**
+ * Ceny funduszy w kolejnych dniach: (symbol, dzień) → { price } – kurs z giełdy albo szacunek na jej zamknięcie (est),
+ * { price, own } – cena wprost z wpisu, { price, fix } – szacunek poprawiony ceną z XTB. null – fundusz bez takiej ceny:
+ * wycena od ceny z wpisu według indeksu.
+ */
+function priceBook(prices, txs) {
+  const typed = typedPrices(txs, prices);
+  const seen = {};
   return (ticker, iso) => {
     const inst = prices?.instruments?.[ticker];
-    const quote = inst?.quotes?.length ? lastOnOrBefore(inst.quotes, iso) : null;
-    if (quote && dayDiff(quote[0], iso) <= 7) return quote[1];
+    const days = (seen[ticker] ??= {});
+    if (days[iso] === undefined) days[iso] = inst ? knownPrice(inst, typed[ticker], iso) : null;
+    return days[iso];
+  };
+}
+
+const priceBasis = (prices, txs, ticker, iso) => priceBook(prices, txs)(ticker, iso);
+
+/**
+ * Sesja giełdy w Europie, z której jest cena funduszu widoczna teraz w XTB (now, w ms), albo cena z dnia day
+ * z przeszłości. null – giełda działa, w danych nie ma jeszcze jej ostatniej sesji albo fundusz nie ma ceny z giełdy.
+ */
+function closedSession(inst, now, day = null) {
+  const last = inst?.est ? inst.series.at(-1) : null;
+  if (!last) return null;
+  const { date: today, time } = clockIn(now);
+  if (day && day < today) return lastOnOrBefore(inst.series, day)?.[0] ?? null;
+  if (inst.live?.date === last[0] && !inst.live.final) return null;
+  const workday = (iso) => new Date(`${iso}T00:00:00Z`).getUTCDay() % 6 !== 0;
+  if (workday(today) && time >= '09:00' && time < '17:35') return null;
+  let closed = workday(today) && time >= '17:35' ? today : isoAddDays(today, -1);
+  while (!workday(closed)) closed = isoAddDays(closed, -1);
+  return last[0] === closed ? closed : null;
+}
+
+// Cena instrumentu w jego walucie w dniu iso: kurs z giełdy, cena liczona na jej zamknięcie (est) albo nowsza cena
+// z wpisu. Bez nich – najnowsza znana cena (kurs, transakcja, ręczna wycena) przesunięta o zmianę indeksu-proxy.
+function makePricer(prices, txs) {
+  const own = typedPrices(txs, prices);
+  const anchors = Object.fromEntries(Object.entries(own).map(([ticker, { list }]) => [ticker, list.map((t) => [t.date, t.price])]));
+  return (ticker, iso) => {
+    const inst = prices?.instruments?.[ticker];
+    const known = inst ? knownPrice(inst, own[ticker], iso) : null;
+    if (known) return known.price;
+    const quote = lastOnOrBefore(inst?.quotes, iso);
     const anchor = anchors[ticker] ? lastOnOrBefore(anchors[ticker], iso) : null;
     const base = quote && (!anchor || quote[0] > anchor[0]) ? quote : anchor;
     // Zakup późniejszy niż ostatnie dane (np. dzisiejszy): do czasu notowań wycena według ceny zakupu.
@@ -768,11 +964,12 @@ function lastDataDate(prices) {
   return last;
 }
 
-// Dzienna oś wartości portfela w PLN i indeks stopy zwrotu ważonej czasem (TWR).
-// Wpływy liczone na początek dnia, wypływy na koniec: r = (V + wypływ) / (V_poprz + wpływ) − 1.
+// Dzienna oś wartości portfela w PLN (po przewalutowaniu, jak w XTB) i indeks stopy zwrotu ważonej czasem (TWR).
+// Pieniądze dołożone tego dnia liczą się od początku dnia, wyjęte – do końca: r = (V + wyjęte) / (V_poprz + dołożone) − 1.
+// Dywidenda z funduszu (wpis z ticker) to też wynik: po jej wypłacie kurs jednostki spada o tę kwotę. Odsetki od
+// wolnych środków (wpis bez ticker) nie pochodzą z funduszy, więc ich tu nie ma.
 function buildTimeline(txs, prices, { account = 'ALL', today = null } = {}) {
-  const list = sortTx(activeTx(txs).filter((t) => account === 'ALL' || t.account === account));
-  const trades = list.filter((t) => t.type === 'kupno' || t.type === 'sprzedaz');
+  const trades = tradesInOrder(txs.filter((t) => account === 'ALL' || t.account === account));
   if (!trades.length) return { points: [], issues: [], units: {} };
   const fx = prices?.fx ?? {};
   const price = makePricer(prices, txs);
@@ -782,6 +979,8 @@ function buildTimeline(txs, prices, { account = 'ALL', today = null } = {}) {
   for (const t of trades) (byDate.get(t.date) ?? byDate.set(t.date, []).get(t.date)).push(t);
   // Weekend bez wpisów pomijamy, ale cena wpisana w sobotę albo niedzielę („Wycena”) liczy się od razu.
   const valued = new Set(activeTx(txs).filter((t) => t.type === 'wycena').map((t) => t.date));
+  const dividends = new Map();
+  for (const t of activeTx(txs)) if (t.type === 'dywidenda' && t.ticker && (account === 'ALL' || t.account === account)) dividends.set(t.date, (dividends.get(t.date) ?? 0) + (Number(t.amountPLN) || 0));
 
   const start = trades[0].date;
   const dataEnd = lastDataDate(prices);
@@ -789,6 +988,7 @@ function buildTimeline(txs, prices, { account = 'ALL', today = null } = {}) {
   if (trades[trades.length - 1].date > end) end = trades[trades.length - 1].date;
 
   const units = {};
+  const net = {}; // jednostki pomniejszone o koszt przewalutowania przy sprzedaży
   const issues = new Set();
   const points = [];
   let prevValue = 0;
@@ -797,40 +997,52 @@ function buildTimeline(txs, prices, { account = 'ALL', today = null } = {}) {
   for (let d = start; d <= end; d = isoAddDays(d, 1)) {
     const todays = byDate.get(d) ?? [];
     const dow = new Date(`${d}T00:00:00Z`).getUTCDay();
-    if ((dow === 0 || dow === 6) && !todays.length && !valued.has(d)) continue;
+    if ((dow === 0 || dow === 6) && !todays.length && !valued.has(d) && !dividends.has(d)) continue;
+    const income = dividends.get(d) ?? 0;
     let inflow = 0;
     let outflow = 0;
+    let added = 0; // dołożone pieniądze: zakupy ponad to, co dała wcześniejsza sprzedaż z tego dnia
+    const later = {}; // koszt przyszłej sprzedaży dzisiejszych zakupów, w jednostkach
     for (const t of todays) {
       const total = tradeTotal(t, fx);
       if (total === null) {
         issues.add(`Brak kursu ${t.currency} z ${t.date} – wpisz kwotę w PLN dla tej transakcji.`);
         continue;
       }
+      const change = t.type === 'kupno' ? t.quantity : -t.quantity;
+      const fee = exchangeFee(t.account, t.currency);
+      units[t.ticker] = (units[t.ticker] ?? 0) + change;
+      net[t.ticker] = (net[t.ticker] ?? 0) + change * (1 - fee);
       if (t.type === 'kupno') {
-        units[t.ticker] = (units[t.ticker] ?? 0) + t.quantity;
         inflow += total;
+        added = Math.max(added, inflow - outflow);
+        later[t.ticker] = (later[t.ticker] ?? 0) + t.quantity * fee;
       } else {
-        units[t.ticker] = (units[t.ticker] ?? 0) - t.quantity;
         outflow += total;
         if (units[t.ticker] < -EPS) issues.add(`Sprzedaż ${t.ticker} z ${t.date} przekracza posiadaną liczbę jednostek.`);
       }
     }
     let value = 0;
+    let exitCost = 0;
     for (const [ticker, u] of Object.entries(units)) {
       if (Math.abs(u) < EPS) continue;
       const p = price(ticker, d);
-      const rate = fxAt(fx, currency[ticker], d);
+      const rate = rateAt(prices, currency[ticker], d);
       if (p === null || rate === null) {
         issues.add(`Brak wyceny ${ticker} na ${d}.`);
         continue;
       }
-      value += u * p * rate;
+      value += net[ticker] * p * rate;
+      exitCost += (later[ticker] ?? 0) * p * rate;
     }
-    const base = prevValue + inflow;
-    const ret = base > EPS ? (value + outflow) / base - 1 : 0;
+    // Koszt przyszłej sprzedaży obciąża stopę zwrotu raz, przy pierwszym zakupie. Dopłata obciąża ją tylko kosztem zakupu,
+    // bo inaczej każda kolejna wpłata zaniżałaby wynik od nowa. Zamiana funduszu na inny to dalej te same pieniądze.
+    const extra = prevValue > EPS && inflow > 0 ? (exitCost * added) / inflow : 0;
+    const base = prevValue + added;
+    const ret = base > EPS ? (value + income + added - (inflow - outflow) + extra) / base - 1 : 0;
     index *= 1 + ret;
     invested += inflow - outflow;
-    points.push({ date: d, value, inflow, outflow, invested, index, ret });
+    points.push({ date: d, value, inflow, outflow, income, invested, index, ret });
     prevValue = value;
   }
   return { points, issues: [...issues], units };
@@ -839,101 +1051,198 @@ function buildTimeline(txs, prices, { account = 'ALL', today = null } = {}) {
 // ---------- Stan rachunku: wolna gotówka + ETF-y ----------
 const LATE_DEPOSIT_DAYS = 5;
 const grosze = (x) => Math.round(x * 100) / 100;
+// O ile może się mylić kwota policzona bez danych z XTB: grosze z zaokrągleń i kurs wymiany inny niż średni kurs NBP.
+const RATE_GAP = 0.005;
+const tradeRoom = (t, gross) => (t.amountPLN > 0 ? 0 : 0.02 + (t.currency === 'PLN' ? 0 : RATE_GAP * gross));
 
 /**
  * Wolna gotówka na rachunku dzień po dniu, z wpisów: wpłaty, wypłaty, zakupy i sprzedaże (z prowizją i kosztem
  * przewalutowania, jeśli nie podano kwoty z XTB), dywidendy i odsetki. Zakup większy niż gotówka z wpisów oznacza
  * wpłatę, której nie ma w dzienniku: trafia do missing i liczy się jako wpłacona (inaczej wynik byłby sztucznie wysoki).
  * Wpis „Wolne środki” (gotowka) ustawia kwotę z aplikacji XTB. Gdy gotówki jest mniej, niż wynika z wpisów, najpierw
- * znikają brakujące wpłaty – zakup opłaciła widocznie wpłata zapisana później; reszta różnicy to koszty albo odsetki.
- * paid – wpłacone minus wypłacone; adjusted – suma tych różnic, drift – suma ich wielkości bez znaku;
- * late – ile zakupów opłaciła dopiero późniejsza wpłata; days – [[data, gotówka, wpłacone], …].
+ * znikają brakujące wpłaty – zakup opłaciła widocznie wpłata zapisana później. Mała różnica to kurs wymiany XTB: dzielę
+ * ją między transakcje zrobione od poprzedniego sprawdzenia (totals: transakcja → kwota, która naprawdę przeszła przez
+ * rachunek). Większej wpisy nie tłumaczą, więc trafia do gaps: { id, date, amount, open } – pewnie brakuje zakupu albo
+ * wpłaty; open – część, której użytkownik nie uznał jeszcze za koszty albo odsetki (pole accepted we wpisie, w zł).
+ * paid – wpłacone minus wypłacone; adjusted – suma niewyjaśnionych różnic; drift – suma wielkości wszystkich różnic bez
+ * znaku; late – ile zakupów opłaciła dopiero późniejsza wpłata; included – wpisy zapisane tego samego dnia po „Wolnych
+ * środkach”, które już je obejmowały (id → godzina tych „Wolnych środków”); days – [[data, gotówka, wpłacone], …].
  */
 function accountCash(txs, fx, account) {
-  const first = cashFlow(txs, fx, account, new Map());
-  if (!first.covered.size) return { ...first, late: 0 };
-  return { ...cashFlow(txs, fx, account, first.covered), late: [...first.covered.values()].reduce((s, x) => s + x, 0) };
+  const own = sortTx(activeTx(txs).filter((t) => t.account === account));
+  const included = {};
+  const order = [];
+  let state = cashStart();
+  for (let i = 0; i < own.length; ) {
+    let end = i;
+    while (own[end]?.date === own[i].date) end++;
+    const { list, known } = cashDay(state, own.slice(i, end), fx);
+    for (const t of list) cashStep(state, t, fx);
+    Object.assign(included, known);
+    order.push(...list);
+    i = end;
+  }
+  const late = [...state.covered.values()].reduce((s, x) => s + x, 0);
+  // Zakupy opłacone wpłatą zapisaną później: jeszcze raz od początku, z gotówką do czasu tej wpłaty na minusie.
+  if (late) state = order.reduce((s, t) => cashStep(s, t, fx, state.covered), cashStart());
+  return { ...state, late, included };
 }
 
-// covered – zakupy (id → kwota) opłacone wpłatą zapisaną później: do czasu tej wpłaty gotówka jest o tyle na minusie.
-function cashFlow(txs, fx, account, covered) {
-  const out = { cash: 0, paid: 0, income: 0, adjusted: 0, drift: 0, missing: [], checked: null, days: [], issues: [], covered: new Map() };
-  let floor = 0;
-  for (const t of sortTx(activeTx(txs))) {
-    if (t.account !== account) continue;
-    const amount = Number(t.amountPLN) || 0;
-    let size = amount;
-    if (t.type === 'wplata') {
-      // Przelew zaksięgowany parę dni po zakupie, który z niego opłacono: to te same pieniądze.
-      let left = amount;
-      for (const m of out.missing) {
-        if (dayDiff(m.date, t.date) > LATE_DEPOSIT_DAYS) continue;
-        const used = Math.min(m.amount, left);
-        m.amount = grosze(m.amount - used);
-        left -= used;
-      }
-      out.missing = out.missing.filter((m) => m.amount > 0);
-      out.cash += left;
-      out.paid += left;
-    } else if (t.type === 'wyplata') {
-      out.cash -= amount;
-      out.paid -= amount;
-    } else if (t.type === 'dywidenda') {
-      out.cash += amount;
-      out.income += amount;
-    } else if (t.type === 'gotowka') {
-      for (const m of out.missing) {
-        const used = grosze(Math.min(m.amount, Math.max(0, out.cash - amount)));
-        if (!(used > 0)) continue;
-        m.amount = grosze(m.amount - used);
-        out.cash -= used;
-        out.paid -= used;
-        out.covered.set(m.id, grosze((out.covered.get(m.id) ?? 0) + used));
-      }
-      out.missing = out.missing.filter((m) => m.amount > 0);
-      out.adjusted += amount - out.cash;
-      out.drift += Math.abs(amount - out.cash);
-      out.cash = amount;
-      floor = 0;
-      out.checked = { date: t.date, amount };
-    } else if (t.type === 'kupno' || t.type === 'sprzedaz') {
-      const total = tradeTotal(t, fx);
-      if (total === null) {
-        out.issues.push(`Brak kursu ${t.currency} z ${t.date} – wpisz kwotę w PLN dla tej transakcji.`);
-        continue;
-      }
-      size = cashPLN(t, fx);
-      out.cash += t.type === 'kupno' ? -total : total;
-      floor -= covered.get(t.id) ?? 0;
-    } else continue;
-    if (out.cash < floor) {
-      const lack = grosze(floor - out.cash);
-      out.cash = floor;
-      // Różnica do 1% transakcji to kurs wymiany albo zaokrąglenie, a nie brakująca wpłata.
-      if (lack > Math.max(2, 0.01 * size)) {
-        out.missing.push({ id: t.id, date: t.date, amount: lack, type: t.type, ticker: t.ticker });
-        out.paid += lack;
-      } else {
-        out.adjusted += lack;
-        out.drift += lack;
-      }
+/**
+ * Rachunek w chwili wpisu t z formularza: { before, after } – stan (accountCash) tuż przed nim i z nim. Nowy wpis jest
+ * z teraz, a poprawiany zostaje w chwili, w której go dodano. Późniejszych wpisów tu nie ma.
+ */
+function cashAt(txs, fx, t) {
+  const entry = { ...t, createdAt: txs.find((x) => x.id === t.id)?.createdAt ?? Infinity };
+  if (['kupno', 'sprzedaz'].includes(t.type) && !(tradeTotal(t, fx) > 0)) Object.assign(entry, { quantity: 0, price: 0, amountPLN: 0 });
+  const all = [...txs.filter((x) => x.id !== t.id && x.account === t.account && x.date <= t.date), entry];
+  const order = sortTx(all, accountCash(all, fx, t.account).included);
+  const i = order.indexOf(entry);
+  return { before: accountCash(order.slice(0, i), fx, t.account), after: accountCash(order.slice(0, i + 1), fx, t.account) };
+}
+
+// Kolejność wpisów z jednego dnia. Wpis dodany po „Wolnych środkach” liczy się po nich (np. sprzedaż po porannym zgraniu
+// z XTB). Mógł być jednak wcześniejszy i tylko zapisany później – wtedy przy zgraniu widać różnicę, którą tłumaczy.
+// Z możliwych miejsc biorę te, po których zostaje najmniej niewyjaśnionych pieniędzy. state – stan z poprzednich dni.
+function cashDay(state, today, fx) {
+  const checks = today.filter((t) => t.type === 'gotowka');
+  const added = [];
+  if (checks.length)
+    for (const t of today) {
+      const earlier = t.type === 'gotowka' || t.type === 'wycena' ? [] : checks.filter((g) => addedAfter(t, g));
+      if (earlier.length) added.push([t, earlier]);
     }
-    for (const k of ['cash', 'paid', 'income', 'adjusted']) out[k] = grosze(out[k]);
-    if (out.days.at(-1)?.[0] === t.date) out.days.pop();
-    out.days.push([t.date, out.cash, out.paid]);
+  if (!added.length) return { list: today };
+  added.sort(([a], [b]) => created(a) - created(b)).splice(6);
+  const unexplained = (s) => [...s.covered.values(), ...s.gaps.map((g) => Math.abs(g.open)), ...s.missing.map((m) => m.amount)].reduce((sum, x) => sum + x, 0);
+  const before = unexplained(state);
+  const variants = Math.min(1000, added.reduce((n, [, earlier]) => n * (earlier.length + 1), 1));
+  let best = null;
+  for (let k = 0; k < variants && !(best?.left <= before + 0.005); k++) {
+    const known = {};
+    let rest = k;
+    for (const [t, earlier] of added) {
+      const back = rest % (earlier.length + 1); // 0 – po wszystkich „Wolnych środkach”, 1 – obejmują go już ostatnie…
+      rest = Math.floor(rest / (earlier.length + 1));
+      if (back) known[t.id] = created(earlier.at(-back));
+    }
+    const list = sortTx(today, known);
+    const left = unexplained(list.reduce((s, t) => cashStep(s, t, fx), cashCopy(state)));
+    if (!best || left < best.left - 0.005) best = { list, known, left };
   }
-  return out;
+  return best;
+}
+
+// Stan rachunku po kolejnych wpisach. floor – o ile gotówka może być na minusie, recent – transakcje od poprzednich
+// „Wolnych środków”, których kwoty nie znamy dokładnie.
+const cashStart = () => ({ cash: 0, paid: 0, income: 0, adjusted: 0, drift: 0, missing: [], gaps: [], checked: null, days: [], issues: [], covered: new Map(), totals: new Map(), floor: 0, recent: [] });
+const cashCopy = (s) => ({ ...s, missing: s.missing.map((m) => ({ ...m })), gaps: [...s.gaps], days: [...s.days], issues: [...s.issues], covered: new Map(s.covered), totals: new Map(s.totals), recent: [...s.recent] });
+
+// Dopisuje do stanu s jeden wpis. paidLater – zakupy (id → kwota) opłacone wpłatą zapisaną później.
+function cashStep(s, t, fx, paidLater = null) {
+  const settle = (x, more) => s.totals.set(x, grosze(s.totals.get(x) + (x.type === 'kupno' ? -more : more)));
+  const amount = Number(t.amountPLN) || 0;
+  let size = amount;
+  if (t.type === 'wplata') {
+    // Przelew zaksięgowany parę dni po zakupie, który z niego opłacono: to te same pieniądze.
+    let left = amount;
+    for (const m of s.missing) {
+      if (dayDiff(m.date, t.date) > LATE_DEPOSIT_DAYS) continue;
+      const used = Math.min(m.amount, left);
+      m.amount = grosze(m.amount - used);
+      left -= used;
+    }
+    s.missing = s.missing.filter((m) => m.amount > 0);
+    s.cash += left;
+    s.paid += left;
+  } else if (t.type === 'wyplata') {
+    s.cash -= amount;
+    s.paid -= amount;
+  } else if (t.type === 'dywidenda') {
+    s.cash += amount;
+    s.income += amount;
+  } else if (t.type === 'gotowka') {
+    let room = s.recent.reduce((sum, x) => sum + x.room, 0);
+    for (const m of s.missing) {
+      const excess = grosze(s.cash - amount);
+      // Zgadza się co do różnicy kursowej: całą kwotę opłaciła późniejsza wpłata. Sama różnica kursowa niczego nie wyjaśnia.
+      const used = m.amount - excess <= Math.min(room, excess) ? m.amount : excess > room ? excess : 0;
+      if (!(used > 0)) continue;
+      m.amount = grosze(m.amount - used);
+      s.cash -= used;
+      s.paid -= used;
+      s.covered.set(m.id, grosze((s.covered.get(m.id) ?? 0) + used));
+    }
+    s.missing = s.missing.filter((m) => m.amount > 0);
+    const diff = grosze(amount - s.cash);
+    if (diff && Math.abs(diff) <= room) {
+      let left = diff;
+      for (const x of s.recent) {
+        const part = grosze((left * x.room) / room);
+        settle(x.t, part);
+        left = grosze(left - part);
+        room -= x.room;
+      }
+    } else if (diff) {
+      s.adjusted += diff;
+      const accepted = t.accepted * diff > 0 ? Math.abs(t.accepted) : 0;
+      s.gaps.push({ id: t.id, date: t.date, amount: diff, open: Math.sign(diff) * grosze(Math.max(0, Math.abs(diff) - accepted)) });
+    }
+    s.drift += Math.abs(diff);
+    s.cash = amount;
+    s.floor = 0;
+    s.recent = [];
+    s.checked = { date: t.date, amount };
+  } else if (t.type === 'kupno' || t.type === 'sprzedaz') {
+    const exact = tradeTotal(t, fx);
+    if (exact === null) {
+      s.issues.push(`Brak kursu ${t.currency} z ${t.date} – wpisz kwotę w PLN dla tej transakcji.`);
+      return s;
+    }
+    const total = grosze(exact);
+    size = cashPLN(t, fx);
+    s.cash += t.type === 'kupno' ? -total : total;
+    s.totals.set(t, total);
+    const room = tradeRoom(t, size);
+    if (room) s.recent.push({ t, room });
+    s.floor -= paidLater?.get(t.id) ?? 0;
+  } else return s;
+  if (s.cash < s.floor) {
+    const lack = grosze(s.floor - s.cash);
+    s.cash = s.floor;
+    // Różnica do 1% transakcji to kurs wymiany albo zaokrąglenie, a nie brakująca wpłata.
+    if (lack > Math.max(2, 0.01 * size)) {
+      s.missing.push({ id: t.id, date: t.date, amount: lack, type: t.type, ticker: t.ticker });
+      s.paid += lack;
+    } else {
+      // Więcej pieniędzy na rachunku nie było, więc zakup bez kwoty z XTB kosztował o tyle mniej.
+      if (t.type === 'kupno' && !(t.amountPLN > 0)) settle(t, lack);
+      else s.adjusted += lack;
+      s.drift += lack;
+    }
+  }
+  for (const k of ['cash', 'paid', 'income', 'adjusted']) s[k] = grosze(s[k]);
+  if (s.days.at(-1)?.[0] === t.date) s.days.pop();
+  s.days.push([t.date, s.cash, s.paid]);
+  return s;
 }
 
 /**
  * Ile jest na rachunku (albo na wszystkich): value = units (ETF-y) + cash (wolna gotówka), paid – wpłacone pieniądze,
  * gain – wynik. points – to samo dzień po dniu, od pierwszego wpisu do dziś. Wpisy z przyszłą datą jeszcze się nie liczą.
+ * Zysk zawsze składa się z części: zysk pozycji (positions) + closed (sprzedane jednostki) + income (dywidendy, odsetki)
+ * + adjusted (różnica w gotówce, której nie tłumaczą wpisy; gaps – z czego się wzięła).
  */
 function accountState(txs, prices, { account = 'ALL', today = null } = {}) {
   const live = activeTx(txs).filter((t) => !today || t.date <= today);
   const accounts = ACCOUNTS.filter((a) => (account === 'ALL' || a === account) && live.some((t) => t.account === a && t.type !== 'wycena'));
   const flows = accounts.map((a) => accountCash(live, prices?.fx ?? {}, a));
-  const timeline = buildTimeline(live, prices, { account, today });
+  // Wykres, tabela i zysk konta liczą transakcje po tych samych kwotach.
+  const totals = new Map(flows.flatMap((f) => [...f.totals]));
+  const settled = live.map((t) => (totals.has(t) ? { ...t, total: totals.get(t) } : t));
+  const timeline = buildTimeline(settled, prices, { account, today });
+  const own = settled.filter((t) => accounts.includes(t.account));
+  const { list: positions, closed } = openPositions(own, makePricer(prices, settled), prices, timeline.points.at(-1)?.date ?? today);
   const unitsAt = new Map(timeline.points.map((p) => [p.date, p.value]));
   const dates = [...new Set([...unitsAt.keys(), ...flows.flatMap((f) => f.days.map((d) => d[0]))])].sort();
   if (today && dates.length && dates.at(-1) < today) dates.push(today);
@@ -957,14 +1266,45 @@ function accountState(txs, prices, { account = 'ALL', today = null } = {}) {
     accounts,
     gain,
     gainPct: last.paid > 0 ? gain / last.paid : null,
+    positions,
+    closed,
     income: sum('income'),
     adjusted: sum('adjusted'),
+    gaps: flows.flatMap((f, i) => f.gaps.map((g) => ({ ...g, account: accounts[i] }))),
     checked: flows.length === 1 ? flows[0].checked : null,
     missing: flows.flatMap((f, i) => f.missing.map((m) => ({ ...m, account: accounts[i] }))),
+    included: Object.assign({}, ...flows.map((f) => f.included)),
     issues: [...new Set([...timeline.issues, ...flows.flatMap((f) => f.issues)])],
     points,
     timeline,
   };
+}
+
+// Różnica w gotówce, o której warto powiedzieć: mniej niż 5 zł to nie zakup, a do 50 zł nadwyżki to raczej odsetki.
+const GAP_BUY = 5;
+const GAP_DEPOSIT = 50;
+const ACCEPTED_GAP = 0.02; // część kosztu pozycji, która może być opłatą, a nie zakupem innego funduszu
+
+/**
+ * Czego pewnie brakuje we wpisach, skoro w XTB jest inna kwota wolnych środków: [{ account, type, amount, date }].
+ * Mniej pieniędzy – zakup (kupno), dużo więcej – wpłata (wplata). Do czasu dopisania zysk konta jest o tyle zaniżony
+ * albo zawyżony.
+ */
+function cashGaps(state) {
+  return state.accounts.flatMap((account) => {
+    const open = state.gaps.filter((g) => g.account === account && g.open);
+    const amount = grosze(open.reduce((s, g) => s + g.open, 0));
+    const type = amount <= -GAP_BUY ? 'kupno' : amount >= GAP_DEPOSIT ? 'wplata' : null;
+    return type ? [{ account, type, amount: Math.abs(amount), date: open.at(-1).date }] : [];
+  });
+}
+
+/** Uznaje różnice za koszty albo odsetki: zwraca do zapisania wpisy „Wolne środki” z kwotą różnicy. */
+function acceptGaps(txs, gaps) {
+  return txs.flatMap((t) => {
+    const gap = gaps.find((g) => g.id === t.id && g.open);
+    return gap ? [{ ...t, accepted: gap.amount }] : [];
+  });
 }
 
 const XTB_UNITS_EPS = 5e-5; // XTB pokazuje liczbę jednostek z czterema miejscami po przecinku
@@ -973,12 +1313,14 @@ const XTB_UNITS_EPS = 5e-5; // XTB pokazuje liczbę jednostek z czterema miejsca
  * „Zgraj z XTB”: porównuje liczby przepisane z aplikacji XTB z wpisami i wylicza, czego w nich brakuje.
  * xtb – { cash: wolne środki, limitLeft: pozostały limit wpłat, units: { fundusz: jednostki }, values: { fundusz: zł } };
  * czego nie podano, to pomijamy. limit – roczny limit wpłat rachunku.
+ * now – godzina odczytu z XTB (ms): po zamknięciu giełdy przepisana wartość poprawia wycenę także w następne dni.
  * fill – { deposit: data wpłaty, buys: { fundusz: { date, price } } }, jeśli użytkownik je poprawił. Domyślnie bierzemy
  * dni, przy których gotówka z wpisów najlepiej zgadza się z każdą kwotą przepisaną z XTB, i cenę z tego dnia.
  * Wynik: held – fundusze na rachunku, rows – porównanie każdej liczby, txs – wpisy do zapisania (z id istniejącego wpisu, jeśli tylko go poprawiają),
  * before i after – stan rachunku bez nich i z nimi, rest – ile gotówki nie tłumaczą wpisy (liczy się do wyniku).
+ * Gdy znamy liczbę jednostek każdego funduszu, zakupu nie brakuje: mała różnica to koszty i nie pytam o nią więcej.
  */
-function xtbCheck({ txs, prices, account, today, limit = null, xtb, fill = {} }) {
+function xtbCheck({ txs, prices, account, today, now = Date.now(), limit = null, xtb, fill = {} }) {
   const fx = prices?.fx ?? {};
   const live = activeTx(txs).filter((t) => t.date <= today);
   const before = accountState(live, prices, { account, today });
@@ -1004,21 +1346,32 @@ function xtbCheck({ txs, prices, account, today, limit = null, xtb, fill = {} })
   const hasCash = Number.isFinite(xtb.cash);
   if (hasCash) rows.push({ key: 'cash', app: grosze(before.cash), xtb: xtb.cash, diff: grosze(xtb.cash - before.cash) });
 
-  // Drugie zgrywanie tego samego dnia poprawia wpisy z pierwszego, zamiast dodawać kolejne.
-  const todays = (type, ticker) => live.find((t) => t.type === type && t.account === account && t.date === today && t.ticker === ticker);
+  // Drugie zgrywanie tego samego dnia poprawia wpisy z pierwszego, zamiast dodawać kolejne. Z kilku wpisów z jednego dnia
+  // liczy się ostatni, więc to jego poprawiam i zostawiam na jego miejscu.
+  const inOrder = sortTx(live);
+  const todays = (type, ticker) => inOrder.findLast((t) => t.type === type && t.account === account && t.date === today && t.ticker === ticker);
+  const merged = (list) => [...live.filter((t) => !list.some((x) => x.id === t.id)), ...list];
+  // Cena jednostki, gdy brakuje tylko jednego zakupu, i to w złotówkach (bez kursu wymiany): kosztował tyle, ile wolnych
+  // środków ubyło ponad to, co wynika z wpisów.
+  const spentPerUnit = (list) => {
+    if (buys.length !== 1 || buys[0].currency !== 'PLN') return null;
+    const gap = accountCash(merged(list), fx, account).gaps.findLast((g) => g.open < 0);
+    return gap ? -gap.open / buys[0].quantity : null;
+  };
   const entries = (depositDay, buyDay) => {
-    const list = [];
-    const add = (o) => list.push({ id: todays(o.type, o.ticker)?.id ?? `xtb-${list.length}`, account, createdAt: list.length, ...o });
-    if (deposit) list.push({ id: 'xtb-wplata', account, createdAt: 0, type: 'wplata', date: fill.deposit || depositDay, amountPLN: deposit });
-    for (const b of buys) {
+    const deposits = deposit ? [{ id: 'xtb-wplata', account, createdAt: 0, type: 'wplata', date: fill.deposit || depositDay, amountPLN: deposit }] : [];
+    const prev = todays('gotowka');
+    const cash = hasCash ? [{ id: prev?.id ?? 'xtb-gotowka', account, createdAt: now, ...(prev?.accepted ? { accepted: prev.accepted } : {}), type: 'gotowka', date: today, amountPLN: xtb.cash }] : [];
+    const spent = spentPerUnit([...deposits, ...cash]);
+    const missing = buys.map((b) => {
       const own = fill.buys?.[b.ticker] ?? {};
       const date = own.date || buyDay;
-      list.push({ id: `xtb-kupno-${b.ticker}`, account, createdAt: 0, type: 'kupno', date, ...b, price: own.price > 0 ? own.price : grosze(price(b.ticker, date) ?? 0), feePLN: 0 });
-    }
-    if (hasCash) add({ type: 'gotowka', date: today, amountPLN: xtb.cash });
-    return list;
+      const known = price(b.ticker, date);
+      const guess = spent && (!known || Math.abs(spent / known - 1) <= MISTAKE) ? spent : known;
+      return { id: `xtb-kupno-${b.ticker}`, account, createdAt: 0, type: 'kupno', date, ...b, price: own.price > 0 ? own.price : grosze(guess ?? 0), feePLN: 0 };
+    });
+    return [...deposits, ...missing, ...cash];
   };
-  const merged = (list) => [...live.filter((t) => !list.some((x) => x.id === t.id)), ...list];
   const lackDay = before.missing.find((m) => m.type === 'kupno')?.date;
   const checkDay = before.checked?.date;
   const thisYear = (d) => d && d.startsWith(today.slice(0, 4));
@@ -1035,16 +1388,53 @@ function xtbCheck({ txs, prices, account, today, limit = null, xtb, fill = {} })
 
   for (const h of held) {
     const value = xtb.values?.[h.ticker];
-    const quote = prices?.instruments?.[h.ticker]?.quotes?.at(-1);
-    const rate = fxAt(fx, h.currency, today);
-    // Fundusz ze świeżym kursem z giełdy (GPW) wyceniamy według niego, więc przepisywanie wartości nic by nie dało.
-    if (!(value > 0) || !rate || (quote && dayDiff(quote[0], today) <= 7)) continue;
+    const inst = prices?.instruments?.[h.ticker];
+    const rate = rateAt(prices, h.currency, today) * (1 - exchangeFee(account, h.currency));
+    if (!(value > 0) || !rate) continue;
     const units = rows.find((r) => r.key === 'units' && r.ticker === h.ticker)?.xtb ?? h.quantity;
-    rows.push({ key: 'value', ticker: h.ticker, app: grosze(h.value ?? 0), xtb: value, diff: grosze(value - (h.value ?? 0)) });
-    if (units > 0) list.push({ id: todays('wycena', h.ticker)?.id ?? `xtb-wycena-${h.ticker}`, account, createdAt: 0, type: 'wycena', date: today, ticker: h.ticker, currency: h.currency, price: Math.round((value / units / rate) * 1e6) / 1e6 });
+    // Porównanie samej ceny, po doliczeniu brakujących jednostek: zgadza się w granicach dokładności szacunku (a przy
+    // kursie z GPW – różnicy między ostatnią transakcją a ceną, po której można sprzedać) albo jest inna. Bardzo duża
+    // różnica przy funduszu strategii, który ma bieżącą cenę, to pewnie pomyłka przy przepisywaniu.
+    const off = h.value > 0 ? Math.abs(value / units / (h.value / h.quantity) - 1) : null;
+    const current = inst && (inst.est || quotedPrice(inst, null, today));
+    const wrong = current && off > MISTAKE;
+    const fit = off === null ? undefined : off <= PRICE_NOISE ? 'zgadza' : wrong && !inst.library ? 'pomylka' : 'inna';
+    // Takiej wartości nie zapisuję bez wyjaśnienia (ask): to pewnie wartość całego konta razem z wolnymi środkami albo
+    // innej liczby jednostek, bo w aplikacji brakuje zakupu.
+    const cash = hasCash ? xtb.cash : before.cash;
+    const ask = fit === 'pomylka' && Math.abs(value - before.units - cash) <= PRICE_NOISE * value ? 'konto' : wrong && !Number.isFinite(xtb.units?.[h.ticker]) ? 'jednostki' : undefined;
+    rows.push({ key: 'value', ticker: h.ticker, app: grosze(h.value ?? 0), xtb: value, diff: grosze(value - (h.value ?? 0)), fit, ask });
+    if (ask) continue;
+    const prev = todays('wycena', h.ticker);
+    if (units > 0) list.push({ id: prev?.id ?? `xtb-wycena-${h.ticker}`, account, createdAt: prev?.createdAt ?? 0, updatedAt: now, type: 'wycena', date: today, ticker: h.ticker, currency: h.currency, price: Math.round((value / units / rate) * 1e6) / 1e6, session: closedSession(inst, now) ?? undefined });
   }
-  const after = accountState(merged(list), prices, { account, today });
+  const result = () => accountState(merged(list), prices, { account, today });
+  let after = result();
+  const known = held.length && held.every((h) => rows.some((r) => r.key === 'units' && r.ticker === h.ticker && r.diff >= 0));
+  const small = ACCEPTED_GAP * after.positions.reduce((s, h) => s + h.cost, 0);
+  const costs = known ? acceptGaps(merged(list), after.gaps.filter((g) => g.amount < 0 && -g.amount <= small)) : [];
+  if (costs.length) {
+    for (const t of costs) {
+      const i = list.findIndex((x) => x.id === t.id);
+      list.splice(i < 0 ? list.length : i, 1, t);
+    }
+    after = result();
+  }
   return { held, rows, txs: list, before, after, rest: grosze(after.adjusted) };
+}
+
+/**
+ * Dziennik po zapisaniu zgrania: list – wpisy z xtbCheck, nowe i poprawione. „Wolne środki” przepisane teraz mają godzinę
+ * zgrania, także gdy poprawiają wpis z rana, bo obejmują wszystko, co jest już w dzienniku. Dawne „Wolne środki”, w których
+ * zgranie wyjaśniło tylko różnicę, i pozostałe wpisy zostają w chwili, w której je dodano.
+ */
+function saveXtb(txs, list, { newId, now = Date.now() }) {
+  const entries = list.map((t, i) => {
+    const prev = txs.find((x) => x.id === t.id);
+    const added = t.type === 'gotowka' ? t.createdAt : prev?.createdAt ?? now + i;
+    return { ...prev, ...t, id: prev ? t.id : newId(), createdAt: added, updatedAt: now, ...(t.type === 'wplata' || t.type === 'kupno' ? { note: 'dopisane przy zgrywaniu z XTB' } : {}) };
+  });
+  return { txs: [...txs.filter((t) => !entries.some((e) => e.id === t.id)), ...entries], entries };
 }
 
 /**
@@ -1075,6 +1465,18 @@ function accountSummary(state, { daily = false } = {}) {
   return { value: grosze(state.value), units: grosze(state.units), cash: grosze(state.cash), invested: grosze(state.paid), date: state.date, daily, history: daily ? rows : rows.slice(-240) };
 }
 
+/** Okres wykresu z wybranego przycisku albo dat: { from, to, full } – full, gdy to cała historia. */
+function chartRange(points, { range, from, to }) {
+  const first = points[0].date;
+  const last = points.at(-1).date;
+  const clamp = (d) => (d < first ? first : d > last ? last : d);
+  const months = { '1M': -1, '3M': -3, '6M': -6, '1R': -12, '3L': -36 }[range];
+  const own = range === 'CUSTOM' && from && to;
+  const start = own ? clamp(from) : months ? clamp(isoAddMonths(last, months)) : range === 'YTD' ? clamp(`${last.slice(0, 4)}-01-01`) : first;
+  const end = own ? clamp(to) : last;
+  return { from: start, to: end, full: start === first && end === last };
+}
+
 // Statystyki dla zakresu dat: zysk w PLN, TWR, TWR rocznie, maks. obsunięcie, przepływy.
 function rangeStats(points, from, to) {
   const inRange = points.filter((p) => p.date >= from && p.date <= to);
@@ -1085,6 +1487,7 @@ function rangeStats(points, from, to) {
   const baseValue = base ? base.value : 0;
   const last = inRange[inRange.length - 1];
   const flows = inRange.reduce((a, p) => a + p.inflow - p.outflow, 0);
+  const income = inRange.reduce((a, p) => a + p.income, 0);
   const twr = last.index / baseIndex - 1;
   const days = dayDiff(base ? base.date : inRange[0].date, last.date);
   let peak = baseIndex;
@@ -1099,12 +1502,36 @@ function rangeStats(points, from, to) {
     days,
     twr,
     annualized: days >= 365 ? (1 + twr) ** (365 / days) - 1 : null,
-    gain: last.value - baseValue - flows,
+    gain: last.value - baseValue - flows + income,
     startValue: baseValue,
     endValue: last.value,
     flows,
     maxDrawdown,
   };
+}
+
+// Okrągłe wartości na osi wykresu, mniej więcej count odstępów między min a max.
+function axisTicks(min, max, count = 4) {
+  if (min === max) {
+    min -= 1;
+    max += 1;
+  }
+  const raw = (max - min) / count;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? 10 * mag;
+  const ticks = [];
+  for (let k = Math.ceil(min / step - 1e-9); k * step <= max + step * 1e-9; k++) ticks.push(Number((k * step).toPrecision(12)));
+  return ticks;
+}
+
+// Opisy tych wartości w procentach: tyle miejsc po przecinku, żeby żadna nie była zaokrąglona (2,5%, a nie 3%).
+function percentLabels(ticks) {
+  const rounded = (v, digits) => Number((v * 100).toFixed(digits));
+  const digits = [0, 1].find((d) => ticks.every((v) => Math.abs(v * 100 - rounded(v, d)) < 1e-6)) ?? 2;
+  return ticks.map((v) => {
+    const x = rounded(v, digits);
+    return x === 0 ? '0%' : `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(digits).replace('.', ',')}%`;
+  });
 }
 
 // Seria wzorca przeskalowana tak, by w dniu bazowym wynosiła 0%.
@@ -1120,8 +1547,7 @@ function realizedGains(txs, fx, { account = 'ZWYKLE' } = {}) {
   const sales = [];
   const byYear = {};
   const issues = [];
-  for (const t of sortTx(activeTx(txs))) {
-    if (t.account !== account || (t.type !== 'kupno' && t.type !== 'sprzedaz')) continue;
+  for (const t of tradesInOrder(txs.filter((x) => x.account === account))) {
     const rate = fxForTax(fx, t.currency, t.date);
     if (rate === null) {
       issues.push(`Brak kursu NBP sprzed ${t.date} dla ${t.currency}.`);
@@ -1163,7 +1589,7 @@ function harvestCandidates(txs, prices, today) {
   const { openLots, byYear } = realizedGains(txs, fx);
   const price = makePricer(prices, txs);
   const currency = {};
-  for (const t of activeTx(txs)) if (t.ticker) currency[t.ticker] = t.currency;
+  for (const t of activeTx(txs)) if (t.ticker && t.currency) currency[t.ticker] = t.currency;
   const ytdIncome = byYear[today.slice(0, 4)]?.income ?? 0;
   const candidates = [];
   for (const [ticker, lots] of Object.entries(openLots)) {
@@ -1180,35 +1606,39 @@ function harvestCandidates(txs, prices, today) {
   return { ytdIncome, candidates, totalLoss, potentialSaving: Math.max(0, Math.min(totalLoss, ytdIncome)) * 0.19 };
 }
 
-// Bieżące pozycje z wyceną: instrument × rachunek.
-function holdings(txs, prices, today) {
-  const fx = prices?.fx ?? {};
-  const price = makePricer(prices, txs);
+// Bieżące pozycje z wyceną (po przewalutowaniu, jak w XTB): instrument × rachunek.
+const holdings = (txs, prices, today) => openPositions(txs, makePricer(prices, txs), prices, today).list;
+
+// list – pozycje, closed – zysk ze sprzedanych jednostek (kwota ze sprzedaży minus ich średni koszt).
+function openPositions(txs, price, prices, today) {
   const map = new Map();
-  for (const t of sortTx(activeTx(txs))) {
-    if (t.type !== 'kupno' && t.type !== 'sprzedaz') continue;
+  let closed = 0;
+  for (const t of tradesInOrder(txs)) {
     const key = `${t.ticker}|${t.account}`;
     const h = map.get(key) ?? { ticker: t.ticker, account: t.account, currency: t.currency, quantity: 0, cost: 0 };
+    const total = tradeTotal(t, prices?.fx) ?? 0;
     if (t.type === 'kupno') {
       h.quantity += t.quantity;
-      h.cost += tradeTotal(t, fx) ?? 0;
-    } else if (h.quantity > EPS) {
-      h.cost -= h.cost * Math.min(1, t.quantity / h.quantity); // średni koszt jednostki
-      h.quantity -= t.quantity;
+      h.cost += total;
+    } else {
+      const sold = h.quantity > EPS ? h.cost * Math.min(1, t.quantity / h.quantity) : 0; // średni koszt jednostki
+      if (h.quantity > EPS) h.quantity -= t.quantity;
+      h.cost -= sold;
+      closed += total - sold;
     }
     map.set(key, h);
   }
-  const out = [];
+  const list = [];
   for (const h of map.values()) {
     if (h.quantity <= EPS) continue;
     const p = price(h.ticker, today);
-    const rate = fxAt(fx, h.currency, today);
-    const value = p !== null && rate !== null ? h.quantity * p * rate : null;
-    out.push({ ...h, price: p, value, gain: value === null ? null : value - h.cost, gainPct: value === null || !h.cost ? null : value / h.cost - 1 });
+    const rate = rateAt(prices, h.currency, today);
+    const value = p !== null && rate !== null ? h.quantity * p * rate * (1 - exchangeFee(h.account, h.currency)) : null;
+    list.push({ ...h, price: p, value, gain: value === null ? null : value - h.cost, gainPct: value === null || !h.cost ? null : value / h.cost - 1 });
   }
-  const total = out.reduce((a, h) => a + (h.value ?? 0), 0);
-  for (const h of out) h.weight = total ? (h.value ?? 0) / total : 0;
-  return out.sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+  const sum = list.reduce((a, h) => a + (h.value ?? 0), 0);
+  for (const h of list) h.weight = sum ? (h.value ?? 0) / sum : 0;
+  return { list: list.sort((a, b) => (b.value ?? 0) - (a.value ?? 0)), closed };
 }
 
 // Wpłaty w roku kalendarzowym na każdy rachunek (do limitów IKE/IKZE).
@@ -1738,6 +2168,7 @@ const bondSeriesParams = (data, code) => (code && data?.series?.[code]) || null;
 // Rdzeń dziennika finansowego: konta, kategorie, transakcje, import (Apple Pay ze Skrótów, wyciągi CSV) i raporty.
 // Działa wyłącznie lokalnie – bez DOM, bez sieci. Plik jest wklejany do strony finanse.html i testowany w Node.
 // Wycena obligacji skarbowych (wzory z list emisyjnych) jest w assets.js – na stronie to ten sam skrypt.
+
 
 
 // Korekta salda: zmiana salda konta (saldo początkowe, wycena konta inwestycyjnego, wyrównanie do banku).
@@ -2379,6 +2810,7 @@ function convert(market, amount, from, to, date) {
 // Instrument z katalogu XTB ma walutę zapisaną przy pozycji – wycena działa także bez notowań.
 const lotCurrency = (market, lot) => (lot.asset && lot.asset !== 'manual' ? market?.assets?.[lot.asset]?.currency ?? lot.currency : lot.currency) || 'PLN';
 
+// Kurs z giełdy i cena z nowszego zakupu są wspólne dla wszystkich pozycji instrumentu (exchangePriceAt).
 // lot.mark = [data, kurs]: znana cena rynkowa (np. „kurs teraz” przepisany z XTB albo cena kupna w planie). Pozycja
 // wpisana ze średnią ceną zakupu dostaje w ten sposób od razu prawdziwą wycenę i zysk, a dalej śledzi zmiany indeksu.
 function lotPrice(market, lot, date) {
@@ -2388,26 +2820,60 @@ function lotPrice(market, lot, date) {
   const a = market?.assets?.[lot.asset];
   const mark = Array.isArray(lot.mark) && lot.mark[0] <= date && lot.mark[1] > 0 ? lot.mark : null;
   if (!a) return mark ? mark[1] : lot.price;
+  const known = exchangePriceAt(market, lot, date, a.est ? Infinity : 7);
+  if (known) return known;
   const q = a.quotes?.length ? pairAt(a.quotes, date) : null;
   const quote = q && q[0] <= date ? q : null;
-  if (quote && daysBetween(quote[0], date) <= 7) return quote[1];
   // Najnowsza znana cena – notowanie, kurs z XTB albo cena zakupu – przesunięta o zmianę indeksu.
   let base = [lot.date, lot.price];
   if (mark && mark[0] >= base[0]) base = mark;
   if (quote && quote[0] > base[0]) base = quote;
-  if (!a.series?.length) return base[1];
+  // Bez indeksu cena stoi w miejscu do następnej, więc najnowsza liczy się dla wszystkich pozycji instrumentu.
+  if (!a.series?.length) return newestMark(sharedMarks(market, lot.asset), base, date)[1];
   const s0 = pairAt(a.series, base[0]);
   const s1 = pairAt(a.series, date);
   return s0 && s1 && s0[1] > 0 ? (base[1] * s1[1]) / s0[1] : base[1];
 }
 
+/**
+ * Ceny jednostek zapisane przy zakupach (mark), osobno dla każdego instrumentu: { symbol: [[data, cena], …] }. Strona
+ * trzyma je w market.marks, bo instrument ma jedną cenę: dzisiejszy zakup wycenia też jednostki kupione wcześniej.
+ */
+function tradeMarks(fin) {
+  const out = {};
+  for (const l of fin.accounts.flatMap((a) => a.lots ?? [])) if (Array.isArray(l.mark) && l.mark[0] >= l.date) (out[l.asset] ??= []).push(l.mark);
+  return out;
+}
+
+// Złoto to wyjątek: w cenie zakupu jest marża sprzedawcy, więc nie wycenia ona pozostałych sztuk.
+const sharedMarks = (market, asset) => (market?.assets?.[asset]?.source === 'nbp' ? [] : market?.marks?.[asset] ?? []);
+const newestMark = (marks, base, date) => marks.reduce((best, m) => (m[0] <= date && m[0] >= best[0] ? m : best), base);
+
+// Kursy z giełdy: notowania albo cena liczona na zamknięcie giełdy (est – ETF-y strategii).
+const exchangePrices = (a) => (a?.quotes?.length ? a.quotes : a?.est ? a.series : null);
+
+// Cena w dniu date według giełdy: ostatni kurs, najwyżej sprzed `days` dni, albo nowsza od niego cena zakupu – do
+// następnego kursu. Nie liczy się cena różna od kursu o ponad 5% (pomyłka albo średnia) ani przepisana z wcześniejszego
+// kursu, bo tak aplikacja podpowiada ją przy wpłacie na plan. Fundusz, który jest też w portfelu GEM (market.gemPrice
+// z priceBook), ma tę samą cenę co tam, np. przepisaną z XTB.
+function exchangePriceAt(market, lot, date, days) {
+  const a = market?.assets?.[lot.asset];
+  const quotes = exchangePrices(a);
+  const last = pairAt(quotes, date);
+  if (!last || last[0] > date || daysBetween(last[0], date) > days) return null;
+  const copied = ([day, price]) => quotes.some(([d, p]) => d <= day && daysBetween(d, day) <= 10 && Math.round(p * 1e6) / 1e6 === price);
+  const gem = market.gemPrice?.(lot.asset, date);
+  const base = gem ? [gem.own?.date ?? last[0], gem.price] : last;
+  const newer = (m) => m[0] > base[0] && Math.abs(m[1] / base[1] - 1) <= MISTAKE && !copied(m);
+  const own = Array.isArray(lot.mark) && lot.mark[0] >= lot.date && a.source !== 'nbp' ? [lot.mark] : [];
+  return newestMark([...own, ...sharedMarks(market, lot.asset)].filter(newer), base, date)[1];
+}
+
 /** Cena instrumentu w dniu (w jego walucie): świeże notowanie, a bez niego – wycena pozycji, którą masz na koncie. */
 function marketPriceAt(market, account, asset, date) {
   const a = market?.assets?.[asset];
-  if (a?.quotes?.length) {
-    const q = pairAt(a.quotes, date);
-    if (q && q[0] <= date && daysBetween(q[0], date) <= 10) return q[1];
-  }
+  const known = exchangePriceAt(market, { asset }, date, 10);
+  if (known) return known;
   // Pozycja z najświeższą znaną ceną: najpierw późniejsza data, przy równej – ta z kursem rynkowym (mark).
   const anchor = (l) => `${l.mark?.[0] && l.mark[0] >= l.date ? l.mark[0] : l.date}|${l.mark ? 1 : 0}`;
   const lot = (account?.lots ?? []).filter((l) => l.asset === asset && !l.until).sort((x, y) => (anchor(y) > anchor(x) ? 1 : anchor(y) < anchor(x) ? -1 : 0))[0];
@@ -2762,9 +3228,9 @@ function holdingsTradeDelta(market, oldLots, newLots, soldLots, date) {
   return delta;
 }
 
-/** Czy aktywo ma dokładne, świeże notowania (GPW, NewConnect, USA, fundusz) – wtedy kurs z XTB nie jest potrzebny. */
+/** Czy aktywo ma świeże kursy z giełdy (GPW, NewConnect, USA, fundusz, ETF strategii) – wtedy kurs z XTB nie jest potrzebny. */
 function hasExactQuotes(market, asset, date) {
-  const q = market?.assets?.[asset]?.quotes;
+  const q = exchangePrices(market?.assets?.[asset]);
   return Boolean(q?.length && daysBetween(q[q.length - 1][0], date) <= 7);
 }
 
@@ -4434,6 +4900,8 @@ function goalSpends(fin, today, months, inflationPct = DEFAULT_INFLATION) {
 // która ma zablokowane wszystkie połączenia sieciowe (Content-Security-Policy: connect-src 'none'). Wczytanie pliku
 // niczego nie wysyła: adres jest stały, bez żadnych danych użytkownika.
 
+
+
 const INST_SCRIPTS = {};
 function instLoadScript(src, globalName) {
   if (typeof self !== 'undefined' && self[globalName]) return Promise.resolve(self[globalName]);
@@ -4604,14 +5072,21 @@ function instProxySeries(data, proxy, currency, fx) {
   return out;
 }
 
-/** Wpis do wyceny jak w prices.instruments: { currency, quotes, series, source, proxy } albo null (wycena ręczna). */
+/**
+ * Wpis do wyceny jak w prices.instruments: { currency, quotes, series, source, proxy } albo null (wycena ręczna).
+ * Kurs z odczytu w czasie sesji ma też live: { date, at, final } – z której jest godziny.
+ */
 function instEntry(data, symbol, currency, fx) {
   if (!data || !symbol) return null;
   const quotes = data.quotes?.[symbol] ?? [];
   const proxy = data.proxyOf?.[symbol] ?? null;
   const series = instProxySeries(data, proxy, currency, fx);
   if (!quotes.length && !series.length) return null;
-  return { currency, quotes, series, source: quotes.length ? data.src?.[symbol] ?? 'gpw' : 'proxy', proxy };
+  const source = quotes.length ? data.src?.[symbol] ?? 'gpw' : 'proxy';
+  const usa = source === 'tiingo';
+  const read = usa ? data.liveUs : data.liveGpw;
+  const live = quotes.length && read?.date === quotes.at(-1)[0] ? { live: { ...read, at: usa ? read.at : instantAt(read.date, read.at) } } : {};
+  return { currency, quotes, series, source, proxy, ...live };
 }
 
 const instDate = (iso) => (iso ? iso.split('-').reverse().join('.') : '');
@@ -4730,13 +5205,14 @@ function instPicker({ onPick, type = '', placeholder = 'Szukaj: nazwa, symbol al
 // bieżąca minuta, żeby przeglądarka nie podała starej kopii), więc działa też na stronie Finansów z zablokowaną siecią.
 
 
+
 const LIVE_EVERY = 10 * 60 * 1000;
 const liveSig = (x) => Number(x.toPrecision(8));
 
 /** Czy dwa odczyty mają te same kursy (godzina pobrania nie ma znaczenia). */
 function liveSame(a, b) {
   if (!a || !b) return false;
-  const core = (x) => JSON.stringify([x.daily, x.gpw, x.us, x.fx, x.gold, x.funds, x.crypto ? [x.crypto.date, x.crypto.q] : null]);
+  const core = (x) => JSON.stringify([x.daily, x.gpw, x.us, x.eu, x.fx, x.spot?.q, x.gold, x.funds, x.crypto ? [x.crypto.date, x.crypto.q] : null]);
   return core(a) === core(b);
 }
 
@@ -4755,10 +5231,29 @@ function livePush(pairs, date, value, key, marks) {
   return true;
 }
 
+/** Zmiana ETF-u z USA w odczycie z sesji: [dzień zamknięcia, od którego ją policzono, zmiana] albo null. */
+const liveChange = (us, key) => (Array.isArray(us?.ch?.[key]) ? us.ch[key] : null);
+
 /**
- * Nakłada odczyt z sesji na dane strony. page: { fx, library, assets, gold, crypto } – każde pole opcjonalne:
- * fx – kursy NBP, library – data/notowania.js, assets – fundusze strategii { waluta, proxy, quotes, series },
- * gold i crypto – data/zloto.js i data/krypto.js. Ponowne nałożenie nowszego odczytu podmienia poprzedni.
+ * Wyniki 12-miesięczne z podglądu sygnału ({ asOf, returns: { rynek: wynik } }) po nowszej sesji w USA. proxyOf – ETF
+ * każdego rynku. null – nie ma nowszej sesji albo nie każdy rynek ma zmianę od tego samego zamknięcia (nie do porównania).
+ */
+function liveReturns({ asOf, returns }, us, proxyOf) {
+  if (!us || us.date <= asOf) return null;
+  const out = {};
+  for (const [key, r] of Object.entries(returns)) {
+    const [base, change] = liveChange(us, proxyOf[key]) ?? [];
+    if (base !== asOf || !Number.isFinite(change)) return null;
+    out[key] = (1 + r) * (1 + change) - 1;
+  }
+  return out;
+}
+
+/**
+ * Nakłada odczyt z sesji na dane strony. page: { fx, spot, library, assets, gold, crypto } – każde pole opcjonalne:
+ * fx – kursy NBP, spot – kurs rynkowy walut, library – data/notowania.js, assets – fundusze strategii { waluta, proxy,
+ * quotes, series, est }, gold i crypto – data/zloto.js i data/krypto.js. Ponowne nałożenie nowszego odczytu podmienia
+ * poprzedni. Fundusz strategii dostaje live: { date, at, final } – z kiedy jest jego cena (at – chwila w czasie UTC).
  * @returns {boolean} czy cokolwiek się zmieniło
  */
 function liveApply(page, live) {
@@ -4768,8 +5263,21 @@ function liveApply(page, live) {
   const push = (pairs, date, value, key) => {
     if (livePush(pairs, date, value, key, marks)) changed = true;
   };
+  const stamp = (asset, key, reading) => {
+    if (marks[key] !== reading.date) return; // pełna aktualizacja ma już cenę z tego dnia
+    if (asset.live?.date !== reading.date || asset.live.final !== reading.final) changed = true;
+    asset.live = reading;
+  };
 
   if (live.fx && page.fx) for (const [code, rate] of Object.entries(live.fx.rates ?? {})) if (page.fx[code]?.length) push(page.fx[code], live.fx.date, rate, `fx:${code}`);
+
+  for (const [code, pairs] of Object.entries((page.spot && live.spot?.q) ?? {})) {
+    const own = new Map(page.spot[code]);
+    if (pairs.every(([date, rate]) => own.get(date) === rate)) continue;
+    for (const [date, rate] of pairs) own.set(date, rate);
+    page.spot[code] = [...own].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    changed = true;
+  }
 
   const { library } = page;
   const assets = Object.entries(page.assets ?? {}).filter(([, a]) => !a.library);
@@ -4780,29 +5288,41 @@ function liveApply(page, live) {
       for (const [sym, price] of Object.entries(q)) push((library.quotes[sym] ??= []), date, price, `q:${sym}`);
       library.liveGpw = { date, at, final };
     }
-    for (const [sym, a] of assets) if (q[sym] > 0) push((a.quotes ??= []), date, q[sym], `a:${sym}`);
+    const reading = { date, at: instantAt(date, at), final };
+    for (const [sym, a] of assets) {
+      if (!(q[sym] > 0)) continue;
+      push((a.quotes ??= []), date, q[sym], `a:${sym}`);
+      stamp(a, `a:${sym}`, reading);
+    }
   }
 
   if (live.us) {
-    const { date, base, at, final, ch } = live.us;
+    const { date, at, final } = live.us;
     // Zmianę procentową można doliczyć tylko do zamknięcia, od którego ją policzono.
-    const step = (pairs, change, key, factor = 1) => {
-      const from = pairs?.length ? instAt(pairs, base) : null;
-      if (from?.[0] === base && Number.isFinite(change)) push(pairs, date, liveSig(from[1] * (1 + change) * factor), key);
+    const step = (pairs, code, key, factor = () => 1) => {
+      const [base, change] = liveChange(live.us, code) ?? [];
+      const from = base && pairs?.length ? instAt(pairs, base) : null;
+      const k = from?.[0] === base && Number.isFinite(change) ? factor(base) : null;
+      if (k > 0 && Number.isFinite(k)) push(pairs, date, liveSig(from[1] * (1 + change) * k), key);
     };
-    for (const code of Object.keys(library?.proxies ?? {})) step(library.proxies[code], ch[code], `p:${code}`);
-    for (const sym of Object.keys(ch)) if (sym.endsWith('.US')) step(library?.quotes?.[sym], ch[sym], `q:${sym}`);
+    for (const code of Object.keys(library?.proxies ?? {})) step(library.proxies[code], code, `p:${code}`);
+    for (const sym of Object.keys(live.us.ch)) if (sym.endsWith('.US')) step(library?.quotes?.[sym], sym, `q:${sym}`);
     if (library) library.liveUs = { date, at, final };
-    const rate = (code) => {
+    const rate = (code, base) => {
       if (code === 'PLN') return 1;
       const then = instAt(page.fx?.[code], base)?.[1];
       const now = instAt(page.fx?.[code], date)?.[1];
       return then > 0 && now > 0 ? now / then : null;
     };
-    for (const [sym, a] of assets) {
-      const [usd, own] = [rate('USD'), rate(a.currency)];
-      if (a.proxy && (a.currency === 'USD' || (usd && own))) step(a.series, ch[a.proxy], `s:${sym}`, a.currency === 'USD' ? 1 : usd / own);
-    }
+    for (const [sym, a] of assets) if (a.proxy && !a.est) step(a.series, a.proxy, `s:${sym}`, (base) => (a.currency === 'USD' ? 1 : rate('USD', base) / rate(a.currency, base)));
+  }
+
+  for (const [sym, a] of assets) {
+    const { date, q } = live.eu ?? {};
+    if (!a.est || !q?.[sym]) continue;
+    const [price, at, final] = q[sym];
+    push(a.series, date, price, `s:${sym}`);
+    stamp(a, `s:${sym}`, { date, at, final });
   }
 
   if (live.gold && page.gold?.prices?.length) push(page.gold.prices, live.gold.date, live.gold.price, 'gold');
@@ -4826,19 +5346,39 @@ function liveApply(page, live) {
   return changed;
 }
 
-// Data i godzina w podanej strefie: { date: 'RRRR-MM-DD', time: 'GG:MM' }.
-function liveClock(date, timeZone) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date).map((x) => [x.type, x.value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+const liveDm = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
+
+/** Z kiedy jest cena funduszu liczona na zamknięcie jego giełdy (est). Rano to jeszcze zamknięcie giełdy w USA. */
+function fundPriceWhen(inst, { now = new Date(), timeZone = 'Europe/Warsaw' } = {}) {
+  const last = inst.series.at(-1)[0];
+  const today = clockIn(now, timeZone).date;
+  if (inst.live?.date !== last || inst.live.final) return last === today ? 'dzisiejsze zamknięcie giełdy' : `zamknięcie giełdy ${liveDm(last)}`;
+  const at = clockIn(new Date(inst.live.at), timeZone);
+  if (at.date !== last) return `zamknięcie giełdy w USA ${liveDm(at.date)}`;
+  return last === today ? `dziś ${at.time}` : `${liveDm(last)}, ${at.time}`;
 }
 
-/** Skąd i z której godziny są kursy: { short, parts, crypto } – teksty do pokazania obok wyceny. */
+/** Skąd jest cena funduszu, do pokazania przy wycenie. basis – wynik priceBasis (core.js), gdy jest w portfelu GEM. */
+function fundPriceNote(inst, basis = null, opts = {}) {
+  if (basis?.own) return basis.own.session ? `cena z XTB, zamknięcie giełdy ${liveDm(basis.own.session)}` : `cena z Twojego wpisu z ${liveDm(basis.own.date)}`;
+  const quoted = inst.quotes?.at(-1)?.[0];
+  if (quoted) {
+    if (inst.live?.date !== quoted || inst.live.final) return `kurs zamknięcia z ${liveDm(quoted)}`;
+    const { now = new Date(), timeZone = 'Europe/Warsaw' } = opts;
+    return `kurs z GPW z ${clockIn(now, timeZone).date === quoted ? '' : `${liveDm(quoted)}, `}${clockIn(new Date(inst.live.at), timeZone).time}`;
+  }
+  return `${fundPriceWhen(inst, opts)} (szacunek ${basis?.fix ? `od ceny z XTB z ${liveDm(basis.fix.session)}` : `według ETF-u ${inst.proxy}`})`;
+}
+
+/**
+ * Skąd i z której godziny są kursy: { short, parts, nbp, crypto } – teksty do pokazania obok wyceny. nbp – tabela NBP,
+ * po której liczą się konta walutowe i złoto; w parts jest tylko wtedy, gdy nie ma kursu rynkowego walut.
+ */
 function liveFreshness(live, { now = new Date(), timeZone = 'Europe/Warsaw' } = {}) {
   if (!live) return null;
-  const today = liveClock(now, timeZone).date;
-  const dm = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
-  const when = ({ date, time }) => (date === today ? `dziś ${time}` : `${dm(date)}, ${time}`);
-  const day = (date) => (date === today ? 'dziś' : dm(date));
+  const today = clockIn(now, timeZone).date;
+  const when = ({ date, time }) => (date === today ? `dziś ${time}` : `${liveDm(date)}, ${time}`);
+  const day = (date) => (date === today ? 'dziś' : liveDm(date));
   const marks = [];
   const parts = [];
   if (live.gpw?.at) {
@@ -4847,13 +5387,27 @@ function liveFreshness(live, { now = new Date(), timeZone = 'Europe/Warsaw' } = 
     parts.push(live.gpw.final ? `GPW – zamknięcie ${day(m.date)}` : `GPW ${when(m)} (z opóźnieniem 15 min)`);
   }
   if (live.us?.at) {
-    const m = liveClock(new Date(live.us.at), timeZone);
+    const m = clockIn(new Date(live.us.at), timeZone);
     marks.push(m);
-    parts.push(live.us.final ? `giełdy w USA – zamknięcie ${dm(live.us.date)}` : `giełdy w USA ${when(m)}`);
+    parts.push(live.us.final ? `giełdy w USA – zamknięcie ${liveDm(live.us.date)}` : `giełdy w USA ${when(m)}`);
   }
-  if (live.fx?.date) parts.push(`NBP ${dm(live.fx.date)}`);
+  const funds = Object.values(live.eu?.q ?? {});
+  if (funds.length) {
+    const m = clockIn(new Date(funds.map(([, at]) => at).sort().at(-1)), timeZone);
+    if (m.date !== live.eu.date) parts.push(`giełdy w Europie – szacunek z zamknięcia w USA ${liveDm(m.date)}`);
+    else {
+      marks.push(m);
+      parts.push(funds.every(([, , final]) => final) ? `giełdy w Europie – zamknięcie ${day(m.date)} (szacunek)` : `giełdy w Europie ${when(m)} (szacunek)`);
+    }
+  }
+  const nbp = live.fx?.date ? `NBP ${liveDm(live.fx.date)}` : '';
+  if (live.spot?.at) {
+    const m = clockIn(new Date(live.spot.at), timeZone);
+    if (!marks.length) marks.push(m);
+    parts.push(`waluty ${when(m)}`);
+  } else if (nbp) parts.push(nbp);
   marks.sort((a, b) => (`${a.date} ${a.time}` < `${b.date} ${b.time}` ? 1 : -1));
-  return { short: marks.length ? when(marks[0]) : '', parts, crypto: live.crypto?.at ? when(liveClock(new Date(live.crypto.at), timeZone)) : '' };
+  return { short: marks.length ? when(marks[0]) : '', parts, nbp, crypto: live.crypto?.at ? when(clockIn(new Date(live.crypto.at), timeZone)) : '' };
 }
 
 /** Odpowiedź na „Odśwież”: czy przyszły nowsze kursy, z kiedy są ostatnie i czy w ogóle jest internet. */
@@ -5701,7 +6255,7 @@ const pct1 = (x) => `${NF1.format(Math.abs(x * 100))}%`;
 // Udział w sumie: bardzo mały, ale niezerowy, to „<1%”, a nie 0%.
 const pctPart = (x) => (x > 0 && x < 0.005 ? '<1%' : pct(x));
 // Zysk lub strata z procentem, np. „+2 085,79 zł (+28,0%)”.
-const gainText = (gain, gainPct) => `${signed(gain)}${gainPct === null || !Number.isFinite(gainPct) ? '' : ` (${gainPct < -0.00005 ? '−' : '+'}${pct1(gainPct)})`}`;
+const gainText = (gain, gainPct, of = '') => `${signed(gain)}${gainPct === null || !Number.isFinite(gainPct) ? '' : ` (${gainPct < -0.00005 ? '−' : '+'}${pct1(gainPct)}${of})`}`;
 const gainClass = (x) => (x > 0.004 ? 'pos' : x < -0.004 ? 'neg' : '');
 const isFundLot = (l) => typeof l?.asset === 'string' && l.asset.startsWith(FUND_PREFIX);
 // Kwota w kratce kalendarza: pełna, bez groszy i bez „zł” (np. 12 345).
@@ -5742,7 +6296,7 @@ const MARKET = (() => {
     // bez tych danych brakuje tylko limitów IKE/IKZE
   }
   const prices = self.GEM_CENY ?? {};
-  return { generatedAt: page.generatedAt ?? null, limits: page.limits ?? {}, fx: prices.fx ?? {}, assets: prices.instruments ?? {}, gemValues: {} };
+  return { generatedAt: page.generatedAt ?? null, limits: page.limits ?? {}, fx: prices.fx ?? {}, spot: prices.spot ?? {}, assets: prices.instruments ?? {}, gemValues: {} };
 })();
 // Data ostatniego punktu w podanych szeregach [[data, wartość], …].
 const lastDay = (lists) => lists.reduce((m, pairs) => (pairs?.length && (!m || pairs.at(-1)[0] > m) ? pairs.at(-1)[0] : m), null);
@@ -5773,7 +6327,7 @@ let bondData = null;
 
 // Kursy z sesji (data/teraz.js) są nakładane na wczytane dane – patrz live.js. priceStamp rośnie przy każdej zmianie cen:
 // na nim opiera się pamięć podręczna wyceny portfela GEM i majątku dzień po dniu.
-const PAGE = { fx: MARKET.fx, assets: MARKET.assets, library: null, gold: null, crypto: null };
+const PAGE = { fx: MARKET.fx, spot: MARKET.spot, assets: MARKET.assets, library: null, gold: null, crypto: null };
 let liveData = null;
 let refreshLive = null; // odświeżenie na żądanie – ustawiane przy starcie
 let priceStamp = 1;
@@ -5850,7 +6404,7 @@ async function ensureLibraryAssets() {
   const wanted = new Map(all.filter(isMarketLot).map((l) => [l.asset, l]));
   // Instrumenty z portfela GEM spoza funduszy strategii (np. ETF kupiony przed zmianą listy).
   const gemAccounts = new Set(fin.accounts.filter((a) => a.gemAccount && a.gemValuation).map((a) => a.gemAccount));
-  if (gemAccounts.size) for (const t of gemTxsLoad()) if (!t.deleted && t.ticker && gemAccounts.has(t.account) && !wanted.has(t.ticker)) wanted.set(t.ticker, { asset: t.ticker, name: t.name, currency: t.currency });
+  if (gemAccounts.size) for (const t of gemTxsLoad()) if (!t.deleted && t.ticker && t.currency && gemAccounts.has(t.account) && !wanted.has(t.ticker)) wanted.set(t.ticker, { asset: t.ticker, name: t.name, currency: t.currency });
   const lots = [...wanted.values()].filter((l) => !MARKET.assets[l.asset]);
   if (!lots.length) return bondsAdded;
   const kind = (l) => (isGoldLot(l) ? 'gold' : isCryptoLot(l) ? 'crypto' : l.asset.startsWith(FUND_PREFIX) ? 'fund' : 'xtb');
@@ -5887,19 +6441,22 @@ let gemStates = {}; // rachunek (np. IKE) → accountState
 let gemKey = '';
 let gemStamp = 0;
 function refreshGemValues() {
+  MARKET.marks = tradeMarks(fin);
   const accounts = [...new Set(fin.accounts.filter((a) => a.gemAccount && a.gemValuation).map((a) => a.gemAccount))];
-  const gemTxs = accounts.length ? gemTxsLoad() : [];
+  const gemTxs = gemTxsLoad();
   const key = [today(), priceStamp, fin.updatedAt, accounts.join(), JSON.stringify(gemTxs)].join('|');
   if (key === gemKey) return;
   gemKey = key;
   gemStamp++;
   gemStates = {};
   MARKET.gemValues = {};
+  const prices = { fx: MARKET.fx, spot: MARKET.spot, instruments: MARKET.assets };
+  MARKET.gemPrice = priceBook(prices, gemTxs);
   const txs = accounts.length ? gemCalcTxs(fin, gemTxs) : [];
   for (const account of accounts) {
     // Rachunek bez wpisów w portfelu GEM pokazuje saldo przelewów, jak zwykłe konto.
     if (!txs.some((t) => t.account === account && t.type !== 'wycena')) continue;
-    gemStates[account] = accountState(txs, { fx: MARKET.fx, instruments: MARKET.assets }, { account, today: today() });
+    gemStates[account] = accountState(txs, prices, { account, today: today() });
     MARKET.gemValues[account] = accountSummary(gemStates[account], { daily: true });
   }
 }
@@ -5936,7 +6493,8 @@ const refreshLibraryAssets = () =>
 function marketNote() {
   const fxDay = lastDay(Object.values(MARKET.fx));
   if (!fxDay) return 'Brak kursów walut i cen ETF-ów (pojawią się po najbliższej aktualizacji aplikacji). Konta w obcych walutach i aktywa nie są na razie wliczane do majątku.';
-  const live = liveFreshness(liveData)?.parts ?? [];
+  const { parts = [], nbp } = liveFreshness(liveData) ?? {};
+  const live = nbp && !parts.includes(nbp) ? [...parts, nbp] : parts;
   if (live.length) return `Kursy: ${live.join(' · ')}. W czasie sesji odświeżają się mniej więcej co pół godziny.`;
   return `Kursy walut: średnie NBP z ${shortDate(fxDay, true)}.${pricesDay() ? ` Ceny ETF-ów: z ${shortDate(pricesDay(), true)}.` : ''}`;
 }
@@ -5953,6 +6511,7 @@ function freshLine() {
 // Nowe kursy na ekranie. Przy otwartym oknie albo w trakcie pisania przerysowanie czeka, żeby nic nie zniknęło.
 let renderDue = false;
 function redrawPrices() {
+  refreshGemValues(); // okno, które jest otwarte, od razu liczy po nowych cenach
   const el = document.activeElement;
   const typing = $('#fin-root').contains(el) && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
   if ($('dialog[open]') || typing) renderDue = true;
@@ -6795,6 +7354,7 @@ function investmentLines(a, cash) {
     let income = 0;
     let qty = 0;
     let costCur = 0;
+    let valueCur = 0;
     let missing = false;
     for (const l of list) {
       const r = lotResult(MARKET, l, at, acur);
@@ -6805,13 +7365,15 @@ function investmentLines(a, cash) {
         income += r.income ?? 0;
         qty += l.qty;
         costCur += l.qty * l.price;
+        valueCur += l.qty * lotPrice(MARKET, l, at);
       }
     }
-    const approx = MARKET.assets?.[l0.asset]?.source === 'proxy' ? '≈ ' : '';
+    const inst = MARKET.assets?.[l0.asset];
+    const approx = inst?.source === 'proxy' || (inst?.est && !inst.quotes?.length) ? '≈ ' : '';
     const cur = lotCurrency(MARKET, l0);
-    const newest = [...list].sort((x, y) => ((y.mark?.[0] ?? y.date) > (x.mark?.[0] ?? x.date) ? 1 : -1))[0];
-    const priceNow = lotPrice(MARKET, newest, at);
-    const priceChange = qty > 0 && costCur > 0 ? priceNow / (costCur / qty) - 1 : null;
+    // Przy cenie szacowanej według indeksu każda wpłata ma własny punkt odniesienia, więc to średnia: razy ilość daje wartość.
+    const priceNow = qty > 0 ? valueCur / qty : 0;
+    const priceChange = costCur > 0 ? valueCur / costCur - 1 : null;
     const gain = value + income - cost;
     const noMark = needsMark(l0) && !list.some((l) => l.mark);
     const avg = qty > 0 ? costCur / qty : 0;
@@ -6880,10 +7442,11 @@ function gemInfo(a) {
     const cash = Math.max(0, s.cash);
     const part = (x) => (s.value > 0 ? Math.round((x / s.value) * 100) : 0);
     const row = (label, value, cls = '') => `<div><span>${esc(label)}</span><b class="${cls}">${esc(value)}</b></div>`;
-    const units = holdings(calc.filter((t) => t.account === a.gemAccount && t.date <= today()), { fx: MARKET.fx, instruments: MARKET.assets }, today());
+    const extra = (label, x) => (Math.abs(x) >= 0.005 ? row(label, signed(x), gainClass(x)) : ''); // z tych części składa się wynik
     out.push(`${s.value > 0 ? `<div class="split" role="img" aria-label="ETF-y ${part(s.units)}%, wolne środki ${part(cash)}%">${s.units > 0 ? `<span class="s-inv" style="flex:${s.units}"></span>` : ''}${cash > 0 ? `<span class="s-cash" style="flex:${cash}"></span>` : ''}</div>` : ''}
     <div class="split-key"><div><span><i class="key s-inv"></i>W ETF-ach</span><b>${esc(zl(s.units))}</b><small>${part(s.units)}% konta</small></div><div><span><i class="key s-cash"></i>Wolne środki</span><b>${esc(zl(cash))}</b><small>${s.checked ? `zgrane z XTB ${esc(shortDate(s.checked.date))}` : 'policzone z wpisów'}</small></div></div>
-    <div class="money-rows">${units.map((h) => `<div><span>${esc(h.ticker)} · ${esc(fmtQty(h.quantity, 4))} szt.</span><b>${h.value === null ? 'brak ceny' : `${esc(zl(h.value))} <small class="${gainClass(h.gain)}">${esc(signed(h.gain))}</small>`}</b></div>`).join('')}${row('Wpłacono', zl(s.paid))}${Math.abs(s.income) >= 0.005 ? row('Dywidendy i odsetki', zl(s.income)) : ''}${row('Wynik', gainText(s.gain, s.gainPct), gainClass(s.gain))}</div>`);
+    <div class="money-rows">${s.positions.map((h) => `<div><span>${esc(h.ticker)} · ${esc(fmtQty(h.quantity, 4))} szt.</span><b>${h.value === null ? 'brak ceny' : `${esc(zl(h.value))} <small class="${gainClass(h.gain)}">${esc(signed(h.gain))}</small>`}</b></div>`).join('')}${row('Wpłacono', zl(s.paid))}${extra('Sprzedane jednostki', s.closed)}${extra('Dywidendy i odsetki', s.income)}${extra('Różnica w wolnych środkach', s.adjusted)}${row('Wynik', gainText(s.gain, s.gainPct, ' wpłat'), gainClass(s.gain))}</div>`);
+    for (const x of cashGaps(s)) out.push(`<div class="lv-box small">Zysk jest pewnie za ${x.type === 'kupno' ? 'niski' : 'wysoki'} o ok. <b>${esc(zl(x.amount))}</b>: ${esc(shortDate(x.date, true))} w XTB było o tyle ${x.type === 'kupno' ? 'mniej wolnych środków, niż wynika z wpisów. Wygląda to na niezapisany zakup.' : 'więcej wolnych środków, niż wynika z wpisów. Może to być niezapisana wpłata.'} <a href="index.html#portfel/zgraj/${esc(a.gemAccount)}">Zgraj z XTB</a></div>`);
     for (const m of s.missing.slice(0, 2)) out.push(`<div class="lv-box small">${m.type === 'wyplata' ? 'Wypłata' : `Zakup ${esc(m.ticker ?? '')}`} z ${esc(shortDate(m.date, true))} – o <b>${esc(zl(m.amount))}</b> więcej, niż według wpisów było wtedy na rachunku. Brakuje wpłaty albo innego zakupu. <a href="index.html#portfel/zgraj/${esc(a.gemAccount)}">Zgraj z XTB</a></div>`);
   } else if (a.gemValuation) out.push('<div class="ike-line muted">W portfelu GEM nie ma jeszcze wpisów z tego rachunku, więc konto pokazuje sumę przelewów.</div>');
   if (limit) {
@@ -9338,7 +9901,7 @@ function openLots(accountId) {
     fundCategory: a.fundCategory ?? '',
   };
   $('#ld-title').textContent = `Aktywa: ${a.name}`;
-  $('#ld-info').textContent = `${marketNote()} Akcje i ETF-y z GPW wyceniam po kursie z giełdy, fundusze ING TFI (np. w PPE) – po wycenie jednostki z ING TFI, popularne ETF-y UCITS – od ceny zakupu według zmiany indeksu, który śledzą (wycena przybliżona, oznaczona „≈”), złoto – po cenie NBP za gram, kryptowaluty – po kursie z CoinGecko, a obligacje skarbowe – według wzorów z listów emisyjnych (inflacja GUS, stopa referencyjna NBP).`;
+  $('#ld-info').textContent = `${marketNote()} Akcje i ETF-y z GPW wyceniam po kursie z giełdy, fundusze ING TFI (np. w PPE) – po wycenie jednostki z ING TFI, ETF-y strategii GEM z Xetry, Amsterdamu i Londynu – po cenie na zamknięciu giełdy, policzonej z ETF-u z USA na ten sam indeks, inne popularne ETF-y UCITS – od ceny zakupu według zmiany indeksu, który śledzą (wyceny przybliżone, oznaczone „≈”), złoto – po cenie NBP za gram, kryptowaluty – po kursie z CoinGecko, a obligacje skarbowe – według wzorów z listów emisyjnych (inflacja GUS, stopa referencyjna NBP).`;
   if (!$('#ld-picker').firstChild) $('#ld-picker').append(lotPicker);
   $('#ld-picker').hidden = true;
   $('#ld-fund').hidden = true;
@@ -9375,7 +9938,7 @@ function lotSource(l) {
     return q ? `Kurs z CoinGecko: ${fmtCoinPrice(q[1])} zł (${shortDate(q[0], true)}).` : 'Kurs pojawi się po najbliższej aktualizacji aplikacji.';
   }
   const a = MARKET.assets?.[l.asset];
-  if (a && !a.library) return a.quotes?.length ? `Fundusz strategii GEM – kurs z GPW (${shortDate(a.quotes.at(-1)[0], true)}).` : `Fundusz strategii GEM – cena zakupu przesunięta o zmianę indeksu (ETF ${a.proxy ?? '–'}).`;
+  if (a && !a.library) return a.quotes?.length || a.est ? `Fundusz strategii GEM – ${fundPriceNote(a)}.` : `Fundusz strategii GEM – cena zakupu przesunięta o zmianę indeksu (ETF ${a.proxy ?? '–'}).`;
   if (a) return instSourceLabel(a, libraryQuotes);
   if (isFundLot(l)) return 'Wycena jednostki z ING TFI pojawi się po najbliższej aktualizacji aplikacji.';
   if (l.asset?.endsWith('.US')) return 'Brak notowań – wycena według ceny zakupu. Dopisz symbol do obserwowanych (Rynki → Instrumenty), aby pobierać kurs.';
@@ -10072,7 +10635,7 @@ function renderPlanPay() {
   <label class="field">Skąd pieniądze<select id="pp-from">${planFromOptions(a, s.fromId)}</select></label>
   <p id="pp-hint" class="small" hidden></p>
   <div class="sched-wrap"><table class="sched pp-tbl"><thead><tr><th>Instrument</th><th>Kwota</th><th>Cena</th><th>Jednostki</th></tr></thead><tbody>${p.items.map((i) => !(i.pct > 0) ? `<tr class="muted"><td>${esc(planItemLabel(i))}<br><span>0%</span></td><td colspan="3">bez wpłaty – jednostki zostają bez zmian</td></tr>` : `<tr><td>${esc(planItemLabel(i))}<br><span class="muted">${esc(pctNum(i.pct))}%</span></td><td data-pp-amt="${esc(i.asset)}"></td><td><input data-pp-price="${esc(i.asset)}" inputmode="decimal" value="${esc(fmtInput(s.prices[i.asset]))}" placeholder="cena"><br><span class="muted">${esc(curLabel(i.currency))}</span></td><td data-pp-qty="${esc(i.asset)}"></td></tr>`).join('')}</tbody></table></div>
-  <p class="small muted">Ceny z dnia wpłaty: dla funduszy ING TFI i akcji z GPW – z notowań, dla ETF-ów z Xetry czy Londynu – szacunek według indeksu od ostatniego kursu, który wpisałeś. Popraw je według potwierdzenia z XTB albo ING, jeśli się różnią.</p>`;
+  <p class="small muted">Ceny z dnia wpłaty: dla funduszy ING TFI oraz akcji i ETF-ów z GPW – z notowań, dla ETF-ów z Xetry czy Londynu – szacunek według indeksu. Popraw je według potwierdzenia z XTB albo ING, jeśli się różnią.</p>`;
   updatePlanPay();
 }
 
