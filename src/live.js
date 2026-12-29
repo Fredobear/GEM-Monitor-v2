@@ -1,4 +1,4 @@
-// Kursy w ciągu dnia: mały plik docs/data/teraz.js, który GitHub Actions odświeża co ok. pół godziny (node src/cli.js auto).
+// Kursy w ciągu dnia: mały plik docs/data/teraz.js, który w dni robocze GitHub Actions odświeża co ok. pół godziny (node src/cli.js auto).
 //   • GPW i NewConnect – tabele notowań gpw.pl i newconnect.pl, opóźnione o 15 minut,
 //   • ETF-y z USA, według których wyceniamy fundusze UCITS, i obserwowane akcje z USA – Tiingo IEX (jedno zapytanie na
 //     całą listę); publikujemy tylko zmianę procentową od ostatniego zamknięcia, nie ceny,
@@ -38,6 +38,9 @@ const FUNDS_HOURS = { from: '09:00', to: '22:00', everyMs: 4 * 3600 * 1000 };
 // Większa zmiana w jeden dzień to raczej split albo błąd danych niż rynek.
 const MAX_CHANGE = 0.4;
 const RETRY_AFTER_MS = 2 * 3600 * 1000;
+// Od rana do zamknięcia giełd w USA kursy odświeża każde uruchomienie, w nocy i w weekend (kryptowaluty) jedno na kilka godzin.
+const DAY_HOURS = { from: '07:00', to: '23:00' };
+const QUIET_EVERY_MS = 4 * 3600 * 1000;
 
 /** Tabela notowań z gpw.pl → { date: dzień sesji, at: godzina ostatniej transakcji, prices: Map(ISIN → kurs) }. */
 export function parseGpwTable(html) {
@@ -196,19 +199,23 @@ export async function buildLive({ previous = null, notowania = null, prices = nu
   return { data, warnings };
 }
 
-/**
- * Tryb uruchomienia z harmonogramu: pierwsze w dniu roboczym (po 6:00 UTC, gdy są już zamknięcia z USA) robi pełną
- * aktualizację, pozostałe tylko odświeżają kursy. Po ostatniej sesji miesiąca pełna aktualizacja rusza także w weekend
- * i powtarza się, aż będzie nowy sygnał. Po nieudanej próbie następna najwcześniej za 2 godziny.
- */
-export function autoMode(state, now = new Date()) {
-  if (now.getUTCHours() < 6) return 'kursy';
+// Pełna aktualizacja rusza raz w dniu roboczym, po 6:00 UTC (są już zamknięcia z USA). Po ostatniej sesji miesiąca także
+// w weekend, i powtarza się, aż będzie nowy sygnał. Po nieudanej próbie następna najwcześniej za 2 godziny.
+function fullDue(state, now) {
+  if (now.getUTCHours() < 6) return false;
   const today = toISO(now);
   const signalDue = Boolean(state?.official?.forMonth) && state.official.forMonth < addMonths(lastClosedMonth(today), 1);
   const weekend = now.getUTCDay() === 0 || now.getUTCDay() === 6;
-  if (!signalDue && (weekend || state?.lastSuccess?.slice(0, 10) === today)) return 'kursy';
-  if ((signalDue || state?.lastError) && state?.lastRun && now - new Date(state.lastRun) < RETRY_AFTER_MS) return 'kursy';
-  return 'pelna';
+  if (!signalDue && (weekend || state?.lastSuccess?.slice(0, 10) === today)) return false;
+  return !((signalDue || state?.lastError) && state?.lastRun && now - new Date(state.lastRun) < RETRY_AFTER_MS);
+}
+
+/** Co robi uruchomienie z zegara albo z harmonogramu: 'pelna', 'kursy' albo 'nic'. lastLive – chwila ostatniego odczytu kursów. */
+export function autoMode(state, now = new Date(), lastLive = null) {
+  if (fullDue(state, now)) return 'pelna';
+  const pl = localTime(now, 'Europe/Warsaw');
+  const day = pl.dow >= 1 && pl.dow <= 5 && pl.time >= DAY_HOURS.from && pl.time < DAY_HOURS.to;
+  return day || !lastLive || now - new Date(lastLive) >= QUIET_EVERY_MS ? 'kursy' : 'nic';
 }
 
 export const readLive = (docsDir) => readDataScript(docsDir, 'teraz.js', 'GEM_TERAZ');

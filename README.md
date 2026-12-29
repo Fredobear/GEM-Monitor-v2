@@ -85,18 +85,18 @@ Dlaczego akurat te fundusze i ile to daje: [ANALIZA_GEM.md, rozdział 5](ANALIZA
 
 | Co | Kiedy |
 |---|---|
-| Sygnał GEM, podgląd, notatka rynkowa, historia cen | raz dziennie w dni robocze, rano (od 06:15 UTC, czyli 7:15 zimą i 8:15 latem), a po ostatniej sesji miesiąca także w weekend |
+| Sygnał GEM, podgląd, notatka rynkowa, historia cen | raz dziennie w dni robocze, rano (pierwsza aktualizacja po 7:00, a latem po 8:00), a po ostatniej sesji miesiąca także w weekend |
 | Kursy GPW i NewConnect (z opóźnieniem 15 minut), ETF-y i akcje z USA, wyceny ING TFI | w dni robocze mniej więcej co pół godziny, gdy działa dana giełda |
 | ETF-y strategii GEM z Xetry, Amsterdamu i Londynu (szacunek) | w dni robocze od 15:30 mniej więcej co pół godziny, a po 17:35 cena na zamknięcie giełdy |
-| Bieżące kursy walut (do wyceny portfela GEM) | przy każdym uruchomieniu |
+| Bieżące kursy walut (do wyceny portfela GEM) | przy każdym odświeżeniu kursów |
 | Kursy walut i cena złota z NBP | w dni robocze ok. 12:00 |
-| Kryptowaluty | przy każdym uruchomieniu, także dwa razy dziennie w weekend |
+| Kryptowaluty | w dni robocze mniej więcej co pół godziny, w nocy i w weekend co ok. 4 godziny |
 
 Otwarta aplikacja wczytuje nowe kursy sama (przy otwarciu, po powrocie do niej i co 10 minut), a przycisk **Odśwież** robi to od razu. Obok widać, z której godziny są kursy. ETF-y z Amsterdamu, Xetry i Londynu są wyceniane według amerykańskiego ETF-u na ten sam indeks, więc w ciągu dnia zmieniają się dopiero od 15:30, gdy otwiera się giełda w USA. Rano widać jeszcze szacunek z ostatniego zamknięcia w USA. Kursy z sesji służą tylko do wyceny – sygnał powstaje wyłącznie z cen zamknięcia.
 
-**Nowy sygnał** pojawia się zwykle rano po ostatniej sesji miesiąca. Gdy miesiąc kończy się w piątek, przychodzi w sobotę. Aplikacja liczy go dopiero wtedy, gdy ma kursy z tej sesji dla wszystkich rynków, które o nim decydują. Jeśli któregoś brakuje, sprawdza ponownie: w dni robocze mniej więcej co 2 godziny, w weekend dwa razy dziennie. Do tego czasu strona GEM pokazuje na górze ostrzeżenie, że widzisz jeszcze poprzedni sygnał.
+**Nowy sygnał** pojawia się zwykle rano po ostatniej sesji miesiąca. Gdy miesiąc kończy się w piątek, przychodzi w sobotę. Aplikacja liczy go dopiero wtedy, gdy ma kursy z tej sesji dla wszystkich rynków, które o nim decydują. Jeśli któregoś brakuje, sprawdza ponownie mniej więcej co 2 godziny, także w weekend. Do tego czasu strona GEM pokazuje na górze ostrzeżenie, że widzisz jeszcze poprzedni sygnał.
 
-GitHub nie gwarantuje terminów: potrafi opóźnić uruchomienie o kilka godzin albo je pominąć. Dlatego jest ich wiele, a pełną aktualizację robi pierwsze, które ruszy w danym dniu. Świeże dane na żądanie: *Actions → GEM Monitor → Run workflow*.
+**Zegar aktualizacji.** Harmonogram GitHuba potrafi spóźnić się o kilka godzin albo nie ruszyć wcale, dlatego aktualizacje na niego nie czekają. Każda włącza na GitHubie zegar, który odlicza 30 minut i uruchamia następną (ustawiasz go raz, w kroku 6). Gdy GitHub ma awarię, zegar ponawia próby przez kilka godzin. Harmonogram zostaje w zapasie i wznawia aktualizacje, gdyby zegar się zatrzymał. Świeże dane na żądanie: *Actions → GEM Monitor → Run workflow*.
 
 ## Wdrożenie krok po kroku (ok. 30 minut, bez programowania)
 
@@ -140,13 +140,23 @@ W repozytorium otwórz **Settings → Secrets and variables → Actions → New 
 **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`, folder: `/docs` → Save.**
 Panel będzie pod adresem `https://<twój-login>.github.io/gem-monitor/`.
 
-### Krok 6. Pierwsze uruchomienie
+### Krok 6. Zegar aktualizacji
 
-Otwórz **Actions → GEM Monitor → Run workflow**. Po 1–2 minutach dostaniesz powiadomienie z aktualnym sygnałem, a panel się zaktualizuje. Od tej pory narzędzie uruchamia się samo: raz dziennie robi pełną aktualizację, a potem odświeża kursy (zob. [Jak często odświeżają się dane](#jak-często-odświeżają-się-dane)).
+1. Otwórz **Settings → Environments → New environment**.
+2. Wpisz nazwę `zegar` i kliknij **Configure environment**.
+3. Zaznacz **Wait timer**, wpisz `30` i kliknij **Save protection rules**.
+
+Dzięki temu następna aktualizacja rusza 30 minut po poprzedniej. Bez tego kroku aplikacja też działa, ale czeka na harmonogram GitHuba, a ten bywa mocno spóźniony.
+
+### Krok 7. Pierwsze uruchomienie
+
+Otwórz **Actions → GEM Monitor → Run workflow** (pola w okienku zostaw puste). Po 1–2 minutach dostaniesz powiadomienie z aktualnym sygnałem, a panel się zaktualizuje. Od tej pory narzędzie uruchamia się samo: raz dziennie robi pełną aktualizację, a potem odświeża kursy (zob. [Jak często odświeżają się dane](#jak-często-odświeżają-się-dane)). W zakładce *Actions* będzie wtedy widać **Zegar aktualizacji** w stanie „Waiting”, czyli odliczanie do następnej.
+
+Pełna aktualizacja rusza też sama po każdym wysłaniu zmian w kodzie na GitHub. Ta z kroku 1 kończy się błędem, bo nie ma jeszcze kluczy – możesz ją pominąć.
 
 Jeśli krok „Zapis panelu” zgłasza błąd uprawnień: **Settings → Actions → General → Workflow permissions → Read and write permissions → Save**.
 
-### Krok 7. Ikona na telefonie
+### Krok 8. Ikona na telefonie
 
 Otwórz adres panelu w telefonie:
 - **iPhone (Safari):** *Udostępnij → Do ekranu początkowego*.
@@ -154,7 +164,7 @@ Otwórz adres panelu w telefonie:
 
 Panel otwiera się wtedy jak aplikacja.
 
-### Krok 8 (opcjonalnie). Ten sam portfel na telefonie i komputerze
+### Krok 9 (opcjonalnie). Ten sam portfel na telefonie i komputerze
 
 Dziennik transakcji zapisuje się w przeglądarce, w której go prowadzisz. Aby mieć te same dane na kilku urządzeniach, możesz je synchronizować przez **prywatne** repozytorium GitHub:
 
@@ -232,7 +242,7 @@ Trzy rodzaje inwestycji dostępne dla każdego – obok akcji, ETF-ów i fundusz
   - **wypłaty same w dzienniku:** odsetki z COI, ROR i DOR oraz kwota z wykupu zapisują się na wybranym koncie (np. konto w PKO) jako przychód „Odsetki z obligacji”, po podatku – od dnia dodania obligacji do aplikacji;
   - **starsze serie:** dla obligacji kupionych przed listopadem 2026 wpisz raz oprocentowanie w 1. roku i marżę (są w serwisie obligacji PKO → Moje obligacje albo w liście emisyjnym).
 - **Złoto:** cena 1 g złota w próbie 1000 z NBP (dni robocze, historia od 2013 r.). Wybierasz wyrób – monetę bulionową 1 oz (Krugerrand, Filharmonik, Maple Leaf, Orzeł Bielik…), 1/2, 1/4, 1/10 oz, sztabkę 1 g – 1 kg albo dowolny wyrób z masą i próbą – liczbę sztuk i cenę zakupu. To cena referencyjna: mennice skupują zwykle kilka procent taniej.
-- **Kryptowaluty:** kursy w złotych 100 największych kryptowalut z CoinGecko (w dni robocze co pół godziny, w weekend dwa razy dziennie; historia z ostatniego roku uzupełniana stopniowo). Lista jest zawsze ta sama, więc z repozytorium nie wynika, co masz. Kryptowalutę spoza listy dopiszesz w `config/gem.config.js` (`aktywa.kryptoDodatkowe` – ta lista jest widoczna w repozytorium) albo dodasz jako „Inne aktywo”. Darmowy klucz `COINGECKO_API_KEY` jest opcjonalny.
+- **Kryptowaluty:** kursy w złotych 100 największych kryptowalut z CoinGecko (w dni robocze co pół godziny, w nocy i w weekend co ok. 4 godziny; historia z ostatniego roku uzupełniana stopniowo). Lista jest zawsze ta sama, więc z repozytorium nie wynika, co masz. Kryptowalutę spoza listy dopiszesz w `config/gem.config.js` (`aktywa.kryptoDodatkowe` – ta lista jest widoczna w repozytorium) albo dodasz jako „Inne aktywo”. Darmowy klucz `COINGECKO_API_KEY` jest opcjonalny.
 - **Rynki → Instrumenty** pokazuje bieżącą ofertę obligacji (z szacunkiem oprocentowania od 2. roku przy obecnej inflacji), cenę złota ze zmianami i tabelę kryptowalut.
 
 ## Przegląd rynku i notatka
@@ -288,8 +298,8 @@ node src/cli.js demo
 node scripts/serve.js
 ```
 
-- `npm test` uruchamia wszystkie testy (ponad 200).
-- `node src/cli.js kursy` odświeża tylko bieżące kursy, a `node src/cli.js auto` robi to, co harmonogram: pierwsze uruchomienie w dniu roboczym to pełna aktualizacja, kolejne – same kursy.
+- `npm test` uruchamia wszystkie testy (ponad 300).
+- `node src/cli.js kursy` odświeża tylko bieżące kursy, a `node src/cli.js auto` robi to, co automat na GitHubie: pierwsze uruchomienie w dniu roboczym to pełna aktualizacja, kolejne – same kursy, a w nocy i w weekend kursy co ok. 4 godziny.
 - `node src/cli.js demo` buduje aplikację demonstracyjną bez kluczy API. Sygnał pochodzi z danych historycznych, a w zakładce GEM → Mój portfel GEM możesz wczytać przykładowe transakcje.
 - `node scripts/serve.js` udostępnia panel pod adresem http://localhost:8080.
 
@@ -314,7 +324,8 @@ src/gold.js, crypto.js    cena złota z NBP i kursy kryptowalut z CoinGecko
 src/client/assets.js      wycena obligacji (wzory z list emisyjnych), złota i kryptowalut w przeglądarce
 src/prices.js             kursy NBP i historia cen do wyceny portfela
 src/europa.js             ceny ETF-ów strategii na zamknięciu giełd w Europie i kalendarz sesji
-src/live.js               kursy w ciągu dnia (data/teraz.js) i wybór trybu dla harmonogramu
+src/live.js               kursy w ciągu dnia (data/teraz.js) i wybór trybu automatu
+src/zegar.js              aktualizacje co pół godziny: odliczanie i włączanie następnej
 src/client/live.js        nakładanie bieżących kursów na dane strony, odświeżanie
 src/instruments.js        biblioteka instrumentów XTB: katalog, kursy GPW/NewConnect, Tiingo, wycena przez indeks
 src/xls.js                czytnik plików Excel (.xls) z archiwum notowań GPW, bez zależności
@@ -333,7 +344,7 @@ src/client/finance-*.js   dziennik finansowy offline (obliczenia, import, raport
 src/client/mmbackup.js    odczyt kopii .mmbackup z aplikacji Money Manager (ZIP + SQLite, bez sieci)
 src/financePage.js        strona finanse.html (blokada sieci) i service worker (praca offline)
 src/backtest.js, research.js  backtest od 1991 r. i scenariusze podatkowe (research/)
-.github/workflows/gem.yml harmonogram w GitHub Actions
+.github/workflows/        GitHub Actions: aktualizacja (gem.yml) i odliczanie do następnej (zegar.yml)
 test/                     testy automatyczne
 ```
 
@@ -341,6 +352,7 @@ test/                     testy automatyczne
 
 - **Klucze API** są bezpieczne w *Secrets* i nie trafiają do repozytorium ani na panel.
 - **Panel i historia sygnałów** w publicznym repozytorium są widoczne dla każdego, kto zna adres. Strona nie jest indeksowana przez wyszukiwarki. Jeśli wolisz pełną prywatność, ustaw repozytorium jako prywatne i korzystaj tylko z powiadomień (GitHub Pages dla repozytoriów prywatnych wymaga płatnego planu).
-- GitHub może opóźnić zaplanowane uruchomienie nawet o kilka godzin albo je pominąć (zob. [Jak często odświeżają się dane](#jak-często-odświeżają-się-dane)). Gdy przez 60 dni w repozytorium nie ma aktywności, GitHub wyłącza harmonogram. Narzędzie codziennie zapisuje panel, więc aktywność jest, ale jeśli harmonogram się wyłączy, włączysz go w zakładce *Actions*.
+- Aktualizacje działają na serwerach GitHuba, więc podczas jego awarii kursy się spóźniają. Przy cenach zawsze widać, z której są godziny. O nieudanych aktualizacjach włączonych przez zegar GitHub nie wysyła maili – widać je w zakładce *Actions*.
+- Żeby zatrzymać aktualizacje, otwórz *Actions → GEM Monitor → „…” → Disable workflow*. Zegar nie ma wtedy czego włączyć i sam się zatrzyma. Po ponownym włączeniu (*Enable workflow*) kliknij **Run workflow**.
 - Przed transakcją upewnij się, że ticker jest nadal w ofercie XTB. Instrumenty sprawdzono 26 grudnia 2026 r.
 - Kursy w plikach `docs/data` pochodzą m.in. z GPW i Tiingo, które udostępniają je do użytku osobistego. Korzystaj z nich na własne potrzeby i nie rozpowszechniaj ich dalej.

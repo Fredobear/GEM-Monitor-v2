@@ -103,6 +103,7 @@ a{color:var(--accent)}
 .brand img{width:28px;height:28px;border-radius:8px}
 .brand span{color:var(--muted);font-weight:600}
 .updated{margin-left:auto;color:var(--muted);font-size:12px;text-align:right;line-height:1.3}
+.updated .short{display:none}
 .icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex:none}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs{display:flex;gap:6px;max-width:960px;margin:14px auto 0;padding:0 16px}
@@ -116,7 +117,9 @@ main{max-width:960px;margin:0 auto;padding:6px 16px 48px}
  .updated .long{display:none}
  .updated .short{display:inline}
 }
-.updated .short{display:none}
+@media (max-width:359px){
+ .brand span{display:none}
+}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
 .card h2{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:700}
 .h2-plain{font-size:19px!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important}

@@ -386,6 +386,21 @@ test('tryb z harmonogramu: po ostatniej sesji miesiąca pełna aktualizacja tak�
   assert.equal(autoMode(waiting, at('2027-01-30T18:23:00Z')), 'pelna');
 });
 
+test('tryb automatyczny: w nocy i w weekend kursy co kilka godzin, a nie przy każdym uruchomieniu', () => {
+  const at = (iso) => new Date(iso);
+  const monday = { lastSuccess: '2026-12-28T06:10:00.000Z' };
+  assert.equal(autoMode(monday, at('2026-12-28T21:55:00Z'), '2026-12-28T21:24:00.000Z'), 'kursy'); // 22:55, po zamknięciu w USA
+  assert.equal(autoMode(monday, at('2026-12-28T22:26:00Z'), '2026-12-28T21:55:00.000Z'), 'nic'); // 23:26
+  assert.equal(autoMode(monday, at('2026-12-29T01:56:00Z'), '2026-12-28T21:55:00.000Z'), 'kursy'); // 4 godziny później
+  assert.equal(autoMode(monday, at('2026-12-29T05:30:00Z'), '2026-12-29T01:56:00.000Z'), 'nic'); // 6:30
+  assert.equal(autoMode(monday, at('2026-12-29T06:01:00Z'), '2026-12-29T01:56:00.000Z'), 'pelna');
+  // Latem 7:00 w Polsce to 5:00 UTC: kursy już się odświeżają, a pełna aktualizacja czeka do 6:00 UTC.
+  assert.equal(autoMode({ lastSuccess: '2026-07-06T06:10:00.000Z' }, at('2026-07-07T05:10:00Z'), '2026-07-07T04:40:00.000Z'), 'kursy');
+  // Sobota w południe: odświeżenie dopiero wtedy, gdy poprzednie ma co najmniej 4 godziny.
+  assert.equal(autoMode(monday, at('2026-12-26T11:00:00Z'), '2026-12-26T08:23:00.000Z'), 'nic');
+  assert.equal(autoMode(monday, at('2026-12-26T12:30:00Z'), '2026-12-26T08:23:00.000Z'), 'kursy');
+});
+
 // ---------- przeglądarka ----------
 const liveData = () => ({
   updatedAt: '2026-12-28T15:45:00.000Z',

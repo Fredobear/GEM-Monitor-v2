@@ -1,0 +1,90 @@
+name: Zegar aktualizacji
+
+# Odlicza czas do następnej aktualizacji i ją uruchamia (src/zegar.js). Włącza go każde uruchomienie GEM Monitor.
+# Czas ustawia się raz w repozytorium: Settings → Environments → zegar → Wait timer (30 minut).
+# Zatrzymanie aktualizacji: Actions → GEM Monitor → „…” → Disable workflow (zegar nie ma wtedy czego włączyć).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  odliczanie:
+    runs-on: ubuntu-latest
+    environment: &zegar
+      name: zegar
+      deployment: false
+    steps: &kroki
+      - uses: actions/checkout@v5
+        timeout-minutes: 5
+
+      - uses: actions/setup-node@v5
+        timeout-minutes: 5
+        with:
+          node-version: 24
+
+      - name: Uruchomienie następnej aktualizacji
+        timeout-minutes: 15
+        run: node src/cli.js nastepna
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # Próby zapasowe na wypadek awarii GitHuba. Każda znów odczekuje czas z czasomierza, a rusza tylko wtedy, gdy żadna
+  # wcześniejsza się nie powiodła.
+  zapas-1:
+    needs: [odliczanie]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'success') }}
+    runs-on: ubuntu-latest
+    environment: *zegar
+    steps: *kroki
+
+  zapas-2:
+    needs: [odliczanie, zapas-1]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'success') }}
+    runs-on: ubuntu-latest
+    environment: *zegar
+    steps: *kroki
+
+  zapas-3:
+    needs: [odliczanie, zapas-1, zapas-2]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'success') }}
+    runs-on: ubuntu-latest
+    environment: *zegar
+    steps: *kroki
+
+  zapas-4:
+    needs: [odliczanie, zapas-1, zapas-2, zapas-3]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'success') }}
+    runs-on: ubuntu-latest
+    environment: *zegar
+    steps: *kroki
+
+  zapas-5:
+    needs: [odliczanie, zapas-1, zapas-2, zapas-3, zapas-4]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'success') }}
+    runs-on: ubuntu-latest
+    environment: *zegar
+    steps: *kroki
+
+  zapas-6:
+    needs: [odliczanie, zapas-1, zapas-2, zapas-3, zapas-4, zapas-5]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'success') }}
+    runs-on: ubuntu-latest
+    environment: *zegar
+    steps: *kroki
+
+  zapas-7:
+    needs: [odliczanie, zapas-1, zapas-2, zapas-3, zapas-4, zapas-5, zapas-6]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'success') }}
+    runs-on: ubuntu-latest
+    environment: *zegar
+    steps: *kroki
+
+  zapas-8:
+    needs: [odliczanie, zapas-1, zapas-2, zapas-3, zapas-4, zapas-5, zapas-6, zapas-7]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'success') }}
+    runs-on: ubuntu-latest
+    environment: *zegar
+    steps: *kroki

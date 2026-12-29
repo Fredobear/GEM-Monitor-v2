@@ -242,9 +242,9 @@ Każdą naprawę można cofnąć („Cofnij”), a „To nie błąd” / „To n
 ### Jak często odświeżają się kursy
 
 - **Raz dziennie, rano w dni robocze**, automat robi pełną aktualizację: ceny zamknięcia, sygnał GEM, dane do wykresów.
-- **W dni robocze mniej więcej co pół godziny** (od rana do wieczora) odświeża bieżące kursy: GPW i NewConnect, giełdy w USA, kursy walut i cenę złota z NBP (raz dziennie, ok. 12:00), bieżące kursy walut do wyceny portfela GEM, kryptowaluty, wyceny ING TFI. W weekendy dwa razy dziennie – kryptowaluty.
+- **W dni robocze mniej więcej co pół godziny** (od rana do wieczora) odświeża bieżące kursy: GPW i NewConnect, giełdy w USA, kursy walut i cenę złota z NBP (raz dziennie, ok. 12:00), bieżące kursy walut do wyceny portfela GEM, kryptowaluty, wyceny ING TFI. W nocy i w weekend co ok. 4 godziny, bo zmieniają się wtedy tylko kryptowaluty.
 - **Otwarta strona** wczytuje nowe kursy sama: przy otwarciu, po powrocie do aplikacji i co 10 minut. Na Przeglądzie i w Kontach (a także w portfelu GEM) widać, z której godziny są, i przycisk **Odśwież**.
-- Terminy na GitHubie nie są gwarantowane: automat potrafi ruszyć z opóźnieniem albo pominąć uruchomienie. Dlatego przy kursach zawsze jest godzina.
+- Następną aktualizację odlicza zegar na GitHubie (README, krok 6). Podczas awarii GitHuba kursy mogą się spóźnić, dlatego zawsze jest przy nich godzina.
 
 Ceny strona wczytuje z plików aplikacji (`data/teraz.js` – bieżące kursy, `data/ceny.js` – fundusze strategii i kursy walut, `data/notowania.js` – pozostałe instrumenty, `data/fundusze.js`, `data/zloto.js`, `data/krypto.js`, `data/obligacje.js`). To zwykłe pobranie gotowego pliku z tej samej strony – nic nie jest wysyłane, a blokada połączeń sieciowych (`connect-src 'none'`) działa jak dotąd.
 

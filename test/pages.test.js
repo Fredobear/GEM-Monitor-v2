@@ -68,6 +68,32 @@ test('okna: komunikat o błędzie stoi w stopce z „Zapisz”, więc widać go 
   }
 });
 
+// Wartość właściwości display przy danej szerokości ekranu: spośród reguł z tym samym selektorem wygrywa ostatnia.
+function displayAt(css, selector, width) {
+  let value = '';
+  const walk = (text) => {
+    for (let from = 0, open; (open = text.indexOf('{', from)) >= 0; ) {
+      let end = open + 1;
+      for (let depth = 1; depth; end++) depth += { '{': 1, '}': -1 }[text[end]] ?? 0;
+      const [head, body] = [text.slice(from, open).trim(), text.slice(open + 1, end - 1)];
+      if (head.startsWith('@media')) {
+        if (width <= Number(/^@media \(max-width:(\d+)px\)$/.exec(head)?.[1])) walk(body);
+      } else if (head.split(',').includes(selector)) value = /(?:^|;)display:([^;]+)/.exec(body)?.[1] ?? value;
+      from = end;
+    }
+  };
+  walk(css);
+  return value;
+}
+
+test('data kursów w górnym pasku: na telefonie krótka, na komputerze pełna', () => {
+  const css = index.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const shown = (width) => ['long', 'short'].filter((c) => displayAt(css, `.updated .${c}`, width) !== 'none');
+  assert.deepEqual([shown(375), shown(1280)], [['short'], ['long']]);
+  // Na najwęższym ekranie data mieści się dzięki temu, że znika dopisek „· XTB”.
+  assert.deepEqual([320, 360].map((width) => displayAt(css, '.brand span', width)), ['none', '']);
+});
+
 test('obie strony biorą ceny z jednego pliku i dostają czas aktualizacji', () => {
   for (const html of [index, finance]) {
     const at = html.indexOf('<script defer src="data/ceny.js"></script>');

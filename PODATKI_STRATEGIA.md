@@ -200,7 +200,7 @@ Najważniejsze terminy aplikacja wysyła jako przypomnienia (Telegram/ntfy).
   - wykorzystanie limitów i zwrot z IKZE;
   - plan wpłat i kalkulator kosztów brokerów;
   - monitor zmian w przepisach (wiadomości oraz comiesięczny raport AI, który porównuje parametry z aktualnymi przepisami).
-- **Synchronizacja:** dane są zapisane w przeglądarce. Opcjonalnie trafiają do prywatnego repozytorium GitHub, dzięki czemu masz je na telefonie i komputerze (README, krok 8).
+- **Synchronizacja:** dane są zapisane w przeglądarce. Opcjonalnie trafiają do prywatnego repozytorium GitHub, dzięki czemu masz je na telefonie i komputerze (README, krok 9).
 
 ---
 
