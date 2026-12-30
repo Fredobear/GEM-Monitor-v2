@@ -2,6 +2,7 @@
 import { stability } from './validate.js';
 import { monthNamePL, datePL } from './lib/dates.js';
 import { currencyAdvice, currencyAdviceText, listingsFor } from './client/core.js';
+import { previewNote } from './client/preview.js';
 
 // Podpowiedź waluty zakupu dla typowych sytuacji: IKE/IKZE w XTB (tylko PLN) oraz konto zwykłe z subkontami.
 export function currencyGuide({ asset, config, transitions = {} }) {
@@ -86,13 +87,7 @@ export function explainSignal({ signals, config, transitions = {} }) {
   if (xtb.note) execution.push(xtb.note);
   if (ordinary) execution.push(`Konto zwykłe: kup ${ordinary}${xtb.ordinaryNote ? ` – ${xtb.ordinaryNote}` : ''}.`);
 
-  let previewNote = null;
-  if (preview) {
-    const pa = A(preview.decision.asset);
-    previewNote = preview.differsFromOfficial
-      ? `Uwaga: wstępny sygnał (dane do ${datePL(preview.asOf)}) wskazuje rynek „${pa.name}” (${pa.xtb.ticker}). To jeszcze nie jest sygnał, bo decyzja zapada na koniec miesiąca. Do tego czasu nie zmieniaj pozycji.`
-      : `Wstępny sygnał na dziś (dane do ${datePL(preview.asOf)}) potwierdza obecną pozycję: ${target.name} (${xtb.ticker}).`;
-  }
+  const note = preview ? previewNote({ assets: config.assets, view: { asset: preview.decision.asset, asOf: preview.asOf }, official: d.asset }) : null;
 
   return {
     headline: `${target.name}: ${xtb.ticker}`,
@@ -101,7 +96,7 @@ export function explainSignal({ signals, config, transitions = {} }) {
     execution,
     stability: stab,
     stabilityText: `Stabilność sygnału: ${STABILITY_WORD[stab.level] ?? stab.level} (do zmiany sygnału brakuje ${stab.minMarginPct.toFixed(1).replace('.', ',')} pp).`,
-    previewNote,
+    previewNote: note,
     currency: currencyGuide({ asset: d.asset, config, transitions }),
     target: { key: d.asset, marketName: target.name, index: target.index, ...xtb, ...(ordinary ? { ordinary } : {}) },
   };

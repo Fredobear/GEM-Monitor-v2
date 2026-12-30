@@ -34,16 +34,18 @@ function livePush(pairs, date, value, key, marks) {
 export const liveChange = (us, key) => (Array.isArray(us?.ch?.[key]) ? us.ch[key] : null);
 
 /**
- * Wyniki 12-miesięczne z podglądu sygnału ({ asOf, returns: { rynek: wynik } }) po nowszej sesji w USA. proxyOf – ETF
- * każdego rynku. null – nie ma nowszej sesji albo nie każdy rynek ma zmianę od tego samego zamknięcia (nie do porównania).
+ * Wyniki 12-miesięczne z podglądu sygnału ({ asOf, returns: { rynek: wynik }, windowStart }) po nowszej sesji w USA.
+ * windowStart – o ile z tą sesją przesuwa się także początek okna (engine.js). proxyOf – ETF każdego rynku.
+ * null – nie ma nowszej sesji albo nie każdy rynek ma zmianę od tego samego zamknięcia (nie do porównania).
  */
-export function liveReturns({ asOf, returns }, us, proxyOf) {
-  if (!us || us.date <= asOf) return null;
+export function liveReturns({ asOf, returns, windowStart }, us, proxyOf) {
+  const start = windowStart?.[us?.date];
+  if (!start || us.date <= asOf) return null;
   const out = {};
   for (const [key, r] of Object.entries(returns)) {
     const [base, change] = liveChange(us, proxyOf[key]) ?? [];
-    if (base !== asOf || !Number.isFinite(change)) return null;
-    out[key] = (1 + r) * (1 + change) - 1;
+    if (base !== asOf || !Number.isFinite(change) || !(start[key] > 0)) return null;
+    out[key] = ((1 + r) * (1 + change)) / start[key] - 1;
   }
   return out;
 }

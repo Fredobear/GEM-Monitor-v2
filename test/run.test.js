@@ -114,7 +114,7 @@ test('cały cykl: sygnał miesięczny raz, ostrzeżenie o zmianie podglądu, pod
   assert.doesNotMatch(fin, /data-view="kalendarz"/);
   assert.match(fin, /function viewWealth\(/);
   assert.match(fin, /function wealthForecast\(/);
-  assert.match(fin, /function investSeries\(/);
+  assert.match(fin, /function missingQuotesUntil\(/);
   assert.match(fin, /function dailyWealth\(/);
   assert.match(fin, /Majątek dzień po dniu/);
   assert.match(fin, /function planDoubleCharges\(/);

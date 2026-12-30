@@ -751,50 +751,35 @@ function periodControls() {
   return `<div class="period">${seg}<div class="pswitch"><button class="icon-btn" data-shift="-1" aria-label="Wcześniej">‹</button><b>${esc(periodLabel())}</b><button class="icon-btn" data-shift="1" aria-label="Później">›</button></div>${away ? '<div class="back-today"><button class="link small" data-act="period-today">wróć do dziś</button></div>' : ''}</div>`;
 }
 
-// Zysk z inwestycji na kontach wliczanych do majątku (otwarte pozycje, wycena na dziś).
-function investTotals() {
-  const at = valuationDate();
-  const out = { cost: 0, value: 0, income: 0, gain: 0, gainPct: null, positions: 0 };
-  for (const a of activeAccounts()) {
-    if (a.excludeFromTotal) continue;
-    // Konto powiązane z portfelem GEM: same ETF-y, bez wolnych środków. Koszt to wpłaty pomniejszone o gotówkę, a gdy
-    // po sprzedaży jest jej więcej niż wpłat – różnica to zrealizowany zysk.
-    const g = a.gemValuation && a.gemAccount ? MARKET.gemValues[a.gemAccount] : null;
-    if (g) {
-      out.cost += Math.max(0, g.invested - g.cash);
-      out.income += Math.max(0, g.cash - g.invested);
-      out.value += g.value - g.cash;
-      if (Math.abs(g.units) > 0.004 || Math.abs(g.value - g.invested) > 0.004) out.positions++;
-      continue;
-    }
-    if (!a.lots?.length) continue;
-    const s = investSummary(MARKET, a, at);
-    if (!s?.positions) continue;
-    out.cost += s.cost;
-    out.value += s.value;
-    out.income += s.income ?? 0;
-    out.positions += s.positions;
-  }
-  out.gain = out.value + out.income - out.cost;
-  out.gainPct = out.cost > 0 ? (out.value + out.income) / out.cost - 1 : null;
-  return out;
+// Zysk z inwestycji w dniu (punkt z dailyWealth): procent od wpłaconych pieniędzy i kolor – bez procentu obok kolor
+// zakrytej kwoty zdradzałby jej znak.
+const dayGainPct = (d) => (d.invested > 0.5 ? d.gain / d.invested : null);
+const gainTone = (gain, pct) => (pct === null ? signCls(gainClass(gain)) : gainClass(gain));
+
+// Zysk na kafelku: ostatni punkt wykresu „Majątek dzień po dniu”, więc kwota i procent są w obu miejscach takie same.
+// Pusty, gdy na kontach inwestycyjnych nie było jeszcze żadnej pozycji (same wolne środki).
+function gainNote() {
+  const t = today();
+  const day = dailyWealth(fin, MARKET, { today: t, from: t })[0];
+  const held = activeAccounts().some((a) => !a.excludeFromTotal && (a.gemValuation && a.gemAccount ? Math.abs(MARKET.gemValues[a.gemAccount]?.units ?? 0) > 0.004 : a.lots?.some((l) => l.asset !== 'manual')));
+  if (!day || !(held || Math.abs(day.gain) > 0.004)) return '';
+  const pct = dayGainPct(day);
+  return `<small class="${gainTone(day.gain, pct)}">${esc(gainText(day.gain, pct))}</small>`;
 }
 
 function heroBalance() {
   if (!activeAccounts().length) return '';
   const t = today();
   const now = wealthAt(fin, MARKET, t);
-  const inv = investTotals();
-  // Wolne środki na kontach inwestycyjnych (np. na IKE): to gotówka, ale czeka na zakupy.
-  const bal = balances(fin);
-  const idle = activeAccounts().reduce((s, a) => (a.excludeFromTotal || !(isInvAccount(a) || a.gemAccount) ? s : s + Math.max(0, accountWorth(fin, a, MARKET, t, bal[a.id])?.cashPLN ?? 0)), 0);
+  // Pod inwestycjami: zysk i ile z nich to wolne środki, np. na IKE.
+  const invNote = `${gainNote()}${now.idle > 0.5 && !covered() ? `<small class="muted">w tym ${esc(zl(now.idle))} wolnych środków</small>` : ''}`;
   // Zmiana od końca poprzedniego miesiąca (gdy dziennik sięga tak daleko).
   const prevEnd = monthBounds(shiftMonth(t.slice(0, 7), -1)).to;
   const older = liveTx(fin).some((x) => x.date <= prevEnd) || fin.accounts.some((a) => (a.lots ?? []).some((l) => l.date <= prevEnd));
   const delta = older ? now.worth - wealthAt(fin, MARKET, prevEnd).worth : null;
   const stat = (label, value, cls = '', note = '') => `<span><i>${esc(label)}</i><b class="${cls}">${esc(value)}</b>${note}</span>`;
   return `<button class="card hero-bal" data-view="majatek" aria-label="Majątek netto – otwórz zakładkę Majątek"><span class="hb-main"><span class="hb-top"><span class="muted small">Majątek netto</span><span class="hb-chev" aria-hidden="true">›</span></span><span class="hb-val ${signCls(now.worth < -0.004 ? 'neg' : '')}">${esc(zl(now.worth))}</span>${delta === null ? '' : `<span class="small"><b class="${signCls(gainClass(delta))}">${esc(signed(delta))}</b> <span class="muted">w tym miesiącu</span></span>`}
-  <span class="hb-stats">${stat('Gotówka i konta', zl(now.cash - now.lent), '', idle > 0.5 && !covered() ? `<small class="muted">w tym ${esc(zl(idle))} na kontach inwestycyjnych</small>` : '')}${now.lent > 0.004 ? stat('Pożyczone innym', zl(now.lent)) : ''}${stat('Inwestycje', zl(now.investments), '', inv.positions ? `<small class="${gainClass(inv.gain)}">${esc(gainText(inv.gain, inv.gainPct))}</small>` : '')}${stat('Długi', now.debt > 0.004 ? debtText(now.debt) : zl(0), signCls(now.debt > 0.004 ? 'neg' : ''))}</span>${now.missing.length ? `<span class="small warn">Bez kursu waluty: ${esc(now.missing.join(', '))}</span>` : ''}</span></button>${freshLine()}`;
+  <span class="hb-stats">${stat('Gotówka i konta', zl(now.cash - now.lent))}${now.lent > 0.004 ? stat('Pożyczone innym', zl(now.lent)) : ''}${stat('Inwestycje', zl(now.investments), '', invNote)}${stat('Długi', now.debt > 0.004 ? debtText(now.debt) : zl(0), signCls(now.debt > 0.004 ? 'neg' : ''))}</span>${now.missing.length ? `<span class="small warn">Bez kursu waluty: ${esc(now.missing.join(', '))}</span>` : ''}</span></button>${freshLine()}`;
 }
 
 function alerts() {
@@ -1542,7 +1527,7 @@ function forecastChart(hist, fc, months, value) {
 
 // ---------- Majątek dzień po dniu: całkowity i zarobiony, inwestycje, dzienna analiza ----------
 // Dwa widoki jednego wykresu: „Cały majątek” – majątek całkowity i zarobiony (bez zysków z inwestycji), „Inwestycje” –
-// wartość inwestycji i wpłacone w nie pieniądze. Odstęp między liniami to zysk z inwestowania. Punkt na każdy dzień
+// wartość kont inwestycyjnych i wpłacone na nie pieniądze. Odstęp między liniami to zysk z inwestowania. Punkt na każdy dzień
 // (przy długiej historii – co tydzień), ostatni to dziś; liczby przeliczają się przy każdej aktualizacji cen.
 const DAY_RANGES = [[31, '1 mies.'], [92, '3 mies.'], [366, '1 rok'], [0, 'Wszystko']];
 const signed0 = (x) => (covered() ? zl0(x) : `${x < -0.5 ? '−' : '+'}${zl0(Math.abs(x))}`);
@@ -1613,7 +1598,7 @@ function dayCard(days, fc, approxUntil) {
   const hasInv = days.some((d) => d.value > 0.5 || d.invested > 0.5);
   const mode = ui.dayMode === 'inwestycje' && hasInv ? 'inwestycje' : 'majatek';
   const m = DAY_MODES[mode];
-  // W widoku inwestycji wykres zaczyna się dzień przed pierwszym zakupem.
+  // W widoku inwestycji wykres zaczyna się dzień przed pierwszą wpłatą albo zakupem.
   const k = mode === 'inwestycje' ? days.findIndex((d) => d.value > 0.5 || d.invested > 0.5) : 0;
   const series = days.slice(Math.max(0, k - 1));
   const ranges = DAY_RANGES.filter(([r]) => !r || series.length > r + 1);
@@ -1621,8 +1606,9 @@ function dayCard(days, fc, approxUntil) {
   const points = sel ? series.slice(-(sel + 1)) : series;
   const last = days[days.length - 1];
   const gain = last[m.top] - last[m.base];
-  const gainNote = mode === 'majatek' ? (last.worth > 0.5 ? ` (${pct1(gain / last.worth)} majątku)` : '') : last.invested > 0.5 ? ` (${gain < -0.004 ? '−' : '+'}${pct1(gain / last.invested)})` : '';
-  const legend = `<ul class="inv-legend"><li><i class="cx-key-line s-inv"></i><span>${m.topLabel}</span><b>${esc(zl(last[m.top]))}</b></li><li><i class="cx-key-line s-paid"></i><span>${m.baseLabel}</span><b>${esc(zl(last[m.base]))}</b></li><li><i class="cx-key-none"></i><span>Zysk z inwestycji</span><b class="${gainClass(gain)}">${esc(signed(gain))}${esc(gainNote)}</b></li></ul>`;
+  const pct = mode === 'majatek' ? (last.worth > 0.5 ? gain / last.worth : null) : dayGainPct(last);
+  const gainLine = mode === 'majatek' ? `${signed(gain)}${pct === null ? '' : ` (${pct1(pct)} majątku)`}` : gainText(gain, pct);
+  const legend = `<ul class="inv-legend"><li><i class="cx-key-line s-inv"></i><span>${m.topLabel}</span><b>${esc(zl(last[m.top]))}</b></li><li><i class="cx-key-line s-paid"></i><span>${m.baseLabel}</span><b>${esc(zl(last[m.base]))}</b></li><li><i class="cx-key-none"></i><span>Zysk z inwestycji</span><b class="${gainTone(gain, pct)}">${esc(gainLine)}</b></li></ul>`;
   // Prognoza z karty „Prognoza” (wariant bazowy): koniec roku i za rok, z tego przyszłe zyski z inwestycji.
   const real = (fin.forecast ?? {}).real !== false;
   const val = (v, mm) => (real ? v / (1 + fc.params.inflationPct / 100) ** (mm / 12) : v);
@@ -1631,7 +1617,7 @@ function dayCard(days, fc, approxUntil) {
   const approx = mode === 'inwestycje' && approxUntil && approxUntil > points[0].date ? ` Do ${esc(shortDate(approxUntil, true))} brakuje notowań części pozycji – do tego dnia ich wartość jest liczona po cenie zakupu.` : '';
   const explain = mode === 'majatek'
     ? '„Majątek zarobiony” to majątek bez zysków z inwestycji – to, co pochodzi z pracy, oszczędności i wpłat. Odstęp między liniami pokazuje, ile dało inwestowanie.'
-    : '„Wartość inwestycji” to wycena Twoich pozycji (akcje, ETF-y, fundusze, obligacje, złoto, kryptowaluty i portfel GEM), a „Wpłacone pieniądze” – koszt zakupu pozycji, które są w portfelu (sprzedane znikają z obu linii), minus wypłacone odsetki. Odstęp między liniami to zysk.';
+    : `„Wartość inwestycji” to wszystko, co jest na kontach inwestycyjnych: pozycje (akcje, ETF-y, fundusze, obligacje, złoto, kryptowaluty i portfel GEM) i wolne środki, które czekają na zakupy. „Wpłacone pieniądze” to ta wartość bez zysku: wpłaty minus wypłaty, razem z korektami salda. Odstęp między liniami to zysk.${fin.accounts.some((a) => !a.archived && !a.excludeFromTotal && a.lots?.some((l) => l.asset === 'manual')) ? ' Aktywów z wyceną ręczną (np. mieszkania) na tym wykresie nie ma.' : ''}`;
   return `<section class="card"><div class="card-head"><h2>Majątek dzień po dniu</h2>${ranges.length > 1 ? `<div class="seg small">${ranges.map(([r, l]) => `<button data-day-range="${r}" class="${sel === r ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}</div>
   ${hasInv ? `<div class="seg small mode-seg"><button data-day-mode="majatek" class="${mode === 'majatek' ? 'on' : ''}">Cały majątek</button><button data-day-mode="inwestycje" class="${mode === 'inwestycje' ? 'on' : ''}">Inwestycje</button></div>` : ''}
   ${legend}
@@ -1775,7 +1761,7 @@ function wealthHero(now, all) {
   const delta = (p, label) => (p ? `<span class="hero-delta"><b class="${signCls(gainClass(now.worth - p.worth))}">${esc(signed(now.worth - p.worth))}</b> ${esc(label)}</span>` : '');
   return `<section class="card wealth-hero"><span class="muted small">Majątek netto</span><div class="hero-fig ${signCls(now.worth < -0.5 ? 'neg' : '')}">${esc(zl(now.worth))}</div>
   <div class="hero-deltas">${delta(prev, 'w tym miesiącu')}${delta(year, 'przez 12 miesięcy')}</div>
-  <div class="kpis">${kpiTile('Gotówka', zl(now.cash - now.lent))}${now.lent > 0.004 ? kpiTile('Pożyczone innym', zl(now.lent)) : ''}${kpiTile('Inwestycje', zl(now.investments))}${kpiTile('Długi', now.debt > 0.004 ? debtText(now.debt) : zl(0), '', signCls(now.debt > 0.004 ? 'neg' : ''))}</div>
+  <div class="kpis">${kpiTile('Gotówka i konta', zl(now.cash - now.lent))}${now.lent > 0.004 ? kpiTile('Pożyczone innym', zl(now.lent)) : ''}${kpiTile('Inwestycje', zl(now.investments))}${kpiTile('Długi', now.debt > 0.004 ? debtText(now.debt) : zl(0), '', signCls(now.debt > 0.004 ? 'neg' : ''))}</div>
   ${now.missing.length ? `<p class="small warn">Bez kursu waluty (poza majątkiem): ${esc(now.missing.join(', '))}.</p>` : ''}</section>`;
 }
 
@@ -1947,7 +1933,7 @@ function forecastCard(all, stats, fc) {
   ${forecastInputs(fc, o)}
   ${reserveNote(fc)}
   <details class="cx-table"><summary>Jak powstaje prognoza</summary><div class="small muted">
-  <p>Punkt wyjścia to dzisiejszy majątek: gotówka i konta ${esc(zl0(fc.start.cash))}, inwestycje ${esc(zl0(fc.start.investments))}${fc.start.debt > 0.5 ? `, kredyty ${esc(zl0(fc.start.debt))}` : ''}. Co miesiąc dodaję kwotę, która zwykle zostaje z dochodów, zaplanowaną część przenoszę na inwestycje, a inwestycje rosną o założony zysk. Odkładane kwoty rosną razem z inflacją (realnie się nie zmieniają).${fc.reserve > 1 ? ` Inwestowanie nie zużywa poduszki finansowej: na kontach i w gotówce zostaje ${esc(zl0(fc.reserve))}${covered() ? '' : fc.reserve < fc.cushion - 1 ? ', czyli tyle, ile masz tam teraz' : ' na 3 miesiące wydatków'}.` : ''}</p>
+  <p>Punkt wyjścia to dzisiejszy majątek: gotówka i konta ${esc(zl0(fc.start.cash))}, inwestycje z wolnymi środkami na tych kontach ${esc(zl0(fc.start.investments))}${fc.start.debt > 0.5 ? `, kredyty ${esc(zl0(fc.start.debt))}` : ''}. Co miesiąc dodaję kwotę, która zwykle zostaje z dochodów, zaplanowaną część przenoszę na inwestycje, a inwestycje rosną o założony zysk. Odkładane kwoty rosną razem z inflacją (realnie się nie zmieniają).${fc.reserve > 1 ? ` Inwestowanie nie zużywa poduszki finansowej: na kontach i w gotówce zostaje ${esc(zl0(fc.reserve))}${covered() ? '' : fc.reserve < fc.cushion - 1 ? ', czyli tyle, ile masz tam teraz' : ' na 3 miesiące wydatków'}.` : ''}</p>
   ${fc.start.debt > 0.5 ? '<p>Kredyty spłacają się według harmonogramów: kapitał raty zmniejsza gotówkę i dług jednocześnie, a odsetki maleją z każdą ratą – po spłacie kredytu co miesiąc zostaje więcej.</p>' : ''}
   ${d.external > 1 ? `<p>Do inwestycji doliczam też wpłaty spoza budżetu (np. składki pracodawcy do PPE): ${esc(zl0(d.external))} miesięcznie.</p>` : ''}
   <p>Zysk z inwestycji (${esc(pc1(d.returnPct))}% rocznie) wynika ze składu Twojego portfela: ${d.mix.items.length ? esc(d.mix.items.map((i) => `${i.label.toLowerCase()} ${pct(i.share)} → ${pc1(i.ret)}%`).join(', ')) : 'nie masz jeszcze inwestycji, więc przyjmuję 6% jak dla szerokiego portfela akcji i obligacji'}. To założenia długoterminowe (akcje ok. 7% rocznie, obligacje indeksowane: inflacja + marża, złoto: inflacja + 1,5 pkt proc.), a nie wynik z ostatnich miesięcy – krótka historia własnego portfela niczego nie przesądza.</p>
@@ -1980,7 +1966,7 @@ function viewWealth() {
   // Kredyt bez wpisanej wartości tego, co za niego kupiono, zaniża majątek netto.
   const hint = now.loanDebt > 0.5 && !st.assets.some((i) => i.key === 'reczne') ? '<div class="banner info small">Masz kredyt, ale w aplikacji nie ma tego, co za niego kupiłeś (np. mieszkania albo samochodu), dlatego majątek netto jest zaniżony. Możesz dopisać jego wartość: Konta → konto inwestycyjne (np. „Nieruchomości”) → Aktywa → „Inne aktywo (wycena ręczna)”.</div>' : '';
   const fc = wealthForecast(fin, MARKET, { today: t, months: 480, overrides: fin.forecast ?? {} });
-  return `${wealthHero(now, all)}${hint}${dayCard(dailyCached(t), fc, investSeries(fin, MARKET, { today: t }).approxUntil)}${goalsCard()}<div class="wealth-grid">${wealthHistoryCard(all)}${wealthChangeCard(all)}${savingsCard(stats, st.liquid)}${structureCard(st)}</div>${forecastCard(all, stats, fc)}`;
+  return `${wealthHero(now, all)}${hint}${dayCard(dailyCached(t), fc, missingQuotesUntil(fin, MARKET, { today: t }))}${goalsCard()}<div class="wealth-grid">${wealthHistoryCard(all)}${wealthChangeCard(all)}${savingsCard(stats, st.liquid)}${structureCard(st)}</div>${forecastCard(all, stats, fc)}`;
 }
 
 // Dymek wykresu: najbliższy punkt do palca albo kursora, pionowa linia i wartości wszystkich serii.

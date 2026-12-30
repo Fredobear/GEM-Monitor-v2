@@ -12,13 +12,13 @@ import {
   goalPlan,
   holdingsTradeDelta,
   investmentMix,
-  investSeries,
   investSummary,
   isLent,
   loanOutlook,
   loanSchedule,
   localToday,
   lotExitPrice,
+  missingQuotesUntil,
   monthRemainder,
   netWorth,
   PLAN_EXTERNAL,
@@ -85,6 +85,42 @@ test('majątek z podziałem i historia miesiąc po miesiącu zgadzają się z ma
   near(points[1].external, 300);
   near(points[1].invested, 1000);
   assert.equal(worthSeries(fin, MARKET, { today, months: 3 }).length, 3);
+});
+
+test('wolne środki na kontach inwestycyjnych liczą się do inwestycji, a nie do gotówki', () => {
+  const fin = emptyFinance();
+  fin.accounts = [
+    { id: 'bank', name: 'Bank', type: 'bank', openingBalance: 6000 },
+    { id: 'osz', name: 'Oszczędności', type: 'oszczednosci', openingBalance: 2000 },
+    // 10 szt. po 120 zł i 100 euro, które czekają na zakup.
+    { id: 'eur', name: 'Makler', type: 'inwestycje', currency: 'EUR', openingBalance: 100, lots: [{ id: 'l', asset: 'ETF.PL', currency: 'PLN', qty: 10, price: 100, date: '2026-07-01' }] },
+    // Rachunek powiązany z portfelem GEM bez jego wyceny: liczy się suma przelewów.
+    { id: 'ikze', name: 'IKZE', type: 'inwestycje', openingBalance: 300, gemAccount: 'IKZE' },
+    { id: 'minus', name: 'Drugi makler', type: 'inwestycje', openingBalance: -50, lots: [] },
+    { id: 'poza', name: 'Poza majątkiem', type: 'inwestycje', openingBalance: 900, excludeFromTotal: true },
+  ];
+  const market = { ...MARKET, fx: { EUR: [['2026-01-02', 4.5]] } };
+  const today = '2026-07-10';
+  const w = wealthAt(fin, market, today);
+  near(w.cash, 8000);
+  near(w.idle, 450 + 300);
+  near(w.investments, 1200 + 450 + 300);
+  near(w.debt, 50); // brakująca wpłata u maklera to nadal dług
+  near(w.worth, 9900);
+  near(w.worth, netWorth(fin, market, today).total);
+  // Ten sam podział w historii i na starcie prognozy.
+  const last = worthSeries(fin, market, { today }).at(-1);
+  near(last.cash, 8000);
+  near(last.investments, 1950);
+  const { start } = wealthForecast(fin, market, { today, months: 1 });
+  near(start.investments, 1950);
+  near(start.cash, 8000 - 50);
+  // Szczegółowy podział pokazuje je osobno, a poduszka finansowa ich nie liczy.
+  const st = wealthStructure(fin, market, today);
+  const idle = st.assets.find((i) => i.key === 'broker');
+  near(idle.value, 750);
+  assert.equal(idle.label, 'Wolne środki na inwestycje');
+  near(st.liquid, 8000);
 });
 
 test('skąd przyrost: odłożone z dochodów, wpłaty spoza budżetu i wynik inwestycji dają razem zmianę majątku', () => {
@@ -214,64 +250,64 @@ test('średnie tylko z pełnych miesięcy: bez niepełnego pierwszego miesiąca 
   assert.equal(monthRemainder(fresh, MARKET, '2026-11-12').n, 0);
 });
 
-test('inwestycje: wartość pozycji i wpłacone pieniądze miesiąc po miesiącu, zysk to różnica', () => {
-  const { points, approxUntil } = investSeries(sample(), MARKET, { today: '2026-07-10' });
-  // Pierwszy punkt: koniec miesiąca przed pierwszym zakupem (zero). Co miesiąc 10 szt. ETF i 3 j.u. funduszu po 100 zł.
-  assert.deepEqual(points.map((p) => p.month), ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07']);
-  near(points[0].value, 0);
-  near(points[0].invested, 0);
-  near(points[1].value, 1300);
-  near(points[1].invested, 1300);
-  near(points[5].invested, 6500);
-  const last = points.at(-1);
-  assert.equal(last.date, '2026-07-10');
-  near(last.value, 7500); // ETF podrożał do 120 zł
-  near(last.invested, 6500);
-  near(last.gain, 1000);
-  assert.equal(approxUntil, null);
+test('inwestycje dzień po dniu: całe konta inwestycyjne i wpłacone na nie pieniądze, różnica to zysk', () => {
+  const daily = (fin, market, today) => {
+    const days = dailyWealth(fin, market, { today });
+    for (const d of days) near(d.value - d.invested, d.gain);
+    return (date) => days.find((d) => d.date === date);
+  };
+  // Co miesiąc 10 szt. ETF-u i 3 j.u. funduszu po 100 zł.
+  let at = daily(sample(), MARKET, '2026-07-10');
+  near(at('2026-02-10').value, 0);
+  near(at('2026-02-28').value, 1300);
+  near(at('2026-02-28').invested, 1300);
+  near(at('2026-06-30').invested, 6500);
+  near(at('2026-07-10').value, 7500); // ETF podrożał do 120 zł
+  near(at('2026-07-10').invested, 6500);
 
-  // Pozycja dopisana później (since) liczy się od daty zakupu, sprzedana znika z obu linii, aktywo z wyceną ręczną
-  // jest pominięte, a portfel GEM ma wartość i wpłaty z historii zakładki GEM.
+  // Portfel GEM: wartość i wpłaty z historii zakładki GEM, a przed jej początkiem – suma przelewów na konto.
+  // Aktywo z wyceną ręczną jest pominięte.
   const fin = emptyFinance();
   fin.accounts = [
-    {
-      id: 'xtb', name: 'XTB', type: 'inwestycje', openingBalance: 0,
-      lots: [
-        { id: 'a', asset: 'ETF.PL', currency: 'PLN', qty: 10, price: 100, date: '2026-03-10', since: '2026-06-01' },
-        { id: 's', asset: 'ETF.PL', currency: 'PLN', qty: 5, price: 100, date: '2026-03-10', until: '2026-05-15' },
-        { id: 'm', asset: 'manual', name: 'Mieszkanie', currency: 'PLN', qty: 1, price: 500000, date: '2026-03-01', marks: [['2026-03-01', 500000]] },
-      ],
-    },
+    { id: 'bank', name: 'Bank', type: 'bank', openingBalance: 20000 },
+    { id: 'dom', name: 'Nieruchomości', type: 'inwestycje', openingBalance: 0, lots: [{ id: 'm', asset: 'manual', name: 'Mieszkanie', currency: 'PLN', qty: 1, price: 500000, date: '2026-03-01', marks: [['2026-03-01', 500000]] }] },
     { id: 'ike', name: 'IKE', type: 'inwestycje', openingBalance: 0, gemAccount: 'IKE', gemValuation: true },
   ];
+  fin.txs.push(tx('przelew', 9000, '2026-04-02', 'bank', { toAccountId: 'ike' }));
   const market = { ...MARKET, gemValues: { IKE: { value: 13000, invested: 10000, date: '2026-07-10', history: [['2026-04-30', 10200, 10000], ['2026-05-29', 10800, 10000]] } } };
-  const pts = investSeries(fin, market, { today: '2026-07-10' }).points;
-  const at = (m) => pts.find((p) => p.month === m);
-  assert.equal(pts[0].month, '2026-02');
-  near(at('2026-03').value, 1500);
-  near(at('2026-03').invested, 1500);
-  near(at('2026-04').value, 1500 + 10200);
-  near(at('2026-04').invested, 1500 + 10000);
-  near(at('2026-05').value, 1000 + 10800);
-  near(at('2026-05').invested, 1000 + 10000);
-  near(at('2026-06').value, 1000 + 10800);
-  near(at('2026-07').value, 1200 + 13000);
-  near(at('2026-07').invested, 1000 + 10000);
+  at = daily(fin, market, '2026-07-10');
+  assert.deepEqual(['2026-04-01', '2026-04-10', '2026-04-30', '2026-05-31', '2026-07-10'].map((d) => [at(d)?.value ?? 0, at(d)?.invested ?? 0]), [[0, 0], [9000, 9000], [10200, 10000], [10800, 10000], [13000, 10000]]);
   // Starsza historia GEM bez wpłat: wpłaty netto to suma przelewów na konto.
   market.gemValues.IKE.history = [['2026-04-30', 10200]];
-  fin.accounts.push({ id: 'bank', name: 'Bank', type: 'bank', openingBalance: 20000 });
-  fin.txs.push(tx('przelew', 9000, '2026-04-02', 'bank', { toAccountId: 'ike' }));
-  near(investSeries(fin, market, { today: '2026-07-10' }).points.find((p) => p.month === '2026-04').invested, 1500 + 9000);
-  // Notowania od późniejszej daty niż zakup: do tego dnia wycena po cenie zakupu.
-  const early = { ...market, assets: { 'ETF.PL': { currency: 'PLN', quotes: [['2026-04-01', 100], ['2026-07-10', 120]], series: [] } } };
-  assert.equal(investSeries(fin, early, { today: '2026-07-10' }).approxUntil, '2026-04-01');
-  assert.deepEqual(investSeries(emptyFinance(), MARKET, { today: '2026-07-10' }), { points: [], approxUntil: null });
-  // Obligacja COI: wypłacone odsetki (6% po podatku 19%) zmniejszają wpłacone pieniądze – to pieniądze już odebrane.
+  near(daily(fin, market, '2026-07-10')('2026-04-30').invested, 9000);
+
+  // Pozycja dopisana później z rozliczeniem gotówki (since): do tego dnia jej wartość jest w saldzie konta, więc nie
+  // liczy się dwa razy, a linie nie skaczą w dniu dopisania.
+  const late = emptyFinance();
+  late.accounts = [{ id: 'xtb', name: 'XTB', type: 'inwestycje', openingBalance: 1500, lots: [{ id: 'a', asset: 'ETF.PL', currency: 'PLN', qty: 10, price: 100, date: '2026-03-10', since: '2026-07-10' }] }];
+  late.txs.push(tx('korekta', -1200, '2026-07-10', 'xtb'));
+  at = daily(late, MARKET, '2026-07-10');
+  assert.deepEqual(['2026-03-10', '2026-07-09', '2026-07-10'].map((d) => [at(d).value, at(d).invested]), [[1500, 1300], [1500, 1300], [1500, 1300]]);
+
+  // Obligacja COI: wypłacone odsetki (6% po podatku 19%) to zysk, choć w wartości obligacji już ich nie ma. Zapisane
+  // jako przychód na tym koncie są jego wolnymi środkami.
   const coi = emptyFinance();
   coi.accounts = [{ id: 'obl', name: 'Obligacje', type: 'inwestycje', openingBalance: 0, lots: [{ id: 'c', asset: `${BOND_PREFIX}COI0329`, currency: 'PLN', qty: 10, price: 100, date: '2025-03-10', bond: { type: 'COI', rate1: 6, margin: 1.5, fee: 2 } }] }];
-  const bp = investSeries(coi, { fx: {}, assets: {}, bonds: { cpi: [['2026-01', 4]] } }, { today: '2026-04-30' }).points;
-  near(bp.find((p) => p.month === '2026-02').invested, 1000);
-  near(bp.find((p) => p.month === '2026-03').invested, 1000 - 48.6);
+  const bonds = { fx: {}, assets: {}, bonds: { cpi: [['2026-01', 4]] } };
+  at = daily(coi, bonds, '2026-04-30');
+  near(at('2026-02-28').invested, 1000);
+  near(at('2026-03-31').invested, 1000 - 48.6);
+  coi.txs.push(tx('przychod', 48.6, '2026-03-10', 'obl'));
+  near(daily(coi, bonds, '2026-04-30')('2026-03-31').invested, 1000);
+});
+
+test('do kiedy brakuje notowań którejś pozycji (wcześniej jej wartość liczy się po cenie zakupu)', () => {
+  assert.equal(missingQuotesUntil(sample(), MARKET, { today: '2026-07-10' }), null);
+  const fin = emptyFinance();
+  fin.accounts = [{ id: 'xtb', name: 'XTB', type: 'inwestycje', openingBalance: 0, lots: [{ id: 'a', asset: 'ETF.PL', currency: 'PLN', qty: 10, price: 100, date: '2026-03-10' }] }];
+  const early = { ...MARKET, assets: { 'ETF.PL': { currency: 'PLN', quotes: [['2026-04-01', 100], ['2026-07-10', 120]], series: [] } } };
+  assert.equal(missingQuotesUntil(fin, early, { today: '2026-07-10' }), '2026-04-01');
+  assert.equal(missingQuotesUntil(emptyFinance(), MARKET, { today: '2026-07-10' }), null);
 });
 
 test('majątek dzień po dniu: całkowity = zarobiony + zysk z inwestycji, także po sprzedaży pozycji', () => {
@@ -298,7 +334,14 @@ test('majątek dzień po dniu: całkowity = zarobiony + zysk z inwestycji, takż
   const after = dailyWealth(sold, MARKET, { today: '2026-07-10' }).at(-1);
   near(after.worth, last.worth);
   near(after.gain, last.gain);
-  near(after.value, 6300); // sprzedane jednostki znikają z inwestycji
+  near(after.value, last.value); // pieniądze ze sprzedaży czekają na koncie inwestycyjnym
+  near(after.invested, last.invested);
+  // Wypłata do banku zmniejsza obie linie, a zysk zostaje.
+  sold.txs.push(tx('przelew', 1200, '2026-07-10', 'xtb', { toAccountId: 'bank' }));
+  const paidOut = dailyWealth(sold, MARKET, { today: '2026-07-10' }).at(-1);
+  near(paidOut.value, 6300);
+  near(paidOut.invested, 5300);
+  near(paidOut.gain, last.gain);
 });
 
 test('symulacja: odkładanie, procent składany, kredyt z harmonogramu, brak gotówki i deficyt', () => {
@@ -507,19 +550,23 @@ test('symulacja: inwestowanie nie zużywa poduszki finansowej', () => {
 test('prognoza zostawia 3 miesiące wydatków i podaje, od kiedy nie starcza na zaplanowane inwestowanie', () => {
   const forecast = (fin, o) => wealthForecast(fin, { fx: {} }, { today: '2026-11-30', months: 60, overrides: { returnPct: 0, inflationPct: 0, ...o } });
   const run = (bank, o) => forecast(forgetful(bank), o);
-  // Gotówka 24 450 zł, poduszka 3 × 5250 zł: nadwyżka 8700 zł starcza na 17 miesięcy po 500 zł.
+  // Gotówka 19 450 zł, poduszka 3 × 5250 zł: nadwyżka 3700 zł starcza na 7 miesięcy po 500 zł. Wolne środki na
+  // rachunku inwestycyjnym (5000 zł) są już w inwestycjach.
   const fc = run(10000, { saved: 2500, invested: 3000 });
-  near(fc.start.cash, 24450);
+  near(fc.start.cash, 19450);
+  near(fc.start.investments, 5000);
   near(fc.reserve, 15750);
   near(fc.free, 2500);
-  assert.equal(fc.cutAt, 18);
-  assert.equal(fc.dates[fc.cutAt], '2028-05-31');
+  assert.equal(fc.cutAt, 8);
+  assert.equal(fc.dates[fc.cutAt], '2027-07-31');
   near(fc.base[60].cash, 15750);
   // Bez przekroczenia nie ma o czym ostrzegać.
   assert.equal(run(10000, { saved: 2500, invested: 2000 }).cutAt, -1);
-  // Na koncie w banku jest 4130 zł, czyli mniej niż poduszka: zostaje cała ta kwota. Wolne środki na rachunku
-  // inwestycyjnym (5000 zł) i pożyczka to nie poduszka – z nich starcza na 10 miesięcy po 500 zł.
-  const low = run(-5000, { saved: 2500, invested: 3000 });
+  // Na koncie w banku jest 4130 zł, czyli mniej niż poduszka: zostaje cała ta kwota. Pożyczka (5300 zł) to nie
+  // poduszka – z niej starcza na 10 miesięcy po 500 zł.
+  const lent = forgetful(-5000);
+  lent.accounts.find((a) => a.id === 'dlug').openingBalance = 5500;
+  const low = forecast(lent, { saved: 2500, invested: 3000 });
   near(low.start.cash, 9450);
   near(low.liquid, 4130);
   near(low.cushion, 15750);
@@ -527,9 +574,7 @@ test('prognoza zostawia 3 miesiące wydatków i podaje, od kiedy nie starcza na 
   assert.equal(low.cutAt, 11);
   near(low.base[60].cash, 4130);
   // Nic poza poduszką: od pierwszego miesiąca inwestujesz tylko tyle, ile zostaje.
-  const tight = forgetful(-5000);
-  tight.accounts.find((a) => a.id === 'xtb').openingBalance = 5000;
-  assert.equal(forecast(tight, { saved: 2500, invested: 3000 }).cutAt, 1);
+  assert.equal(run(-5000, { saved: 2500, invested: 3000 }).cutAt, 1);
 });
 
 test('prognoza z krótkiej historii: pensja w „Stałych” nie ukrywa codziennych wydatków', () => {

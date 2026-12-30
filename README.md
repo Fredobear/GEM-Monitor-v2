@@ -16,7 +16,7 @@ Po włączeniu aplikacji majątek, salda, przychody i inwestycje są **zakryte**
 
 - **GEM → Sygnał:**
   - sygnał miesięczny dzień po ostatniej sesji miesiąca, np. „BEZ ZMIAN: trzymaj LYPS.PL” albo „ZMIANA: sprzedaj LYPS.PL, kup IUAA.UK”, z nazwą ETF-u, ISIN, giełdą, walutą i uzasadnieniem opartym na liczbach;
-  - podgląd w trakcie miesiąca: ostrzeżenie, gdy wstępny sygnał zaczyna wskazywać inny rynek;
+  - podgląd w trakcie miesiąca, w czasie sesji w USA liczony z bieżących kursów: ostrzeżenie, gdy wstępny sygnał zaczyna wskazywać inny rynek (po ostatniej sesji miesiąca liczy dokładnie to, co sygnał następnego dnia);
   - ranking rynków, historia sygnałów i wyniki strategii od 1991 r.;
   - który fundusz na którym koncie: na IKE i IKZE w XTB (rachunek tylko w złotówkach) akcje USA kupujesz w PLN, bez przewalutowania (LYPS.PL), a na koncie zwykłym CSPX.UK w USD albo SXR8.DE w EUR;
   - komentarz AI (opcjonalnie): Claude z wyszukiwaniem w sieci opisuje kontekst sygnału i ryzyka do obserwowania.
@@ -53,7 +53,7 @@ Po włączeniu aplikacji majątek, salda, przychody i inwestycje są **zakryte**
   - stałe przelewy i dochody (pensja, czynsz, subskrypcje), zapisywane automatycznie albo po zatwierdzeniu;
   - karty kredytowe: zadłużenie jako saldo ujemne, limit, termin, oprocentowanie, minimalna spłata i spłata z wybranego konta;
   - **kredyty i pożyczki**: oprocentowanie stałe, zmienne (WIBOR/WIRON + marża) albo 0%, raty równe lub malejące, karencja, prowizja, ubezpieczenie, harmonogram, RRSO, całkowity koszt, zmiany oprocentowania, nadpłaty z symulacją (krótszy okres albo niższa rata) i raty zapisywane w dzienniku (kapitał jako przelew, odsetki jako wydatek);
-  - **przelew na IKE/IKZE/OKI**: konto powiązane z portfelem GEM – przelew zapisuje się w dzienniku i jako wpłata w portfelu GEM (limit), a konto pokazuje ETF-y i wolne środki;
+  - **przelew na IKE/IKZE/OKI**: konto powiązane z portfelem GEM – przelew zapisuje się w dzienniku i jako wpłata w portfelu GEM (limit), a konto pokazuje ETF-y i wolne środki; całe konto liczy się do majątku i do inwestycji;
   - konta w złotych, euro, dolarach, funtach i frankach – przeliczane na złote po kursie średnim NBP;
   - konto inwestycyjne z aktywami: dowolny instrument z oferty XTB (wycena automatyczna, gdy jest darmowe źródło notowań), fundusz ING TFI z PPE (wycena jednostki z ING TFI), **obligacje skarbowe** (EDO, COI, ROS, ROD, TOS, DOR, ROR, OTS – wartość z odsetkami według list emisyjnych, wypłaty odsetek i wykup zapisywane same, kwota na rękę przy wcześniejszym wykupie), **złoto** (monety i sztabki, cena NBP), **kryptowaluty** (kurs z CoinGecko) albo inne aktywo z wyceną ręczną;
   - przy każdym koncie inwestycyjnym i każdej pozycji: **ile zainwestowano, ile to jest warte i jaki jest zysk** (w złotych i procentach, z efektem kursu walut), a w podsumowaniu majątku – łączny zysk z inwestycji; pozycje można wpisać ze średnią ceną i kursem z XTB (zysk od razu, bez całej historii transakcji);
@@ -87,14 +87,15 @@ Dlaczego akurat te fundusze i ile to daje: [ANALIZA_GEM.md, rozdział 5](ANALIZA
 
 | Co | Kiedy |
 |---|---|
-| Sygnał GEM, podgląd, notatka rynkowa, historia cen | raz dziennie w dni robocze, rano (pierwsza aktualizacja po 7:00, a latem po 8:00), a po ostatniej sesji miesiąca także w weekend |
+| Sygnał GEM, notatka rynkowa, historia cen | raz dziennie w dni robocze, rano (pierwsza aktualizacja po 7:00, a latem po 8:00), a po ostatniej sesji miesiąca także w weekend |
+| Podgląd sygnału na dziś | w czasie sesji w USA (zwykle od 15:30 do 22:00) mniej więcej co pół godziny, potem według ceny zamknięcia |
 | Kursy GPW i NewConnect (z opóźnieniem 15 minut), ETF-y i akcje z USA, wyceny ING TFI | w dni robocze mniej więcej co pół godziny, gdy działa dana giełda |
 | ETF-y strategii GEM z Xetry, Amsterdamu i Londynu (szacunek) | w dni robocze od 15:30 mniej więcej co pół godziny, a po 17:35 cena na zamknięcie giełdy |
 | Bieżące kursy walut (do wyceny portfela GEM) | przy każdym odświeżeniu kursów |
 | Kursy walut i cena złota z NBP | w dni robocze ok. 12:00 |
 | Kryptowaluty | w dni robocze mniej więcej co pół godziny, w nocy i w weekend co ok. 4 godziny |
 
-Otwarta aplikacja wczytuje nowe kursy sama (przy otwarciu, po powrocie do niej i co 10 minut), a przycisk **Odśwież** robi to od razu. Obok widać, z której godziny są kursy. ETF-y z Amsterdamu, Xetry i Londynu są wyceniane według amerykańskiego ETF-u na ten sam indeks, więc w ciągu dnia zmieniają się dopiero od 15:30, gdy otwiera się giełda w USA. Rano widać jeszcze szacunek z ostatniego zamknięcia w USA. Kursy z sesji służą tylko do wyceny – sygnał powstaje wyłącznie z cen zamknięcia.
+Otwarta aplikacja wczytuje nowe kursy sama (przy otwarciu, po powrocie do niej i co 10 minut), a przycisk **Odśwież** robi to od razu. Obok widać, z której godziny są kursy. ETF-y z Amsterdamu, Xetry i Londynu są wyceniane według amerykańskiego ETF-u na ten sam indeks, więc w ciągu dnia zmieniają się dopiero od 15:30, gdy otwiera się giełda w USA. Rano widać jeszcze szacunek z ostatniego zamknięcia w USA. Kursy z sesji służą do wyceny i do podglądu sygnału, a sam sygnał powstaje wyłącznie z cen zamknięcia.
 
 **Nowy sygnał** pojawia się zwykle rano po ostatniej sesji miesiąca. Gdy miesiąc kończy się w piątek, przychodzi w sobotę. Aplikacja liczy go dopiero wtedy, gdy ma kursy z tej sesji dla wszystkich rynków, które o nim decydują. Jeśli któregoś brakuje, sprawdza ponownie mniej więcej co 2 godziny, także w weekend. Do tego czasu strona GEM pokazuje na górze ostrzeżenie, że widzisz jeszcze poprzedni sygnał.
 
@@ -329,6 +330,7 @@ src/europa.js             ceny ETF-ów strategii na zamknięciu giełd w Europie
 src/live.js               kursy w ciągu dnia (data/teraz.js) i wybór trybu automatu
 src/zegar.js              aktualizacje co pół godziny: odliczanie i włączanie następnej
 src/client/live.js        nakładanie bieżących kursów na dane strony, odświeżanie
+src/client/preview.js     podgląd sygnału na dziś: ostrzeżenie, tabela i opis z jednego odczytu kursów
 src/instruments.js        biblioteka instrumentów XTB: katalog, kursy GPW/NewConnect, Tiingo, wycena przez indeks
 src/xls.js                czytnik plików Excel (.xls) z archiwum notowań GPW, bez zależności
 src/client/instruments.js wyszukiwarka instrumentów, fundusze ING TFI i wycena w przeglądarce

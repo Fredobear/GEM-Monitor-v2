@@ -142,7 +142,7 @@ function onLive(live, { manual = false, opened = false } = {}) {
   const changed = applyLive();
   if (changed) redrawPrices();
   renderFreshness();
-  renderLivePreview();
+  renderPreview();
   const after = freshness().short;
   if (manual) toast(liveMessage({ changed, before, after, online: navigator.onLine !== false }), 5000);
 }
@@ -1787,33 +1787,27 @@ function renderCurrencyPersonal(list) {
   el.innerHTML = rows.length ? `<div class="banner info"><b>Dla Twojego portfela:</b><ul class="plain">${rows.join('')}</ul></div>` : '';
 }
 
-// Podgląd sygnału: 12-miesięczne wyniki z ostatniego zamknięcia, a gdy jest nowsza sesja w USA – razy jej zmiana,
-// i te same reguły co przy oficjalnym sygnale (strategy.js). live – czy doszła nowsza sesja.
+// Podgląd sygnału: 12-miesięczne wyniki z ostatniego zamknięcia, a gdy jest nowsza sesja w USA – razem z jej zmianą,
+// i te same reguły co przy oficjalnym sygnale (strategy.js). live – z kiedy są kursy z tej sesji.
 function previewNow() {
   const p = D.preview;
   if (!p || !D.rules) return null;
-  const session = liveReturns(p, liveData?.us, Object.fromEntries(Object.entries(D.assetsLite).map(([key, a]) => [key, a.proxy])));
+  const us = liveData?.us;
+  const session = liveReturns(p, us, Object.fromEntries(Object.entries(D.assetsLite).map(([key, a]) => [key, a.proxy])));
   const returns = session ?? p.returns;
   try {
-    return { returns, asset: decide(returns, D.rules, D.previous).asset, live: Boolean(session), date: session ? liveData.us.date : p.asOf };
+    const { asset } = decide(returns, D.rules, D.previous);
+    return { returns, asset, asOf: p.asOf, date: session ? us.date : p.asOf, live: session && { date: us.date, final: us.final, when: liveFreshness({ us }).short } };
   } catch {
     return null;
   }
 }
 
-function renderLivePreview() {
-  const el = $('#live-preview');
-  if (!el) return;
-  const view = previewNow();
-  el.hidden = !view?.live;
-  if (el.hidden) return;
-  const us = liveData.us;
-  const now = view.returns;
-  const pick = view.asset;
-  const name = (key) => D.assetsLite[key]?.name ?? key;
-  const shown = [...new Set([...D.rules.equities, D.rules.hurdle])];
-  const day = `${us.date.slice(8, 10)}.${us.date.slice(5, 7)}`;
-  el.innerHTML = `<b>${us.final ? `Po sesji ${day}` : `W trakcie sesji (${esc(liveFreshness({ us })?.short ?? day)})`}:</b> ${shown.map((k) => `${esc(name(k).replace(/ \(.*\)$/, ''))} ${pct(now[k])}`).join(', ')}. Według reguł GEM byłyby to teraz: <b>${esc(name(pick))}</b>. To szacunek${D.nextDecision ? ` – decyduje zamknięcie ${dShort(D.nextDecision)}` : ''}.`;
+// Cała karta z jednego odczytu: bez nowszej sesji to ta sama treść, którą przygotowała codzienna aktualizacja.
+function renderPreview() {
+  const el = $('#preview-now');
+  const view = el && previewNow();
+  if (view) el.innerHTML = previewCard({ assets: D.assetsLite, rules: D.rules, view, official: D.previous, nextDecision: D.nextDecision });
 }
 
 // ---------- Start ----------

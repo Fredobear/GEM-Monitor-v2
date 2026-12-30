@@ -61,7 +61,7 @@ Saldo konta zmienia każda zapisana operacja, także dopisana z datą wsteczną.
   - miesiąc: każda kategoria w porównaniu z poprzednim miesiącem (gdy miesiąc jeszcze trwa – z tymi samymi dniami poprzedniego, np. 1–12 lis) i średnią z 3 poprzednich [pełnych miesięcy](#pełne-miesiące) (w młodym dzienniku – z tylu, ile ich jest). **Dotknij dowolnej kwoty**, a w dymku zobaczysz wydatki, z których się składa (w średniej – wszystkie z miesięcy średniej). Dotknięcie wydatku w dymku otwiera go do edycji, a dotknięcie poza dymkiem go zamyka;
   - rok: przychody i wydatki miesiąc po miesiącu, średnie miesięczne z pełnych miesięcy;
   - każdy okres: **największe wydatki** (dotknij, aby otworzyć) i sprzedawcy, u których wydajesz najwięcej.
-- Pod majątkiem widać, ile wolnych środków czeka na kontach inwestycyjnych (np. na IKE), i z której godziny są kursy. Przycisk **Odśwież** wczytuje nowsze.
+- Na kafelku majątku **Inwestycje** to wszystko, co masz na kontach inwestycyjnych (np. na IKE): pozycje i wolne środki. Pod kwotą widać zysk i to, ile z niej czeka jeszcze na zakupy. Pod kafelkiem jest godzina kursów i przycisk **Odśwież**, który wczytuje nowsze.
 - Na górze pojawiają się przypomnienia: operacje bez kategorii, stałe pozycje do zatwierdzenia, zbliżający się termin spłaty karty.
 
 ## Kalendarz
@@ -98,7 +98,7 @@ Inne:
 Wpłatę na IKE, IKZE albo OKI zapisujesz raz, a trafia w dwa miejsca: do dziennika jako **przelew między Twoimi kontami** (nie wydatek, więc nie psuje budżetu) i do zakładki **GEM → Mój portfel GEM** jako **wpłata** (liczy się do rocznego limitu).
 
 1. *Konta → + Dodaj konto* (albo **Edytuj** istniejące) → rodzaj **Konto inwestycyjne** → pole **Rachunek w portfelu GEM**: wybierz **IKE** (albo IKZE, OKI, konto zwykłe). Saldo zostaw 0.
-2. Zostaw zaznaczone **Wartość konta według wyceny portfela GEM**. Konto pokazuje wtedy wszystko, co jest na rachunku: **ETF-y** po bieżących cenach i **wolne środki**, czyli pieniądze wpłacone, za które jeszcze nic nie kupiłeś. W majątku ETF-y są w inwestycjach, a wolne środki w gotówce. ETF-ów nie trzeba wpisywać drugi raz – dziennik liczy je z wpisów w portfelu GEM.
+2. Zostaw zaznaczone **Wartość konta według wyceny portfela GEM**. Konto pokazuje wtedy wszystko, co jest na rachunku: **ETF-y** po bieżących cenach i **wolne środki**, czyli pieniądze wpłacone, za które jeszcze nic nie kupiłeś. Całe konto, czyli ETF-y i wolne środki, liczy się do majątku i do inwestycji. ETF-ów nie trzeba wpisywać drugi raz – dziennik liczy je z wpisów w portfelu GEM.
 3. Przy koncie jest przycisk **Wpłać na IKE**. Otwiera przelew z Twojego konta bankowego na IKE z zaznaczonym polem **„Zapisz też w portfelu GEM jako wpłatę na IKE (liczy się do limitu)”**. To samo pole pojawia się przy każdym przelewie na powiązane konto. Przelew z IKE na konto bankowe zapisze się jako wypłata.
 4. Przy koncie widać, ile jest w ETF-ach, a ile w wolnych środkach, każdy fundusz z liczbą jednostek i zyskiem, sumę wpłat, wynik i **wykorzystanie limitu** w tym roku (np. „Wpłaty w 2026: 1990,00 zł z 28 260 zł limitu IKE”).
 
@@ -265,18 +265,18 @@ Ceny strona wczytuje z plików aplikacji (`data/teraz.js` – bieżące kursy, `
 
 Zakładka **Majątek** odpowiada na siedem pytań.
 
-**1. Ile mam?** Na górze **majątek netto** (aktywa minus długi), zmiana w tym miesiącu i przez 12 miesięcy oraz gotówka, inwestycje i długi – pełne kwoty z groszami. Ten sam kafel jest na Przeglądzie i w Kontach – dotknięcie otwiera zakładkę Majątek.
+**1. Ile mam?** Na górze **majątek netto** (aktywa minus długi), zmiana w tym miesiącu i przez 12 miesięcy oraz gotówka, inwestycje i długi – pełne kwoty z groszami. **Inwestycje** to całe konta inwestycyjne, razem z wolnymi środkami, a **gotówka** to konta w banku, oszczędności i gotówka, czyli te same sumy, co na liście kont. Ten sam kafel jest na Przeglądzie i w Kontach – dotknięcie otwiera zakładkę Majątek.
 
 **2. Czy inwestowanie się opłaca? – Majątek dzień po dniu.** Wykres z punktem na każdy dzień (przy długiej historii – co tydzień), zakres: miesiąc, 3 miesiące, rok albo całość. Dwa widoki:
 - **Cały majątek** – linia **Majątek całkowity** i linia **Majątek zarobiony**, czyli majątek bez zysków z inwestycji (to, co pochodzi z pracy, oszczędności i wpłat). Odstęp między liniami to zysk z inwestowania – widać, ile dokładnie dało inwestowanie i jaką część majątku stanowi.
-- **Inwestycje** – linia **Wartość inwestycji** (akcje, ETF-y, fundusze, obligacje, złoto, kryptowaluty i portfel GEM) i linia **Wpłacone pieniądze** (koszt zakupu pozycji, które są w portfelu, minus wypłacone odsetki; portfel GEM – wpłaty netto), jak w aplikacjach do śledzenia portfela.
+- **Inwestycje** – linia **Wartość inwestycji** (wszystko, co jest na kontach inwestycyjnych: akcje, ETF-y, fundusze, obligacje, złoto, kryptowaluty, portfel GEM i wolne środki) i linia **Wpłacone pieniądze** (ta wartość bez zysku: wpłaty minus wypłaty, razem z korektami salda), jak w aplikacjach do śledzenia portfela. Zysk jest ten sam, co w widoku całego majątku i na Przeglądzie.
 
 Pod wykresem **dzienna analiza**: o ile zmienił się majątek dziś, w tym miesiącu i w tym roku – i ile z tego dały inwestycje, a ile pieniądze zarobione (dochody minus wydatki, wpłaty). Niżej krótka **prognoza** z wariantu bazowego: majątek na koniec roku i za rok oraz ile z tego to przyszłe zyski z inwestycji. Wszystko przelicza się z Twoich operacji i cen z każdego dnia, przy każdej [aktualizacji kursów](#jak-często-odświeżają-się-kursy).
 - **Zysk z inwestycji** to wartość pozycji minus ich koszt zakupu, razem z wypłaconymi odsetkami i zyskiem z pozycji już sprzedanych (po sprzedaży nie staje się „zarobiony”).
 - Pozycja dopisana później z rozliczeniem gotówki (jej wartość była wcześniej w saldzie konta): zysk, który miała w dniu dopisania, liczy się od początku dziennika – majątek zarobiony nie spada w dniu dopisania pozycji.
-- Aktywa z wyceną ręczną (np. mieszkanie) nie są inwestycjami – ich wartość jest w majątku całkowitym i zarobionym.
+- Aktywa z wyceną ręczną (np. mieszkanie) są na kafelku w kwocie **Inwestycje**, ale nie ma ich na wykresie inwestycji ani w zysku – ich wartość jest w majątku całkowitym i zarobionym.
 - Gdy dla części okresu brakuje notowań, wartość pozycji jest tam równa cenie zakupu – w widoku inwestycji widać, do kiedy.
-- Portfel GEM: wartość i wpłaty liczone z wpisów w zakładce GEM → Mój portfel GEM. Wolne środki na IKE są w gotówce, ETF-y w inwestycjach.
+- Portfel GEM: wartość (ETF-y i wolne środki) i wpłaty liczone z wpisów w zakładce GEM → Mój portfel GEM.
 
 **3. Jak się zmienia majątek?** Wykres miesiąc po miesiącu (ostatni punkt to dziś), zakres: 6 miesięcy, rok, 3 lata albo całość. Dwa widoki:
 - **Majątek netto** – jedna linia;
@@ -294,7 +294,7 @@ Spłata kapitału kredytu nie zmienia majątku (ubywa gotówki i długu jednocze
 
 **5. Ile odkładam i z czego składa się majątek?**
 - **Ile odkładasz:** średnia z ostatnich [pełnych miesięcy](#pełne-miesiące) (do 12), stopa oszczędności (jaka część przychodów zostaje), wykres kwoty odłożonej w każdym miesiącu i **poduszka finansowa** – na ile miesięcy wydatków wystarczą pieniądze z kont, oszczędności i gotówki (zwykle zaleca się 3–6 miesięcy). Pod spodem widać, które miesiące są liczone, a które pominięte i dlaczego. Jeśli poprawiałeś salda kont, zobaczysz też, ile średnio brakowało: to najpewniej wydatki, których nie ma w dzienniku, więc są odjęte od odkładanej kwoty i doliczone do wydatków przy poduszce.
-- **Z czego składa się majątek:** aktywa według rodzaju (konta, oszczędności, akcje i ETF-y, portfel GEM, fundusze, obligacje skarbowe, złoto, kryptowaluty, inne) z udziałem procentowym oraz długi (kredyty, karty).
+- **Z czego składa się majątek:** aktywa według rodzaju (konta, oszczędności, akcje i ETF-y, portfel GEM, fundusze, obligacje skarbowe, złoto, kryptowaluty, wolne środki na inwestycje, inne) z udziałem procentowym oraz długi (kredyty, karty).
 
 Jeśli masz kredyt, a w aplikacji nie ma tego, co za niego kupiłeś (mieszkania, samochodu), majątek netto jest zaniżony. Możesz dopisać wartość: konto inwestycyjne (np. „Nieruchomości”) → Aktywa → **Inne aktywo (wycena ręczna)**.
 

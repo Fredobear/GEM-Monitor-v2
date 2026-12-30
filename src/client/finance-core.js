@@ -1181,6 +1181,7 @@ export function accountWorth(fin, account, market, date, balance = balances(fin,
 
 // Majątek: suma aktywnych kont w złotych (zadłużenie kart odejmuje się samo, bo saldo karty jest ujemne).
 // Konta „nie wliczaj do salda łącznego” są pomijane, a konta bez kursu waluty trafiają do listy missing.
+// investments – całe konta inwestycyjne, z wolnymi środkami (jak w wealthAt).
 export function netWorth(fin, market = null, date = null) {
   // Domyślnie wycena na dziś (jak na liście kont): najnowsze kursy i notowania, także z biblioteki instrumentów.
   const at = date ?? localToday();
@@ -1197,7 +1198,7 @@ export function netWorth(fin, market = null, date = null) {
     out.assets += Math.max(0, w.cashPLN) + w.investments;
     out.debt += Math.max(0, -w.cashPLN);
     if (isCard(a)) out.cardDebt += Math.max(0, -w.cashPLN);
-    out.investments += w.investments;
+    out.investments += w.investments + (isInvAccount(a) ? Math.max(0, w.cashPLN) : 0);
   }
   return out;
 }
@@ -1922,11 +1923,13 @@ export const isInvAccount = (a) => !isLoan(a) && (a?.type === 'inwestycje' || (a
 const inWorth = (a) => !a.archived && !a.excludeFromTotal;
 
 /**
- * Majątek w dniu `date` z podziałem: gotówka (dodatnie salda), inwestycje i długi (kredyty, karty, debety).
- * lent – pieniądze pożyczone komuś (należności); są częścią gotówki `cash`, tu podane osobno do pokazania.
+ * Majątek w dniu `date` z podziałem: gotówka (dodatnie salda zwykłych kont), inwestycje (całe konta inwestycyjne,
+ * np. IKE: pozycje i wolne środki, które czekają na zakupy) i długi (kredyty, karty, debety).
+ * Do pokazania osobno: idle – wolne środki na kontach inwestycyjnych (część `investments`), lent – pieniądze pożyczone
+ * komuś (należności, część `cash`).
  */
 export function wealthAt(fin, market, date, bal = balances(fin, date)) {
-  const out = { date, worth: 0, cash: 0, investments: 0, debt: 0, loanDebt: 0, cardDebt: 0, invTotal: 0, lent: 0, missing: [] };
+  const out = { date, worth: 0, cash: 0, investments: 0, debt: 0, loanDebt: 0, cardDebt: 0, invTotal: 0, idle: 0, lent: 0, missing: [] };
   for (const a of fin.accounts) {
     if (!inWorth(a)) continue;
     const w = accountWorth(fin, a, market, date, bal[a.id]);
@@ -1935,13 +1938,16 @@ export function wealthAt(fin, market, date, bal = balances(fin, date)) {
       continue;
     }
     const owed = Math.max(0, -w.cashPLN);
-    out.cash += Math.max(0, w.cashPLN);
-    if (isLent(a)) out.lent += Math.max(0, w.cashPLN);
-    out.investments += w.investments;
+    const cash = Math.max(0, w.cashPLN);
+    const inv = isInvAccount(a);
+    if (inv) out.idle += cash;
+    else out.cash += cash;
+    if (isLent(a)) out.lent += cash;
+    out.investments += w.investments + (inv ? cash : 0);
     out.debt += owed;
     if (isLoan(a)) out.loanDebt += owed;
     else if (isCard(a)) out.cardDebt += owed;
-    if (isInvAccount(a)) out.invTotal += w.total;
+    if (inv) out.invTotal += w.total;
   }
   out.worth = out.cash + out.investments - out.debt;
   return out;
@@ -2090,26 +2096,33 @@ function gemPointAt(g, date) {
   return g.history?.length && date >= g.history[0][0] ? pairAt(g.history, date) : null;
 }
 
+// Co składa się na inwestycje w majątku: pozycje z wyceną z rynku (lots), rachunki wyceniane w portfelu GEM (gems)
+// i aktywa z wyceną ręczną, np. mieszkanie (manual).
+function investPositions(fin, market, today) {
+  const out = { lots: [], gems: [], manual: [] };
+  for (const a of fin.accounts) {
+    if (!inWorth(a) || isLoan(a)) continue;
+    const g = a.gemValuation && a.gemAccount ? market?.gemValues?.[a.gemAccount] : null;
+    if (g && Number.isFinite(g.value)) out.gems.push({ a, g });
+    else for (const l of a.lots ?? []) if (l.asset && l.qty > 0 && l.date && l.date <= today) (l.asset === 'manual' ? out.manual : out.lots).push(l);
+  }
+  return out;
+}
+
 /**
  * Majątek dzień po dniu – do wykresu „majątek całkowity i zarobiony” i dziennej analizy. Dla każdego dnia:
  * worth – majątek netto; gain – zysk z inwestycji: wartość pozycji minus koszt zakupu plus wypłacone odsetki (także
  * z pozycji już sprzedanych – zysk zrealizowany), portfel GEM: wartość minus wpłaty; earned – majątek zarobiony, czyli
- * bez zysku z inwestycji (z pracy, oszczędności i wpłat); value i invested – wartość inwestycji i włożone w nie pieniądze
- * (jak w investSeries: pozycje od daty zakupu, sprzedane znikają z obu). W zysku pozycje liczą się tak jak w majątku:
- * od zakupu albo od dnia dopisania z rozliczeniem gotówki. Aktywa z wyceną ręczną (np. mieszkanie) nie są inwestycjami.
+ * bez zysku z inwestycji (z pracy, oszczędności i wpłat); value – wartość inwestycji: całe konta inwestycyjne, z wolnymi
+ * środkami (jak w wealthAt); invested – wpłacone na nie pieniądze, czyli wartość bez zysku (wpłaty minus wypłaty).
+ * Pozycje liczą się tak jak w majątku: od zakupu albo od dnia dopisania z rozliczeniem gotówki. Aktywa z wyceną ręczną
+ * (np. mieszkanie) nie są tu inwestycjami. from – punkty dopiero od tego dnia (np. sam dzisiejszy).
  */
-export function dailyWealth(fin, market, { today }) {
+export function dailyWealth(fin, market, { today, from = '' }) {
   const live = liveTx(fin)
     .filter((t) => t.date && t.date <= today)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  const lots = [];
-  const gems = [];
-  for (const a of fin.accounts) {
-    if (!inWorth(a) || isLoan(a)) continue;
-    const g = a.gemValuation && a.gemAccount ? market?.gemValues?.[a.gemAccount] : null;
-    if (g && Number.isFinite(g.value)) gems.push({ a, g });
-    else for (const l of a.lots ?? []) if (l.asset && l.asset !== 'manual' && l.qty > 0 && l.date && l.date <= today) lots.push(l);
-  }
+  const { lots, gems, manual } = investPositions(fin, market, today);
   const starts = [live[0]?.date, ...lots.map((l) => l.date), ...gems.map(({ g }) => g.history?.[0]?.[0] ?? g.date)].filter((d) => d && d <= today);
   if (!starts.length) return [];
   const start = starts.reduce((m, d) => (d < m ? d : m));
@@ -2131,102 +2144,49 @@ export function dailyWealth(fin, market, { today }) {
   }
   const out = [];
   let i = 0;
-  for (let d = start; d <= today; d = isoDays(d, 1)) {
+  for (let d = from > start ? from : start; d <= today; d = isoDays(d, 1)) {
     while (i < live.length && live[i].date <= d) apply(live[i++]);
     const w = wealthAt(fin, market, d, bal);
     let gain = 0;
-    let value = 0;
-    let invested = 0;
     for (const l of lots) {
       const c = cost.get(l.id);
       const rate = rateOn(market, lotCurrency(market, l), d);
       if (c === null || rate === null) continue;
-      const close = lotEnd(l);
-      const closed = close && d >= close;
-      if (l.date <= d && !closed) {
-        value += l.qty * lotPrice(market, l, d) * rate;
-        invested += c - lotIncome(market, l, d);
-      }
       if ((l.since && l.since > l.date ? l.since : l.date) > d) {
         gain += hidden.get(l.id) ?? 0;
         continue;
       }
-      if (closed) gain += l.qty * lotExitPrice(market, l, close) * (rateOn(market, lotCurrency(market, l), close) ?? rate) + lotIncome(market, l, close) - c;
+      const close = lotEnd(l);
+      if (close && d >= close) gain += l.qty * lotExitPrice(market, l, close) * (rateOn(market, lotCurrency(market, l), close) ?? rate) + lotIncome(market, l, close) - c;
       else gain += l.qty * lotPrice(market, l, d) * rate + lotIncome(market, l, d) - c;
     }
     for (const { a, g } of gems) {
       const p = gemPointAt(g, d);
-      if (!p) continue;
-      const inv = Number.isFinite(p[2]) ? p[2] : bal[a.id];
-      const cash = gemCash(p);
-      value += p[1] - cash;
-      invested += Math.max(0, inv - cash);
-      gain += p[1] - inv;
+      // Starsza historia portfela GEM nie ma wpłat – wtedy to suma przelewów na konto.
+      if (p) gain += p[1] - (Number.isFinite(p[2]) ? p[2] : bal[a.id]);
     }
-    out.push({ date: d, worth: w.worth, gain, earned: w.worth - gain, value, invested });
+    const value = manual.reduce((s, l) => s - (lotValuePLN(market, l, d) ?? 0), w.investments);
+    out.push({ date: d, worth: w.worth, gain, earned: w.worth - gain, value, invested: value - gain });
   }
   return out;
 }
 
 /**
- * Inwestycje miesiąc po miesiącu – jak wykres „wartość portfela i wpłacony kapitał” w aplikacjach do śledzenia
- * inwestycji. value – ile są warte pozycje (akcje, ETF-y, fundusze, obligacje, złoto, kryptowaluty i portfel GEM);
- * invested – ile pieniędzy w nie włożono: koszt zakupu pozycji, które są wtedy w portfelu, minus odsetki już z nich
- * wypłacone (portfel GEM: ETF-y i pieniądze w nie włożone, bez wolnej gotówki). Różnica to zysk. Pozycje liczą się od daty zakupu, także te dopisane do
- * dziennika później; sprzedana pozycja znika z obu linii w dniu sprzedaży. Aktywa z wyceną ręczną (np. mieszkanie)
- * są pominięte. Pierwszy punkt to koniec miesiąca przed pierwszym zakupem (zero), ostatni – dziś.
- * approxUntil – do tego dnia brakuje notowań niektórych pozycji (wartość jest tam równa cenie zakupu).
+ * Do którego dnia brakuje notowań albo kursu waluty którejś pozycji – do tego dnia jej wartość jest równa cenie zakupu.
+ * null, gdy są od dnia zakupu. Obligacje wyceniają się bez notowań.
  */
-export function investSeries(fin, market, { today }) {
-  const accounts = fin.accounts.filter((a) => inWorth(a) && !isLoan(a));
-  const gems = [];
-  const lots = [];
-  for (const a of accounts) {
-    const g = a.gemValuation && a.gemAccount ? market?.gemValues?.[a.gemAccount] : null;
-    if (g && Number.isFinite(g.value)) gems.push({ a, g });
-    else for (const l of a.lots ?? []) if (l.asset && l.asset !== 'manual' && l.qty > 0 && l.date && l.date <= today) lots.push(l);
-  }
-  const starts = [...lots.map((l) => l.date), ...gems.map(({ g }) => g.history?.[0]?.[0] ?? g.date)].filter((d) => d && d <= today);
-  if (!starts.length) return { points: [], approxUntil: null };
-  // Od kiedy są notowania pozycji i kursy walut (wcześniej wycena stoi w miejscu na cenie zakupu).
-  let approxUntil = null;
-  for (const l of lots) {
+export function missingQuotesUntil(fin, market, { today }) {
+  let until = null;
+  for (const l of investPositions(fin, market, today).lots) {
     if (isBondLot(l)) continue;
     const a = market?.assets?.[l.asset];
     const cur = lotCurrency(market, l);
     const from = [a?.series?.[0]?.[0], a?.quotes?.[0]?.[0]].filter(Boolean).sort()[0];
     const fx = cur === 'PLN' ? null : market?.fx?.[cur]?.[0]?.[0];
     const known = [from, fx].filter(Boolean).sort().at(-1);
-    if (from && known > l.date && (!approxUntil || known > approxUntil)) approxUntil = known;
+    if (from && known > l.date && (!until || known > until)) until = known;
   }
-  const first = starts.reduce((m, d) => (d < m ? d : m)).slice(0, 7);
-  const points = [];
-  for (let m = shiftMonth(first, -1); m <= today.slice(0, 7); m = shiftMonth(m, 1)) {
-    const end = monthBounds(m).to;
-    const date = end < today ? end : today;
-    let value = 0;
-    let invested = 0;
-    for (const l of lots) {
-      const close = lotEnd(l);
-      if (l.date > date || (close && date >= close)) continue;
-      const rate = rateOn(market, lotCurrency(market, l), date);
-      const cost = lotCost(market, l).costPLN;
-      if (rate === null || cost === null) continue;
-      value += l.qty * lotPrice(market, l, date) * rate;
-      invested += cost - lotIncome(market, l, date);
-    }
-    // Portfel GEM: wartość i wpłaty netto z historii zakładki GEM (starsza historia bez wpłat – suma przelewów na konto).
-    let bal = null;
-    for (const { a, g } of gems) {
-      const p = gemPointAt(g, date);
-      if (!p) continue;
-      const cash = gemCash(p);
-      value += p[1] - cash;
-      invested += Math.max(0, (Number.isFinite(p[2]) ? p[2] : (bal ??= balances(fin, date))[a.id]) - cash);
-    }
-    points.push({ month: m, date, value, invested, gain: value - invested });
-  }
-  return { points, approxUntil };
+  return until;
 }
 
 /** Rodzaj aktywa pozycji – do struktury majątku i założeń prognozy. */
@@ -2242,7 +2202,7 @@ export const ASSET_CLASSES = {
   konta: 'Konta bankowe',
   oszczednosci: 'Oszczędności',
   gotowka: 'Gotówka',
-  broker: 'Gotówka na kontach inwestycyjnych',
+  broker: 'Wolne środki na inwestycje',
   pozyczki: 'Pożyczone innym',
   inne: 'Inne konta',
   akcje: 'Akcje i ETF-y',

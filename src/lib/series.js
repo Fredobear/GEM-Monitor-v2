@@ -1,5 +1,5 @@
 // Szeregi czasowe: tablice { date: 'YYYY-MM-DD', value: number } posortowane rosnąco.
-import { monthOf, addMonths, shiftMonthsISO } from './dates.js';
+import { monthOf, addMonths, windowDay } from './dates.js';
 
 export function normalizeSeries(points) {
   const byDate = new Map();
@@ -40,10 +40,10 @@ export function monthlyMomentum(ends, month, lookback, skip = 0) {
   return { ret: end.value / start.value - 1, start, end };
 }
 
-// Momentum kroczące do dowolnego dnia (podgląd w trakcie miesiąca).
+// Momentum kroczące do dowolnego dnia (podgląd w trakcie miesiąca). Po ostatniej sesji miesiąca równe monthlyMomentum.
 export function rollingMomentum(series, iso, lookback, skip = 0) {
-  const end = valueOnOrBefore(series, shiftMonthsISO(iso, -skip));
-  const start = valueOnOrBefore(series, shiftMonthsISO(iso, -skip - lookback));
+  const end = valueOnOrBefore(series, windowDay(iso, skip));
+  const start = valueOnOrBefore(series, windowDay(iso, skip + lookback));
   if (!end || !start || start.date === end.date) return null;
   return { ret: end.value / start.value - 1, start, end };
 }

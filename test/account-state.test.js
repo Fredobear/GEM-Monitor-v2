@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { acceptGaps, accountCash, accountState, accountSummary, cashAt, cashGaps, chartRange, holdings, lastDataDate, rangeStats, realizedGains, saveXtb, sortTx, switchRisk, tradeTotal, validateTx, xtbCheck } from '../src/client/core.js';
-import { accountWorth, dailyWealth, emptyFinance, gemCalcTxs, investSeries, netWorth, wealthAt, wealthStructure } from '../src/client/finance-core.js';
+import { accountWorth, dailyWealth, emptyFinance, gemCalcTxs, netWorth, wealthAt, wealthStructure } from '../src/client/finance-core.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} ≠ ${b}`);
 const NET = 4.25 * 0.995; // wartość jednostki w euro na IKE: kurs 4,25 i 0,5% za przewalutowanie, jak w XTB
@@ -720,7 +720,7 @@ const finance = () => {
 };
 const withGem = (fin, gem, today = '2026-12-26') => ({ fx: prices.fx, assets: prices.instruments, gemValues: { IKE: accountSummary(accountState(gemCalcTxs(fin, gem), prices, { account: 'IKE', today }), { daily: true }) } });
 
-test('majątek w Finansach: wolna gotówka z IKE nie znika', () => {
+test('majątek w Finansach: całe IKE jest w inwestycjach – ETF-y i wolne środki', () => {
   const { fin, gem } = finance();
   const market = withGem(fin, gem);
   const units = 2.58 * 104 * NET;
@@ -730,8 +730,11 @@ test('majątek w Finansach: wolna gotówka z IKE nie znika', () => {
   near(w.investments, units, 0.01);
   near(netWorth(fin, market, '2026-12-26').total, 4000 + 5300 + units, 0.01);
   const at = wealthAt(fin, market, '2026-12-26');
-  near(at.cash, 4000 + 5300, 0.01);
-  near(at.investments, units, 0.01);
+  near(at.cash, 4000, 0.01); // tylko konto w banku
+  near(at.investments, 5300 + units, 0.01);
+  near(at.idle, 5300, 0.01); // tyle z inwestycji to wolne środki
+  near(at.worth, 4000 + 5300 + units, 0.01);
+  near(netWorth(fin, market, '2026-12-26').investments, at.investments, 0.01);
   const parts = Object.fromEntries(wealthStructure(fin, market, '2026-12-26').assets.map((a) => [a.key, a.value]));
   near(parts.broker, 5300);
   near(parts.gem, units, 0.01);
@@ -754,12 +757,11 @@ test('majątek dzień po dniu: przelew na IKE nie zmienia majątku w żadnym dni
   near(day['2026-12-13'].worth, day['2026-12-14'].worth, 0.01); // przelew 2500 zł
   near(day['2026-12-14'].worth, day['2026-12-15'].worth, 0.01); // przelew 1200 zł
   near(day['2026-12-26'].gain, 5300 + 2.58 * 104 * NET - 6400, 0.01);
-  // Wykres inwestycji: pieniądze w ETF-ach, bez gotówki czekającej na zakup.
-  near(day['2026-12-26'].value, 2.58 * 104 * NET, 0.01);
-  near(day['2026-12-26'].invested, 6400 - 5300, 0.01);
-  const last = investSeries(fin, withGem(fin, gem), { today: '2026-12-26' }).points.at(-1);
-  near(last.value, 2.58 * 104 * NET, 0.01);
-  near(last.invested, 1100, 0.01);
+  // Wykres inwestycji: całe IKE i wpłacone na nie pieniądze. Przelew podnosi obie linie, więc nie zmienia zysku.
+  near(day['2026-12-26'].value, 5300 + 2.58 * 104 * NET, 0.01);
+  near(day['2026-12-26'].invested, 6400, 0.01);
+  near(day['2026-12-14'].value - day['2026-12-13'].value, 2500, 0.01);
+  near(day['2026-12-14'].invested - day['2026-12-13'].invested, 2500, 0.01);
 });
 
 test('przelew, którego nie ma w portfelu GEM, i odsetki zapisane w Finansach też liczą się do stanu IKE', () => {

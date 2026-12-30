@@ -155,12 +155,17 @@ const OFF = { [COVER_KEY]: 'off' };
 const gem = (k, { local = {}, ...rest } = {}) => openPage(GEM, { local: storage({ 'gem.v1.transactions': JSON.stringify(portfolio(k)), ...local }), ...rest });
 const screens = (p, views, read = (q) => visible(written(q))) => Object.fromEntries(Object.entries(views).filter(([, code]) => code).map(([name, code]) => [name, (p.run(code), read(p))]));
 
-// Pierwsza różnica dwóch ekranów, z otoczeniem – żeby było wiadomo, która kwota przecieka.
+// Pierwsza różnica dwóch ekranów, z otoczeniem – żeby było wiadomo, która kwota przecieka. Współrzędne na wykresach
+// (tylko one mają kropkę dziesiętną) mogą różnić się o jeden na ostatnim miejscu, czyli o ułamek piksela: opłaty
+// i wpłaty są zaokrąglane do grosza, więc kwoty nie są dokładnie dziesięć razy większe.
+const nearly = (p, q) => Math.abs(p - q) < 1.5 * 10 ** (p.indexOf('.') + 1 - p.length);
 function same(a, b, name) {
-  if (a === b) return;
+  const [x, y] = [a, b].map((s) => s.split(/(\d+\.\d+)/));
   let i = 0;
-  while (a[i] === b[i]) i++;
-  assert.fail(`${name}: ekran zależy od zakrytej kwoty\n  …${a.slice(Math.max(0, i - 120), i + 60)}\n  …${b.slice(Math.max(0, i - 120), i + 60)}`);
+  while (i < x.length && (x[i] === y[i] || (i % 2 && nearly(x[i], y[i])))) i++;
+  if (i === x.length && x.length === y.length) return;
+  const around = (parts) => parts.slice(Math.max(0, i - 6), i + 4).join('').slice(0, 300);
+  assert.fail(`${name}: ekran zależy od zakrytej kwoty\n  …${around(x)}\n  …${around(y)}`);
 }
 
 

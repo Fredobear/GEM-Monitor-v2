@@ -312,16 +312,17 @@ test('strona: cena funduszu z odczytu, bez przesuwania o zmianę ETF-u z USA, i 
 });
 
 test('podgląd sygnału po sesji: tylko gdy każdy rynek ma zmianę od tego samego zamknięcia', () => {
-  const preview = { asOf: '2026-12-24', returns: { US: 0.1, EXUS: 0.2 } };
+  const preview = { asOf: '2026-12-24', returns: { US: 0.1, EXUS: 0.2 }, windowStart: { '2026-12-28': { US: 1.02, EXUS: 1 } } };
   const proxyOf = { US: 'SPY', EXUS: 'ACWX' };
   const us = { date: '2026-12-28', ch: { SPY: ['2026-12-24', 0.01], ACWX: ['2026-12-24', -0.02] } };
   const r = liveReturns(preview, us, proxyOf);
-  near(r.US, 1.1 * 1.01 - 1);
+  near(r.US, (1.1 * 1.01) / 1.02 - 1); // rok wcześniej tego dnia rynek urósł o 2%, więc okno zaczyna się wyżej
   near(r.EXUS, 1.2 * 0.98 - 1);
   assert.equal(liveReturns(preview, { ...us, ch: { SPY: us.ch.SPY } }, proxyOf), null); // brak zmiany jednego rynku
   assert.equal(liveReturns(preview, { ...us, ch: { ...us.ch, ACWX: ['2026-12-23', -0.02] } }, proxyOf), null); // inny dzień odniesienia
   assert.equal(liveReturns({ ...preview, asOf: '2026-12-28' }, us, proxyOf), null); // podgląd ma już tę sesję
   assert.equal(liveReturns(preview, null, proxyOf), null);
+  assert.equal(liveReturns(preview, { ...us, date: '2027-01-20' }, proxyOf), null); // nie wiadomo, od czego liczyć
 });
 
 test('plik w poprzednim układzie (jeden dzień odniesienia dla wszystkich): bez błędu, do czasu nowego odczytu bez zmian z sesji', async () => {

@@ -108,7 +108,7 @@ test('obie strony biorą ceny z jednego pliku i dostają czas aktualizacji', () 
   assert.equal(d.prices, undefined);
   assert.equal(d.generatedAt, now.toISOString());
   assert.equal(d.assetsLite.US.proxy, 'SPY');
-  assert.deepEqual(Object.keys(d.preview), ['asOf', 'returns']);
+  assert.deepEqual(Object.keys(d.preview), ['asOf', 'returns', 'windowStart']);
   assert.equal(d.rules.hurdle, 'TBILLS');
   assert.ok(d.previous);
   const m = json(finance, 'fin-market');

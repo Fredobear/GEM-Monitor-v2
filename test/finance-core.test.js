@@ -486,7 +486,7 @@ test('konto inwestycyjne: wycena pozycji według indeksu, notowań i ręcznych w
   assert.equal(w.cash, 50);
   assert.equal(w.investments, 32400);
   assert.equal(w.total, 50 * 4.5 + 32400);
-  assert.equal(netWorth(fin, MARKET, '2026-11-02').investments, 32400);
+  assert.equal(netWorth(fin, MARKET, '2026-11-02').investments, 50 * 4.5 + 32400); // całe konto, z wolnymi środkami
 });
 
 test('historia majątku i dochodów miesiąc po miesiącu', () => {

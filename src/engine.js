@@ -1,6 +1,6 @@
 // Wylicza oficjalny sygnał miesięczny, podgląd w trakcie miesiąca i historię sygnałów.
-import { monthEnds, monthlyMomentum, rollingMomentum } from './lib/series.js';
-import { monthOf, addMonths, lastSessionOfMonth, lastClosedMonth, daysBetween, toISO } from './lib/dates.js';
+import { monthEnds, monthlyMomentum, rollingMomentum, valueOnOrBefore } from './lib/series.js';
+import { monthOf, addMonths, addDays, windowDay, lastSessionOfMonth, lastClosedMonth, daysBetween, toISO } from './lib/dates.js';
 import { decide, decisionAssets } from './strategy.js';
 
 export class DataError extends Error {}
@@ -18,6 +18,29 @@ function returnsAt(ends, keys, month, rules) {
 }
 
 const hasAll = (returns, keys) => keys.every((k) => Number.isFinite(returns[k]));
+
+// Na tyle dni po ostatnim zamknięciu strona może doliczać bieżącą sesję w USA (święta i weekend mieszczą się z zapasem).
+const LIVE_DAYS = 10;
+
+/**
+ * Z każdą nową sesją okno 12 miesięcy przesuwa się o dzień także na początku. Dla kolejnych dni po `asOf`: poziom
+ * z początku okna względem tego, od którego policzono podgląd – { dzień: { rynek: poziom } }. Dzięki temu strona w ciągu
+ * dnia liczy to samo, co po sesji policzy pełna aktualizacja. Gdy strategia pomija ostatnie miesiące (skipMonths),
+ * dzisiejsze kursy nie mają wpływu na wynik: null.
+ */
+function windowStart(series, keys, asOf, rules) {
+  if (rules.skipMonths) return null;
+  const out = {};
+  for (let i = 1; i <= LIVE_DAYS; i++) {
+    const day = addDays(asOf, i);
+    out[day] = {};
+    for (const key of keys) {
+      const [now, next] = [asOf, day].map((iso) => valueOnOrBefore(series[key], windowDay(iso, rules.lookbackMonths)));
+      out[day][key] = Number((next.value / now.value).toPrecision(8));
+    }
+  }
+  return out;
+}
 
 /**
  * Kursy z końca miesiąca dla rynków decyzyjnych. missing – rynki bez kursu z ostatniej sesji: ten kurs mógł jeszcze nie
@@ -98,7 +121,7 @@ export function computeSignals({ series, rules, tracked = [], now = new Date(), 
     }
     if (hasAll(r, required)) {
       const d = decide(r, rules, official.decision.asset);
-      preview = { asOf: lastCommon, returns: r, decision: d, differsFromOfficial: d.asset !== official.decision.asset };
+      preview = { asOf: lastCommon, returns: r, decision: d, differsFromOfficial: d.asset !== official.decision.asset, windowStart: windowStart(series, Object.keys(r), lastCommon, rules) };
     }
   }
 

@@ -64,6 +64,15 @@ export function shiftMonthsISO(iso, n) {
   return `${target}-${String(day).padStart(2, '0')}`;
 }
 
+/**
+ * Dzień N miesięcy wcześniej: początek albo koniec okna, z którego liczy się momentum. Od ostatniej sesji miesiąca to
+ * koniec tamtego miesiąca, tak jak w sygnale. Styczeń 2027 kończy się w piątek 29., a w 2026 r. sesja była jeszcze 30.
+ */
+export function windowDay(iso, monthsBack) {
+  const month = monthOf(iso);
+  return iso < lastSessionOfMonth(month) ? shiftMonthsISO(iso, -monthsBack) : lastDayOfMonth(addMonths(month, -monthsBack));
+}
+
 const clocks = {};
 // Data, godzina i dzień tygodnia (0 = niedziela) w strefie czasowej giełdy, z uwzględnieniem zmiany czasu.
 export function localTime(date, timeZone) {
