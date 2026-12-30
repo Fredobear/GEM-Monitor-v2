@@ -1,5 +1,5 @@
-// Wygenerowano automatycznie (2026-12-29T15:06:30.717Z).
-const CACHE = 'gem-20261229T150630717Z';
+// Wygenerowano automatycznie (2026-12-30T03:06:15.817Z).
+const CACHE = 'gem-20261230T030615817Z';
 const CORE = ['./', './index.html', './finanse.html', './data/ceny.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const WAIT = 4000;
 const keyOf = (url) => url.origin + url.pathname;
