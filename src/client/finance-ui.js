@@ -3773,7 +3773,7 @@ function lotSummary(l) {
 // Pozycja bez dokładnych notowań (ETF wyceniany według indeksu): przyda się bieżący kurs z XTB.
 const needsMark = (l) => l.asset !== 'manual' && !isFundLot(l) && !isGoldLot(l) && !isCryptoLot(l) && !isBondLot(l) && !hasExactQuotes(MARKET, l.asset, valuationDate());
 // „Kurs teraz z XTB” to cena całego instrumentu: wycenia wszystkie jego jednostki, także kupione osobno i w planie.
-const typedMarks = () => lotsState.lots.filter((l) => l.markNew > 0).map((l) => [l.asset, brokerPrice(MARKET, l.asset, Math.round(l.markNew * 1e6) / 1e6, Date.now())]);
+const typedMarks = () => lotsState.lots.filter((l) => l.markNew > 0).map((l) => [l.asset, brokerPrice(MARKET, l.asset, Math.round(l.markNew * 1e6) / 1e6, Date.now(), lotsState.lots.filter((x) => x.asset === l.asset))]);
 // Okno liczy od razu tak, jak będzie po zapisaniu.
 function lotsMarket() {
   const typed = typedMarks();
@@ -4311,8 +4311,13 @@ function openBroker(accountId) {
   const cur = esc(curLabel(a.currency));
   brokerState = { accountId, assets: held.map((h) => h.asset), loss: held.map((h) => h.gain < 0), cash: 1 };
   $('#bk-title').textContent = `Zgraj z XTB: ${a.name}`;
-  const { open } = exchangeNow(symbolMarket(held[0].asset), Date.now());
-  $('#bk-info').textContent = `Otwórz to konto w aplikacji XTB i przepisz liczby. Puste pola pomijam.${open ? ' Giełda jest teraz otwarta i kursy się zmieniają, więc najdokładniej wyjdzie po jej zamknięciu.' : ''}`;
+  const now = Date.now();
+  const again = held.map((h) => brokerAgain(MARKET, h.asset, now));
+  const { open } = exchangeNow(symbolMarket(held[0].asset), now);
+  const when = again.includes('pozniej') ? ' Te ceny wystarczą do następnej sesji. Żeby zgadzały się też później, zgraj konto jeszcze raz po zwykłej sesji, po 18:00.'
+    : again.includes('dzis') ? ' Giełda jest teraz otwarta i kursy się zmieniają. Żeby ceny zgadzały się też w następne dni, zgraj konto po 18:00.'
+    : open ? ' Giełda jest teraz otwarta i kursy się zmieniają, więc najdokładniej wyjdzie po jej zamknięciu.' : '';
+  $('#bk-info').textContent = `Otwórz to konto w aplikacji XTB i przepisz liczby. Puste pola pomijam.${when}`;
   // Ten sam ETF kupiony osobno i w planie (albo w kilku planach) jest w XTB w kilku miejscach.
   const planName = (id) => a.plans?.find((p) => p.id === id)?.name;
   const places = ({ lots }) => {

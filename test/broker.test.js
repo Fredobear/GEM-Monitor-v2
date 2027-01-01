@@ -57,8 +57,10 @@ test('cena w czasie sesji: dokładna, gdy aplikacja zna już dzisiejszy kurs z U
 test('rano, gdy jest już dokładna cena z XTB: nowa liczy się do otwarcia giełdy w USA, chyba że różni się za bardzo', () => {
   const at = ms('2026-11-23T08:05:00Z');
   assert.deepEqual(brokerPrice(market(fund(), [exact]), 'AAAA.DE', 55.4, at), { at, day: '2026-11-23', price: 55.4 });
-  // Fundusz wypłacił dywidendę albo poprzednia liczba była zła: od dziś liczy się nowa.
-  assert.deepEqual(brokerPrice(market(fund(), [exact]), 'AAAA.DE', 53, at), { at, day: '2026-11-23', price: 53, ref: ['2026-10-30', (53 * 200) / 220] });
+  // W zmienny dzień kurs z rana różni się od wyliczonego nawet o 3%.
+  assert.deepEqual(brokerPrice(market(fund(), [exact]), 'AAAA.DE', 53.3, at), { at, day: '2026-11-23', price: 53.3 });
+  // Poprzednia liczba była zła: od dziś liczy się nowa.
+  assert.deepEqual(brokerPrice(market(fund(), [exact]), 'AAAA.DE', 51, at), { at, day: '2026-11-23', price: 51, ref: ['2026-10-30', (51 * 200) / 220] });
   // Przybliżona cena z rana nie jest punktem odniesienia dla następnej.
   const rough = brokerPrice(market(), 'AAAA.DE', 55, at);
   assert.equal(brokerPrice(market(fund(), [rough]), 'AAAA.DE', 55.4, ms('2026-11-24T08:05:00Z')).rough, true);
@@ -106,7 +108,7 @@ test('notowania z giełdy, fundusz strategii i instrument bez danych: cena do na
   assert.deepEqual(brokerPrice(m, 'NIEZNANY.DE', 7, morning), { at: morning, day: '2026-11-23', price: 7, close: true });
 });
 
-test('zapis cen: nowa dokładna usuwa przybliżone, cena „do następnego odczytu” jest jedna, a dokładne zostają w historii', () => {
+test('zapis cen: każda następna usuwa przybliżone, cena „do następnego odczytu” jest jedna, a dokładne zostają w historii', () => {
   const account = {};
   const rough = { at: 1, day: '2026-11-18', price: 53, ref: ['2026-10-30', 50], rough: true };
   const dayClose = (at, day, price) => ({ at, day, price, close: true, ref: ['2026-10-30', 50] });
@@ -115,6 +117,9 @@ test('zapis cen: nowa dokładna usuwa przybliżone, cena „do następnego odczy
   keepBrokerPrice(account, 'AAAA.DE', { ...rough, at: 2, day: '2026-11-19' });
   assert.deepEqual(list().map((e) => e.at), [2]);
   keepBrokerPrice(account, 'AAAA.DE', dayClose(3, '2026-11-19', 54));
+  keepBrokerPrice(account, 'CCCC.DE', rough);
+  keepBrokerPrice(account, 'CCCC.DE', { at: 4, day: '2026-11-20', price: 55 });
+  assert.deepEqual(account.xtb.prices['CCCC.DE'].map((e) => e.at), [4]);
   keepBrokerPrice(account, 'AAAA.DE', { at: 4, day: '2026-11-20', price: 55 });
   keepBrokerPrice(account, 'AAAA.DE', { at: 5, day: '2026-11-20', price: 55.2 });
   assert.deepEqual(list().map((e) => e.at), [3, 5]);
@@ -173,6 +178,31 @@ test('cena z dnia skróconej sesji zostaje do następnej sesji, bo indeks z tego
   const price = (series, day) => lotPrice(market(fund(series), [exact, now]), lot('a', '2026-11-09', 51), day);
   assert.deepEqual([price(more, '2026-12-30'), price(more, '2027-01-02')], [57.6, 57.6]);
   near(price([...more, ['2027-01-04', 232]], '2027-01-04'), (55 * 232) / 220);
+});
+
+test('w czasie sesji i po skróconej: gdy jednostki mają cenę rynkową z zakupu, przepisana liczy się tylko do następnej', () => {
+  const at = ms('2026-11-23T08:05:00Z');
+  const bought = [lot('a', '2026-11-09', 52.5), lot('b', '2026-11-18', 53.6)]; // według indeksu po 55 i 55,10
+  const brief = { at, day: '2026-11-23', price: 56.2 };
+  assert.deepEqual(brokerPrice(market(), 'AAAA.DE', 56.2, at, bought), brief);
+  const evening = ms('2026-12-30T19:00:00Z');
+  const short = market(fund([['2026-11-30', 224], ['2026-12-29', 230], ['2026-12-30', 230]]));
+  assert.deepEqual(brokerPrice(short, 'AAAA.DE', 57.8, evening, bought), { at: evening, day: '2026-12-30', price: 57.8 });
+  // Po południu aplikacja ma już kurs z USA, ale z innej chwili niż liczby w XTB.
+  const late = ms('2026-11-23T15:30:00Z');
+  const usa = fund([['2026-11-23', 231]], reading('2026-11-23', true));
+  for (const [entries, lots] of [[[], bought], [[exact], []]]) assert.deepEqual(brokerPrice(market(usa, entries), 'AAAA.DE', 57.9, late, lots), { at: late, day: '2026-11-23', price: 57.9 });
+  // Przybliżona cena z XTB zapisana wcześniej niczego tu nie zmienia.
+  const rough = { at: 1, day: '2026-11-20', price: 58, ref: ['2026-10-30', 58 * (200 / 220)], rough: true };
+  assert.deepEqual(brokerPrice(market(fund(), [rough]), 'AAAA.DE', 56.2, at, bought), brief);
+  // Po zwykłej sesji cena z XTB zostaje na następne dni.
+  assert.deepEqual(brokerPrice(market(), 'AAAA.DE', 55, EVENING, bought), exact);
+  // Mała wpłata z ceną różną o ponad 5% niczego nie zmienia, bo liczy się cena wszystkich jednostek razem.
+  assert.deepEqual(brokerPrice(market(), 'AAAA.DE', 56.2, at, [...bought, lot('d', '2026-11-18', 51, { qty: 0.1 })]), brief);
+  // Średnia cena zakupu nie mówi, ile jednostka jest teraz warta, a różnica ponad 5% to błąd w cenie z zakupu.
+  const average = { ...lot('c', '2026-11-09', 50), mark: undefined };
+  assert.equal(brokerPrice(market(), 'AAAA.DE', 56.2, at, [...bought, average]).rough, true);
+  assert.equal(brokerPrice(market(), 'AAAA.DE', 60, at, bought).rough, true);
 });
 
 test('po roku, gdy z historii indeksu zostają tylko końce miesięcy, wycena liczy się od zapisanego punktu', () => {
@@ -410,6 +440,27 @@ test('drugie zgranie następnego dnia: wartość znowu co do grosza, a sprzed zg
   assert.deepEqual(r.fin.accounts[0].xtb.prices['AAAA.DE'].map((e) => e.day), ['2026-11-20', '2026-11-23']);
 });
 
+test('zgranie rano: kwoty jak w XTB, a zmiana kursu z nocy nie liczy się wieczorem drugi raz', () => {
+  const morning = { now: ms('2026-11-23T08:05:00Z'), today: '2026-11-23' };
+  // Wieczorem indeks jest o 2% wyżej, czyli tam, gdzie kurs w XTB był już rano.
+  const evening = (fin) => {
+    const assets = { ...ASSETS, 'AAAA.DE': { ...ASSETS['AAAA.DE'], series: [...ASSETS['AAAA.DE'].series, ['2026-11-23', 112.2]] } };
+    return grosz(investSummary(withBrokerPrices({ fx: FX, assets }, fin), fin.accounts[0], '2026-11-23', 'EUR').value);
+  };
+  const fin = journal({ deposits: 0 }); // 20 jednostek z ceną rynkową 108
+  const r = sync(fin, { 'AAAA.DE': { value: 2203.2, gain: 403.2 } }, null, morning); // po 110,16
+  assert.deepEqual([shown(r).value, shown(r).gain, evening(r.fin)], [2203.2, 403.2, 2203.2]);
+  // Razem z brakującym zakupem: nowa jednostka ma dzisiejszą cenę, a pozostałe swoją.
+  const bought = sync(fin, { 'AAAA.DE': { value: 2313.36, gain: 403.2 } }, 0, morning);
+  assert.deepEqual([bought.rows[0].fix, shown(bought).value, evening(bought.fin)], ['zakup', 2313.36, 2313.36]);
+  // Zakup sprzed kilku dni, po 100: wieczorem też jest wart tyle, ile kosztuje teraz.
+  const earlier = sync(fin, { 'AAAA.DE': { value: 2313.36, gain: 413.36, units: 21 } }, 0, morning);
+  assert.deepEqual([earlier.rows[0].fix, grosz(lotsOf(earlier.fin, 'AAAA.DE')[1].price), shown(earlier).gain, evening(earlier.fin)], ['zakup', 100, 413.36, 2313.36]);
+  // To samo w Nowy Rok: ostatnia sesja była skrócona, a od niej minęły dwa dni.
+  const closed = sync(fin, { 'AAAA.DE': { value: 2313.36, gain: 413.36, units: 21 } }, 0, { now: ms('2027-01-01T12:00:00Z'), today: '2027-01-01' });
+  assert.deepEqual(closed.fin.accounts[0].xtb.prices['AAAA.DE'].map((e) => Object.keys(e).join()), ['at,day,price']);
+});
+
 test('kopia zapasowa zachowuje ceny przepisane z XTB', () => {
   const { fin } = sync(journal(), XTB, 7.5);
   assert.deepEqual(readBackup(JSON.parse(JSON.stringify(backupData(fin)))).fin.accounts[0].xtb, fin.accounts[0].xtb);
@@ -591,6 +642,37 @@ test('strona: „Kurs teraz z XTB” w „Aktywa” wycenia wszystkie jednostki 
   assert.ok(units > 20);
   p.run("openLots('eur')");
   assert.match(plain(p.$('#ld-rows').innerHTML), /Ostatnio wpisany: 112,5 \(23 gru 2026\)/);
+});
+
+test('strona: „Kurs teraz z XTB” wpisany rano liczy się do następnego odczytu', async () => {
+  const at = ms('2026-12-28T08:05:00Z');
+  const p = await page(journal(), { now: at });
+  p.run("openLots('eur')");
+  const price = Math.round(p.run("lotPrice(MARKET, acc('eur').lots.find((l) => l.asset === 'AAAA.DE'), today())") * 102) / 100;
+  const el = { value: String(price).replace('.', ','), dataset: { lf: 'mark' }, closest: () => ({ dataset: { lot: '0' }, querySelector: () => null }) };
+  const form = p.$('#lots-dialog form');
+  p.fire(form.listeners, 'input', { target: el });
+  p.fire(form.listeners, 'submit');
+  assert.deepEqual(p.fin().accounts[0].xtb.prices, { 'AAAA.DE': [{ at, day: '2026-12-28', price }] });
+});
+
+test('strona: okno mówi, kiedy zgrać konto, żeby ceny zgadzały się też w następne dni', async () => {
+  const info = async (now, fin = journal()) => {
+    const p = await page(fin, { now: ms(now) });
+    p.run("openBroker('eur')");
+    return p.$('#bk-info').textContent.replace('Otwórz to konto w aplikacji XTB i przepisz liczby. Puste pola pomijam.', '').trim();
+  };
+  const brief = 'Te ceny wystarczą do następnej sesji. Żeby zgadzały się też później, zgraj konto jeszcze raz po zwykłej sesji, po 18:00.';
+  assert.equal(await info('2026-12-30T19:00:00Z'), brief, 'po skróconej sesji');
+  assert.equal(await info('2027-01-01T12:00:00Z'), brief, 'w Nowy Rok');
+  assert.equal(await info('2026-11-26T18:00:00Z'), brief, 'święto w USA');
+  assert.equal(await info('2026-12-28T17:30:00Z'), '', 'po zwykłej sesji');
+  for (const now of ['2026-12-28T08:05:00Z', '2026-12-28T15:30:00Z']) assert.equal(await info(now), 'Giełda jest teraz otwarta i kursy się zmieniają. Żeby ceny zgadzały się też w następne dni, zgraj konto po 18:00.');
+  // Ceny ze zwykłej sesji już są, więc następne dni i tak się zgodzą.
+  const fin = journal();
+  fin.accounts[0].xtb = { at: 1, prices: Object.fromEntries(['AAAA.DE', 'BBBB.FR', 'CCCC.DE'].map((s) => [s, [{ at: 1, day: '2026-12-22', price: 100, close: true }]])) };
+  assert.equal(await info('2026-12-30T19:00:00Z', fin), '');
+  assert.equal(await info('2026-12-28T08:05:00Z', fin), 'Giełda jest teraz otwarta i kursy się zmieniają, więc najdokładniej wyjdzie po jej zamknięciu.');
 });
 
 test('strona GEM: okno mówi, do kiedy liczy się cena przepisana z XTB', () => {

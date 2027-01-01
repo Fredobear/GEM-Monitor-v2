@@ -672,8 +672,8 @@ export function lotPrice(market, lot, date) {
 // account.xtb = { at, prices: { symbol: [wpis, …] } } zapisują „Zgraj z XTB” i „Kurs teraz z XTB” (broker.js). Wpis:
 // { at – chwila (ms), day – sesja, z której jest cena, price, close: true – to jej kurs zamknięcia, ref: [dzień, cena] –
 // ta sama cena cofnięta według indeksu do końca miesiąca, bo ze starszej historii zostają tylko takie dni, rough: true –
-// przybliżona, bo indeks nie obejmował jeszcze kursu z USA z tego dnia }. Wpis bez close i ref liczy się do następnego
-// odczytu.
+// przybliżona, bo indeks był z innej chwili niż kurs w XTB, a jednostki nie miały jeszcze ceny rynkowej }. Wpis bez close
+// i ref liczy się do następnego odczytu.
 /** Dane rynku z cenami przepisanymi z XTB na wszystkich kontach. gemTxs – wpisy portfela GEM (też mają ceny funduszy). */
 export function withBrokerPrices(market, fin, gemTxs = market.gemTxs ?? []) {
   const xtb = {};

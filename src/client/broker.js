@@ -8,7 +8,6 @@ import { FUND_PREFIX, instAt } from './instruments.js';
 
 const BROKER_KEEP = 100; // tyle cen jednego instrumentu zostaje w historii
 const FRESH_READING = 3600e3; // odczyt sprzed ponad godziny to już inny kurs niż ten, który widać w XTB
-const SAME_PRICE = 0.015; // tyle może się zmienić kurs między zamknięciem w USA a porankiem w Europie
 const PLAN_LEFT = 0.015; // tyle najwyżej z wpłat do planu XTB zostawia w gotówce
 const EXCHANGE_COST = 0.015; // przewalutowanie w XTB: prowizja i inny kurs niż z tabeli NBP
 const BUY_PRICE = 0.03; // dokupione jednostki: tyle może się różnić cena wyliczona tak, jakby kupiono je dziś
@@ -23,38 +22,60 @@ export function brokerAssets(account, today) {
   return out;
 }
 
+const lasting = (e) => Boolean(e.close || e.ref);
+
 /**
  * Cena widoczna w XTB w chwili now jako wpis do historii cen (opis pól: finance-core.js). Kurs z giełdy liczy się do
- * następnego kursu, a przy ETF-ie wycenianym według indeksu – od tej ceny liczą się też kolejne dni. Przed otwarciem
- * giełdy w USA indeks nie obejmuje dzisiejszych zmian, więc gdy jest już dokładna cena z wieczora, nowa jej nie zastępuje,
- * tylko obowiązuje do następnego odczytu.
+ * następnego kursu, a przy ETF-ie wycenianym według indeksu – od ceny z zamknięcia zwykłej sesji liczą się też kolejne
+ * dni. W czasie sesji, po skróconej i w święto w USA indeks jest z innej chwili niż kurs w XTB, więc różnica między nimi
+ * zostałaby w cenie na następne dni. Taka cena liczy się tylko do następnego odczytu, o ile jednostki (lots – otwarte
+ * pozycje) mają już cenę rynkową z XTB albo z zakupu.
  */
-export function brokerPrice(market, asset, price, now) {
+export function brokerPrice(market, asset, price, now, lots = []) {
   const a = market?.assets?.[asset];
   const place = symbolMarket(asset);
+  const today = localToday(new Date(now));
   const { day, open } = exchangeNow(place, now);
-  if (a?.quotes?.length) return { at: now, day: localToday(new Date(now)), price };
+  if (a?.quotes?.length) return { at: now, day: today, price };
   if (a?.est) return { at: now, day, price, ...(open ? {} : { close: true }) };
-  if (!a?.series?.length) return { at: now, day: localToday(new Date(now)), price, close: true };
+  if (!a?.series?.length) return { at: now, day: today, price, close: true };
 
-  const read = a.live?.date === day && a.live.usa && now - Date.parse(a.live.at) <= FRESH_READING;
-  const rough = open ? !read : !fullSession(place, day);
-  const exact = rough && market.xtb?.[asset]?.some((e) => (e.close || e.ref) && !e.rough) ? brokerBasisPrice(market, asset, day) : null;
-  if (exact && Math.abs(price / exact - 1) <= SAME_PRICE) return { at: now, day, price };
+  const brief = open || !fullSession(place, day);
+  const exact = brief && market.xtb?.[asset]?.some((e) => lasting(e) && !e.rough) ? brokerBasisPrice(market, asset, day) : null;
+  if (brief) {
+    const own = { ...market, xtb: null };
+    const known = exact ?? (lots.length && lots.every((l) => l.mark) ? sumBy(lots, (l) => l.qty * lotPrice(own, l, today)) / lotsUnits(lots) : 0);
+    if (Math.abs(price / known - 1) <= MISTAKE) return { at: now, day, price };
+  }
   // Punkt z ostatnich dni może się jeszcze trochę zmienić, dlatego co najmniej sprzed trzech dni.
   const from = a.series.findLast(([d]) => daysBetween(d, day) >= 3 && monthEndLevel(place, d)) ?? a.series[0];
   const entry = { at: now, day, price, ref: [from[0], (price * from[1]) / (instAt(a.series, day) ?? a.series[0])[1]] };
   if (!open) entry.close = true;
-  if (rough && !exact) entry.rough = true;
+  // Gdy giełda w USA już działa, świeży odczyt obejmuje dzisiejsze zmiany.
+  const read = open && a.live?.date === day && a.live.usa && now - Date.parse(a.live.at) <= FRESH_READING;
+  if (brief && !exact && !read) entry.rough = true;
   return entry;
 }
 
-/** Zapisuje cenę na koncie (zmienia account). Dokładna usuwa przybliżone, a cena „do następnego odczytu” jest jedna. */
+/** Zapisuje cenę na koncie (zmienia account). Każda następna usuwa przybliżone, a cena „do następnego odczytu” jest jedna. */
 export function keepBrokerPrice(account, asset, entry) {
   const prices = ((account.xtb ??= {}).prices ??= {});
-  const lasting = (e) => Boolean(e.close || e.ref);
-  const old = (prices[asset] ?? []).filter((e) => lasting(e) && !(lasting(entry) && (e.rough || e.day === entry.day)));
+  const old = (prices[asset] ?? []).filter((e) => lasting(e) && !e.rough && !(lasting(entry) && e.day === entry.day));
   prices[asset] = [...old, entry].slice(-BROKER_KEEP);
+}
+
+/**
+ * Kiedy zgrać konto jeszcze raz, żeby cena zgadzała się też w następne dni: 'dzis' – po tej sesji, 'pozniej' – po
+ * następnej zwykłej, null – nie trzeba, bo cena przepisana teraz zostanie na dłużej albo taka już jest.
+ */
+export function brokerAgain(market, asset, now) {
+  const a = market?.assets?.[asset];
+  const place = symbolMarket(asset);
+  const { day, open } = exchangeNow(place, now);
+  const full = fullSession(place, day);
+  if (!a?.series?.length || a.quotes?.length || (full && !open)) return null;
+  if (market.xtb?.[asset]?.some((e) => e.close && !e.rough && fullSession(place, e.day))) return null;
+  return full ? 'dzis' : 'pozniej';
 }
 
 const sumBy = (list, f) => list.reduce((s, x) => s + f(x), 0);
@@ -197,7 +218,7 @@ export function brokerSync(fin, accountId, { assets = {}, cash = null }, { marke
       r.newUnits = typed ?? r.units + r.delta / price / r.rate;
       apply = () => {
         const qty = round(r.newUnits - r.units, 8);
-        const lot = { id: newId(), asset: r.asset, name: r.name, currency: r.currency, qty, price: round(r.delta / qty / r.rate, 6), date: today };
+        const lot = { id: newId(), asset: r.asset, name: r.name, currency: r.currency, qty, price: round(r.delta / qty / r.rate, 6), date: today, mark: [today, round(r.newValue / r.newUnits / r.rate, 6)] };
         if (cash !== null) lot.since = today; // zapłacony z wolnej gotówki, którą też wpisano
         if (r.currency !== 'PLN') lot.fxCost = rateOn(market, r.currency, today);
         account.lots.push(lot);
@@ -216,7 +237,7 @@ export function brokerSync(fin, accountId, { assets = {}, cash = null }, { marke
     if (r.ask) continue;
     apply();
     const lots = account.lots.filter((l) => l.asset === r.asset && lotActive(l, today));
-    keepBrokerPrice(account, r.asset, brokerPrice(market, r.asset, r.newValue / lotsUnits(lots) / r.rate, now));
+    keepBrokerPrice(account, r.asset, brokerPrice(market, r.asset, r.newValue / lotsUnits(lots) / r.rate, now, lots));
   }
   account.lots = (account.lots ?? []).filter((l) => l.qty > 1e-7);
   account.xtb = { ...account.xtb, at: now };
