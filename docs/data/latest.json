@@ -1,6 +1,6 @@
 {
  "signals": {
-  "generatedAt": "2027-01-01T06:08:03.001Z",
+  "generatedAt": "2027-01-01T11:29:59.980Z",
   "rules": {
    "variant": "klasyczny",
    "equities": [
@@ -799,7 +799,7 @@
   "errors": []
  },
  "news": {
-  "fetched": 525,
+  "fetched": 522,
   "items": [
    {
     "title": "Zaskakująco jastrzębi Fed. Co to oznacza dla rynków w nowym roku?",
@@ -961,23 +961,6 @@
     "score": 9
    },
    {
-    "title": "RPT-GLOBAL MARKETS-Oil and copper jump as Trump imposes new tariffs and speculation grows over Iran - London South East",
-    "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPUUVtb0pfeThHcExJRjRHdEsydUVUOVNrQXhsaE1wWk9zQ2JDRmlNRkxhRzNqRWlldzg2LUQ3V0pfR3E4WWMtVmlPLVdPWmJ0amVMdjNfYlpwXzJPRld6WUtTb091VjB3MUhXQXRwRzlENG04S1hrZ19zRnBhYjlNdUIyOG0wSVg1NEZCb25DbjZmUFZJYnFRY0xWVWxMcGptbkxEQk9kdHB0d2xNdmktdGs4ZEV4c1FaVHpjcXlVQkQ1OFVsYTdWemNBMzNkUlR4SWtPNF9ENzA2YlFQVHphc3V3?oc=5",
-    "date": "2026-12-31T12:15:00.000Z",
-    "summary": "RPT-GLOBAL MARKETS-Oil and copper jump as Trump imposes new tariffs and speculation grows over Iran London South East",
-    "source": "Google News",
-    "regions": [
-     "USA",
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Sankcje i cła",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 9
-   },
-   {
     "title": "Europa zmaga się z najdroższą energią od kryzysu z 2022 roku. Gaz znów winduje ceny prądu",
     "link": "https://www.pb.pl/europa-zmaga-sie-z-najdrozsza-energia-od-kryzysu-z-2022-roku-gaz-znow-winduje-ceny-pradu-1272928",
     "date": "2026-12-31T11:23:00.000Z",
@@ -1029,23 +1012,6 @@
     "score": 9
    },
    {
-    "title": "Ropa mocno drożeje po doniesieniach z USA dot. Iranu",
-    "link": "https://www.bankier.pl/wiadomosc/ropa-mocno-drozeje-po-doniesieniach-z-usa-dot-iranu-9244773.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci",
-    "date": "2026-12-31T06:40:00.000Z",
-    "summary": "Ceny ropy na świecie mocno rosną w czwartek w reakcji na doniesienia o możliwych ponownych atakach militarnych USA na Iran, co zwiększa napięcie geopolityczne - podają maklerzy.",
-    "source": "Bankier.pl",
-    "regions": [
-     "USA",
-     "Bliski Wschód"
-    ],
-    "themes": [
-     "Konflikty i wojny",
-     "Energia i surowce"
-    ],
-    "relevant": true,
-    "score": 9
-   },
-   {
     "title": "Media: Trump rozważa wznowienie zmasowanych ataków na Iran. Ropa wyraźnie drożeje",
     "link": "https://www.pb.pl/media-trump-rozwaza-wznowienie-zmasowanych-atakow-na-iran-ropa-wyraznie-drozeje-1272917",
     "date": "2026-12-31T06:15:00.000Z",
@@ -1063,6 +1029,39 @@
     "score": 9
    },
    {
+    "title": "Will the Iran war end in 2027? Why experts see a prolonged standoff",
+    "link": "https://www.cnbc.com/2027/01/01/will-the-iran-war-end-in-2027.html",
+    "date": "2027-01-01T08:05:30.000Z",
+    "summary": "A June deal unraveled. The U.S. and Iran are at odds over sanctions and a naval blockade, and analysts differ on the prospects for a ceasefire in 2027",
+    "source": "CNBC",
+    "regions": [
+     "USA",
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Sankcje i cła"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
+    "title": "Jedni zarobili miliardy, inni stracili fortuny. Tak na rynkach wyglądał 2026 r.",
+    "link": "https://www.parkiet.com/gospodarka-swiatowa/art45689361-jedni-zarobili-miliardy-inni-stracili-fortuny-tak-na-rynkach-wygladal-2026-r",
+    "date": "2027-01-01T07:36:00.000Z",
+    "summary": "Wojna na Bliskim Wschodzie, rosnąca inflacja, rewolucja sztucznej inteligencji i coraz większa ingerencja polityków w rynki finansowe sprawiły, że 2026 r. przyniósł inwestorom wyjątkowo dużo okazji do zarobku, ale również spektakularnych strat.",
+    "source": "Parkiet",
+    "regions": [
+     "Bliski Wschód"
+    ],
+    "themes": [
+     "Konflikty i wojny",
+     "Inflacja i recesja"
+    ],
+    "relevant": true,
+    "score": 8
+   },
+   {
     "title": "Markets end 2026 on war fears and fresh tariffs - Crisis Monitor",
     "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQVE5EcFpRcFhza2FBRkZJb0JxZmlGQkNpMldyT0pRenMtbkJCcG5kQmh2QVYwRHZlOVVuVTg5S1djckZxdXBvVjllUHVVdDBEekdnNXBDWkExS1hrTDhzRWRLdzk0OUJoTmJyTC10dGRBNE9FWnNrc3ZHX1g4bUhFNWxkX1BkeERnRFI4eDBoaUI?oc=5",
     "date": "2026-12-31T19:39:40.000Z",
@@ -1072,22 +1071,6 @@
     "themes": [
      "Konflikty i wojny",
      "Sankcje i cła"
-    ],
-    "relevant": true,
-    "score": 8
-   },
-   {
-    "title": "Oil and copper jump as Trump imposes tariffs, US stocks pull back - Reuters",
-    "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPNWlWNlRCQmtCM2ZVcUh1UXFremZKQUFPVk5DUHBBOTVWVnp6QkR3TEpsdmFmc1JNR3N1UEZWV0hPcnRYQlhKVTYyTUI1ZXNFVEVETXdrZnhXcEpONWJtUVJrSnlnZ3FsaVB1eVR4YVJrUmNPSEhVU3BValJTOVB4ZlQ4bw?oc=5",
-    "date": "2026-12-31T17:38:19.000Z",
-    "summary": "Oil and copper jump as Trump imposes tariffs, US stocks pull back Reuters",
-    "source": "Google News",
-    "regions": [
-     "USA"
-    ],
-    "themes": [
-     "Sankcje i cła",
-     "Energia i surowce"
     ],
     "relevant": true,
     "score": 8
@@ -1139,25 +1122,41 @@
     ],
     "relevant": true,
     "score": 8
+   },
+   {
+    "title": "Oil and copper jump as Trump imposes tariffs, US stocks pull back - Reuters",
+    "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPNWlWNlRCQmtCM2ZVcUh1UXFremZKQUFPVk5DUHBBOTVWVnp6QkR3TEpsdmFmc1JNR3N1UEZWV0hPcnRYQlhKVTYyTUI1ZXNFVEVETXdrZnhXcEpONWJtUVJrSnlnZ3FsaVB1eVR4YVJrUmNPSEhVU3BValJTOVB4ZlQ4bw?oc=5",
+    "date": "2026-12-31T03:10:00.000Z",
+    "summary": "Oil and copper jump as Trump imposes tariffs, US stocks pull back Reuters",
+    "source": "Google News",
+    "regions": [
+     "USA"
+    ],
+    "themes": [
+     "Sankcje i cła",
+     "Energia i surowce"
+    ],
+    "relevant": true,
+    "score": 8
    }
   ],
   "themeCounts": {
-   "Konflikty i wojny": 44,
-   "Sankcje i cła": 37,
-   "Banki centralne i stopy": 14,
-   "Wybory i polityka": 40,
-   "Energia i surowce": 44,
-   "Inflacja i recesja": 6,
-   "Nastroje na giełdach": 6,
+   "Konflikty i wojny": 43,
+   "Sankcje i cła": 38,
+   "Banki centralne i stopy": 15,
+   "Wybory i polityka": 46,
+   "Energia i surowce": 40,
+   "Inflacja i recesja": 8,
+   "Nastroje na giełdach": 4,
    "Spółki i wyniki": 5
   },
   "regionCounts": {
-   "USA": 67,
-   "Europa": 12,
+   "USA": 65,
+   "Europa": 11,
    "Azja": 4,
    "Rynki wschodzące": 2,
-   "Polska": 11,
-   "Bliski Wschód": 19,
+   "Polska": 10,
+   "Bliski Wschód": 17,
    "Rosja/Ukraina": 4
   },
   "errors": []
@@ -1262,6 +1261,19 @@
      "score": 9
     },
     {
+     "title": "OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze - Money.pl",
+     "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPWDhURmJZRWJOVWV4dlJuM21TcmJWVGxRMm1lalIyQUM2QjJGRnlMUEFyeGIyZFNGOUFrbHlDSDBzbjcyMlJaVGlfWHk3a095ckJvdnA2TTVnTUp6YTdYRXFNWGxYWGYtZ1RKUS1kVHBzYThWT1ZvNUhKeUVVcXpXSDJKQXFfMzZNOExWTDN5VlNpZF9tNUxmR3VKVHQwSEVfWlNOS3E2VUlBZ28?oc=5",
+     "date": "2026-12-20T08:00:00.000Z",
+     "summary": "OKI rusza od 2027 r. Jak oszczędzać już dziś? IKE, IKZE, fundusze Money.pl",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI"
+     ],
+     "important": true,
+     "score": 9
+    },
+    {
      "title": "OKI, IKE czy IKZE? Porównanie kont bez podatku Belki - Money.pl",
      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNLWdqQlhBcUhRaWphWFd5WmlkT2JlZ0pCaFN4QU1kM3FCWkt4ZTJsYTZYSWNCZ1RsdGhCaHpZMnNzbGxJU2JpU1VaRE4xOWZEck1EVjRpaWtPajFua2I0QXl3aklkTW5mdTZfT3psS3Q1dm1sNWVOa2ZZQk1MVENocG1QbG9xWDdMRW5VUmhoU1gtTE1VWlo0SHJfSFVWNlRmc2ZZcA?oc=5",
      "date": "2026-12-20T08:00:00.000Z",
@@ -1276,9 +1288,22 @@
      "score": 9
     },
     {
+     "title": "IKZE 2027. Nowe limity wpłat i rozliczenie PIT za 2026 rok - CHF24",
+     "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1Gd0xqM2VvT25MeG00cE5sdU9HVFlIXzIxQmtXQk00QzBpTDMzWEp4SEsyb19aazE4UFRldWt5Q3BmVThQMkFNU1lCMnlsSUlsOUxQUGRkSE90ZFRKZkQ0d2sxU2ZWZjg0YUlF?oc=5",
+     "date": "2027-01-01T10:11:16.000Z",
+     "summary": "IKZE 2027. Nowe limity wpłat i rozliczenie PIT za 2026 rok CHF24",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "PIT i rozliczenia"
+     ],
+     "important": true,
+     "score": 8
+    },
+    {
      "title": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe - Analizy.pl",
      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUllpdktGODBNTTBYb0Q1SGNpcTQtbkZ0dnl3Mmp3Q05LQ3JNTHdDWlRMYk9qTGJCckc0b3FDS2pTZEdLTmQxc3huOHJvaXZudlgwLUdCUlpfMlltOUI2cEFXZGl3SE84ZTBnQWRjenJqZGFUOHl3UG5vOTBJbm5VNTh4akk0NDZ2b3VtY2swYkxrRGFjWHBTZA?oc=5",
-     "date": "2026-12-31T14:56:26.000Z",
+     "date": "2026-12-31T15:01:38.000Z",
      "summary": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe Analizy.pl",
      "source": "Google News – podatki inwestora",
      "topics": [
@@ -1300,34 +1325,6 @@
      ],
      "important": true,
      "score": 8
-    },
-    {
-     "title": "Koniec z podatkiem Belki i szukaniem funduszy? Nowa platforma DM BOŚ wchodzi do OKI - Bankier.pl",
-     "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPMW92alE3dDgyN3NnY2JZTk5hVXBNaXkyQnFzRm9ZVzRNRkh1MFlxTkRYSXlNQlZ3cEVzVFpJUVpoaGlpZ3prQ0NPa2RDYndObUZ2cnlOU3FESkhPZDhvV05lcXEtTGI2RHJhbEwwdVZjRUlLay1OcWR2VFhseTNUTlRtUUV3T1Q4VzBWV24xNkRfV0JTM0tNWWRVeGlYRDNrV25DODZVSFUwWUtLTmtyR2I3SVBlN2VRQ1Nvb2NtZGJ3dmlqVTBn?oc=5",
-     "date": "2026-12-18T08:00:00.000Z",
-     "summary": "Koniec z podatkiem Belki i szukaniem funduszy? Nowa platforma DM BOŚ wchodzi do OKI Bankier.pl",
-     "source": "Google News – brokerzy",
-     "topics": [
-      "OKI",
-      "Podatek Belki",
-      "Brokerzy i opłaty"
-     ],
-     "important": false,
-     "score": 8
-    },
-    {
-     "title": "IKE, IKZE, PPK i nowe OKI. Jak połączyć wszystkie konta w jeden spójny plan finansowy - Bankier.pl",
-     "link": "https://news.google.com/rss/articles/CBMijwJBVV95cUxPcTBCeWJyTVlLUlBvY2pDdTZsejBlTkpMUncwTTJvTzRleWs2b2w5NzUzMmVpTHNINmlQT1JXVC1jeEs2QmZEM3JBbVlaMW12RE03cEhFRlg5Zkh1VlMzczJCaWVrNXB6WW9QZTNnUElYNUhMTWhaQi1jSmhoanp0TEJGejlkVGwtM3VLZDYtenV3VWVfNmJKZ01oMWNCcmtOc2pSZWU4a2l6Q2R3N0hBSENmVHJOaW5Ia09BYlo4VWQtQ3JaZ0JpWHc2ZFAwckZYR0QzcjMwT2o3aVA0MDJFNWZ0SkhNMi1tN1VDeC1VQ3RmNklKQWczRGRvR0YyM3lWOTJVa013eE9jSzFkc1dn?oc=5",
-     "date": "2026-12-29T11:00:00.000Z",
-     "summary": "IKE, IKZE, PPK i nowe OKI. Jak połączyć wszystkie konta w jeden spójny plan finansowy Bankier.pl",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE",
-      "OKI",
-      "PPK i emerytury"
-     ],
-     "important": false,
-     "score": 7
     }
    ],
    "important": [
@@ -1435,7 +1432,7 @@
   "discrepancies": []
  },
  "meta": {
-  "generatedAt": "2027-01-01T06:08:03.001Z",
+  "generatedAt": "2027-01-01T11:29:59.980Z",
   "updateUrl": "https://github.com/Fredobear/GEM-Monitor-v2/actions/workflows/gem.yml",
   "dataSource": "tiingo",
   "warnings": [],
@@ -2082,9 +2079,9 @@
     {
      "title": "Co się dzieje na świecie",
      "items": [
-      "Konflikty i wojny (44 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „Trump raises US auto tariffs on Canada in trade war escalation” (BBC World).",
-      "Energia i surowce (44 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „Zaskakująco jastrzębi Fed. Co to oznacza dla rynków w nowym roku?” (Parkiet).",
-      "Wybory i polityka (40 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Wstrząsy w UE i chińska ekspansja, inwestycje i tańsza ropa. Co nas czeka w 2027 roku? PB BILANS” (Puls Biznesu)."
+      "Wybory i polityka (46 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Wstrząsy w UE i chińska ekspansja, inwestycje i tańsza ropa. Co nas czeka w 2027 roku? PB BILANS” (Puls Biznesu).",
+      "Konflikty i wojny (43 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „Trump raises US auto tariffs on Canada in trade war escalation” (BBC World).",
+      "Energia i surowce (40 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „Zaskakująco jastrzębi Fed. Co to oznacza dla rynków w nowym roku?” (Parkiet)."
      ]
     },
     {
