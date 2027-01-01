@@ -427,8 +427,8 @@ test('korekta salda zmienia saldo, ale nie jest wydatkiem ani przychodem', () =>
   const fin = emptyFinance();
   fin.accounts.push({ id: 'xtb', name: 'XTB', type: 'inwestycje' });
   fin.txs.push(
-    { id: '1', type: 'korekta', amount: 138378, date: '2026-09-27', accountId: 'xtb' },
-    { id: '2', type: 'korekta', amount: -128743, date: '2026-09-27', accountId: 'xtb' },
+    { id: '1', type: 'korekta', amount: 60000, date: '2026-09-27', accountId: 'xtb' },
+    { id: '2', type: 'korekta', amount: -50365, date: '2026-09-27', accountId: 'xtb' },
     { id: '3', type: 'wydatek', amount: 55, date: '2026-09-28', accountId: 'xtb', categoryId: 'inne' },
   );
   assert.equal(balances(fin).xtb, 9580);

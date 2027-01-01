@@ -32,7 +32,7 @@ const pct = (x) => (x === null || !Number.isFinite(x) ? '–' : `${Math.round(x 
 const pct1 = (x) => `${NF1.format(Math.abs(x * 100))}%`;
 // Udział w sumie: bardzo mały, ale niezerowy, to „<1%”, a nie 0%.
 const pctPart = (x) => (x > 0 && x < 0.005 ? '<1%' : pct(x));
-// Zysk lub strata z procentem, np. „+2 085,79 zł (+28,0%)”.
+// Zysk lub strata z procentem, np. „+1234,50 zł (+12,3%)”.
 const gainText = (gain, gainPct, of = '') => `${signed(gain)}${gainPct === null || !Number.isFinite(gainPct) ? '' : ` (${gainPct < -0.00005 ? '−' : '+'}${pct1(gainPct)}${of})`}`;
 const gainClass = (x) => (x > 0.004 ? 'pos' : x < -0.004 ? 'neg' : '');
 const isFundLot = (l) => typeof l?.asset === 'string' && l.asset.startsWith(FUND_PREFIX);
@@ -230,7 +230,7 @@ function refreshGemValues() {
   gemStates = {};
   MARKET.gemValues = {};
   const prices = { fx: MARKET.fx, spot: MARKET.spot, instruments: MARKET.assets };
-  MARKET.gemPrice = priceBook(prices, gemTxs);
+  Object.assign(MARKET, withBrokerPrices(MARKET, fin, gemTxs));
   const txs = accounts.length ? gemCalcTxs(fin, gemTxs) : [];
   for (const account of accounts) {
     // Rachunek bez wpisów w portfelu GEM pokazuje saldo przelewów, jak zwykłe konto.
@@ -1113,7 +1113,7 @@ function bondLines(list, at) {
   return `<small>${parts.join(' · ')}</small>`;
 }
 
-// Zysk w dowolnej walucie, np. „+4 469,54 EUR (+17,5%)”.
+// Zysk w dowolnej walucie, np. „+1234,50 EUR (+12,3%)”.
 const gainMoney = (gain, gainPct, cur) => `${covered() ? '' : gain < -0.004 ? '−' : '+'}${money(Math.abs(gain), cur)}${gainPct === null || !Number.isFinite(gainPct) ? '' : ` (${gainPct < -0.00005 ? '−' : '+'}${pct1(gainPct)})`}`;
 
 // Aktywa konta inwestycyjnego w walucie konta (konto w EUR – w euro, jak w XTB), a przy innej walucie także w złotych.
@@ -1157,11 +1157,11 @@ function investmentLines(a, cash) {
     const priceNow = qty > 0 ? valueCur / qty : 0;
     const priceChange = costCur > 0 ? valueCur / costCur - 1 : null;
     const gain = value + income - cost;
-    const noMark = needsMark(l0) && !list.some((l) => l.mark);
+    const noMark = needsMark(l0) && !list.some((l) => hasMarketPrice(MARKET, l, at));
     const avg = qty > 0 ? costCur / qty : 0;
     const perUnit = isGoldLot(l0) ? ' zł/g' : ` ${curLabel(cur)}`;
     const detail = qty > 0
-      ? `<small>zainwestowano ${esc(money(cost, acur))}${cur === acur && avg && !isBondLot(l0) ? ` (śr. ${esc(NF2.format(avg))}, teraz ${esc(approx)}${esc(NF2.format(priceNow))}${esc(perUnit)})` : ''} · <span class="${gainClass(gain)}">${esc(gainMoney(gain, cost > 0 ? (value + income) / cost - 1 : null, acur))}</span>${cur !== acur && priceChange !== null ? ` · cena w ${esc(cur)} ${priceChange < 0 ? '−' : '+'}${esc(pct1(priceChange))}` : ''}${list.length > 1 ? ` · ${list.length} ${plural(list.length, 'zakup', 'zakupy', 'zakupów')}` : ''}${noMark ? ' · <span class="warn">wpisz kurs z XTB w „Aktywa”, aby zobaczyć zysk</span>' : ''}</small>${isBondLot(l0) ? bondLines(list, at) : ''}`
+      ? `<small>zainwestowano ${esc(money(cost, acur))}${cur === acur && avg && !isBondLot(l0) ? ` (śr. ${esc(NF2.format(avg))}, teraz ${esc(approx)}${esc(NF2.format(priceNow))}${esc(perUnit)})` : ''} · <span class="${gainClass(gain)}">${esc(gainMoney(gain, cost > 0 ? (value + income) / cost - 1 : null, acur))}</span>${cur !== acur && priceChange !== null ? ` · cena w ${esc(cur)} ${priceChange < 0 ? '−' : '+'}${esc(pct1(priceChange))}` : ''}${list.length > 1 ? ` · ${list.length} ${plural(list.length, 'zakup', 'zakupy', 'zakupów')}` : ''}${noMark ? ' · <span class="warn">użyj „Zgraj z XTB”, aby zobaczyć zysk</span>' : ''}</small>${isBondLot(l0) ? bondLines(list, at) : ''}`
       : '';
     return `<div class="inv-line inv-pos"><span>${esc(lotLabel(l0))} · ${esc(lotQtyText(l0, Math.round(list.reduce((s, l) => s + l.qty, 0) * 1e8) / 1e8))}${lotUnit(l0)}${detail}</span><b>${missing && !value ? 'brak kursu' : esc(approx + money(value, acur))}</b></div>`;
   });
@@ -1172,7 +1172,7 @@ function investmentLines(a, cash) {
     : '';
   const realized = sum?.realized !== null && sum?.realized !== undefined && Math.abs(sum.realized) >= 0.01 ? `<div class="inv-line"><span>Zysk zrealizowany (sprzedane pozycje)</span><b class="${signCls(gainClass(sum.realized))}">${esc(gainMoney(sum.realized, null, acur))}</b></div>` : '';
   const positions = lines.length ? `<details class="acc-det" data-det="${esc(a.id)}" ${ui.detOpen.has(a.id) ? 'open' : ''}><summary>${lines.length} ${plural(lines.length, 'pozycja', 'pozycje', 'pozycji')} – pokaż szczegóły</summary>${lines.join('')}${realized}</details>` : realized;
-  return `${head}${positions}<div class="inv-line"><span>Wolna gotówka <button type="button" class="link small" data-edit-acc="${esc(a.id)}">popraw</button></span><b>${esc(money(cash, acur))}</b></div>`;
+  return `${head}${positions}<div class="inv-line"><span>Wolna gotówka <button type="button" class="link small" data-edit-acc="${esc(a.id)}">popraw</button></span><b>${esc(money(cash, acur))}</b></div>${a.xtb?.at ? `<div class="small muted">Zgrane z XTB ${esc(shortDate(localToday(new Date(a.xtb.at))))}</div>` : ''}`;
 }
 
 const pctNum = (x) => NF2.format(Math.round(x * 100) / 100).replace(/,00$/, '');
@@ -1318,6 +1318,7 @@ function accountItem(a, b) {
     a.gemAccount ? `<button class="btn small primary" data-gem-pay="${esc(a.id)}">Wpłać na ${esc(a.gemAccount === 'ZWYKLE' ? 'konto' : a.gemAccount)}</button>` : '',
     gemVal ? `<a class="btn small" href="index.html#portfel/kupno/${esc(a.gemAccount)}">+ Zakup ETF-u</a><a class="btn small" href="index.html#portfel/zgraj/${esc(a.gemAccount)}">Zgraj z XTB</a>` : '',
     inv && !gemVal ? `<button class="btn small ${a.gemAccount ? '' : 'primary'}" data-lots="${esc(a.id)}">Aktywa</button>` : '',
+    inv && !gemVal && brokerAssets(a, today()).size ? `<button class="btn small" data-broker="${esc(a.id)}">Zgraj z XTB</button>` : '',
     `<button class="btn small" data-history="${esc(a.id)}">Historia</button>`,
     `<button class="btn small ghost" data-edit-acc="${esc(a.id)}">Edytuj</button>`,
   ].join('');
@@ -2630,6 +2631,7 @@ $('#fin-root').addEventListener('click', async (ev) => {
   }
   if (d.repay) return openRepay(d.repay);
   if (d.lots) return openLots(d.lots);
+  if (d.broker) return openBroker(d.broker);
   if (d.loan) return openLoan(d.loan);
   if (d.planNew) return openPlan(d.planNew, null);
   if (d.planEdit) return openPlan(...d.planEdit.split('|'));
@@ -3696,7 +3698,7 @@ function openLots(accountId) {
     fundCategory: a.fundCategory ?? '',
   };
   $('#ld-title').textContent = `Aktywa: ${a.name}`;
-  $('#ld-info').textContent = `${marketNote()} Akcje i ETF-y z GPW wyceniam po kursie z giełdy, fundusze ING TFI (np. w PPE) – po wycenie jednostki z ING TFI, ETF-y strategii GEM z Xetry, Amsterdamu i Londynu – po cenie na zamknięciu giełdy, policzonej z ETF-u z USA na ten sam indeks, inne popularne ETF-y UCITS – od ceny zakupu według zmiany indeksu, który śledzą (wyceny przybliżone, oznaczone „≈”), złoto – po cenie NBP za gram, kryptowaluty – po kursie z CoinGecko, a obligacje skarbowe – według wzorów z listów emisyjnych (inflacja GUS, stopa referencyjna NBP).`;
+  $('#ld-info').textContent = `${marketNote()} Akcje i ETF-y z GPW wyceniam po kursie z giełdy, fundusze ING TFI (np. w PPE) – po wycenie jednostki z ING TFI, ETF-y strategii GEM z Xetry, Amsterdamu i Londynu – po cenie na zamknięciu giełdy, policzonej z ETF-u z USA na ten sam indeks, inne popularne ETF-y UCITS – od kursu z XTB (a gdy go nie ma, od ceny zakupu) według zmiany indeksu, który śledzą (wyceny przybliżone, oznaczone „≈”), złoto – po cenie NBP za gram, kryptowaluty – po kursie z CoinGecko, a obligacje skarbowe – według wzorów z listów emisyjnych (inflacja GUS, stopa referencyjna NBP).`;
   if (!$('#ld-picker').firstChild) $('#ld-picker').append(lotPicker);
   $('#ld-picker').hidden = true;
   $('#ld-fund').hidden = true;
@@ -3759,17 +3761,32 @@ function lotSummary(l) {
   const lot = l.asset === 'manual' ? { ...l, marks: [[l.date, l.value]] } : l;
   if (isGoldLot(l) && !goldFine(l.gold)) return 'Podaj masę i próbę wyrobu.';
   if (!(l.qty > 0) || !((l.asset === 'manual' ? l.value : l.price) > 0)) return isFundLot(l) ? 'Uzupełnij liczbę jednostek i kwotę wpłat (albo średnią cenę).' : isGoldLot(l) ? 'Uzupełnij liczbę sztuk i cenę zakupu.' : 'Uzupełnij ilość i cenę.';
-  const v = lotValuePLN(MARKET, lot, at);
+  const market = lotsMarket();
+  const v = lotValuePLN(market, lot, at);
   if (v === null) return 'Brak kursu waluty.';
   if (l.asset === 'manual') return `Wartość: ${zl(v)}`;
   const acur = acc(lotsState?.accountId)?.currency || 'PLN';
-  const r = lotResult(MARKET, { ...withMark(l, at), since: undefined, until: undefined }, at, acur);
-  const noPrice = needsMark(l) && !(l.markNew > 0) && !l.mark;
+  const r = lotResult(market, { ...l, since: undefined, until: undefined }, at, acur);
+  const noPrice = needsMark(l) && !hasMarketPrice(market, l, at);
   return r ? `Wartość dziś: ${money(r.value, acur)} · zysk ${gainMoney(r.gain, r.gainPct, acur)}${noPrice ? ' – wpisz kurs teraz z XTB, aby zobaczyć prawdziwy zysk' : ''}` : `Wartość dziś: ${zl(v)}`;
 }
 // Pozycja bez dokładnych notowań (ETF wyceniany według indeksu): przyda się bieżący kurs z XTB.
 const needsMark = (l) => l.asset !== 'manual' && !isFundLot(l) && !isGoldLot(l) && !isCryptoLot(l) && !isBondLot(l) && !hasExactQuotes(MARKET, l.asset, valuationDate());
-const withMark = (l, at) => (l.markNew > 0 ? { ...l, mark: [at, l.markNew] } : l);
+// „Kurs teraz z XTB” to cena całego instrumentu: wycenia wszystkie jego jednostki, także kupione osobno i w planie.
+const typedMarks = () => lotsState.lots.filter((l) => l.markNew > 0).map((l) => [l.asset, brokerPrice(MARKET, l.asset, Math.round(l.markNew * 1e6) / 1e6, Date.now())]);
+// Okno liczy od razu tak, jak będzie po zapisaniu.
+function lotsMarket() {
+  const typed = typedMarks();
+  if (!typed.length) return MARKET;
+  const draft = JSON.parse(JSON.stringify({ xtb: acc(lotsState.accountId)?.xtb ?? {} }));
+  for (const [asset, e] of typed) keepBrokerPrice(draft, asset, e);
+  return withBrokerPrices(MARKET, { accounts: fin.accounts.map((a) => (a.id === lotsState.accountId ? draft : a)) });
+}
+// Ostatni kurs z XTB: przepisany albo zapisany przy tej pozycji.
+const lastMark = (l) => {
+  const e = MARKET.xtb?.[l.asset]?.at(-1);
+  return e ? [e.day, e.price] : l.mark;
+};
 
 // Złoto: wyrób z listy (albo masa i próba), liczba sztuk, cena za sztukę.
 function goldRowBody(l) {
@@ -3872,7 +3889,7 @@ function renderLots() {
                  <label class="field">Od kiedy<input type="date" data-lf="date" value="${esc(l.date)}"></label>`
               : `<div class="full lot-inst">${head}<div class="small muted">${esc(lotSource(l))}</div>${l.hint ? `<div class="small muted">${esc(l.hint)}</div>` : ''}${pence ? `<div class="small warn">${esc(pence)}</div>` : ''}</div>
                  ${lotQtyCostFields(l, fund, coin, cur)}
-                 ${needsMark(l) ? `<label class="field full">Kurs teraz z XTB (${esc(curLabel(cur))}) – do wyceny i zysku<input data-lf="mark" inputmode="decimal" data-open="1" value="${esc(fmtInput(l.markNew))}" placeholder="${l.price > 0 ? `teraz ok. ${esc(fmtInput(lotPrice(MARKET, l, valuationDate())))}` : 'np. 143,22'}"><small>${l.mark ? `Ostatnio wpisany: ${esc(fmtInput(l.mark[1]))} (${esc(shortDate(l.mark[0], true))}); od tego dnia kurs zmienia się razem z indeksem. ` : ''}Przepisz cenę z XTB (pozycja → aktualna cena). Wystarczy raz – dalej aplikacja śledzi zmiany indeksu, a kurs możesz poprawić w każdej chwili.</small></label>` : ''}`;
+                 ${needsMark(l) ? `<label class="field full">Kurs teraz z XTB (${esc(curLabel(cur))}) – do wyceny i zysku<input data-lf="mark" inputmode="decimal" data-open="1" value="${esc(fmtInput(l.markNew))}" placeholder="${l.price > 0 ? `teraz ok. ${esc(fmtInput(lotPrice(MARKET, l, valuationDate())))}` : 'np. 143,22'}"><small>${lastMark(l) ? `Ostatnio wpisany: ${esc(fmtInput(lastMark(l)[1]))} (${esc(shortDate(lastMark(l)[0], true))}). ` : ''}Przepisz cenę z XTB (pozycja → aktualna cena). Liczy się dla wszystkich jednostek tego ETF-u, a dalej zmienia się razem z indeksem. Wartość, zysk i gotówkę z całego konta wygodniej przepisać w „Zgraj z XTB”.</small></label>` : ''}`;
           return `<div class="lot-row" data-lot="${i}">${body}<div class="lot-foot full"><span class="small muted" data-lot-val="${i}">${esc(lotSummary(l))}</span><button type="button" class="link small danger-text" data-lot-del="${i}">Usuń</button></div></div>`;
         })
         .join('') + fundSplitBlock()
@@ -3946,11 +3963,12 @@ $('#ldf-ok').addEventListener('click', () => {
 
 function workingValue() {
   const at = valuationDate();
+  const market = lotsMarket();
   let sum = 0;
   for (const l of lotsState.lots) {
     if (!(l.qty > 0)) continue;
-    const lot = l.asset === 'manual' ? { ...l, marks: [[l.date, l.value ?? 0]] } : withMark(l, at);
-    sum += lotValuePLN(MARKET, lot, at) ?? 0;
+    const lot = l.asset === 'manual' ? { ...l, marks: [[l.date, l.value ?? 0]] } : l;
+    sum += lotValuePLN(market, lot, at) ?? 0;
   }
   return sum;
 }
@@ -4045,7 +4063,10 @@ lotsForm.addEventListener('input', (ev) => {
     } else if (k !== 'value') setField('cost', l.qty * l.price);
   } else l[k] = el.value;
   if (k === 'asset' || k === 'currency') return renderLots();
-  $(`[data-lot-val="${row.dataset.lot}"]`).textContent = lotSummary(l);
+  // Kurs z XTB wycenia też pozostałe pozycje tego samego instrumentu.
+  lotsState.lots.forEach((x, i) => {
+    if (x === l || (k === 'mark' && x.asset === l.asset)) $(`[data-lot-val="${i}"]`).textContent = lotSummary(x);
+  });
   updateLotsSum();
 });
 lotsForm.addEventListener('change', (ev) => ev.target.dataset.lf === 'asset' && renderLots());
@@ -4204,12 +4225,11 @@ lotsForm.addEventListener('submit', (ev) => {
     return;
   }
   const t = valuationDate();
+  const marks = typedMarks();
   const lots = lotsState.lots.map((l) => {
     if (l.asset !== 'manual') {
-      // Kurs teraz z XTB: znana cena rynkowa od dziś (wycena i zysk od razu, dalej zmiana indeksu).
-      const mark = l.markNew > 0 ? [t, Math.round(l.markNew * 1e6) / 1e6] : l.mark;
       const out = { id: l.id, asset: l.asset, name: l.name, currency: l.currency, qty: l.qty, price: Math.round(l.price * 1e6) / 1e6, date: l.date, since: l.since };
-      if (mark) out.mark = mark;
+      if (l.mark) out.mark = l.mark;
       // Kurs waluty do kosztu zakupu zapamiętany przy zapisie (koszt w złotych nie zmieni się po publikacji kursu NBP).
       const lcur = lotCurrency(MARKET, l);
       const old = (a.lots ?? []).find((x) => x.id === l.id);
@@ -4258,11 +4278,13 @@ lotsForm.addEventListener('submit', (ev) => {
     const all = [...closed, ...sold, ...lots];
     if (all.length) target.lots = all;
     else delete target.lots;
+    for (const [asset, e] of marks) keepBrokerPrice(target, asset, e);
+    const market = marks.length ? withBrokerPrices(MARKET, fin) : MARKET;
     if (lotsState.fundCategory) target.fundCategory = lotsState.fundCategory;
     const cur = target.currency || 'PLN';
     if (settleCash) {
       // Gotówka zmienia się tylko o kupno i sprzedaż (nowe, usunięte pozycje i zmiany ilości) – nie o zmianę wyceny.
-      const delta = round2(holdingsTradeDelta(MARKET, oldActive, lots, sold, t));
+      const delta = round2(holdingsTradeDelta(market, oldActive, lots, sold, t));
       const cash = Math.abs(delta) < 0.01 ? null : cur === 'PLN' ? -delta : convert(MARKET, -delta, 'PLN', cur, t);
       if (cash !== null) {
         const tx = { id: newId(), type: 'korekta', amount: -delta, date: t, accountId: target.id, merchant: delta > 0 ? 'Kupno aktywów (z gotówki na koncie)' : 'Sprzedaż aktywów (na gotówkę na koncie)', source: 'reczne', createdAt: Date.now(), updatedAt: Date.now() };
@@ -4272,6 +4294,184 @@ lotsForm.addEventListener('submit', (ev) => {
     }
     // Wolna gotówka wg XTB: saldo konta ustawione na podaną kwotę (reszta wartości konta to aktywa i ich zysk).
     if (cashTarget !== null && Math.abs(balances(fin)[target.id] - cashTarget) >= 0.005) adjustBalance(fin, target.id, cashTarget, { date: t, newId, market: MARKET, note: 'Wolna gotówka wg brokera' });
+  });
+});
+
+// ---------- Zgraj z XTB ----------
+// Użytkownik przepisuje z aplikacji XTB wartość i zysk każdego ETF-u oraz gotówkę, a brokerSync (broker.js) mówi, co trzeba
+// poprawić w dzienniku.
+const BROKER = $('#broker-dialog');
+const brokerForm = $('form', BROKER);
+let brokerState = null; // { accountId, assets: [symbol, …], loss: [czy strata, …], cash – ile jest pól z gotówką }
+
+function openBroker(accountId) {
+  const a = acc(accountId);
+  const held = a ? [...brokerHoldings(a, MARKET, today()).values()] : [];
+  if (!held.length) return;
+  const cur = esc(curLabel(a.currency));
+  brokerState = { accountId, assets: held.map((h) => h.asset), loss: held.map((h) => h.gain < 0), cash: 1 };
+  $('#bk-title').textContent = `Zgraj z XTB: ${a.name}`;
+  const { open } = exchangeNow(symbolMarket(held[0].asset), Date.now());
+  $('#bk-info').textContent = `Otwórz to konto w aplikacji XTB i przepisz liczby. Puste pola pomijam.${open ? ' Giełda jest teraz otwarta i kursy się zmieniają, więc najdokładniej wyjdzie po jej zamknięciu.' : ''}`;
+  // Ten sam ETF kupiony osobno i w planie (albo w kilku planach) jest w XTB w kilku miejscach.
+  const planName = (id) => a.plans?.find((p) => p.id === id)?.name;
+  const places = ({ lots }) => {
+    const plans = [...new Set(lots.map((l) => planName(l.planId)).filter(Boolean))];
+    const own = lots.some((l) => !planName(l.planId));
+    return plans.length + own > 1 ? `Masz go ${own ? 'osobno i ' : ''}w ${plans.length > 1 ? 'planach' : 'planie'} ${listText(plans.map((n) => `„${n}”`))}, więc wpisz sumę.` : '';
+  };
+  // Znak zysku ustawia przycisk, bo klawiatura iPhone'a z cyframi nie ma minusa.
+  $('#bk-rows').innerHTML = held
+    .map((h, i) => `<div class="lot-row"><div class="full lot-inst"><b>${esc(h.asset)}</b> ${esc(h.name ?? MARKET.assets?.[h.asset]?.name ?? '')}${places(h) ? `<div class="small muted">${esc(places(h))}</div>` : ''}</div>
+      <label class="field">Wartość (${cur})<input name="value:${esc(h.asset)}" inputmode="decimal" placeholder="0,00" autocomplete="off"><small id="bk-note-v${i}"></small></label>
+      <div class="field"><label for="bk-gain${i}">Zysk (${cur})</label><span class="bk-gain"><button type="button" class="btn" id="bk-sign${i}" data-bk-sign="${i}"></button><input name="gain:${esc(h.asset)}" id="bk-gain${i}" inputmode="decimal" placeholder="0,00" autocomplete="off"></span><small id="bk-note-g${i}"></small></div>
+      <label class="field full" id="bk-units${i}" hidden>Liczba jednostek<input name="units:${esc(h.asset)}" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+      <div class="full small" id="bk-msg${i}"></div></div>`)
+    .join('');
+  $('#bk-cash-label').textContent = `Wolna gotówka (${curLabel(a.currency)})`;
+  $('#bk-cash').innerHTML = brokerCashField(0);
+  brokerForm.elements.shares.checked = true;
+  updateBroker();
+  dialogOpen(BROKER);
+  // Notowania ETF-ów mogą się jeszcze wczytywać.
+  ensureLibraryAssets().then((added) => added && brokerState?.accountId === accountId && updateBroker());
+}
+const brokerCashField = (i) => `<input name="cash${i}" id="bk-cash${i}" inputmode="decimal" placeholder="0,00" autocomplete="off"${i ? ' aria-label="Kolejna kwota wolnej gotówki"' : ''}>`;
+
+// Liczby z pól: puste to null, a bad mówi, że w którymś polu nie ma liczby.
+function readBroker() {
+  let bad = false;
+  const num = (name, ok = (x) => x >= 0) => {
+    const raw = brokerForm.elements[name]?.value.trim();
+    if (!raw) return null;
+    const x = parseAmount(raw);
+    if (ok(x)) return x;
+    bad = true;
+    return null;
+  };
+  const assets = {};
+  brokerState.assets.forEach((asset, i) => {
+    const gain = num(`gain:${asset}`);
+    assets[asset] = { value: num(`value:${asset}`), gain: gain && brokerState.loss[i] ? -gain : gain, units: num(`units:${asset}`, (x) => x > 0) };
+  });
+  const cash = Array.from({ length: brokerState.cash }, (_, i) => num(`cash${i}`)).filter((x) => x !== null);
+  return { assets, cash: cash.length ? round2(cash.reduce((s, x) => s + x, 0)) : null, bad };
+}
+
+// Co się zmieni przy tym ETF-ie albo czego jeszcze brakuje.
+function brokerMessage(r, typed) {
+  const price = (x) => `${NF2.format(x)} ${curLabel(r.currency)}`;
+  const units = (x) => qtyText(x, 4);
+  const cur = acc(brokerState.accountId).currency;
+  if (r.ask === 'zero') return 'Jeśli te jednostki są sprzedane, usuń je w „Aktywa”, a tu zostaw puste pola.';
+  if (r.ask === 'zysk') return typed.gain === null ? 'Wartość różni się od tej w aplikacji o ponad 5%. Wpisz też zysk, a sprawdzę, co się zmieniło.' : 'Zysk nie pasuje do wartości. Sprawdź obie liczby.';
+  if (r.ask === 'wartosc') return 'Zysk bardzo różni się od tego w aplikacji. Wpisz też wartość, a sprawdzę, co się zmieniło.';
+  if (r.ask === 'jednostki') return `Te liczby nie pasują do jednostek w aplikacji (${units(r.units)} szt.). Wpisz też liczbę jednostek z XTB.`;
+  if (r.ask === 'plan') return `Koszt zakupu jest inny niż w aplikacji. Może wpłaty do planu podzieliły się inaczej, więc przepisz też ${listText(r.missing)}.`;
+  if (r.ask) return 'Brakuje kursu waluty. Spróbuj jeszcze raz, gdy aplikacja wczyta kursy.';
+  if (r.fix === 'zakup') return `Dopiszę brakujący zakup: ${units(r.newUnits - r.units)} szt. po ${price((r.newCost - r.cost) / (r.newUnits - r.units) / r.rate)}, z dzisiejszą datą.`;
+  if (Math.abs(r.newUnits - r.units) > 5e-5) return `Poprawię liczbę jednostek: ${units(r.newUnits)} zamiast ${units(r.units)}${r.fix === 'podzial' ? ', bo wpłaty do planu podzieliły się w XTB inaczej' : ''}.`;
+  if (Math.abs(r.newCost - r.cost) >= 1) return `Poprawię koszt zakupu: ${money(r.newCost, cur)} zamiast ${money(r.cost, cur)}.`;
+  const [now, before] = [r.newValue / r.newUnits / r.rate, r.value / r.units / r.rate];
+  return Math.abs(now - before) >= 0.005 ? `Poprawię cenę jednostki: ${price(now)} zamiast ${price(before)}.` : '';
+}
+const listText = (list) => list.join(', ').replace(/, ([^,]*)$/, ' i $1');
+
+function updateBroker() {
+  const a = acc(brokerState.accountId);
+  const cur = a.currency || 'PLN';
+  const typed = readBroker();
+  const sync = brokerSync(fin, a.id, typed, { market: MARKET, today: today(), newId });
+  const held = brokerHoldings(a, MARKET, today());
+  const note = (el, app, value, text = '') => {
+    const same = value !== null && Math.abs(value - app) < 0.005;
+    el.textContent = same ? 'zgadza się ✓' : `${text}w aplikacji: ${Number.isFinite(app) ? money(app, cur) : 'brak kursu'}`;
+    el.className = same ? 'pos' : '';
+  };
+  $('#bk-errors').textContent = '';
+  brokerState.assets.forEach((asset, i) => {
+    const { value, gain, units } = typed.assets[asset];
+    const row = sync.rows.find((r) => r.asset === asset);
+    note($(`#bk-note-v${i}`), held.get(asset).value, value);
+    note($(`#bk-note-g${i}`), held.get(asset).gain, gain);
+    const loss = brokerState.loss[i];
+    const hide = covered() && !brokerForm.elements[`gain:${asset}`].dataset.seen;
+    const sign = $(`#bk-sign${i}`);
+    sign.textContent = hide ? '±' : loss ? '−' : '+';
+    sign.setAttribute('aria-label', hide ? 'Zysk czy strata' : loss ? 'Strata, zmień na zysk' : 'Zysk, zmień na stratę');
+    $(`#bk-units${i}`).hidden = row?.ask !== 'jednostki' && units === null;
+    $(`#bk-msg${i}`).textContent = row ? brokerMessage(row, typed.assets[asset]) : '';
+    $(`#bk-msg${i}`).className = `full small${row?.ask ? ' warn' : ''}`;
+  });
+  note($('#bk-cash-note'), freeCash(a), typed.cash, brokerState.cash > 1 && typed.cash !== null ? `razem ${money(typed.cash, cur)} · ` : '');
+
+  const ready = !sync.rows.some((r) => r.ask) && (sync.rows.length || typed.cash !== null);
+  const { total, gain } = sync.after;
+  const lines = [];
+  if (ready && sync.rows.some((r) => r.fix === 'zakup') && typed.cash === null) lines.push('Wpisz też wolną gotówkę, bo dopisany zakup ją zmniejszył.');
+  if (ready && sync.rest && typed.cash === null) lines.push(sync.rest > 0 ? `Z wpłat do planu zostało ${esc(money(sync.rest, cur))}, więc dopiszę tę kwotę do wolnej gotówki.` : `Zakupy w planie kosztowały o ${esc(money(-sync.rest, cur))} więcej, więc odejmę tę kwotę od wolnej gotówki.`);
+  if (ready) {
+    // Tak samo liczy procent XTB: od wartości konta bez zysku.
+    const percent = total > gain ? ` (${gain < 0 ? '−' : ''}${NF2.format((Math.abs(gain) / (total - gain)) * 100)}%)` : '';
+    const all = typed.cash !== null && brokerState.assets.every((s) => typed.assets[s].value !== null && typed.assets[s].gain !== null) && (a.lots ?? []).every((l) => held.has(l.asset) || !lotActive(l, today()));
+    lines.push(`Po zapisaniu: <b>${esc(money(total, cur))}</b> razem z gotówką, zysk <b class="${signCls(gainClass(gain))}">${esc(gainMoney(gain, null, cur))}</b>${percent}. ${all ? 'Tyle samo powinno być w XTB.' : 'Żeby suma była taka jak w XTB, przepisz wszystkie ETF-y i gotówkę.'}`);
+  }
+  $('#bk-result').innerHTML = lines.length ? `<div class="banner good" style="color:var(--ink)">${lines.join('<br>')}</div>` : '';
+  $('#bk-shares').hidden = !ready || !sync.shares.length;
+  $('#bk-shares span').textContent = sync.shares.map((s) => `Popraw też udziały w planie „${a.plans.find((p) => p.id === s.planId).name}”: ${s.items.map((i) => `${i.asset} ${i.pct}%`).join(', ')}. Bez tego następna wpłata podzieli się inaczej niż w XTB.`).join(' ');
+  return { typed, sync, ready };
+}
+
+const brokerEdit = (ev) => {
+  // Znak wpisany albo wklejony razem z zyskiem ustawia przycisk.
+  const i = brokerState.assets.findIndex((asset) => ev.target.name === `gain:${asset}`);
+  const sign = i < 0 ? null : ev.target.value.match(/[-−–+]/)?.[0];
+  if (!sign) return;
+  brokerState.loss[i] = sign !== '+';
+  ev.target.value = ev.target.value.replace(/[-−–+]/g, '');
+};
+let brokerTimer = null;
+brokerForm.addEventListener('input', (ev) => {
+  brokerEdit(ev);
+  // Komunikaty czekają na chwilę przerwy, bo przy niepełnej liczbie tylko by migały.
+  clearTimeout(brokerTimer);
+  brokerTimer = setTimeout(() => BROKER.open && updateBroker(), 500);
+});
+brokerForm.addEventListener('change', (ev) => {
+  brokerEdit(ev);
+  updateBroker();
+});
+brokerForm.addEventListener('click', (ev) => {
+  const sign = ev.target.closest('[data-bk-sign]');
+  if (!sign) return;
+  const i = Number(sign.dataset.bkSign);
+  brokerState.loss[i] = !brokerState.loss[i];
+  brokerForm.elements[`gain:${brokerState.assets[i]}`].dataset.seen = '1';
+  updateBroker();
+});
+$('#bk-cash-more').addEventListener('click', () => {
+  const i = brokerState.cash++;
+  $('#bk-cash').insertAdjacentHTML('beforeend', brokerCashField(i));
+  $(`#bk-cash${i}`)?.focus();
+});
+$('#bk-lots').addEventListener('click', () => {
+  closeDialog(BROKER);
+  openLots(brokerState.accountId);
+});
+brokerForm.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const { typed, sync, ready } = updateBroker();
+  const unclear = sync.rows.filter((r) => r.ask).map((r) => r.asset);
+  if (typed.bad || !ready) {
+    $('#bk-errors').textContent = typed.bad ? 'Wpisz same liczby, np. 1234,56.' : unclear.length ? `${listText(unclear)} na razie nie zapiszę – wyjaśnienie jest pod polami. Możesz też zostawić je puste.` : 'Przepisz z XTB przynajmniej jedną liczbę.';
+    return;
+  }
+  const shares = brokerForm.elements.shares.checked ? sync.shares : [];
+  closeDialog(BROKER);
+  undoable('Zgrane z XTB.', () => {
+    fin = sync.fin;
+    const { plans } = acc(brokerState.accountId);
+    for (const s of shares) for (const item of plans.find((p) => p.id === s.planId).items) item.pct = s.items.find((i) => i.asset === item.asset).pct;
   });
 });
 
@@ -5045,6 +5245,7 @@ const DIALOG_AMOUNTS = {
   'acc-dialog': syncAccForm,
   'repay-dialog': syncRepay,
   'lots-dialog': () => redrawInPlace($('#ld-rows'), renderLots),
+  'broker-dialog': updateBroker,
   'plan-dialog': () => planState.mode === 'pay' && updatePlanPay(),
   'loan-dialog': () => {
     redrawInPlace($('#lv-body'), renderLoanView);

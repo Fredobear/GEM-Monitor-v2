@@ -296,10 +296,10 @@ test('wycena w przeglądarce: notowania, proxy przeliczone na walutę, klasa zab
     proxyNames: { SPY: 'S&P 500' },
   };
   const fx = { USD: [['2026-11-05', 4], ['2026-11-06', 4]], EUR: [['2026-11-05', 4.25], ['2026-11-06', 4.3]] };
-  const eur = instProxySeries(data, 'SPY', 'EUR', fx);
+  const eur = instProxySeries(data, 'SPY', 'EUR', fx, 'DE');
   assert.deepEqual(eur.map(([d, v]) => [d, Math.round(v * 1000) / 1000]), [['2026-11-05', 564.706], ['2026-11-06', 563.721]]);
-  assert.deepEqual(instProxySeries(data, 'SPY:h', 'EUR', fx), data.proxies.SPY);
-  assert.deepEqual(instProxySeries(data, 'SPY', 'SEK', fx), []);
+  assert.deepEqual(instProxySeries(data, 'SPY:h', 'EUR', fx, 'DE'), data.proxies.SPY);
+  assert.deepEqual(instProxySeries(data, 'SPY', 'SEK', fx, 'DE'), []);
   const cdr = instEntry(data, 'CDR.PL', 'PLN', fx);
   assert.equal(cdr.source, 'gpw');
   assert.match(instSourceLabel(cdr, data), /GPW \(06\.11\.2026\)/);
@@ -308,6 +308,41 @@ test('wycena w przeglądarce: notowania, proxy przeliczone na walutę, klasa zab
   assert.match(instSourceLabel(sxr8, data), /S&P 500 \(ETF SPY\)/);
   assert.equal(instEntry(data, 'SAP.DE', 'EUR', fx), null);
   assert.match(instSourceLabel(null), /ręczna/);
+});
+
+test('ETF z giełdy w Europie: indeks z 17:35, a nie z zamknięcia w USA, i dzisiejszy odczyt', () => {
+  const data = {
+    quotes: { 'VTPL.PL': [['2026-12-23', 80]] },
+    src: { 'VTPL.PL': 'gpw' },
+    proxies: { VT: [['2026-12-22', 100], ['2026-12-23', 102]] },
+    proxyOf: { 'VTE.DE': 'VT', 'VTH.DE': 'VT:h', 'VTE.UK': 'VT', 'VTPL.PL': 'VT', 'VT.US': 'VT' },
+    eu: { r: { VT: [['2026-12-22', 0.99]] }, x: { EUR: [['2026-12-22', 1.01]] } },
+  };
+  const fx = { USD: [['2026-12-21', 4]], EUR: [['2026-12-21', 4.4]] };
+  const round = (pairs) => pairs.map(([d, v]) => [d, Number(v.toPrecision(9))]);
+  const entry = (sym, currency = 'EUR', extra = {}) => instEntry({ ...data, ...extra }, sym, currency, fx);
+  const past = [['2026-12-22', 99 / (1.1 * 1.01)], ['2026-12-23', 102 / 1.1]];
+  assert.deepEqual(round(entry('VTE.DE').series), round(past));
+  assert.deepEqual(round(entry('VTH.DE').series), [['2026-12-22', 99], ['2026-12-23', 102]]); // zabezpieczony walutowo: sam indeks
+  assert.deepEqual(entry('VT.US', 'USD').series, data.proxies.VT); // na giełdzie w USA liczy się jej zamknięcie
+  assert.equal('live' in entry('VTE.DE'), false);
+  // Dzisiejszy odczyt: bieżąca zmiana ETF-u z USA i kurs waluty z tej samej chwili.
+  const reading = { date: '2026-12-29', at: '2026-12-29T15:45:00.000Z', final: false, usa: true, ch: { VT: ['2026-12-23', 0.01] }, cross: { EUR: 1.2 } };
+  const today = entry('VTE.DE', 'EUR', { liveEtf: reading });
+  assert.deepEqual(round(today.series), round([...past, ['2026-12-29', (102 * 1.01) / 1.2]]));
+  assert.deepEqual(today.live, { date: '2026-12-29', at: '2026-12-29T15:45:00.000Z', final: false, usa: true });
+  assert.equal('live' in entry('VTPL.PL', 'PLN', { liveEtf: reading }), false); // tu liczy się kurs z GPW
+  // 30 grudnia Xetra kończy o 14:00, a Londyn działa do końca.
+  const half = {
+    proxies: { VT: [...data.proxies.VT, ['2026-12-29', 103]] },
+    liveEtf: { ...reading, date: '2026-12-30', at: '2026-12-30T15:45:00.000Z', ch: { VT: ['2026-12-29', 0.01] }, short: { EUR: 1.15 } },
+  };
+  const xetra = entry('VTE.DE', 'EUR', half);
+  assert.deepEqual(xetra.live, { date: '2026-12-30', at: '2026-12-30T15:45:00.000Z', final: true, usa: false });
+  assert.deepEqual(round(xetra.series.slice(-1)), round([['2026-12-30', 103 / 1.15]]));
+  assert.equal(entry('VTE.UK', 'EUR', half).live.final, false);
+  // Odczyt jest z dnia bez sesji na giełdzie funduszu: zostaje ostatnie zamknięcie.
+  assert.equal('live' in entry('VTE.DE', 'EUR', { ...half, liveEtf: { ...reading, date: '2026-12-31', ch: {} } }), false);
 });
 
 test('wycena pozycji: nowsze notowanie zastępuje cenę zakupu (Portfel i konto inwestycyjne)', () => {

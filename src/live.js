@@ -2,7 +2,8 @@
 //   • GPW i NewConnect – tabele notowań gpw.pl i newconnect.pl, opóźnione o 15 minut,
 //   • ETF-y z USA, według których wyceniamy fundusze UCITS, i obserwowane akcje z USA – Tiingo IEX (jedno zapytanie na
 //     całą listę); publikujemy tylko zmianę procentową od ostatniego zamknięcia, nie ceny,
-//   • fundusze z Xetry, Amsterdamu i Londynu – cena policzona ze zmiany ETF-u z USA (europa.js),
+//   • fundusze z Xetry, Amsterdamu i Londynu – cena policzona ze zmiany ETF-u z USA (europa.js). Dla funduszy strategii
+//     gotowa, a pozostałe ETF-y z biblioteki przelicza przeglądarka: tu są tylko zmiany i kursy walut z tej samej chwili,
 //   • kursy walut – rynkowe z CoinGecko (do wartości funduszy, tak jak w XTB) i NBP (dni robocze, ok. 12:00),
 //   • cena złota – NBP, kryptowaluty – CoinGecko.
 // Sygnał GEM powstaje tylko z cen zamknięcia w pełnej aktualizacji – kursy z sesji na niego nie wpływają.
@@ -13,7 +14,7 @@ import { addDays, addMonths, lastClosedMonth, localTime, toISO } from './lib/dat
 import { readDataScript, writeDataScript } from './lib/datafile.js';
 import { NC_URL, loadCatalog, parseNewConnect, readNotowania, tiingoSymbol } from './instruments.js';
 import { FX_CODES, mergePairs } from './prices.js';
-import { pricesToday } from './europa.js';
+import { closingReader, libraryStored, libraryToday, pricesToday } from './europa.js';
 import { readJson } from './state.js';
 import { parseGold } from './gold.js';
 import { parseMarkets } from './crypto.js';
@@ -189,10 +190,13 @@ export async function buildLive({ previous = null, notowania = null, prices = nu
     if (code === 'USD') return 1;
     const [own, usd] = [code, 'USD'].map((c) => data.spot?.q[c]?.at(-1));
     if (own?.[0] === pl.date && usd?.[0] === pl.date) return own[1] / usd[1];
-    return lastOnOrBefore(prices.fx?.[code], pl.date)?.[1] / lastOnOrBefore(prices.fx?.USD, pl.date)?.[1];
+    return lastOnOrBefore(prices?.fx?.[code], pl.date)?.[1] / lastOnOrBefore(prices?.fx?.USD, pl.date)?.[1];
   };
-  const eu = await pricesToday({ funds, proxies: notowania?.proxies, us: data.us, cross, previous: previous?.eu, now, apiKey: env.TIINGO_API_KEY, fetchImpl, warn: (w) => warnings.push(w) });
+  const shared = { proxies: notowania?.proxies, us: data.us, cross, now, apiKey: env.TIINGO_API_KEY, readClose: closingReader({ day: pl.date, apiKey: env.TIINGO_API_KEY, fetchImpl }), warn: (w) => warnings.includes(w) || warnings.push(w) };
+  const eu = await pricesToday({ ...shared, funds, previous: previous?.eu });
   if (eu && !Object.keys(eu.q).every((sym) => lastDate(prices?.instruments?.[sym]?.series) >= eu.date)) data.eu = eu;
+  const etf = await libraryToday({ ...shared, previous: previous?.etf });
+  if (etf && !libraryStored(notowania, etf.date)) data.etf = etf;
   // Dane dzienne mają już zamknięcie tej sesji (w USA: dla wszystkich ETF-ów) – odczyt z sesji nie jest potrzebny.
   if (data.gpw && data.gpw.date <= (notowania?.gpwDate ?? '')) delete data.gpw;
   if (data.us && Object.keys(data.us.ch).every((key) => lastDate(usDaily(key)) >= data.us.date)) delete data.us;

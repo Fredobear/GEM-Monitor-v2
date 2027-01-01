@@ -3,26 +3,25 @@
 // polskiego, kurs waluty z tej samej pory i jedna znana cena jednostki (config: usd). Zamknięcie w USA (22:00)
 // i poranna tabela NBP potrafią dać wynik o 1–2% inny niż w XTB, a tak liczona cena różni się zwykle o ok. 0,1–0,3%.
 // Zapisujemy tylko gotową cenę i stosunki kursów z jednego dnia, nie notowania dostawcy.
-import { easterSunday } from './client/assets.js';
 import { lastOnOrBefore } from './client/core.js';
+import { EU_CLOSE, EU_OPEN, EU_SHORT_CLOSE, closeLevels, nbpCross, sessionType, symbolMarket } from './client/exchanges.js';
 import { liveChange } from './client/live.js';
-import { addDays, instantAt, lastDayOfMonth, localTime, parseISO, toISO } from './lib/dates.js';
+import { addDays, instantAt, localTime, toISO } from './lib/dates.js';
 import { fetchWithRetry } from './lib/http.js';
 
 const PL = 'Europe/Warsaw';
 const NY = 'America/New_York';
 const EU_MARKETS = ['DE', 'NL', 'UK'];
-// Koniec sesji w Europie (czas polski): z fixingiem na zamknięciu i w dniu sesji skróconej.
-const EU_OPEN = '09:00';
-const EU_CLOSE = '17:35';
-const EU_SHORT_CLOSE = '14:05';
 const SURE_AFTER = '18:00'; // o tej porze kursy z 17:35 są już kompletne
 // Początki przedziałów, z których bierzemy kurs z zamknięcia: pięciominutowe ETF-ów i półgodzinne walut.
 const ETF_BARS = ['17:00', '17:30'];
 const FX_BARS = ['16:00', '17:00'];
 const HISTORY_DAYS = 90; // tyle dni wstecz uzupełniamy kursy z 17:35
+const KEEP_DAYS = 400; // tak długo zostają w pliku notowania dzień po dniu (instruments.js); starsze – z końców miesięcy
 const MAX_R = 0.1; // większa zmiana między 17:35 a zamknięciem w USA to błąd danych
 const MAX_X = 0.05;
+const MAX_DAY = 0.4; // większa zmiana w jeden dzień to raczej split
+const LIBRARY_CURRENCIES = ['EUR', 'GBP']; // waluty ETF-ów z biblioteki poza dolarem; dla innych wystarcza kurs NBP
 // Dwa razy w roku ETF-y iShares wypłacają dywidendę i ich kurs spada o ok. 1,5%, a fundusz, który ją reinwestuje, nie
 // traci. Widać to po ETF-ie Vanguard na podobny rynek, z dywidendą w innym dniu. Dane dzienne uwzględniają ją następnego ranka.
 const DIVIDEND_PEER = { IDEV: 'VEA', ACWX: 'VEA' };
@@ -38,62 +37,6 @@ const crossUrl = (currency, from) => `${TIINGO}/tiingo/fx/${currency.toLowerCase
 
 const round = (x, digits = 8) => Number(x.toPrecision(digits));
 const ratio = (x) => Math.round(x * 1e6) / 1e6;
-
-// ---------- Kalendarz giełd ----------
-const dow = (iso) => parseISO(iso).getUTCDay();
-const weekend = (iso) => dow(iso) % 6 === 0;
-const workdayBefore = (iso) => (weekend(iso) ? workdayBefore(addDays(iso, -1)) : iso);
-const workdayAfter = (iso) => (weekend(iso) ? workdayAfter(addDays(iso, 1)) : iso);
-const monday = (year, month, n) => {
-  const first = `${year}-${month}-01`;
-  return addDays(first, ((8 - dow(first)) % 7) + 7 * (n - 1));
-};
-const lastMonday = (year, month) => {
-  const last = lastDayOfMonth(`${year}-${month}`);
-  return addDays(last, -((dow(last) + 6) % 7));
-};
-
-const calendars = new Map();
-function calendar(market, year) {
-  const key = `${market}|${year}`;
-  if (calendars.has(key)) return calendars.get(key);
-  const day = (md) => `${year}-${md}`;
-  const easter = easterSunday(year);
-  const closed = [addDays(easter, -2)];
-  let short = [];
-  if (market === 'US') {
-    // Święto w sobotę: wolny piątek, w niedzielę: poniedziałek (Nowy Rok w sobotę nie jest przenoszony).
-    const observed = (iso) => (dow(iso) === 6 ? addDays(iso, -1) : workdayAfter(iso));
-    const thursday = `${year}-11-01`;
-    closed.push(dow(day('01-01')) === 6 ? day('01-01') : workdayAfter(day('01-01')), monday(year, '01', 3), monday(year, '02', 3), lastMonday(year, '05'));
-    closed.push(...['06-19', '07-04', '12-25'].map((md) => observed(day(md))), monday(year, '09', 1), addDays(thursday, ((11 - dow(thursday)) % 7) + 21));
-  } else if (market === 'UK') {
-    const christmas = workdayAfter(day('12-25'));
-    closed.push(addDays(easter, 1), workdayAfter(day('01-01')), monday(year, '05', 1), lastMonday(year, '05'), lastMonday(year, '08'), christmas, workdayAfter(addDays(christmas, 1)));
-    short = [workdayBefore(day('12-24')), workdayBefore(day('12-31'))];
-  } else if (market === 'DE') {
-    closed.push(addDays(easter, 1), ...['01-01', '05-01', '12-24', '12-25', '12-26', '12-31'].map(day));
-    short = [workdayBefore(day('12-30'))];
-  } else {
-    closed.push(addDays(easter, 1), ...['01-01', '05-01', '12-25', '12-26'].map(day));
-    short = [day('12-24'), day('12-31')];
-  }
-  const entry = { closed: new Set(closed), short: new Set(short) };
-  calendars.set(key, entry);
-  return entry;
-}
-
-/**
- * Sesja na giełdzie danego dnia: 'pelna', 'skrocona' (koniec ok. 13:30–14:05 czasu polskiego, przed otwarciem w USA)
- * albo null. market – końcówka symbolu z XTB: DE (Xetra), NL (Amsterdam), UK (Londyn) lub US.
- */
-export function sessionType(market, iso) {
-  if (weekend(iso)) return null;
-  const { closed, short } = calendar(market, Number(iso.slice(0, 4)));
-  return closed.has(iso) ? null : short.has(iso) ? 'skrocona' : 'pelna';
-}
-
-export const marketOf = (symbol) => symbol.slice(symbol.lastIndexOf('.') + 1);
 
 // ---------- Kursy z 17:35 ----------
 /** Kursy pięciominutowe ETF-u z USA → [[dzień, kurs o 17:35 czasu polskiego ÷ kurs zamknięcia tego dnia], …]. */
@@ -112,12 +55,6 @@ export function closeRatios(bars) {
   }
   return [...days].filter(([, d]) => d.europe && Math.abs(d.europe / d.close - 1) <= MAX_R).map(([date, d]) => [date, ratio(d.europe / d.close)]);
 }
-
-const nbpCross = (fx, currency, day) => {
-  const own = lastOnOrBefore(fx?.[currency], day)?.[1];
-  const usd = lastOnOrBefore(fx?.USD, day)?.[1];
-  return own && usd ? own / usd : null;
-};
 
 /** Kursy półgodzinne waluty do dolara → [[dzień, kurs z 17:30 ÷ kurs wyliczony z tabeli NBP], …]. */
 export function crossRatios(bars, currency, fx) {
@@ -210,20 +147,25 @@ function lastBar(bars, day, [from, to]) {
 }
 
 /**
- * Kursy z zamknięcia giełd w Europie w dniu day: etf – { ETF z USA: [początek przedziału, kurs] }, cross – { waluta:
- * kurs do dolara }. Czego nie udało się pobrać, tego brakuje, a error podaje powód.
+ * Czytnik kursów z zamknięcia giełd w Europie w dniu day. Zwraca { etf: { ETF z USA: [początek przedziału, kurs] }, cross:
+ * { waluta: kurs do dolara }, error }. Czego nie udało się pobrać, tego brakuje, a error podaje powód. Każdy kurs jest
+ * pobierany raz, chociaż korzystają z niego i fundusze strategii, i biblioteka.
  */
-async function closingPrices({ tickers, currencies, day, apiKey, fetchImpl }) {
+export function closingReader({ day, apiKey, fetchImpl = fetchWithRetry }) {
   const read = tiingoReader(apiKey, fetchImpl);
   const bars = barsReader(read);
-  const out = { etf: {}, cross: {}, error: null };
-  try {
-    for (const ticker of tickers) out.etf[ticker] = lastBar(await bars(ticker, day), day, ETF_BARS);
-    for (const currency of currencies) out.cross[currency] = lastBar(await read(crossUrl(currency, day)), day, FX_BARS)?.[1];
-  } catch (err) {
-    out.error = err;
-  }
-  return out;
+  const seen = {};
+  const once = async (key, load) => (key in seen ? seen[key] : (seen[key] = await load()));
+  return async ({ tickers, currencies }) => {
+    const out = { etf: {}, cross: {}, error: null };
+    try {
+      for (const ticker of tickers) out.etf[ticker] = await once(ticker, async () => lastBar(await bars(ticker, day), day, ETF_BARS));
+      for (const currency of currencies) out.cross[currency] = await once(`waluta ${currency}`, async () => lastBar(await read(crossUrl(currency, day)), day, FX_BARS)?.[1]);
+    } catch (err) {
+      out.error = err;
+    }
+    return out;
+  };
 }
 
 // ---------- Cena funduszu ----------
@@ -239,19 +181,10 @@ export function estimatePrices({ symbol, inst, ref, r = [], x = {}, fx, startDat
   const byDay = new Map(ref);
   const base = [inst.usd, known].find((p) => p && byDay.has(p[0]));
   if (!base) return null;
-  const usdAt = (level) => (base[1] * level) / byDay.get(base[0]);
-  const market = marketOf(symbol);
-  const ratios = new Map(r);
-  const crosses = new Map(x[inst.currency] ?? []);
+  const price = (level) => round((base[1] * level) / byDay.get(base[0]));
+  const series = closeLevels({ market: symbolMarket(symbol), currency: inst.currency, ref, r, x: x[inst.currency], fx, from: startDate }).map(([d, level]) => [d, price(level)]);
   const last = ref.at(-1);
-  const series = [];
-  for (let d = startDate; d <= last[0]; d = addDays(d, 1)) {
-    const type = sessionType(market, d);
-    const us = type ? lastOnOrBefore(ref, d, type === 'skrocona') : null;
-    const cross = inst.currency === 'USD' ? 1 : nbpCross(fx, inst.currency, d) * (crosses.get(d) ?? 1);
-    if (us && cross) series.push([d, round((usdAt(us[1]) * (us[0] === d ? ratios.get(d) ?? 1 : 1)) / cross)]);
-  }
-  return series.length ? { series, usd: [last[0], round(usdAt(last[1]))] } : null;
+  return series.length ? { series, usd: [last[0], price(last[1])] } : null;
 }
 
 // Dywidenda odcięta w tej sesji, jako część poprzedniego kursu zamknięcia.
@@ -268,18 +201,18 @@ function dividendToday(us, ref) {
  * potem cena już się nie zmienia, tak jak w XTB. funds – [{ symbol, ref, currency, usd, last: ostatni dzień w danych
  * dziennych }], proxies – notowania dzienne ETF-ów, us – odczyt z sesji w USA (live.js), cross – kurs waluty do dolara.
  */
-export async function pricesToday({ funds, proxies, us = null, cross, previous, now, apiKey, fetchImpl = fetchWithRetry, warn = () => {} }) {
+export async function pricesToday({ funds, proxies, us = null, cross, previous, now, apiKey, fetchImpl, readClose = null, warn = () => {} }) {
   const { date: today, time } = localTime(now, PL);
   const q = previous?.date === today ? { ...previous.q } : {};
   const due = funds
-    .map((f) => ({ ...f, session: sessionType(marketOf(f.symbol), today) }))
+    .map((f) => ({ ...f, session: sessionType(symbolMarket(f.symbol), today) }))
     .filter((f) => f.session && time >= EU_OPEN && f.last < today && !q[f.symbol]?.[2]);
   const usOpen = sessionType('US', today) !== null;
   const closing = due.filter((f) => f.session === 'pelna' && usOpen && time >= EU_CLOSE);
   let close = null;
   if (closing.length && apiKey) {
     const only = (key) => [...new Set(closing.map((f) => f[key]))];
-    close = await closingPrices({ tickers: only('ref'), currencies: only('currency').filter((c) => c !== 'USD'), day: today, apiKey, fetchImpl });
+    close = await (readClose ?? closingReader({ day: today, apiKey, fetchImpl }))({ tickers: only('ref'), currencies: only('currency').filter((c) => c !== 'USD') });
     if (close.error) warn(`Kursy z zamknięcia giełd w Europie: ${close.error.message}.`);
   }
 
@@ -309,4 +242,95 @@ export async function pricesToday({ funds, proxies, us = null, cross, previous, 
     else set(last[1], cross(f.currency), instantAt(last[0], '16:00', NY), final);
   }
   return Object.keys(q).length ? { date: today, q } : previous;
+}
+
+// ---------- Biblioteka: pozostałe ETF-y ----------
+// Ich ceny liczy przeglądarka (instruments.js, closeLevels), od ceny, którą zna użytkownik. Plik ma dane wszystkich ETF-ów
+// z USA, według których wyceniamy bibliotekę, więc nie zdradza, co ktoś ma na koncie.
+/**
+ * Odczyt z dzisiejszej sesji: { date, at, final, usa, ch: { ETF z USA: [dzień zamknięcia, zmiana od niego, 1 – to kurs
+ * z 17:35] }, cross: { waluta: kurs do dolara }, short – kursy walut z końca skróconej sesji }. usa – czy obejmuje
+ * dzisiejszą sesję w USA. Po 17:35 odczyt się nie zmienia, a po 18:00 zastępują go dokładne kursy z zamknięcia.
+ * proxies – notowania dzienne, us – odczyt z sesji w USA (live.js), cross – kurs waluty do dolara, readClose – closingReader.
+ */
+export async function libraryToday({ proxies, us = null, cross, previous, now, apiKey, fetchImpl, readClose = null, warn = () => {} }) {
+  const { date, time } = localTime(now, PL);
+  const sessions = EU_MARKETS.map((m) => sessionType(m, date));
+  if (time < EU_OPEN || !sessions.some(Boolean)) return previous;
+  const before = previous?.date === date ? previous : null;
+  if (before?.final) return before;
+
+  const usOpen = sessionType('US', date) !== null;
+  const rates = Object.fromEntries(LIBRARY_CURRENCIES.map((c) => [c, ratio(cross(c))]).filter(([, rate]) => rate > 0));
+  const ch = {};
+  for (const [code, daily] of Object.entries(proxies ?? {})) if (us?.date > daily.at(-1)?.[0] && liveChange(us, code)) ch[code] = liveChange(us, code);
+  const current = { date, at: now.toISOString(), final: !usOpen && time >= EU_CLOSE, usa: us?.date === date, ch, cross: rates };
+  if (sessions.includes('skrocona') && time >= EU_SHORT_CLOSE) current.short = before?.short ?? rates;
+  if (!usOpen || time < EU_CLOSE) return current;
+
+  // Po zamknięciu liczy się odczyt najbliższy 17:35, aż będą kursy dokładnie z tej pory.
+  const sure = time >= SURE_AFTER;
+  const read = before && (sure || localTime(new Date(before.at), PL).time >= EU_CLOSE) ? before : current;
+  if (!sure || !apiKey) return read;
+  const left = Object.keys(proxies ?? {}).filter((code) => !read.ch[code]?.[2]);
+  const close = await (readClose ?? closingReader({ day: date, apiKey, fetchImpl }))({ tickers: left, currencies: LIBRARY_CURRENCIES });
+  if (close.error) warn(`Kursy z zamknięcia giełd w Europie: ${close.error.message}.`);
+  const exact = { ...read.ch };
+  for (const code of left.filter((c) => c in close.etf)) {
+    const base = lastOnOrBefore(proxies[code], date, true);
+    const change = close.etf[code] && base ? close.etf[code][1] / base[1] - 1 : null;
+    if (change !== null && Math.abs(change) <= MAX_DAY) exact[code] = [base[0], ratio(change), 1];
+    else if (exact[code]) exact[code] = [exact[code][0], exact[code][1], 1]; // bez transakcji o tej porze
+  }
+  const at1730 = Object.fromEntries(Object.entries(close.cross).filter(([, rate]) => rate > 0).map(([c, rate]) => [c, ratio(rate)]));
+  return { ...read, at: close.error ? read.at : instantAt(date, EU_CLOSE, PL), final: !close.error, usa: read.usa || Object.values(close.etf).some(Boolean), ch: exact, cross: { ...read.cross, ...at1730 } };
+}
+
+/** Czy notowania dzienne (notowania.js) mają już kursy z zamknięcia z dnia day, więc odczyt z tego dnia nie jest potrzebny. */
+export function libraryStored(notowania, day) {
+  const { r = {}, x = {} } = notowania?.eu ?? {};
+  const has = (pairs) => pairs?.some(([d]) => d === day);
+  return Boolean(has(x.EUR) && (!sessionType('US', day) || Object.keys(notowania.proxies ?? {}).every((code) => has(r[code]))));
+}
+
+/**
+ * Kursy z 17:35 z minionych dni dla wszystkich ETF-ów biblioteki: { r, x, warnings } jak w loadRatios. Po kolei: zapisane
+ * wcześniej (previous – notowania.js z poprzedniej aktualizacji), policzone dla funduszy strategii (known), z odczytu
+ * po ostatniej sesji (reading – libraryToday), a brakujące dni pobierane, najwyżej dla `limit` ETF-ów na raz.
+ */
+export async function libraryRatios({ proxies, previous = null, known = null, reading = null, fx, apiKey, now = new Date(), limit = 8, fetchImpl }) {
+  const today = toISO(now);
+  const codes = Object.keys(proxies ?? {});
+  const daily = new Set(codes.flatMap((code) => proxies[code].map(([d]) => d)));
+  const merge = (older = [], newer = []) => {
+    const have = new Set(older.map(([d]) => d));
+    return [...older, ...newer.filter(([d]) => !have.has(d))].filter(([d]) => d >= addDays(today, -KEEP_DAYS) || daily.has(d)).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  };
+  const r = Object.fromEntries(codes.map((code) => [code, merge(previous?.eu?.r?.[code], known?.r?.[code])]));
+  const x = Object.fromEntries(LIBRARY_CURRENCIES.map((c) => [c, merge(previous?.eu?.x?.[c], known?.x?.[c])]));
+  if (reading?.final) {
+    const day = reading.date;
+    for (const code of codes) {
+      const [base, change, exact] = reading.ch?.[code] ?? [];
+      if (!exact) continue;
+      // Zmianę liczono od zamknięcia z poprzedniego pliku: w nowym jest już niższe o dywidendę odciętą tego dnia.
+      const from = lastOnOrBefore(previous?.proxies?.[code], base);
+      const close = lastOnOrBefore(proxies[code], day);
+      if (from?.[0] !== base || close?.[0] !== day) continue;
+      const k = (from[1] * (1 + change)) / close[1];
+      if (Math.abs(k - 1) <= MAX_R) r[code] = merge(r[code], [[day, ratio(k)]]);
+    }
+    for (const c of LIBRARY_CURRENCIES) {
+      const k = reading.cross?.[c] / nbpCross(fx, c, day);
+      if (Math.abs(k - 1) <= MAX_X) x[c] = merge(x[c], [[day, ratio(k)]]);
+    }
+  }
+  // Tym ETF-om i walutom brakujące dni uzupełniły już ceny funduszy strategii.
+  const missing = (code) => {
+    if (known?.r?.[code]) return 0;
+    const have = new Set(r[code].map(([d]) => d));
+    return proxies[code].filter(([d]) => d >= addDays(today, -HISTORY_DAYS) && !have.has(d)).length;
+  };
+  const wanted = codes.map((code) => [code, missing(code)]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).slice(0, limit);
+  return loadRatios({ refs: Object.fromEntries(wanted.map(([code]) => [code, proxies[code]])), currencies: LIBRARY_CURRENCIES.filter((c) => !known?.x?.[c]), previous: { r, x }, fx, apiKey, now, fetchImpl });
 }

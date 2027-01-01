@@ -1212,7 +1212,7 @@ function fillPayers(from = '') {
   sel.value = list.includes(chosen) ? chosen : '';
 }
 
-// Liczba z pola: może być wklejona z XTB razem ze spacjami i „zł”, np. „4 915,00 zł”. Puste pole → undefined.
+// Liczba z pola: może być wklejona z XTB razem ze spacjami i „zł”, np. „1 234,50 zł”. Puste pole → undefined.
 function num(v) {
   const s = String(v).replace(/[\s\u00a0\u202f]|zł|PLN/gi, '').replace(',', '.');
   return s === '' ? undefined : Number(s);
@@ -1239,8 +1239,8 @@ function readTxForm() {
     t.currency = f.elements.currency.value;
     if (tickerSel === '__other' && f.elements.instName.value) t.name = f.elements.instName.value;
     t.price = num(f.elements.price.value);
-    // Cena wpisana po zamknięciu giełdy (albo z dnia z przeszłości) poprawia też następne dni.
-    if (type === 'wycena') t.session = closedSession(D.prices.instruments[ticker], Date.now(), t.date) ?? undefined;
+    // Cena wpisana po zamknięciu giełdy (albo z dnia z przeszłości) jest ceną tej sesji, a po pełnej poprawia też następne dni.
+    if (type === 'wycena') t.session = closedSession(D.prices.instruments[ticker], ticker, Date.now(), t.date) ?? undefined;
     else {
       t.quantity = num(f.elements.quantity.value);
       t.amountPLN = num(f.elements.amountPLN.value);
@@ -1387,6 +1387,12 @@ function readXtb() {
   return { limit, xtb, result: xtbCheck({ txs: state.txs, prices: D.prices, account, today, limit, xtb, fill }) };
 }
 
+// Do kiedy liczy się cena funduszu przepisana z XTB. session – sesja, z której jest ta cena (brak: giełda jeszcze działa).
+const xtbPriceUntil = (ticker, session) => {
+  const full = fullSession(symbolMarket(ticker), session ?? todayIso());
+  if (session) return full ? `Cenę ${esc(ticker)} poprawię według XTB, także na następne dni.` : `Cena ${esc(ticker)} z XTB zostanie do następnej sesji.`;
+  return `Cena ${esc(ticker)} z XTB zostanie do następnego odczytu kursów.${full ? ' Żeby poprawić ją też na następne dni, przepisz ją jeszcze raz po 18:00.' : ''}`;
+};
 // Wartość, której nie zapiszę, dopóki się nie wyjaśni (pole ask z xtbCheck).
 const xtbAsk = (x) => (x.ask === 'konto' ? `Wartość ${esc(x.ticker)} wygląda na wartość całego konta, razem z wolnymi środkami. Przepisz „Wartość rynkową” samego funduszu.` : `Wartość ${esc(x.ticker)} bardzo różni się od ceny w aplikacji. Wpisz też liczbę jednostek, bo może brakować zakupu albo sprzedaży.`);
 
@@ -1439,7 +1445,7 @@ function updateXtb() {
     if (x.ask) lines.push(xtbAsk(x));
     else if (x.fit === 'pomylka') lines.push(`Wartość ${esc(x.ticker)} bardzo różni się od ceny w aplikacji. Sprawdź, czy to „Wartość rynkowa” tego funduszu, a nie całego konta.`);
     else if (x.fit === 'inna' && D.prices.instruments[x.ticker]?.quotes?.length) lines.push(`Cena ${esc(x.ticker)} z XTB zostanie do następnego kursu z giełdy.`);
-    else if (x.fit === 'inna' && D.prices.instruments[x.ticker]?.est) lines.push(r.txs.find((t) => t.type === 'wycena' && t.ticker === x.ticker)?.session ? `Cenę ${esc(x.ticker)} poprawię według XTB, także na następne dni.` : `Cena ${esc(x.ticker)} z XTB zostanie do następnego odczytu kursów. Żeby poprawić ją też na następne dni, przepisz ją jeszcze raz po 18:00.`);
+    else if (x.fit === 'inna' && D.prices.instruments[x.ticker]?.est) lines.push(xtbPriceUntil(x.ticker, r.txs.find((t) => t.type === 'wycena' && t.ticker === x.ticker)?.session));
   }
   const [gap] = r.rows.length ? cashGaps(r.after) : [];
   const allUnits = r.held.every((h) => row('units', h.ticker));

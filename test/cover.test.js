@@ -149,6 +149,7 @@ const finance = async (k, { options = {}, local = {}, ...rest } = {}) => {
   const p = openPage(FINANCE, { local: storage({ 'gem.fin.v1': JSON.stringify(journal(k, options)), 'gem.v1.transactions': JSON.stringify(portfolio(k)), ...local }), ...rest });
   // Fundusze, złoto, kryptowaluty i notowania wczytują się osobno.
   for (let i = 0; i < 10; i++) await tick();
+  p.k = k;
   return p;
 };
 const OFF = { [COVER_KEY]: 'off' };
@@ -426,6 +427,9 @@ const FIN_DIALOGS = {
   'Aktywa': "openLots('maj')",
   'Aktywa: fundusz': "openLots('ppe')",
   'Aktywa: euro': "openLots('eur')",
+  'Zgraj z XTB': "openBroker('eur')",
+  // Liczby przepisane z XTB: dokupione jednostki i więcej gotówki.
+  'Zgraj z XTB: po wpisaniu': (k) => `openBroker('eur'); for (const [name, x] of [['value:EXUS.DE', 2925], ['gain:EXUS.DE', 210], ['cash0', 700]]) Object.assign($('#broker-dialog form').elements[name], { value: String(x * ${k}) }); updateBroker()`,
   'Plan': "openPlan('eur', 'p1')",
   'Wpłata do planu': "openPlanPay('eur', 'p1')",
   'Szczegóły kredytu': "openLoan('kredyt')",
@@ -439,7 +443,7 @@ const openDialog = async (p, code) => {
   p.run('for (const d of $$("dialog[open]")) d.close()');
   p.ctx ??= p.run(`globalThis.kind = (id, type) => ($(\`#\${id} form\`).elements.type.value = type);
     globalThis.fireClick = (sel) => { for (const fn of $(sel).listeners.click) fn({ target: $(sel) }); }; 1`);
-  p.run(code);
+  p.run(typeof code === 'function' ? code(p.k) : code);
   await tick();
   const dlg = p.run('$("dialog[open]")');
   assert.ok(dlg, `okno się nie otworzyło: ${code}`);

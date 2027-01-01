@@ -4,7 +4,7 @@ import { CSS, HEAD_COMMON, clientBundle, coverButton, navHtml } from './dashboar
 import { ACCOUNT_ICONS, ACCOUNT_TYPES, CURRENCIES, FREQS, GEM_ACCOUNTS, GOAL_ICONS, LOAN_KINDS, LOAN_RATE_TYPES } from './client/finance-core.js';
 
 // client/core.js: ten sam silnik portfela GEM co w zakładce GEM, żeby stan IKE był w obu miejscach identyczny.
-const FIN_SCRIPTS = ['client/core.js', 'client/dialogs.js', 'client/cover.js', 'client/assets.js', 'client/finance-core.js', 'client/instruments.js', 'client/live.js', 'client/mmbackup.js', 'client/finance-ui.js'];
+const FIN_SCRIPTS = ['client/core.js', 'client/exchanges.js', 'client/dialogs.js', 'client/cover.js', 'client/assets.js', 'client/finance-core.js', 'client/instruments.js', 'client/broker.js', 'client/live.js', 'client/mmbackup.js', 'client/finance-ui.js'];
 
 // Dane wpisane w stronę: czas aktualizacji i limity wpłat IKE/IKZE (do paska limitu przy koncie powiązanym z portfelem
 // GEM). Kursy NBP i ceny funduszy strategii strona czyta z data/ceny.js – tego samego pliku, co zakładka GEM.
@@ -44,6 +44,7 @@ label.check{display:flex}
 .mm-h{font-size:15px;margin:18px 0 4px}
 .lot-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;background:var(--surface-2)}
 .lot-inst{font-size:14px;line-height:1.35}
+.bk-gain{display:flex;gap:6px}.bk-gain .btn{flex:0 0 42px;padding:0;font-size:18px}#bk-cash{display:flex;flex-direction:column;gap:6px}#bk-result .banner{margin:0}
 .amt-pop{border:0;background:transparent;color:inherit;font:inherit;padding:2px 4px;margin:-2px -4px;border-radius:6px;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .amt-pop.strong{font-weight:700}
 .amt-pop[aria-expanded=true]{background:var(--accent-soft);color:var(--accent);text-decoration:none}
@@ -456,6 +457,20 @@ ${actions('ld-errors')}
 ${coverButton('dlg-eye')}
 </form></dialog>`;
 
+// Zgraj z XTB: pola zależą od ETF-ów na koncie (src/client/finance-ui.js: openBroker).
+const BROKER_DIALOG = `<dialog id="broker-dialog"><form method="dialog" novalidate>
+<h3 id="bk-title">Zgraj z XTB</h3>
+<p class="small muted" id="bk-info"></p>
+<div id="bk-rows"></div>
+<div class="field"><label for="bk-cash0" id="bk-cash-label">Wolna gotówka</label><div id="bk-cash"></div><small id="bk-cash-note"></small></div>
+<p class="small muted">W XTB gotówka jest osobno w każdym planie i osobno na rachunku, poza planami. <button type="button" class="link" id="bk-cash-more">Dodaj kolejną kwotę</button></p>
+<div id="bk-result"></div>
+<label class="check small" id="bk-shares" hidden><input type="checkbox" name="shares"> <span></span></label>
+<p class="small muted">Masz w XTB ETF, którego tu nie ma? Najpierw dodaj go w <button type="button" class="link" id="bk-lots">Aktywa</button>.</p>
+${actions('bk-errors')}
+${coverButton('dlg-eye')}
+</form></dialog>`;
+
 // Plan inwestycyjny: instrumenty z udziałami procentowymi, wpłata cykliczna; tryb „wpłata do planu” (treść z finance-ui.js).
 const PLAN_DIALOG = `<dialog id="plan-dialog"><form method="dialog" novalidate>
 <h3 id="pl-title">Plan inwestycyjny</h3>
@@ -505,7 +520,7 @@ ${navHtml('finanse')}
 <footer><p><b>Prywatność:</b> dziennik działa bez internetu. Dane i dokumenty są zapisane wyłącznie w pamięci tej przeglądarki na tym urządzeniu. Strona ma zablokowane wszystkie połączenia sieciowe (Content-Security-Policy: connect-src 'none'), więc nie może wysłać danych nigdzie, także na GitHub. Kursy walut i ceny strona wczytuje z gotowych plików aplikacji: data/ceny.js (kursy walut i fundusze strategii), data/teraz.js (kursy z ostatnich minut), data/notowania.js, data/fundusze.js, data/zloto.js, data/krypto.js i data/obligacje.js. To tylko pobranie pliku, bez wysyłania jakichkolwiek danych. Kryptowaluty i bieżące kursy walut pochodzą z CoinGecko. Kopię zapasową tworzysz ręcznie w zakładce Więcej.</p></footer>
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
-${TX_DIALOG}${ACC_DIALOG}${REC_DIALOG}${REPAY_DIALOG}${LOTS_DIALOG}${PLAN_DIALOG}${LOAN_DIALOG}${GOAL_DIALOG}${CONFIRM_DIALOG}${DOC_DIALOG}
+${TX_DIALOG}${ACC_DIALOG}${REC_DIALOG}${REPAY_DIALOG}${LOTS_DIALOG}${BROKER_DIALOG}${PLAN_DIALOG}${LOAN_DIALOG}${GOAL_DIALOG}${CONFIRM_DIALOG}${DOC_DIALOG}
 <noscript><p>Dziennik wymaga włączonej obsługi JavaScript.</p></noscript>
 <script type="application/json" id="fin-market">${info}</script>
 <script defer src="data/ceny.js"></script>

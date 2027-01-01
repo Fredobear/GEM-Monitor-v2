@@ -11,7 +11,7 @@ const liveSig = (x) => Number(x.toPrecision(8));
 /** Czy dwa odczyty mają te same kursy (godzina pobrania nie ma znaczenia). */
 export function liveSame(a, b) {
   if (!a || !b) return false;
-  const core = (x) => JSON.stringify([x.daily, x.gpw, x.us, x.eu, x.fx, x.spot?.q, x.gold, x.funds, x.crypto ? [x.crypto.date, x.crypto.q] : null]);
+  const core = (x) => JSON.stringify([x.daily, x.gpw, x.us, x.eu, x.etf && { ...x.etf, at: '' }, x.fx, x.spot?.q, x.gold, x.funds, x.crypto ? [x.crypto.date, x.crypto.q] : null]);
   return core(a) === core(b);
 }
 
@@ -53,7 +53,8 @@ export function liveReturns({ asOf, returns, windowStart }, us, proxyOf) {
 /**
  * Nakłada odczyt z sesji na dane strony. page: { fx, spot, library, assets, gold, crypto } – każde pole opcjonalne:
  * fx – kursy NBP, spot – kurs rynkowy walut, library – data/notowania.js, assets – fundusze strategii { waluta, proxy,
- * quotes, series, est }, gold i crypto – data/zloto.js i data/krypto.js. Ponowne nałożenie nowszego odczytu podmienia
+ * quotes, series, est }, gold i crypto – data/zloto.js i data/krypto.js. Odczyt dla pozostałych ETF-ów z Europy trafia do
+ * library.liveEtf. Ponowne nałożenie nowszego odczytu podmienia
  * poprzedni. Fundusz strategii dostaje live: { date, at, final } – z kiedy jest jego cena (at – chwila w czasie UTC).
  * @returns {boolean} czy cokolwiek się zmieniło
  */
@@ -124,6 +125,12 @@ export function liveApply(page, live) {
     const [price, at, final] = q[sym];
     push(a.series, date, price, `s:${sym}`);
     stamp(a, `s:${sym}`, { date, at, final });
+  }
+
+  // Pozostałe ETF-y z Europy przelicza strona (instruments.js): z tego odczytu, a nie ze zmian w USA po ich zamknięciu.
+  if (library && live.etf && JSON.stringify(library.liveEtf) !== JSON.stringify(live.etf)) {
+    library.liveEtf = live.etf;
+    changed = true;
   }
 
   if (live.gold && page.gold?.prices?.length) push(page.gold.prices, live.gold.date, live.gold.price, 'gold');

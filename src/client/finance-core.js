@@ -2,7 +2,8 @@
 // Działa wyłącznie lokalnie – bez DOM, bez sieci. Plik jest wklejany do strony finanse.html i testowany w Node.
 // Wycena obligacji skarbowych (wzory z list emisyjnych) jest w assets.js – na stronie to ten sam skrypt.
 import { BOND_PREFIX, BOND_TAX, BOND_TYPES, bondEvents, bondLotPrice, bondMaturity, bondRedeem, bondState, isBondLot, isCryptoLot, isGoldLot } from './assets.js';
-import { MISTAKE } from './core.js';
+import { MISTAKE, priceBook } from './core.js';
+import { fullSession, symbolMarket } from './exchanges.js';
 
 // Korekta salda: zmiana salda konta (saldo początkowe, wycena konta inwestycyjnego, wyrównanie do banku).
 // Kwota korekty ma znak (+/−) i nie liczy się do wydatków ani przychodów.
@@ -40,11 +41,8 @@ export const isLent = (a) => a?.type === 'pozyczka';
 export const nextColor = (n) => PALETTE[n % PALETTE.length];
 export const liveTx = (fin) => fin.txs.filter((t) => !t.deleted);
 const pad = (n) => String(n).padStart(2, '0');
-/** Dzisiejsza data według zegara urządzenia (nie UTC – tuż po północy czasu polskiego to już nowy dzień). */
-export const localToday = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
+/** Data według zegara urządzenia (nie UTC – tuż po północy czasu polskiego to już nowy dzień); domyślnie dzisiejsza. */
+export const localToday = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 // Porównania bez wielkości liter, emoji i polskich znaków (banki często je usuwają: „ŻABKA” → „ZABKA”).
 const norm = (s) =>
   String(s ?? '')
@@ -652,7 +650,7 @@ export function lotPrice(market, lot, date) {
   if (isBondLot(lot)) return bondLotPrice(market?.bonds, lot, date);
   const a = market?.assets?.[lot.asset];
   const mark = Array.isArray(lot.mark) && lot.mark[0] <= date && lot.mark[1] > 0 ? lot.mark : null;
-  if (!a) return mark ? mark[1] : lot.price;
+  if (!a) return newestMark(brokerMarks(market, lot.asset), mark ?? [lot.date, lot.price], date)[1];
   const known = exchangePriceAt(market, lot, date, a.est ? Infinity : 7);
   if (known) return known;
   const q = a.quotes?.length ? pairAt(a.quotes, date) : null;
@@ -662,10 +660,59 @@ export function lotPrice(market, lot, date) {
   if (mark && mark[0] >= base[0]) base = mark;
   if (quote && quote[0] > base[0]) base = quote;
   // Bez indeksu cena stoi w miejscu do następnej, więc najnowsza liczy się dla wszystkich pozycji instrumentu.
-  if (!a.series?.length) return newestMark(sharedMarks(market, lot.asset), base, date)[1];
+  if (!a.series?.length) return newestMark([...sharedMarks(market, lot.asset), ...brokerMarks(market, lot.asset)], base, date)[1];
+  const typed = quote === base ? null : brokerIndexPrice(market, lot.asset, date, base[0]);
+  if (typed) return typed;
   const s0 = pairAt(a.series, base[0]);
   const s1 = pairAt(a.series, date);
   return s0 && s1 && s0[1] > 0 ? (base[1] * s1[1]) / s0[1] : base[1];
+}
+
+// ---------- Ceny przepisane z XTB ----------
+// account.xtb = { at, prices: { symbol: [wpis, …] } } zapisują „Zgraj z XTB” i „Kurs teraz z XTB” (broker.js). Wpis:
+// { at – chwila (ms), day – sesja, z której jest cena, price, close: true – to jej kurs zamknięcia, ref: [dzień, cena] –
+// ta sama cena cofnięta według indeksu do końca miesiąca, bo ze starszej historii zostają tylko takie dni, rough: true –
+// przybliżona, bo indeks nie obejmował jeszcze kursu z USA z tego dnia }. Wpis bez close i ref liczy się do następnego
+// odczytu.
+/** Dane rynku z cenami przepisanymi z XTB na wszystkich kontach. gemTxs – wpisy portfela GEM (też mają ceny funduszy). */
+export function withBrokerPrices(market, fin, gemTxs = market.gemTxs ?? []) {
+  const xtb = {};
+  for (const a of fin.accounts) for (const [asset, list] of Object.entries(a.xtb?.prices ?? {})) (xtb[asset] ??= []).push(...list);
+  for (const list of Object.values(xtb)) list.sort((a, b) => a.at - b.at);
+  // Kursy z giełdy i fundusze strategii: te same zasady co dla „Wyceny” w portfelu GEM. seen – dzień przepisania.
+  const typed = Object.entries(xtb).flatMap(([ticker, list]) => list.map((e) => ({ type: 'wycena', ticker, date: e.day, session: e.close ? e.day : undefined, seen: localToday(new Date(e.at)), price: e.price, createdAt: e.at, updatedAt: e.at })));
+  return { ...market, xtb, gemTxs, gemPrice: priceBook({ fx: market.fx, instruments: market.assets }, [...gemTxs, ...typed]) };
+}
+
+const brokerMarks = (market, asset) => (market?.xtb?.[asset] ?? []).map((e) => [e.day, e.price]);
+
+/**
+ * Cena ETF-u wycenianego według indeksu, liczona od ceny z XTB: jedna dla wszystkich jednostek. Dni sprzed pierwszego
+ * wpisu liczą się od niego wstecz, ale po dniu since (zakup albo cena, którą ma sama pozycja) – inaczej cała poprawka
+ * wyglądałaby jak dzisiejszy zysk. null – nie ma od czego liczyć.
+ */
+export function brokerBasisPrice(market, asset, date, since = null) {
+  const { series } = market?.assets?.[asset] ?? {};
+  const lasting = (market?.xtb?.[asset] ?? []).filter((e) => e.close || e.ref);
+  const exact = lasting.filter((e) => !e.rough);
+  const list = exact.length ? exact : lasting;
+  const e = list.findLast((x) => x.day <= date) ?? (since && since < date ? list[0] : null);
+  if (!e || !series?.length) return null;
+  const from = e.close && (!e.ref || pairAt(series, e.day)[0] === e.day) ? [e.day, e.price] : e.ref;
+  return (from[1] * pairAt(series, date)[1]) / pairAt(series, from[0])[1];
+}
+
+// To samo razem z ceną „do następnego odczytu”: przepisaną, zanim aplikacja miała dzisiejszy kurs z USA.
+function brokerIndexPrice(market, asset, date, since) {
+  const a = market.assets[asset];
+  const e = market.xtb?.[asset]?.findLast((x) => x.day <= date);
+  if (e && !e.close && !e.ref) {
+    const last = a.series[a.series.length - 1][0];
+    const live = a.live?.date === e.day ? a.live : null;
+    const newer = last > e.day || (last === e.day && (live ? live.usa && Date.parse(live.at) > e.at : fullSession(symbolMarket(asset), e.day)));
+    if (!newer) return e.price;
+  }
+  return brokerBasisPrice(market, asset, date, since);
 }
 
 /**
@@ -687,8 +734,8 @@ const exchangePrices = (a) => (a?.quotes?.length ? a.quotes : a?.est ? a.series 
 
 // Cena w dniu date według giełdy: ostatni kurs, najwyżej sprzed `days` dni, albo nowsza od niego cena zakupu – do
 // następnego kursu. Nie liczy się cena różna od kursu o ponad 5% (pomyłka albo średnia) ani przepisana z wcześniejszego
-// kursu, bo tak aplikacja podpowiada ją przy wpłacie na plan. Fundusz, który jest też w portfelu GEM (market.gemPrice
-// z priceBook), ma tę samą cenę co tam, np. przepisaną z XTB.
+// kursu, bo tak aplikacja podpowiada ją przy wpłacie na plan. Cenę przepisaną z XTB, tu albo w portfelu GEM, ma już
+// market.gemPrice (priceBook): zastępuje ją dopiero zakup z późniejszego dnia niż ten, w którym ją przepisano.
 function exchangePriceAt(market, lot, date, days) {
   const a = market?.assets?.[lot.asset];
   const quotes = exchangePrices(a);
@@ -696,10 +743,10 @@ function exchangePriceAt(market, lot, date, days) {
   if (!last || last[0] > date || daysBetween(last[0], date) > days) return null;
   const copied = ([day, price]) => quotes.some(([d, p]) => d <= day && daysBetween(d, day) <= 10 && Math.round(p * 1e6) / 1e6 === price);
   const gem = market.gemPrice?.(lot.asset, date);
-  const base = gem ? [gem.own?.date ?? last[0], gem.price] : last;
+  const base = gem ? [gem.own?.seen ?? gem.own?.date ?? last[0], gem.price] : last;
   const newer = (m) => m[0] > base[0] && Math.abs(m[1] / base[1] - 1) <= MISTAKE && !copied(m);
-  const own = Array.isArray(lot.mark) && lot.mark[0] >= lot.date && a.source !== 'nbp' ? [lot.mark] : [];
-  return newestMark([...own, ...sharedMarks(market, lot.asset)].filter(newer), base, date)[1];
+  const marks = Array.isArray(lot.mark) && lot.mark[0] >= lot.date && a.source !== 'nbp' ? [lot.mark] : [];
+  return newestMark([...marks, ...sharedMarks(market, lot.asset)].filter(newer), base, date)[1];
 }
 
 /** Cena instrumentu w dniu (w jego walucie): świeże notowanie, a bez niego – wycena pozycji, którą masz na koncie. */
@@ -707,11 +754,13 @@ export function marketPriceAt(market, account, asset, date) {
   const a = market?.assets?.[asset];
   const known = exchangePriceAt(market, { asset }, date, 10);
   if (known) return known;
+  const typed = a?.series?.length ? brokerIndexPrice(market, asset, date) : null;
+  if (typed) return typed;
   // Pozycja z najświeższą znaną ceną: najpierw późniejsza data, przy równej – ta z kursem rynkowym (mark).
   const anchor = (l) => `${l.mark?.[0] && l.mark[0] >= l.date ? l.mark[0] : l.date}|${l.mark ? 1 : 0}`;
   const lot = (account?.lots ?? []).filter((l) => l.asset === asset && !l.until).sort((x, y) => (anchor(y) > anchor(x) ? 1 : anchor(y) < anchor(x) ? -1 : 0))[0];
   if (lot) return lotPrice(market, lot, date);
-  return a?.quotes?.length ? pairAt(a.quotes, date)[1] : null;
+  return a?.quotes?.length ? pairAt(a.quotes, date)[1] : brokerMarks(market, asset).findLast((m) => m[0] <= date)?.[1] ?? null;
 }
 
 // ---------- Plany inwestycyjne (jak „plany inwestycyjne” w XTB albo podział wpłat na fundusze w PPE) ----------
@@ -1066,6 +1115,9 @@ export function hasExactQuotes(market, asset, date) {
   const q = exchangePrices(market?.assets?.[asset]);
   return Boolean(q?.length && daysBetween(q[q.length - 1][0], date) <= 7);
 }
+
+/** Czy aplikacja zna kurs rynkowy pozycji (z giełdy, z planu albo z XTB), a nie tylko średnią cenę zakupu. */
+export const hasMarketPrice = (market, lot, date) => Boolean(lot.mark || market?.xtb?.[lot.asset]?.length || hasExactQuotes(market, lot.asset, date));
 
 // Pozycja liczy się od daty zakupu, a gdy jej wartość była wcześniej w saldzie gotówki (rozliczenie przy dodaniu) –
 // od dnia rozliczenia (since). Sprzedana pozycja (until) zostaje w historii do dnia sprzedaży, a obligacja – do wykupu.

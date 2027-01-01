@@ -26,7 +26,7 @@ const near = (a, b, eps = 0.011) => assert.ok(Math.abs(a - b) <= eps, `${a} ≉ 
 test('liczby wpisane w formularzu: trzy miejsca po przecinku to część dziesiętna', () => {
   assert.equal(parseAmount('43,606'), 43.606);
   assert.equal(parseAmount('43.606'), 43.606);
-  assert.equal(parseAmount('154,9513'), 154.9513);
+  assert.equal(parseAmount('87,6543'), 87.6543);
   assert.equal(parseAmount('1 234,567'), 1234.567);
   assert.equal(parseAmount('1.234,56'), 1234.56);
   assert.equal(parseAmount('1,234.56'), 1234.56);
@@ -143,15 +143,15 @@ test('brak kursów od ponad tygodnia: najnowsza znana cena jest jedna dla wszyst
 });
 
 test('konto w EUR: koszt, wartość i zysk w euro; koszt w złotych po zapamiętanym kursie', () => {
-  // Kurs EUR rano (z piątku) i po publikacji tabeli NBP z poniedziałku – jak na koncie XTB EUR użytkownika.
+  // Kurs EUR rano (z piątku) i po publikacji tabeli NBP z poniedziałku.
   const m1 = { fx: { EUR: [['2026-11-06', 4.3925]] }, assets: MARKET.assets };
   const m2 = { fx: { EUR: [['2026-11-06', 4.3925], ['2026-11-09', 4.3873]] }, assets: MARKET.assets };
-  const lot = { id: 'v', asset: 'VWCE.DE', currency: 'EUR', qty: 154.9513, price: 140, date: '2026-11-09', mark: ['2026-11-09', 167.5] };
+  const lot = { id: 'v', asset: 'VWCE.DE', currency: 'EUR', qty: 87.6543, price: 140, date: '2026-11-09', mark: ['2026-11-09', 167.5] };
   const account = { currency: 'EUR', lots: [lot] };
   const eur = investSummary(m2, account, '2026-11-09', 'EUR');
-  near(eur.cost, 154.9513 * 140); // w euro koszt się nie zmienia
-  near(eur.value, 154.9513 * 167.5);
-  near(eur.gain, 154.9513 * 27.5);
+  near(eur.cost, 87.6543 * 140); // w euro koszt się nie zmienia
+  near(eur.value, 87.6543 * 167.5);
+  near(eur.gain, 87.6543 * 27.5);
   // W złotych bez zapamiętanego kursu koszt „pływa” razem z kursem NBP z dnia zakupu…
   const plnBefore = investSummary(m1, account, '2026-11-09').cost;
   const plnAfter = investSummary(m2, account, '2026-11-09').cost;
@@ -225,18 +225,18 @@ test('PPE: cała składka do jednego funduszu (pozostałe 0%), przychód na konc
   assert.ok(validatePlan({ ...plan, items: items.map((i) => ({ ...i, pct: 0 })) }).some((e) => /większy od zera/.test(e)));
   assert.ok(validatePlan({ ...plan, items: [{ ...items[0], pct: 110 }, { ...items[1], pct: -10 }] }).some((e) => /ujemny/.test(e)));
   // Podział: instrumenty z 0% nic nie dostają, reszta groszy idzie do ostatniego z udziałem.
-  assert.deepEqual(planSplit(plan, 797.31).map((x) => x.amount), [797.31, 0, 0]);
+  assert.deepEqual(planSplit(plan, 640.25).map((x) => x.amount), [640.25, 0, 0]);
   assert.deepEqual(planSplit({ items: [{ pct: 33.33 }, { pct: 66.67 }, { pct: 0 }] }, 100).map((x) => x.amount), [33.33, 66.67, 0]);
   // Składka zapisana jako przychód na koncie PPE (wolna gotówka), potem zakup z wolnej gotówki: jeden fundusz,
   // bez ceny pozostałych funduszy, a gotówka wraca do zera.
   const fin = emptyFinance();
   fin.accounts = [{ id: 'ppe', name: 'PPE ING', type: 'inwestycje', openingBalance: 0, plans: [plan] }];
-  fin.txs.push({ id: 'inc', type: 'przychod', amount: 797.31, date: '2026-11-28', accountId: 'ppe', categoryId: 'ppe', createdAt: 1, updatedAt: 1 });
-  near(balances(fin).ppe, 797.31);
-  const r = planDeposit(fin, 'ppe', 'ppe', { date: '2026-11-28', amount: 797.31, prices: { 'INGTFI:1:E': 1261.53 }, fromId: 'ppe', market, newId });
+  fin.txs.push({ id: 'inc', type: 'przychod', amount: 640.25, date: '2026-11-28', accountId: 'ppe', categoryId: 'ppe', createdAt: 1, updatedAt: 1 });
+  near(balances(fin).ppe, 640.25);
+  const r = planDeposit(fin, 'ppe', 'ppe', { date: '2026-11-28', amount: 640.25, prices: { 'INGTFI:1:E': 1261.53 }, fromId: 'ppe', market, newId });
   assert.equal(r.error, undefined);
   assert.equal(r.buys.length, 1);
-  near(r.buys[0].qty, 797.31 / 1261.53, 1e-6);
+  near(r.buys[0].qty, 640.25 / 1261.53, 1e-6);
   assert.equal(r.fin.accounts[0].lots.length, 1);
   near(balances(r.fin).ppe, 0);
 });

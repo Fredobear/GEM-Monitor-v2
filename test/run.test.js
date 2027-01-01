@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { run } from '../src/run.js';
+import { readNotowania } from '../src/instruments.js';
 import { writeDataScript } from '../src/lib/datafile.js';
 import { makeDaily } from './helpers.js';
 
@@ -14,6 +15,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let tmp;
 let sent;
 let failTicker = null;
+let intraday = []; // zapytania o kursy z 17:35
 const realFetch = globalThis.fetch;
 
 // Akcje poza USA przyspieszają w listopadzie 2026 → podgląd zmienia lidera w trakcie miesiąca.
@@ -33,6 +35,7 @@ function stubFetch(now) {
   globalThis.fetch = async (url, opts = {}) => {
     const u = new URL(url);
     if (u.hostname === 'api.tiingo.com') {
+      if (/\/(fx|intraday)\//.test(u.pathname)) intraday.push(u.pathname.split('/').at(-2));
       if (u.pathname.includes('/fx/')) return Response.json([bar('16:00', 1.001)]);
       if (u.pathname.includes('/intraday/')) return Response.json([bar('16:30', 99), bar('20:55', 100)]);
       const ticker = u.pathname.split('/')[3];
@@ -80,6 +83,7 @@ before(async () => {
   await writeFile(path.join(tmp, 'config', 'gem.config.js'), config.replace(/usd: \['[\d-]+'/g, "usd: ['2026-10-30'"));
   await mkdir(path.join(tmp, 'docs', 'data'), { recursive: true });
   await writeDataScript(path.join(tmp, 'docs'), 'teraz.js', 'GEM_TERAZ', { spot: { at: '2026-11-02T21:40:00.000Z', q: { EUR: [['2026-11-02', 3.95]] } } });
+  await writeFile(path.join(tmp, 'config', 'xtb-instrumenty.json'), JSON.stringify({ obowiazujeOd: '2026-10-05', instrumenty: [['AAA.DE', 'Zmyślony MSCI EAFE UCITS ETF', 'IE0000000000', 'EUR', 'E']] }));
   await copyFile(path.join(ROOT, 'config', 'podatki.js'), path.join(tmp, 'config', 'podatki.js'));
   await copyFile(path.join(ROOT, 'package.json'), path.join(tmp, 'package.json'));
 });
@@ -142,6 +146,13 @@ test('cały cykl: sygnał miesięczny raz, ostrzeżenie o zmianie podglądu, pod
   const page = await readFile(path.join(tmp, 'docs', 'data', 'ceny.js'), 'utf8');
   assert.match(page, /"spot":\{"EUR":\[\["2026-11-02",3\.95\]\]\}/);
   assert.match(page, /"EXUS\.DE":\{[^{}]*"est":true/);
+  // Biblioteka ma kursy z 17:35 dla wszystkich swoich ETF-ów z USA: te od funduszy strategii bez drugiego zapytania.
+  const quotes = await readNotowania(path.join(tmp, 'docs'));
+  const codes = Object.keys(quotes.proxies);
+  assert.ok(codes.includes('SPY') && codes.length > Object.keys(prices.eu.r).length);
+  for (const code of codes) assert.deepEqual(quotes.eu.r[code], [['2026-11-02', 0.99]], code);
+  assert.deepEqual(quotes.eu.x, { EUR: [['2026-11-02', 1.001]], GBP: [['2026-11-02', 1.001]] });
+  assert.equal(new Set(intraday).size, intraday.length);
 
   // 2) Ponowne uruchomienie tego samego dnia: bez duplikatu.
   await runAt('2026-11-03T08:00:00Z');

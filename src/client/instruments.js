@@ -4,6 +4,7 @@
 // niczego nie wysyła: adres jest stały, bez żadnych danych użytkownika.
 
 import { instantAt } from './core.js';
+import { closeLevels, sessionType, symbolMarket } from './exchanges.js';
 
 const INST_SCRIPTS = {};
 export function instLoadScript(src, globalName) {
@@ -157,39 +158,44 @@ export function instAt(pairs, date) {
   return found;
 }
 
-/** Notowania ETF-u-proxy (USD) przeliczone na walutę instrumentu; klasy zabezpieczone walutowo – bez przeliczenia. */
-export function instProxySeries(data, proxy, currency, fx) {
-  if (!proxy) return [];
-  const [code, hedged] = proxy.split(':');
+/**
+ * Notowania ETF-u-proxy (USD) przeliczone na walutę instrumentu, dzień po dniu na zamknięcie jego giełdy (market – końcówka
+ * symbolu z XTB). Klasy zabezpieczone walutowo – sam indeks, bez kursu waluty. Na giełdzie w USA zostaje jej zamknięcie.
+ */
+export function instProxySeries(data, proxy, currency, fx, market) {
+  const [code, hedged] = proxy?.split(':') ?? [];
   const pairs = data?.proxies?.[code] ?? [];
-  if (!pairs.length || hedged || currency === 'USD') return pairs;
-  const usd = fx?.USD ?? [];
-  const other = currency === 'PLN' ? null : fx?.[currency] ?? [];
-  if (!usd.length || (other && !other.length)) return [];
-  const out = [];
-  for (const [d, v] of pairs) {
-    const u = instAt(usd, d);
-    const o = other ? instAt(other, d) : [d, 1];
-    if (u && o) out.push([d, (v * u[1]) / o[1]]);
-  }
-  return out;
+  if (!pairs.length || market === 'US') return pairs;
+  const cur = hedged ? 'USD' : currency;
+  const { liveEtf: read, eu } = data;
+  const today = read ? { date: read.date, ch: read.ch?.[code], cross: read.cross?.[cur], short: read.short?.[cur] } : null;
+  return closeLevels({ market, currency: cur, ref: pairs, r: eu?.r?.[code], x: eu?.x?.[cur], fx, today });
 }
 
 /**
  * Wpis do wyceny jak w prices.instruments: { currency, quotes, series, source, proxy } albo null (wycena ręczna).
- * Kurs z odczytu w czasie sesji ma też live: { date, at, final } – z której jest godziny.
+ * Kurs z odczytu w czasie sesji ma też live: { date, at, final } – z której jest godziny. Cena liczona według indeksu
+ * ma w nim jeszcze usa: czy obejmuje dzisiejszą sesję w USA (rano to jeszcze jej poprzednie zamknięcie).
  */
 export function instEntry(data, symbol, currency, fx) {
   if (!data || !symbol) return null;
+  const market = symbolMarket(symbol);
   const quotes = data.quotes?.[symbol] ?? [];
   const proxy = data.proxyOf?.[symbol] ?? null;
-  const series = instProxySeries(data, proxy, currency, fx);
+  const series = instProxySeries(data, proxy, currency, fx, market);
   if (!quotes.length && !series.length) return null;
   const source = quotes.length ? data.src?.[symbol] ?? 'gpw' : 'proxy';
-  const usa = source === 'tiingo';
-  const read = usa ? data.liveUs : data.liveGpw;
-  const live = quotes.length && read?.date === quotes.at(-1)[0] ? { live: { ...read, at: usa ? read.at : instantAt(read.date, read.at) } } : {};
-  return { currency, quotes, series, source, proxy, ...live };
+  return { currency, quotes, series, source, proxy, ...instReading(data, source, market, (quotes.length ? quotes : series).at(-1)[0]) };
+}
+
+// Odczyt z trwającego dnia, z którego jest ostatnia cena: { live } albo nic.
+function instReading(data, source, market, last) {
+  const read = source === 'proxy' ? data.liveEtf : source === 'tiingo' ? data.liveUs : data.liveGpw;
+  if (read?.date !== last) return {};
+  if (source === 'gpw' || source === 'nc') return { live: { ...read, at: instantAt(read.date, read.at) } };
+  if (source === 'tiingo') return { live: { ...read } };
+  const short = sessionType(market, last) === 'skrocona'; // koniec przed otwarciem giełdy w USA
+  return { live: { date: read.date, at: read.at, final: short ? Boolean(read.short) : read.final, usa: read.usa && !short } };
 }
 
 const instDate = (iso) => (iso ? iso.split('-').reverse().join('.') : '');
@@ -207,7 +213,7 @@ export function instSourceLabel(entry, data) {
   if (entry.source === 'tiingo') return `kurs zamknięcia z giełdy w USA${last ? ` (${instDate(last)})` : ''}`;
   if (entry.source === 'tfi') return `wycena jednostki z ING TFI${last ? ` (${instDate(last)})` : ''}`;
   const [code, hedged] = String(entry.proxy ?? '').split(':');
-  return `wycena przybliżona: od ceny zakupu według zmiany indeksu ${data?.proxyNames?.[code] ?? code} (ETF ${code})${hedged ? ', klasa zabezpieczona walutowo' : ''}`;
+  return `wycena przybliżona: od kursu z XTB albo ceny zakupu według zmiany indeksu ${data?.proxyNames?.[code] ?? code} (ETF ${code})${hedged ? ', klasa zabezpieczona walutowo' : ''}`;
 }
 
 /** Czego się spodziewać po instrumencie z katalogu (zanim powstanie pozycja). */

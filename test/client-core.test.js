@@ -140,6 +140,20 @@ test('cena przepisana po zamknięciu giełdy poprawia też następne dni, chyba 
   near(priceAt(p, [fix(40.4), at('wycena', '2026-03-09', '12:00', 50)], '2026-03-10'), 22.22); // wpis bez sesji nie kasuje poprawki
 });
 
+test('po skróconej sesji i w święto w USA cena z XTB zostaje do następnej sesji, ale nie poprawia kolejnych dni', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
+  // 30 grudnia Xetra kończy o 14:00: cena w aplikacji liczy się wtedy jeszcze z poprzedniego zamknięcia w USA.
+  const p = est([['2026-12-29', 40], ['2026-12-30', 40], ['2027-01-04', 42]]);
+  const typed = at('wycena', '2026-12-30', '18:00', 40.6, { session: '2026-12-30' });
+  assert.deepEqual(['2026-12-30', '2027-01-02', '2027-01-04'].map((d) => priceAt(p, [typed], d)), [40.6, 40.6, 42]);
+  // Święto Dziękczynienia: poprawka z poprzedniego dnia dalej obowiązuje.
+  const holiday = est([['2026-11-25', 40], ['2026-11-26', 40], ['2026-11-27', 44]]);
+  const fix = (date, price) => at('wycena', date, '19:00', price, { session: date });
+  const list = [fix('2026-11-25', 40.4), fix('2026-11-26', 41)];
+  near(priceAt(holiday, list, '2026-11-26'), 41);
+  near(priceAt(holiday, list, '2026-11-27'), 44.44);
+});
+
 test('skąd jest cena funduszu: z szacunku, z wpisu albo z szacunku poprawionego ceną z XTB', () => {
   const p = est([['2026-03-05', 40], ['2026-03-06', 41]]);
   const basis = (list, iso) => priceBasis(p, list, 'EXUS.DE', iso);
@@ -244,7 +258,7 @@ test('chwila zamknięcia giełdy: czas letni i zimowy', () => {
 test('cenę przepisaną teraz z XTB można odnieść do ostatniej sesji tylko wtedy, gdy giełda już nie działa', () => {
   const inst = (last, live) => ({ est: true, series: [['2026-03-05', 40], [last, 41]], live });
   const done = { date: '2026-03-06', at: '2026-03-06T16:35:00.000Z', final: true };
-  const check = (i, now, day) => closedSession(i, Date.parse(now), day);
+  const check = (i, now, day) => closedSession(i, 'ABC.DE', Date.parse(now), day);
   // 6 marca 2026 r. to piątek; w Polsce jest wtedy o godzinę później niż w UTC.
   assert.equal(check(inst('2026-03-06', done), '2026-03-06T17:10:00Z'), '2026-03-06');
   assert.equal(check(inst('2026-03-06', { ...done, final: false }), '2026-03-06T17:10:00Z'), null); // odczyt z trwającej sesji
@@ -257,6 +271,18 @@ test('cenę przepisaną teraz z XTB można odnieść do ostatniej sesji tylko wt
   assert.equal(check(inst('2026-03-06'), '2026-03-09T11:00:00Z', '2026-03-08'), '2026-03-06');
   assert.equal(check({ ...inst('2026-03-06'), est: undefined }, '2026-03-08T12:00:00Z'), null); // fundusz wyceniany od ceny z wpisu
   assert.equal(check(undefined, '2026-03-08T12:00:00Z'), null);
+});
+
+test('cena przepisana w święto giełdy albo po skróconej sesji jest ceną ostatniej sesji', () => {
+  const check = (symbol, last, now) => closedSession({ est: true, series: [['2026-12-22', 40], [last, 41]] }, symbol, Date.parse(now));
+  // 24 grudnia Xetra nie działa, a Amsterdam kończy o 14:05.
+  assert.equal(check('ABC.DE', '2026-12-23', '2026-12-24T11:00:00Z'), '2026-12-23');
+  assert.equal(check('ABC.NL', '2026-12-23', '2026-12-24T11:00:00Z'), null);
+  assert.equal(check('ABC.NL', '2026-12-24', '2026-12-24T14:00:00Z'), '2026-12-24');
+  // 30 grudnia Xetra kończy o 14:05, a 31 grudnia nie działa.
+  assert.equal(check('ABC.DE', '2026-12-30', '2026-12-30T12:00:00Z'), null);
+  assert.equal(check('ABC.DE', '2026-12-30', '2026-12-30T14:00:00Z'), '2026-12-30');
+  assert.equal(check('ABC.DE', '2026-12-30', '2026-12-31T11:00:00Z'), '2026-12-30');
 });
 
 test('oś czasu: TWR nie zależy od dopłat, zysk = wartość − wpłaty', () => {

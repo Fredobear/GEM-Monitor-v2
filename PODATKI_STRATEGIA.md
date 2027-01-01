@@ -210,7 +210,7 @@ Najważniejsze terminy aplikacja wysyła jako przypomnienia (Telegram/ntfy).
 - **Stawki brokerów** oznaczone „do weryfikacji” pochodzą z porównań i stron promocyjnych, a nie z tabel opłat.
 - **IKZE jest niepłynne do 65. roku życia.** Wcześniejsza wypłata jest kosztowna.
 - **OKI pobiera podatek także w latach strat.**
-- **Wycena funduszy spoza GPW to przybliżenie.** Cena z Twojej ostatniej transakcji jest przesuwana o zmianę indeksu i kursu NBP. Dodawaj czasem „Wycenę” z ceną z XTB. LYPS.PL ma prawdziwe kursy z GPW. Wiążące są dokumenty brokera (PIT-8C).
+- **Wycena funduszy spoza GPW to przybliżenie.** Aplikacja liczy ją z amerykańskiego ETF-u na ten sam indeks i z kursu waluty. Jeśli różni się od XTB, użyj **Zgraj z XTB**. LYPS.PL ma prawdziwe kursy z GPW. Wiążące są dokumenty brokera (PIT-8C).
 
 ---
 

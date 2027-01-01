@@ -24,7 +24,7 @@ const zl = (x) => (Number.isFinite(x) ? `${new Intl.NumberFormat('pl-PL', { mini
 /** Skrypt strony: pliki przeglądarkowe złączone w jeden moduł, bez importów i eksportów (nazwy muszą być różne). */
 export const clientBundle = (files) => files.map((f) => readFileSync(path.join(HERE, f), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 // client/assets.js (złoto, kryptowaluty, obligacje), client/instruments.js i client/live.js są wspólne z dziennikiem finansowym.
-const GEM_SCRIPTS = ['client/core.js', 'client/dialogs.js', 'client/cover.js', 'client/instruments.js', 'client/live.js', 'client/assets.js', 'strategy.js', 'client/preview.js', 'client/ui.js'];
+const GEM_SCRIPTS = ['client/core.js', 'client/exchanges.js', 'client/dialogs.js', 'client/cover.js', 'client/instruments.js', 'client/live.js', 'client/assets.js', 'strategy.js', 'client/preview.js', 'client/ui.js'];
 
 /**
  * Dane do wyceny dla obu stron (data/ceny.js, self.GEM_CENY): kursy NBP, kurs rynkowy walut (spot), fundusze strategii

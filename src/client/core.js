@@ -1,5 +1,6 @@
 // Rdzeń obliczeń aplikacji: portfel, stopy zwrotu, podatki, plan wpłat, koszty brokerów.
-// Bez DOM i bez importów – plik jest wklejany do strony i testowany w Node.
+// Bez DOM – plik jest wklejany do strony i testowany w Node.
+import { exchangeNow, fullSession, symbolMarket } from './exchanges.js';
 
 export const ACCOUNTS = ['IKE', 'IKZE', 'OKI', 'ZWYKLE'];
 export const ACCOUNT_LABELS = { ALL: 'Wszystkie', IKE: 'IKE', IKZE: 'IKZE', OKI: 'OKI', ZWYKLE: 'Konto zwykłe' };
@@ -193,7 +194,8 @@ function quotedPrice(inst, typed, iso) {
 
 // Fundusz z ceną liczoną na zamknięcie jego giełdy (est). Cena z wpisu nowszego niż ostatni odczyt (inst.live – odczyt
 // z trwającego dnia) liczy się do następnego odczytu. Cena przepisana z XTB po sesji (pole session – dzień tej sesji)
-// jest ceną tego dnia, a jeśli różni się od obliczonej o więcej niż jej dokładność, poprawia też następne dni.
+// jest ceną tego dnia, a jeśli różni się od obliczonej o więcej niż jej dokładność, poprawia też następne dni. Po
+// skróconej sesji i w święto w USA ich nie poprawia, bo obliczona cena nie obejmuje jeszcze kursu z USA z tego dnia.
 function estimatedPrice(inst, typed, iso) {
   const s = lastOnOrBefore(inst.series, iso);
   if (!s) return null;
@@ -201,7 +203,7 @@ function estimatedPrice(inst, typed, iso) {
   // Bez odczytu z tego dnia cena jest z zamknięcia giełdy, a poprawia ją tylko cena przepisana po tej sesji.
   const own = known.findLast((t) => t.session === s[0] || ((t.date > s[0] || inst.live?.date === s[0]) && newerThan(inst, s[0], t, typed.at) && credible(t, s[1])));
   if (own) return { price: own.price, own };
-  const fix = known.findLast((t) => t.session);
+  const fix = known.findLast((t) => t.session && fullSession(symbolMarket(t.ticker), t.session));
   const then = fix ? lastOnOrBefore(inst.series, fix.session) : null;
   const k = then && then[0] === fix.session ? fix.price / then[1] : 1;
   return Math.abs(k - 1) > PRICE_NOISE ? { price: s[1] * k, fix } : { price: s[1] };
@@ -256,20 +258,16 @@ export function priceBook(prices, txs) {
 export const priceBasis = (prices, txs, ticker, iso) => priceBook(prices, txs)(ticker, iso);
 
 /**
- * Sesja giełdy w Europie, z której jest cena funduszu widoczna teraz w XTB (now, w ms), albo cena z dnia day
+ * Sesja giełdy w Europie, z której jest cena funduszu ticker widoczna teraz w XTB (now, w ms), albo cena z dnia day
  * z przeszłości. null – giełda działa, w danych nie ma jeszcze jej ostatniej sesji albo fundusz nie ma ceny z giełdy.
  */
-export function closedSession(inst, now, day = null) {
+export function closedSession(inst, ticker, now, day = null) {
   const last = inst?.est ? inst.series.at(-1) : null;
   if (!last) return null;
-  const { date: today, time } = clockIn(now);
-  if (day && day < today) return lastOnOrBefore(inst.series, day)?.[0] ?? null;
+  if (day && day < clockIn(now).date) return lastOnOrBefore(inst.series, day)?.[0] ?? null;
   if (inst.live?.date === last[0] && !inst.live.final) return null;
-  const workday = (iso) => new Date(`${iso}T00:00:00Z`).getUTCDay() % 6 !== 0;
-  if (workday(today) && time >= '09:00' && time < '17:35') return null;
-  let closed = workday(today) && time >= '17:35' ? today : isoAddDays(today, -1);
-  while (!workday(closed)) closed = isoAddDays(closed, -1);
-  return last[0] === closed ? closed : null;
+  const session = exchangeNow(symbolMarket(ticker), now);
+  return !session.open && session.day === last[0] ? session.day : null;
 }
 
 // Cena instrumentu w jego walucie w dniu iso: kurs z giełdy, cena liczona na jej zamknięcie (est) albo nowsza cena
@@ -746,7 +744,7 @@ export function xtbCheck({ txs, prices, account, today, now = Date.now(), limit 
     rows.push({ key: 'value', ticker: h.ticker, app: grosze(h.value ?? 0), xtb: value, diff: grosze(value - (h.value ?? 0)), fit, ask });
     if (ask) continue;
     const prev = todays('wycena', h.ticker);
-    if (units > 0) list.push({ id: prev?.id ?? `xtb-wycena-${h.ticker}`, account, createdAt: prev?.createdAt ?? 0, updatedAt: now, type: 'wycena', date: today, ticker: h.ticker, currency: h.currency, price: Math.round((value / units / rate) * 1e6) / 1e6, session: closedSession(inst, now) ?? undefined });
+    if (units > 0) list.push({ id: prev?.id ?? `xtb-wycena-${h.ticker}`, account, createdAt: prev?.createdAt ?? 0, updatedAt: now, type: 'wycena', date: today, ticker: h.ticker, currency: h.currency, price: Math.round((value / units / rate) * 1e6) / 1e6, session: closedSession(inst, h.ticker, now) ?? undefined });
   }
   const result = () => accountState(merged(list), prices, { account, today });
   let after = result();

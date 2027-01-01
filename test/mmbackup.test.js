@@ -90,7 +90,7 @@ function buildDb(dir) {
   tr.run('tr-fx', 43000, 'PLN', 10000, 'EUR', '2026-10-11', '', 0);
   link.run('Transfer', 'tr-fx', 'FromAccount', 'main', 0);
   link.run('Transfer', 'tr-fx', 'ToAccount', 'eur', 0);
-  tr.run('tr-null', 34772, 'PLN', null, null, '2026-10-26', '', 0); // tak zapisuje przelew w tej samej walucie
+  tr.run('tr-null', 31245, 'PLN', null, null, '2026-10-26', '', 0); // tak zapisuje przelew w tej samej walucie
   link.run('Transfer', 'tr-null', 'FromAccount', 'main', 0);
   link.run('Transfer', 'tr-null', 'ToAccount', 'card', 0);
   tr.run('tr-gone', 100, 'PLN', 100, 'PLN', '2026-10-21', '', 1);
@@ -244,7 +244,7 @@ test('odczyt kopii: korekty salda, nazwy wbudowanych kategorii, stałe płatnoś
     ['Mieszkanie', 'wydatek', 500, 'miesiac', true, '2026-10-31'],
     ['Bony', 'przychod', 400, 'miesiac', false, null],
   ]);
-  assert.equal(snap.transfers.find((t) => t.uid === 'tr-null').toAmount, 347.72);
+  assert.equal(snap.transfers.find((t) => t.uid === 'tr-null').toAmount, 312.45);
   assert.deepEqual(snap.removedUids.sort(), ['t-del', 'tr-gone']);
 });
 
@@ -303,7 +303,7 @@ test('import: korekty nie są przychodami, salda jak w Money Managerze, duplikat
   const fx = liveTx(fin).find((t) => t.importKey === 'mm|tr-fx');
   assert.deepEqual([fx.amount, fx.accountAmount, fx.toAmount], [430, undefined, 100]);
   const same = liveTx(fin).find((t) => t.importKey === 'mm|tr-null');
-  assert.deepEqual([same.amount, same.toAmount], [347.72, undefined]);
+  assert.deepEqual([same.amount, same.toAmount], [312.45, undefined]);
   // Kategorie: tylko „Alkohol” jako nowa; rzadkie bez odpowiednika trafiają do „Do przypisania”.
   assert.equal(report.categories, 1);
   assert.equal(fin.categories.find((c) => c.mmCreated).name, 'Alkohol');
@@ -377,7 +377,7 @@ test('naprawa danych ze starszej wersji importu: korekty salda i nazwy kategorii
   const fin = emptyFinance();
   fin.categories.push({ id: 'k1', name: 'Kategoria', emoji: '🏷️', kind: 'wydatek', mmUid: 'DefaultProducts' });
   fin.txs.push(
-    { id: '1', type: 'przychod', amount: 138378, date: '2026-09-27', accountId: 'x', categoryId: null, source: 'mm' },
+    { id: '1', type: 'przychod', amount: 60000, date: '2026-09-27', accountId: 'x', categoryId: null, source: 'mm' },
     { id: '2', type: 'wydatek', amount: 100, accountAmount: 25, date: '2026-09-28', accountId: 'x', categoryId: null, source: 'mm' },
     { id: '3', type: 'wydatek', amount: 50, date: '2026-09-28', accountId: 'x', categoryId: 'k1', source: 'mm' },
     { id: '4', type: 'wydatek', amount: 9, date: '2026-09-28', accountId: 'x', categoryId: null, source: 'reczne' },
@@ -386,7 +386,7 @@ test('naprawa danych ze starszej wersji importu: korekty salda i nazwy kategorii
   assert.equal(corrections, 2);
   assert.equal(renamed, 1);
   assert.deepEqual(out.txs.map((t) => [t.type, t.amount, t.accountAmount]), [
-    ['korekta', 138378, undefined],
+    ['korekta', 60000, undefined],
     ['korekta', -100, -25],
     ['wydatek', 50, undefined],
     ['wydatek', 9, undefined],

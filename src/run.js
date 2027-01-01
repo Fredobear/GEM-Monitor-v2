@@ -19,6 +19,7 @@ import { loadTaxNews, dueReminders, upcoming, aiTaxReport, compareWithConfig } f
 import { writeDashboard } from './dashboard.js';
 import { send, channels, signalNews, signalMessage, delayMessage, previewFlipMessage, digestMessage, errorMessage, reminderMessage, taxNewsMessage, stripTags } from './notify.js';
 import { readState, writeState, readJson } from './state.js';
+import { libraryRatios } from './europa.js';
 import { readLive } from './live.js';
 import { toISO } from './lib/dates.js';
 
@@ -106,8 +107,9 @@ export async function run({ flags = new Set(), root, env = process.env, now = ne
 
   let prices = previousPrices;
   const priceWarnings = [];
+  const reading = await readLive(docsDir);
   try {
-    prices = await buildPrices({ config, market, signals, previous: previousPrices, live: await readLive(docsDir), env, now });
+    prices = await buildPrices({ config, market, signals, previous: previousPrices, live: reading, env, now });
     priceWarnings.push(...prices.warnings);
   } catch (err) {
     priceWarnings.push(`Ceny do wyceny portfela nie zostały odświeżone: ${err.message}`);
@@ -117,9 +119,12 @@ export async function run({ flags = new Set(), root, env = process.env, now = ne
   const library = { editUrl: watchlistEditUrl(env) };
   try {
     library.catalog = await loadCatalog(root, config);
-    library.notowania = await buildQuotes({ config, catalog: library.catalog, market, previous: await readNotowania(docsDir), watchlist: await loadWatchlist(root), env, now });
+    const previous = await readNotowania(docsDir);
+    library.notowania = await buildQuotes({ config, catalog: library.catalog, market, previous, watchlist: await loadWatchlist(root), env, now });
+    const { warnings, ...eu } = await libraryRatios({ proxies: library.notowania.proxies, previous, known: prices?.eu, reading: reading?.etf, fx: prices?.fx, apiKey: env.TIINGO_API_KEY, now });
+    library.notowania.eu = eu;
     addExchangeQuotes(prices, library.notowania);
-    priceWarnings.push(...library.notowania.warnings.map((w) => `Biblioteka instrumentów – ${w}`));
+    priceWarnings.push(...[...library.notowania.warnings, ...warnings].map((w) => `Biblioteka instrumentów – ${w}`));
   } catch (err) {
     priceWarnings.push(`Biblioteka instrumentów nie została odświeżona: ${err.message}`);
   }

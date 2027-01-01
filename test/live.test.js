@@ -147,7 +147,7 @@ test('po zamknięciu sesji kursy są pobierane ostatni raz, a potem zostają do 
   const srv = server();
   const first = await build('2026-12-28T16:40:00Z', srv); // 17:40 w Warszawie
   assert.equal(first.data.gpw.final, true);
-  const again = server();
+  const again = server({ bars: {} });
   const second = await build('2026-12-28T17:10:00Z', again, { previous: first.data });
   assert.ok(!again.hosts().includes('www.gpw.pl') && !again.hosts().includes('api.nbp.pl'));
   assert.deepEqual(second.data.gpw, first.data.gpw);
@@ -239,9 +239,9 @@ test('cena funduszu z Xetry w ciągu dnia: rano z zamknięcia w USA, potem z bie
   const srv = server({ bars: { spy: [['15:00', 700], ['16:25', 701], ['16:30', 701.475], ['16:35', 712]], eurusd: [['15:30', 1.2], ['16:00', 1.1], ['16:30', 1.3]] } });
   const evening = await euAt('2026-12-28T17:39:00Z', srv, { previous: { eu: day } });
   assert.deepEqual(evening.q['ABC.DE'], [45.22727, '2026-12-28T16:35:00.000Z', true]); // −0,5%, 1 EUR = 1,1 USD
-  assert.equal(srv.calls.filter((c) => c.url.includes('/prices?')).length, 2);
+  assert.equal(srv.calls.filter((c) => /(spy|eurusd)\/prices/.test(c.url)).length, 2);
   const later = server({ bars: {} });
-  assert.deepEqual(await euAt('2026-12-28T21:42:00Z', later, { previous: { eu: evening } }), evening);
+  assert.deepEqual(await euAt('2026-12-28T21:42:00Z', later, { previous: { eu: evening, etf: { date: '2026-12-28', final: true } } }), evening);
   assert.ok(!later.calls.some((c) => c.url.includes('/prices?'))); // zamknięcie już jest: bez kolejnych pytań
   // Następnego dnia przed pełną aktualizacją: zmiana z ostatniej sesji w USA.
   const us = { date: '2026-12-28', at: '2026-12-28T21:00:03.000Z', final: true, ch: { SPY: ['2026-12-24', 0.02], ACWX: ['2026-12-24', 0] } };
@@ -280,6 +280,35 @@ test('cena funduszu w danych dziennych zastępuje odczyt z dnia', async () => {
   assert.equal(await euAt('2026-12-28T21:42:00Z', server(), { prices: null }), undefined);
 });
 
+test('odczyt dla biblioteki ETF-ów: zmiany wszystkich ETF-ów z USA i kurs euro, a po 18:00 te same kursy z 17:35 co dla funduszy', async () => {
+  const at = async (iso, srv, extra = {}) => (await build(iso, srv, { prices: funds(), ...extra })).data;
+  const day = await at('2026-12-28T15:45:00Z', server());
+  assert.deepEqual(day.etf, {
+    date: '2026-12-28',
+    at: '2026-12-28T15:45:00.000Z',
+    final: false,
+    usa: true,
+    ch: { SPY: ['2026-12-24', 0.01], VT: ['2026-12-24', 0.005], ACWX: ['2026-12-24', -0.01] },
+    cross: { EUR: 1.125 },
+  });
+  const srv = server({ bars: { spy: [['16:30', 701.475]], vt: [['16:30', 142.41]], acwx: [['16:25', 71.71]], eurusd: [['16:00', 1.1]] } });
+  const evening = await at('2026-12-28T17:07:00Z', srv, { previous: day });
+  assert.deepEqual(evening.etf, { ...day.etf, at: '2026-12-28T16:35:00.000Z', final: true, ch: { SPY: ['2026-12-24', -0.005, 1], VT: ['2026-12-24', 0.01, 1], ACWX: ['2026-12-24', 0.01, 1] }, cross: { EUR: 1.1 } });
+  assert.deepEqual(evening.eu.q['ABC.DE'], [45.22727, '2026-12-28T16:35:00.000Z', true]);
+  const asked = srv.calls.filter((c) => c.url.includes('/prices?')).map((c) => /(\w+)\/prices/.exec(c.url)[1]);
+  assert.deepEqual([asked.length, new Set(asked).size], [5, 5]); // SPY, VT, ACWX, EUR i GBP: każdy raz
+  // Rano, przed otwarciem giełd, wczorajszy odczyt zostaje, aż pełna aktualizacja zapisze kursy z 17:35.
+  const daily = notowania();
+  for (const [code, pairs] of Object.entries(daily.proxies)) pairs.push(['2026-12-28', pairs.at(-1)[1]]);
+  const morning = (eu) => at('2026-12-29T07:10:00Z', server({ session: '2026-12-29' }), { previous: evening, notowania: { ...daily, eu } });
+  assert.deepEqual((await morning(undefined)).etf, evening.etf);
+  const r = Object.fromEntries(Object.keys(daily.proxies).map((code) => [code, [['2026-12-28', 1]]]));
+  assert.deepEqual((await morning({ r: { ...r, VT: [] }, x: { EUR: [['2026-12-28', 1]], GBP: [] } })).etf, evening.etf);
+  assert.equal('etf' in (await morning({ r, x: { EUR: [['2026-12-28', 1]], GBP: [] } })), false);
+  // Bez pliku z cenami funduszy (prices.json) zostają same zmiany i kurs z CoinGecko.
+  assert.deepEqual((await build('2026-12-28T15:45:00Z', server())).data.etf.cross, { EUR: 1.125 });
+});
+
 test('strona: cena funduszu z odczytu, bez przesuwania o zmianę ETF-u z USA, i kurs rynkowy walut', () => {
   const page = () => ({
     fx: { USD: [['2026-12-28', 4]], EUR: [['2026-12-28', 4.4]] },
@@ -297,7 +326,7 @@ test('strona: cena funduszu z odczytu, bez przesuwania o zmianę ETF-u z USA, i 
   assert.deepEqual(p.spot, { EUR: [['2026-12-23', 4.41], ['2026-12-27', 4.43], ['2026-12-28', 4.44]], USD: [['2026-12-28', 4.1]] });
   assert.equal(liveApply(p, { us, eu: eu(45, false), spot }), false); // to samo drugi raz: nic nowego
   assert.equal(liveApply(p, { us, eu: eu(45, true), spot }), true); // giełda się zamknęła
-  assert.equal(closedSession(a, Date.parse('2026-12-28T17:00:00Z')), '2026-12-28');
+  assert.equal(closedSession(a, 'ABC.DE', Date.parse('2026-12-28T17:00:00Z')), '2026-12-28');
   assert.equal(liveApply(p, { us, eu: eu(45.2, true), spot }), true);
   assert.equal(a.series.at(-1)[1], 45.2);
   // Pełna aktualizacja ma już cenę z tego dnia: odczyt nie jest potrzebny.
@@ -444,11 +473,27 @@ test('nałożenie kursów na dane strony: GPW, indeksy, waluty, złoto i krypto'
   // Wycena pozycji: kurs z sesji zamiast wczorajszego zamknięcia.
   const market = { fx: p.fx, assets: { 'VWCE.DE': instEntry(p.library, 'VWCE.DE', 'EUR', p.fx), 'CDR.PL': instEntry(p.library, 'CDR.PL', 'PLN', p.fx) } };
   assert.equal(lotPrice(market, { asset: 'CDR.PL', date: '2026-12-01', price: 200 }, '2026-12-28'), 251.5);
-  const before = lotPrice(market, { asset: 'VWCE.DE', date: '2026-12-24', price: 150 }, '2026-12-24');
-  const after = lotPrice(market, { asset: 'VWCE.DE', date: '2026-12-24', price: 150 }, '2026-12-28');
-  near(before, 150);
-  near(after, 150 * 1.005 * (4.2 / 4.1) / (4.7 / 4.6), 1e-6);
+  const lot = { asset: 'VWCE.DE', date: '2026-12-23', price: 150 }; // w Wigilię Xetra nie działa
+  near(lotPrice(market, lot, '2026-12-24'), 150);
+  near(lotPrice(market, lot, '2026-12-28'), 150 * (141 / 140) * 1.005 * (4.2 / 4.1) / (4.7 / 4.6), 1e-6);
   assert.equal(makePricer({ instruments: p.assets }, [])('LYPS.PL', '2026-12-28'), 314.2);
+});
+
+test('ETF z biblioteki na stronie: cena stoi od zamknięcia jego giełdy, chociaż w USA trwa jeszcze sesja', () => {
+  const p = page();
+  const l = liveData();
+  l.etf = { date: '2026-12-28', at: '2026-12-28T16:35:00.000Z', final: true, usa: true, ch: { VT: ['2026-12-24', 0.02, 1] }, cross: { EUR: 1.15 } };
+  assert.equal(liveApply(p, l), true);
+  const price = () => lotPrice({ fx: p.fx, assets: { 'VWCE.DE': instEntry(p.library, 'VWCE.DE', 'EUR', p.fx) } }, { asset: 'VWCE.DE', date: '2026-12-23', price: 150 }, '2026-12-28');
+  const base = 140 / (4.6 / 4.1);
+  near(price(), (150 * ((141 * 1.02) / 1.15)) / base, 1e-6);
+  const evening = { ...l, us: { ...l.us, ch: { ...l.us.ch, VT: ['2026-12-24', -0.03] } } };
+  assert.equal(liveApply(p, evening), true);
+  near(price(), (150 * ((141 * 1.02) / 1.15)) / base, 1e-6);
+  assert.equal(liveApply(p, evening), false);
+  assert.equal(liveApply(p, { ...evening, etf: { ...l.etf, cross: { EUR: 1.16 } } }), true);
+  assert.equal(liveSame(l, { ...l }), true);
+  assert.equal(liveSame(l, { ...l, etf: { ...l.etf, cross: { EUR: 1.16 } } }), false);
 });
 
 test('ponowne nałożenie niczego nie dubluje, a nowszy odczyt podmienia ostatni punkt', () => {
