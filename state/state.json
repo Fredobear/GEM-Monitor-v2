@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "lastRun": "2026-12-31T06:28:46.349Z",
-  "lastSuccess": "2026-12-31T06:28:46.349Z",
+  "lastRun": "2027-01-01T06:08:03.001Z",
+  "lastSuccess": "2027-01-01T06:08:03.001Z",
   "lastError": null,
   "official": {
-    "forMonth": "2026-12",
-    "asset": "EXUS",
-    "ticker": "EXUS.DE"
+    "forMonth": "2027-01",
+    "asset": "US",
+    "ticker": "LYPS.PL"
   },
   "previewNotified": {
-    "forMonth": "2026-12",
+    "forMonth": "2027-01",
     "asset": "US"
   },
   "pendingNotified": null,
