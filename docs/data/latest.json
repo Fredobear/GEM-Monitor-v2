@@ -1,6 +1,6 @@
 {
  "signals": {
-  "generatedAt": "2027-01-01T11:29:59.980Z",
+  "generatedAt": "2027-01-01T12:39:57.527Z",
   "rules": {
    "variant": "klasyczny",
    "equities": [
@@ -799,7 +799,7 @@
   "errors": []
  },
  "news": {
-  "fetched": 522,
+  "fetched": 523,
   "items": [
    {
     "title": "Zaskakująco jastrzębi Fed. Co to oznacza dla rynków w nowym roku?",
@@ -1062,15 +1062,17 @@
     "score": 8
    },
    {
-    "title": "Markets end 2026 on war fears and fresh tariffs - Crisis Monitor",
-    "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQVE5EcFpRcFhza2FBRkZJb0JxZmlGQkNpMldyT0pRenMtbkJCcG5kQmh2QVYwRHZlOVVuVTg5S1djckZxdXBvVjllUHVVdDBEekdnNXBDWkExS1hrTDhzRWRLdzk0OUJoTmJyTC10dGRBNE9FWnNrc3ZHX1g4bUhFNWxkX1BkeERnRFI4eDBoaUI?oc=5",
-    "date": "2026-12-31T19:39:40.000Z",
-    "summary": "Markets end 2026 on war fears and fresh tariffs Crisis Monitor",
+    "title": "Oil and copper jump as Trump imposes tariffs, US stocks pull back - Reuters",
+    "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPNWlWNlRCQmtCM2ZVcUh1UXFremZKQUFPVk5DUHBBOTVWVnp6QkR3TEpsdmFmc1JNR3N1UEZWV0hPcnRYQlhKVTYyTUI1ZXNFVEVETXdrZnhXcEpONWJtUVJrSnlnZ3FsaVB1eVR4YVJrUmNPSEhVU3BValJTOVB4ZlQ4bw?oc=5",
+    "date": "2026-12-31T17:38:19.000Z",
+    "summary": "Oil and copper jump as Trump imposes tariffs, US stocks pull back Reuters",
     "source": "Google News",
-    "regions": [],
+    "regions": [
+     "USA"
+    ],
     "themes": [
-     "Konflikty i wojny",
-     "Sankcje i cła"
+     "Sankcje i cła",
+     "Energia i surowce"
     ],
     "relevant": true,
     "score": 8
@@ -1124,31 +1126,30 @@
     "score": 8
    },
    {
-    "title": "Oil and copper jump as Trump imposes tariffs, US stocks pull back - Reuters",
-    "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPNWlWNlRCQmtCM2ZVcUh1UXFremZKQUFPVk5DUHBBOTVWVnp6QkR3TEpsdmFmc1JNR3N1UEZWV0hPcnRYQlhKVTYyTUI1ZXNFVEVETXdrZnhXcEpONWJtUVJrSnlnZ3FsaVB1eVR4YVJrUmNPSEhVU3BValJTOVB4ZlQ4bw?oc=5",
-    "date": "2026-12-31T03:10:00.000Z",
-    "summary": "Oil and copper jump as Trump imposes tariffs, US stocks pull back Reuters",
+    "title": "War and oil bruise markets; 2027 hinges on earnings - TradingView",
+    "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOSEVKaU5jRGItUmFFek8ySjNUNGIzaWpKeFNZWjN0ZFA5V04wSVc1cGszNDFNUzA2QW1IWW9ncm9hOVhRblJKYlUyaWhaaDVWRmNLS3BKbnBaNVBjSVI3aFNzNXhrZml1bUUzOEE3SnFSSHFOWC00cTFnU2E3Nm05QUVXVTJleXhTX0N4OEZCbG9Yb1E3NUJGYUxqUlBWeXk2WU9PeU9Qa0JpZkk?oc=5",
+    "date": "2026-12-30T10:50:56.000Z",
+    "summary": "War and oil bruise markets; 2027 hinges on earnings TradingView",
     "source": "Google News",
-    "regions": [
-     "USA"
-    ],
+    "regions": [],
     "themes": [
-     "Sankcje i cła",
-     "Energia i surowce"
+     "Konflikty i wojny",
+     "Energia i surowce",
+     "Spółki i wyniki"
     ],
     "relevant": true,
     "score": 8
    }
   ],
   "themeCounts": {
-   "Konflikty i wojny": 43,
-   "Sankcje i cła": 38,
+   "Konflikty i wojny": 42,
+   "Sankcje i cła": 40,
    "Banki centralne i stopy": 15,
-   "Wybory i polityka": 46,
-   "Energia i surowce": 40,
+   "Wybory i polityka": 48,
+   "Energia i surowce": 42,
    "Inflacja i recesja": 8,
-   "Nastroje na giełdach": 4,
-   "Spółki i wyniki": 5
+   "Nastroje na giełdach": 5,
+   "Spółki i wyniki": 6
   },
   "regionCounts": {
    "USA": 65,
@@ -1156,7 +1157,7 @@
    "Azja": 4,
    "Rynki wschodzące": 2,
    "Polska": 10,
-   "Bliski Wschód": 17,
+   "Bliski Wschód": 18,
    "Rosja/Ukraina": 4
   },
   "errors": []
@@ -1180,6 +1181,19 @@
      "score": 10
     },
     {
+     "title": "Wchodzą nowe limity IKE, IKZE i OKI. Ile możesz odkładać miesięcznie w 2027? - Business Insider Polska",
+     "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQYXRHYkpnbnNYcGVUeVBiYlF1YjVXY0pzSkpEcFpWYTVCZWVwR2lSN0RVVEU1NmJlYnE0dlNJMjZjcDJHSUxyNmJ5UUpHbUNIZFRYdkV4LTYzcXVSRW5GUWlZd3dKOWJVOUhabnhTbzZvdXZIOVNDa1NlMlZHS1RBZWExWVhRM0F2aU55ZEdn?oc=5",
+     "date": "2027-01-01T10:35:18.000Z",
+     "summary": "Wchodzą nowe limity IKE, IKZE i OKI. Ile możesz odkładać miesięcznie w 2027? Business Insider Polska",
+     "source": "Google News – podatki inwestora",
+     "topics": [
+      "IKE/IKZE",
+      "OKI"
+     ],
+     "important": true,
+     "score": 9
+    },
+    {
      "title": "OKI, IKE czy IKZE? Rząd kusi ucieczką przed podatkiem Belki, ale w nowym koncie jest haczyk - Spider's Web",
      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOcjBZcFY3UXh6OFZvd0EwX1VIVTA4eW1aczk0Yl96Rk0zTlZjOUdnNy1MYmdYWEhnM0x2ZWFJdmxsR0JoZy1Lcmlqampfd3hudWU2OU5PdnZWOE14Mm5HMjNIcE1sYkcwZHZqNGVOaHFNeGpHQ2Q0ak02d2I4YUxKQ3Bxb0RWMVNMb1NMWTBMUVFuODVBdnhjUVlZbENqX0RySkhTQXBERnFtVkNDTUFVY0s5ZlpYd2xtWXc?oc=5",
      "date": "2026-12-31T04:03:00.000Z",
@@ -1191,19 +1205,6 @@
       "Podatek Belki"
      ],
      "important": false,
-     "score": 9
-    },
-    {
-     "title": "Wchodzą nowe limity IKE, IKZE i OKI. Ile możesz odkładać miesięcznie w 2027? - Business Insider Polska",
-     "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQYXRHYkpnbnNYcGVUeVBiYlF1YjVXY0pzSkpEcFpWYTVCZWVwR2lSN0RVVEU1NmJlYnE0dlNJMjZjcDJHSUxyNmJ5UUpHbUNIZFRYdkV4LTYzcXVSRW5GUWlZd3dKOWJVOUhabnhTbzZvdXZIOVNDa1NlMlZHS1RBZWExWVhRM0F2aU55ZEdn?oc=5",
-     "date": "2026-12-30T11:30:00.000Z",
-     "summary": "Wchodzą nowe limity IKE, IKZE i OKI. Ile możesz odkładać miesięcznie w 2027? Business Insider Polska",
-     "source": "Google News – podatki inwestora",
-     "topics": [
-      "IKE/IKZE",
-      "OKI"
-     ],
-     "important": true,
      "score": 9
     },
     {
@@ -1303,7 +1304,7 @@
     {
      "title": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe - Analizy.pl",
      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUllpdktGODBNTTBYb0Q1SGNpcTQtbkZ0dnl3Mmp3Q05LQ3JNTHdDWlRMYk9qTGJCckc0b3FDS2pTZEdLTmQxc3huOHJvaXZudlgwLUdCUlpfMlltOUI2cEFXZGl3SE84ZTBnQWRjenJqZGFUOHl3UG5vOTBJbm5VNTh4akk0NDZ2b3VtY2swYkxrRGFjWHBTZA?oc=5",
-     "date": "2026-12-31T15:01:38.000Z",
+     "date": "2026-12-31T15:01:08.000Z",
      "summary": "IKE i IKZE 2026. Zasady, limity wpłat i ulgi podatkowe Analizy.pl",
      "source": "Google News – podatki inwestora",
      "topics": [
@@ -1345,7 +1346,7 @@
     {
      "title": "Wchodzą nowe limity IKE, IKZE i OKI. Ile możesz odkładać miesięcznie w 2027? - Business Insider Polska",
      "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQYXRHYkpnbnNYcGVUeVBiYlF1YjVXY0pzSkpEcFpWYTVCZWVwR2lSN0RVVEU1NmJlYnE0dlNJMjZjcDJHSUxyNmJ5UUpHbUNIZFRYdkV4LTYzcXVSRW5GUWlZd3dKOWJVOUhabnhTbzZvdXZIOVNDa1NlMlZHS1RBZWExWVhRM0F2aU55ZEdn?oc=5",
-     "date": "2026-12-30T11:30:00.000Z",
+     "date": "2027-01-01T10:35:18.000Z",
      "summary": "Wchodzą nowe limity IKE, IKZE i OKI. Ile możesz odkładać miesięcznie w 2027? Business Insider Polska",
      "source": "Google News – podatki inwestora",
      "topics": [
@@ -1432,7 +1433,7 @@
   "discrepancies": []
  },
  "meta": {
-  "generatedAt": "2027-01-01T11:29:59.980Z",
+  "generatedAt": "2027-01-01T12:39:57.527Z",
   "updateUrl": "https://github.com/Fredobear/GEM-Monitor-v2/actions/workflows/gem.yml",
   "dataSource": "tiingo",
   "warnings": [],
@@ -2079,9 +2080,9 @@
     {
      "title": "Co się dzieje na świecie",
      "items": [
-      "Wybory i polityka (46 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Wstrząsy w UE i chińska ekspansja, inwestycje i tańsza ropa. Co nas czeka w 2027 roku? PB BILANS” (Puls Biznesu).",
-      "Konflikty i wojny (43 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „Trump raises US auto tariffs on Canada in trade war escalation” (BBC World).",
-      "Energia i surowce (40 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „Zaskakująco jastrzębi Fed. Co to oznacza dla rynków w nowym roku?” (Parkiet)."
+      "Wybory i polityka (48 wiadomości): niepewność polityczna podnosi zmienność do czasu rozstrzygnięcia; potem rynki zwykle wracają do fundamentów: zysków firm i stóp procentowych. Przykład: „Wstrząsy w UE i chińska ekspansja, inwestycje i tańsza ropa. Co nas czeka w 2027 roku? PB BILANS” (Puls Biznesu).",
+      "Konflikty i wojny (42 wiadomości): napięcia geopolityczne zwykle zwiększają awersję do ryzyka: zyskują złoto, dolar i obligacje skarbowe, a gdy konflikt dotyczy regionów wydobycia – ropa; tracą akcje, zwłaszcza Europy i rynków wschodzących. Przykład: „Trump raises US auto tariffs on Canada in trade war escalation” (BBC World).",
+      "Energia i surowce (42 wiadomości): droższa energia podbija inflację i koszty firm (szkodzi importerom, w tym Europie i Polsce), a wspiera spółki surowcowe. Przykład: „Zaskakująco jastrzębi Fed. Co to oznacza dla rynków w nowym roku?” (Parkiet)."
      ]
     },
     {
